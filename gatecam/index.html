@@ -751,6 +751,38 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 .ahint{margin:2px 0 0;font-size:12.5px;color:var(--muted)}
 .rc-saved{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;margin-bottom:2px;border-radius:10px;background:rgba(48,209,88,.12);border:1px solid rgba(48,209,88,.4);font-size:14px;color:var(--ink-2)}
 .rc-saved .btn{min-height:32px}
+/* one setup screen */
+#v-timer .wiz-top{display:none}
+#v-timer .setup .card-t .n{display:none}
+#quickCard{display:grid;gap:10px}
+#quickCard .field-h{margin:0}
+#quickCard .chips{display:flex;flex-wrap:wrap;gap:8px}
+.qsum{font-size:13.5px;color:var(--muted);margin-top:-2px}
+.qlinks{display:flex;gap:8px}
+.qlinks button{flex:1;display:flex;justify-content:space-between;align-items:center;min-height:42px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink-2);font:600 14px/1 var(--f-body)}
+.qlinks button span{color:var(--muted);font-size:18px}
+@media(max-width:699px){
+  #v-timer:not(.subpage) [data-step="1"] .evhow{display:none}
+  #quickCard{padding:14px;gap:8px}
+  #quickCard .chips .chip{padding:8px 12px;font-size:14px;min-height:0}
+}
+#v-timer:not(.subpage) #evTiles .tiles{grid-template-columns:repeat(3,1fr)!important;gap:8px}
+#v-timer:not(.subpage) #evTiles .tile{flex-direction:column!important;align-items:center!important;justify-content:center;gap:6px!important;padding:12px 6px!important;text-align:center;min-height:0}
+#v-timer:not(.subpage) #evTiles .tile span{display:none}
+#v-timer:not(.subpage) #evTiles .tile b{font-size:17px!important}
+#v-timer:not(.subpage) #evTiles .tile svg{width:34px;height:22px}
+#v-timer:not(.subpage) #poleSeg,#v-timer:not(.subpage) #jumpSeg{margin-top:10px}
+#v-timer:not(.subpage) [data-step="1"].card{padding:0!important;background:none!important;border:0!important;box-shadow:none!important}
+#v-timer:not(.subpage) [data-step="1"] .card-t,#v-timer:not(.subpage) #poleSegH,#v-timer:not(.subpage) #poleHelp,#v-timer:not(.subpage) #pvHelp,#v-timer:not(.subpage) [data-step="1"] .evhow,#v-timer:not(.subpage) #setupSum{display:none!important}
+#qSrc button{min-height:38px}
+#v-timer:not(.subpage) #jumpSeg .field-h{display:none}
+@media(max-width:699px){
+  #quickCard .chips .chip{padding:7px 11px;font-size:13.5px}
+  #quickCard{gap:7px}
+  #v-timer:not(.subpage) .wiz-head .wiz-t{font-size:28px}
+}
+.stage-msg.calprompt.low{top:auto!important;bottom:12px;transform:translateX(-50%)}
+.stage-msg.calprompt .rowi{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 /* placing perspective points: a slim label on the video, taps go straight through to the picture */
 .stage-msg.calmsg{top:8px!important;left:8px;transform:none;max-width:calc(100% - 16px);padding:5px 12px 5px 5px;border-radius:999px;gap:8px;pointer-events:none;background:rgba(24,18,31,.82);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);flex-wrap:nowrap}
 .stage-msg.calmsg b{display:flex;align-items:center;gap:8px;font:700 13.5px/1.2 var(--f-body);text-transform:none;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -868,6 +900,13 @@ b.addEventListener('click',go);b.addEventListener('keydown',function(e){if(e.key
         <div id="evHow"></div>
       </section>
 
+      <section class="card" id="quickCard">
+        <div class="field-h" id="qDistH">Distance</div>
+        <div class="chips" id="qPresets"></div>
+        <div class="qsum" id="qSum"></div>
+        <div class="seg fill" id="qSrc" hidden><button data-qsrc="camera">Live camera</button><button data-qsrc="file">Video file</button></div>
+        <div class="qlinks"><button data-qgo="2">Gates<span>›</span></button><button data-qgo="3">Camera<span>›</span></button><button data-qgo="4">Details<span>›</span></button></div>
+      </section>
       <section class="card" data-step="2">
         <h2 class="card-t"><span class="n">2</span>Gates</h2>
         <div id="pvGates" class="stack" style="gap:8px" hidden>
@@ -1869,6 +1908,7 @@ function currentGates(){
 /* ---------- perspective ---------- */
 // World: X = distance along the track (m), Y = across the lane (m). Image in width units, so the maths is isotropic.
 let calMode=null, hCache={key:'',h:null};
+let sessCal=false, postCal=null, autoCalT=null;   // sessCal: the perspective was marked or kept this session
 const asp = () => cv.height/cv.width;
 function solveH(src,dst){
   const A=[],b=[];
@@ -2178,7 +2218,7 @@ function renderCal(){
 function startCal(){
   if(source==='none'){ toast(S.src==='camera'?'Turn on the camera first so you can see the lane lines':'Upload a video first so you can see the lane lines',3600); return; }
   if(source==='file') vid.pause();
-  calMode={...calDefaults(), pts:[]}; if(S.cal?.lw && (S.cal.lw>3)===isPv()) calMode.lw=S.cal.lw; // first and last cone always come from the current gates
+  postCal=null; calMode={...calDefaults(), pts:[]}; if(S.cal?.lw && (S.cal.lw>3)===isPv()) calMode.lw=S.cal.lw; // first and last cone always come from the current gates
   renderCal(); renderStageMsg(); syncFsUndo();
 }
 const CAL_STEPS_MID=['Near lane line at the third cone','Far lane line at the third cone'];
@@ -2198,7 +2238,7 @@ function calTap(fx,fy){
     const prev=S.cal.mid; S.cal.mid={d:c.d, pts:c.pts}; calMode=null; hCache.key='';
     if(!getH()||!getH().pw){ if(prev) S.cal.mid=prev; else delete S.cal.mid; hCache.key=''; toast("That third cone didn't fit. Try again."); renderCal(); renderStageMsg(); return; }
     save(); resetBg(); toast('Third cone added. The perspective now fits all three.',3600); beep(988,.08);
-    renderAlign(); renderStageMsg(); syncFsUndo(); return;
+    renderAlign(); renderStageMsg(); syncFsUndo(); goTiming(); return;
   }
   if(calMode.pts.length===4){
     const c=calMode;
@@ -2211,7 +2251,10 @@ function calTap(fx,fy){
     if(isPv()) S.pvCalFt=[r1(-c.a),r1(-c.b)];
     if(!getH()){ S.cal=prev; hCache.key=''; toast("Those points don't form a lane. Try again, in order."); renderCal(); renderStageMsg(); return; }
     save(); resetBg(); toast(swapped?(isPv()?`Perspective fixed. The ${uLen(-c.a)} mark is on the run-up side, so I used it that way.`:'Perspective fixed. The first cone is on the start side, so I used it that way.'):'Perspective fixed',4200); beep(988,.08);
-    renderAlign(); renderStageMsg(); syncFsUndo(); return;
+    sessCal=true;
+    // jumps with gates far past the marks: offer the third cone first; otherwise straight to timing
+    if(isPv() && Math.min(...S.lines.map(l=>+l.d)) < S.cal.a-3){ postCal='third'; renderAlign(); renderStageMsg(); syncFsUndo(); return; }
+    renderAlign(); renderStageMsg(); syncFsUndo(); goTiming(); return;
   }
   renderCal(); renderStageMsg(); syncFsUndo();
 }
@@ -2449,9 +2492,18 @@ function openLive(){
   liveOpen=true; S.sid=uid(); S.sidStart=Date.now(); save();
   $('live').hidden=false; document.body.classList.add('live-on');
   liveMode='align'; timingOn=false; armed=false; justSaved=null; camErr=false; calMode=null; fitKey='';
+  sessCal=false; postCal=null;
   resetDetection(); updTrig(); renderLive(); keepAwake(true);
   if(S.src==='camera') startCamera();
+  // as soon as there's a picture: no perspective yet -> start marking right away; a saved one -> ask to keep it
+  clearInterval(autoCalT);
+  autoCalT=setInterval(()=>{ if(!liveOpen){ clearInterval(autoCalT); return; }
+    if(liveMode!=='align'||calMode||source==='none') return;
+    clearInterval(autoCalT);
+    if(!calOn()){ $('railAlign').querySelector('.rtabs button')?.click(); startCal(); } else renderStageMsg();
+  },300);
 }
+function goTiming(){ sessCal=true; postCal=null; setLiveMode('time'); if(liveMode==='time' && !timingOn) toggleTiming(); }
 function endSession(force){
   const busy=timingOn||armed||phase()==='done';
   if(busy && !force && !isArmed('end')){ confirmTap('end',()=>{},()=>{ const a=isArmed('end'); $('lvEndText').textContent=a?'Tap again to end':'End session'; const sh=document.querySelector('#lvEnd .endshort'); if(sh) sh.textContent=a?'Tap again':'End'; $('lvEnd').classList.toggle('arm',a); }); return; }
@@ -2468,11 +2520,12 @@ function setLiveMode(m){
   if(m===liveMode) return;
   if(m==='align'){ if(armed){ armed=false; resetDetection(); } timingOn=false; if(source==='file') vid.pause(); }
   if(m==='time' && !calOn()){ toast('Fix the perspective first'); if(!calMode) startCal(); renderLive(); return; }
+  if(m==='time'){ sessCal=true; postCal=null; }
   if(m==='time' && calMode){ calMode=null; calPlace=null; }
   liveMode=m; renderLive();
 }
 $('lvMode').onclick=e=>{ const b=e.target.closest('[data-lm]'); if(b) setLiveMode(b.dataset.lm); };
-$('goTime').onclick=()=>{ if(!calOn()){ $('railAlign').querySelector('.rtabs button')?.click(); if(!calMode) startCal(); return; } setLiveMode('time'); };
+$('goTime').onclick=()=>{ if(!calOn()){ $('railAlign').querySelector('.rtabs button')?.click(); if(!calMode) startCal(); return; } goTiming(); };
 
 function renderLiveHead(){
   const es=evSummary(); $('lvEv').innerHTML=`${esc(es.main)}<small>${esc(es.sub)}</small>`;
@@ -2540,18 +2593,29 @@ function renderStageMsg(){
       h=`<b>${who?`Upload ${esc(S.athlete)}'s run`:'No video loaded'}</b><p>${liveMode==='time'?(who?'Timing starts as soon as it loads.':'Pick who ran, then upload their video.'):'Load a clip filmed from the tripod to line up the gates.'}</p><span class="rowi"><button class="dbtn primary" data-act="upload">Upload video</button></span>`;
     }
   }
+  let low=false;
+  if(!h && !calMode && source!=='none' && liveMode==='align' && calOn() && postCal==='third'){
+    center=true; low=true;
+    h=`<b>Perspective fixed</b><p>Your farthest gate (${gLab(Math.min(...S.lines.map(l=>+l.d)))}) is past the marks. A cone there makes it land exactly.</p><span class="rowi"><button class="dbtn primary" data-act="calMid">Add a third cone</button><button class="dbtn" data-act="goTiming">Start timing</button></span>`;
+  }
+  if(!h && !calMode && source!=='none' && liveMode==='align' && calOn() && !sessCal){
+    center=true; low=true;
+    h=`<b>Same spot as last time?</b><p>If the tripod and cones haven't moved, keep the last perspective. Check each gate sits on its cone.</p><span class="rowi"><button class="dbtn primary" data-act="keepCal">Keep · start timing</button><button class="dbtn" data-act="calGo">Mark again</button></span>`;
+  }
   if(!h && !calMode && source!=='none' && liveMode==='align' && !calOn()){
     center=true;
     h=`<b>Fix the perspective</b><p>Mark the lane at two ${isPv()&&!isBoard()?'runway marks':'cones'} so every gate sits at its true distance. Timing stays off until it's done.</p><span class="rowi"><button class="dbtn primary" data-act="calGo">Fix perspective</button></span>`;
   }
-  { const g=$('goTime'); if(g){ g.textContent= calOn() ? 'Done · Time runs' : 'Fix perspective first'; g.classList.toggle('needcal',!calOn()); } }
-  m.hidden=!h; m.classList.toggle('center',center); m.classList.toggle('calmsg',!!calMode); m.classList.toggle('calprompt',!calMode&&center&&!calOn()&&source!=='none'); m.innerHTML=h; $('live').classList.toggle('calon',!!calMode);
+  { const g=$('goTime'); if(g){ g.textContent= !calOn() ? 'Fix perspective first' : sessCal ? 'Done · Time runs' : 'Keep · Time runs'; g.classList.toggle('needcal',!calOn()); } }
+  m.hidden=!h; m.classList.toggle('center',center); m.classList.toggle('calmsg',!!calMode); m.classList.toggle('calprompt',!calMode&&center&&source!=='none'&&liveMode==='align'); m.classList.toggle('low',low); m.innerHTML=h; $('live').classList.toggle('calon',!!calMode);
 }
 $('stageMsg').onclick=e=>{
   const a=e.target.closest('[data-act]')?.dataset.act; if(!a) return;
   if(a==='upload') $('file').click();
   else if(a==='cam') startCamera();
   else if(a==='calGo'){ $('railAlign').querySelector('.rtabs button')?.click(); startCal(); }
+  else if(a==='calMid'){ $('railAlign').querySelector('.rtabs button')?.click(); postCal=null; startMid(); }
+  else if(a==='goTiming'||a==='keepCal'){ goTiming(); }
   else if(a==='calUndo'){ calMode.pts.pop(); renderCal(); renderStageMsg(); syncFsUndo(); }
   else if(a==='calCancel'){ calMode=null; renderCal(); renderStageMsg(); syncFsUndo(); }
 };
@@ -4080,19 +4144,37 @@ function renderHdr(){
 $('hdrPill').onclick=()=>{ S.wiz=1; showTab('timer'); };
 
 /* ---------- setup, one step per screen ---------- */
-const WIZ=['Choose event','Gates','Camera','Details'];
+/* one setup screen: event, distance, source, Start. Gates, Camera and Details are optional pages off it. */
+const WIZ=['New session','Gates','Camera','Details'];
 function renderWiz(){
   const n=Math.min(4,Math.max(1,S.wiz||1));
   qa('#v-timer .setup > [data-step]').forEach(c=>c.hidden=+c.dataset.step!==n);
-  $('wizN').textContent=`Step ${n} of 4`;
-  qa('#wizBar i').forEach((i,k)=>i.classList.toggle('on',k<n));
+  $('quickCard').hidden=n!==1; if(n===1) renderQuick();
+  $('wizN').textContent='';
   $('wizTitle').textContent=WIZ[n-1];
-  $('wizBack').textContent= n===1 ? 'Home' : 'Back';
-  $('wizNext').hidden=n===4; $('btnStart').hidden=n!==4;
+  $('wizBack').textContent= n===1 ? 'Home' : '‹ Back';
+  $('wizNext').hidden=true; $('btnStart').hidden=false;
+  $('v-timer').classList.toggle('subpage',n!==1);
   if(n===2 && !isPv()) $('strip').innerHTML=gateStripSVG();
 }
-$('wizBack').onclick=()=>{ if((S.wiz||1)<=1){ showTab('home'); return; } S.wiz--; save(); renderWiz(); window.scrollTo(0,0); };
-$('wizNext').onclick=()=>{ S.wiz=Math.min(4,(S.wiz||1)+1); save(); renderWiz(); window.scrollTo(0,0); };
+function renderQuick(){
+  if(!$('quickCard')||$('quickCard').hidden) return;
+  const pv=isPv(), from=pv?$('pvPresets'):$('presets');
+  $('qPresets').innerHTML=from?from.innerHTML:'';
+  qa('#qPresets .chip').forEach(c=>{ c.textContent=c.textContent.replace(/\s*\([^)]*\)\s*$/,''); });
+  $('qDistH').textContent= pv ? 'Gates' : 'Distance';
+  const sm=evSummary(); $('qSum').textContent=(sm.sub||'').replace(/ · (Live camera|Uploaded video)$/,'')+(S.src==='file'?' · Video file':' · Live camera');
+  pressed('#qSrc [data-qsrc]', b=>b.dataset.qsrc===S.src);
+}
+$('qPresets').onclick=e=>{ const b=e.target.closest('[data-preset],[data-pvp]'); if(!b) return;
+  const k=b.dataset.preset!=null?`[data-preset="${b.dataset.preset}"]`:`[data-pvp="${b.dataset.pvp}"]`;
+  const o=(isPv()?$('pvPresets'):$('presets')).querySelector(k); if(o) o.click(); renderQuick(); };
+$('qSrc').onclick=e=>{ const b=e.target.closest('[data-qsrc]'); if(!b) return; const o=$('srcTiles').querySelector(`[data-src="${b.dataset.qsrc}"]`); if(o) o.click(); renderQuick(); };
+$('quickCard').addEventListener('click',e=>{ const b=e.target.closest('[data-qgo]'); if(!b) return; S.wiz=+b.dataset.qgo; save(); renderWiz(); window.scrollTo(0,0); });
+try{ new MutationObserver(()=>renderQuick()).observe($('setupSum'),{childList:true,subtree:true,characterData:true}); }catch(e){}
+['evTiles','jumpSeg'].forEach(id=>{ const el=$(id); if(el) el.addEventListener('click',()=>setTimeout(renderQuick,30)); });
+$('wizBack').onclick=()=>{ if((S.wiz||1)<=1){ showTab('home'); return; } S.wiz=1; save(); renderWiz(); window.scrollTo(0,0); };
+$('wizNext').onclick=()=>{ S.wiz=1; save(); renderWiz(); window.scrollTo(0,0); };
 // picking an event is the whole of step 1: go straight on
 /* choosing an event no longer jumps ahead: Next moves to Gates */
 
@@ -4100,7 +4182,10 @@ $('wizNext').onclick=()=>{ S.wiz=Math.min(4,(S.wiz||1)+1); save(); renderWiz(); 
 function renderHome(){
   const sm=evSummary();
   $('homeSetup').innerHTML=`<b>${esc(sm.main||'')}</b><span>${esc(sm.sub||'')}</span>`;
-  $('homeAgain').hidden=!(S.lines.length>=2 || gateList(S.gen));
+  { const ok=S.lines.length>=2 || gateList(S.gen), a=$('homeAgain'), nw=$('homeNew');
+    a.hidden=!ok; a.textContent=`Start ${sm.main||'session'}`; a.className= ok ? 'btn-grad' : 'btn btn-lg btn-block';
+    nw.className= ok ? 'btn btn-lg btn-block' : 'btn-grad'; nw.textContent= ok ? 'New setup' : 'New session';
+    if(ok && a.nextElementSibling!==nw) a.after(nw); }
   const today=ymd(new Date()), runs=S.runs.filter(r=>!r.example && ymd(new Date(r.date))===today);
   if(runs.length){
     let top=null; for(const r of runs){ const a=headline(r).a; if(a.top&&(!top||a.top.v>top.v)) top={v:a.top.v,who:r.athlete}; }
