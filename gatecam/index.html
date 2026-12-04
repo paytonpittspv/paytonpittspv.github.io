@@ -2723,9 +2723,9 @@ function stepsCardHTML(){
   if(stp && stp.rec) return '<div class="pvsub stepwait">Measuring the last steps…</div>';
   const M=stepMetrics(stepRes,FT);
   if(!M){ const fps=stepRes&&stepRes.fps;
-    return `<div class="pvsub">No foot plants found. Check that:</div><ul class="tips"><li>the perspective cones bracket the last steps and the takeoff, for example ${isPv()?(isBoard()?'11 m and the foul line':'32 ft and 8 ft'):'the first and last cone'}. Gates outside the cones are guessed.</li><li>the feet stay in the picture the whole way to the takeoff.</li>${fps&&fps<50?`<li>the video is at least 60 fps. This one is ${fps} fps, so a foot is down for only 3 frames. Slo-mo works best.</li>`:''}</ul>`; }
+    return `<div class="pvsub">No foot plants found. Check that:</div><ul class="tips"><li>the perspective cones bracket the last steps and the takeoff, for example ${isPv()?(isBoard()?'11 m and the foul line':'32 ft and 8 ft'):'the first and last cone'}. Gates outside the cones are guessed.</li><li>the feet stay in the picture the whole way to the takeoff.</li><li>the lane points are tapped right where the lines meet the runway, not above them.</li>${fps&&fps<50?`<li>the video is at least 60 fps. This one is ${fps} fps, so a foot is down for only 3 frames. Slo-mo works best.</li>`:''}</ul>`; }
   const bd=isBoard(), tg=bd?BOARD_W/2:S.athlete&&toTargetFt(S.athlete)!=null?toTargetFt(S.athlete)*FT:null;
-  return `<div class="stepbox"><div class="stephead">Last ${plural(M.steps.length,'step')}</div>${stepsTableHTML(M,true,tg,stepRes.c.map(c=>-c.x*(stepRes.units==='ft'?FT:1)),bd)}${S.athlete&&tg==null?`<div class="pvsub muted">Set ${esc(S.athlete.split(' ')[0])}'s takeoff target on the Timer page to see under or out.</div>`:''}</div>`;
+  return `<div class="stepbox"><div class="stephead">Last ${plural(M.steps.length,'step')}</div>${stepsTableHTML(M,true,tg,stepRes.c.map(c=>-c.x*(stepRes.units==='ft'?FT:1)),bd)}${stepRes.lowGrid?`<div class="pvsub" style="color:var(--fast)">The feet landed below your lane lines, so the perspective looks set too high. Re-mark it where the lines meet the runway for exact step lengths.</div>`:''}${S.athlete&&tg==null?`<div class="pvsub muted">Set ${esc(S.athlete.split(' ')[0])}'s takeoff target on the Timer page to see under or out.</div>`:''}</div>`;
 }
 function miniSplitsFt(g){
   if(g.length<2) return '';
@@ -2919,7 +2919,7 @@ const sc=document.createElement('canvas'), sctx=sc.getContext('2d',{willReadFreq
 var stp=null;            // the steps being measured for the current run
 var stepRes=null;
 var stepAutoSave=false;
-var BALL=0.06;   // meters from the toe back to the ball of the foot, where plants are measured   // auto-save waits for the takeoff step        // result for the run on screen: {c:[{x,on,off,ok}], units:'ft'|'m', fps}
+var BALL=0.06, DOWNK=1.5;   // meters from the toe back to the ball of the foot, where plants are measured   // auto-save waits for the takeoff step        // result for the run on screen: {c:[{x,on,off,ok}], units:'ft'|'m', fps}
 function stepsWanted(){ return isPv() && S.stepsOn!==false && isPro(); }
 function stepsOn(){ return stepsWanted() && calOn(); }
 
@@ -2958,8 +2958,12 @@ function stepStart(){
   else if(Xlo!=null) Xlo=Math.max(Xlo,Math.min(...ds,S.cal.a)-15*upm);
   if(Xlo==null || Xhi-Xlo<2*upm) return;
   // the lane in the picture, as a box to copy each frame
+  // a grid set too high in the picture leaves the feet below it: also look a set distance down the picture from the
+  // near line (the lane's own height in the picture, at least 6% of the frame), however the grid was squeezed
+  let lanePx=0; for(let X=Xlo; X<=Xhi+1e-9; X+=(Xhi-Xlo)/8){ const n=applyH(h,X,0), f=applyH(h,X,lw); lanePx=Math.max(lanePx,Math.abs(n[1]-f[1])/a); }
+  const downPx=Math.min(0.25,Math.max(DOWNK*lanePx,0.06)), nearY=X=>applyH(h,X,0)[1]/a;
   let bx0=1,by0=1,bx1=0,by1=0;
-  for(let X=Xlo; X<=Xhi+1e-9; X+=(Xhi-Xlo)/24) for(const Y of [-mgN,lw+mgF]){ const q=applyH(h,X,Y), x=q[0], y=q[1]/a; bx0=Math.min(bx0,x); bx1=Math.max(bx1,x); by0=Math.min(by0,y); by1=Math.max(by1,y); }
+  for(let X=Xlo; X<=Xhi+1e-9; X+=(Xhi-Xlo)/24) for(const Y of [-mgN,lw+mgF,'down']){ const q=Y==='down'?applyH(h,X,0):applyH(h,X,Y), x=q[0], y=q[1]/a+(Y==='down'?downPx:0); bx0=Math.min(bx0,x); bx1=Math.max(bx1,x); by0=Math.min(by0,y); by1=Math.max(by1,y); }
   bx0=Math.max(0,bx0); by0=Math.max(0,by0); bx1=Math.min(1,bx1); by1=Math.min(1,by1);
   const sw=(bx1-bx0)*vid.videoWidth, sh=(by1-by0)*vid.videoHeight; if(sw<40||sh<6) return;
   const cw=Math.min(960,Math.round(sw)), ch=Math.max(6,Math.min(128,Math.round(sh)));   // keep full height: lane depth is where the foot's height shows
@@ -2967,7 +2971,8 @@ function stepStart(){
   const binW=0.02*upm, nb=Math.ceil((Xhi-Xlo)/binW)+1, map=new Int32Array(cw*ch).fill(-1), lat=new Float32Array(cw*ch), per=new Uint32Array(nb);
   for(let j=0;j<ch;j++) for(let i=0;i<cw;i++){
     const x=bx0+(i+.5)/cw*(bx1-bx0), y=by0+(j+.5)/ch*(by1-by0), q=floorOf(H,x,y*a);
-    if(!isFinite(q[0])||q[1]<-mgN||q[1]>lw+mgF||q[0]<Xlo||q[0]>Xhi) continue;
+    if(!isFinite(q[0])||q[1]>lw+mgF||q[0]<Xlo||q[0]>Xhi) continue;
+    if(q[1]<-mgN && y>nearY(q[0])+downPx) continue;
     const b=Math.floor((q[0]-Xlo)/binW); map[j*cw+i]=b; lat[j*cw+i]=q[1]; if(q[1]>=-mg&&q[1]<=lw+mg) per[b]++;
   }
   // how far across the lane one pixel of picture height is, near the middle of the picture
@@ -3056,9 +3061,9 @@ function analyzeSteps(s){
     const m=fr.map(f=>{ const v=[]; for(let b=g.b0;b<=g.b1;b++) if(f.occ[b]&&isFinite(f.low[b])) v.push(f.low[b]); if(v.length<3) return Infinity; v.sort((x,y)=>x-y); return v[2]; });
     // the sole's line is the value most frames agree on (a stray frame can read lower); the contact is the
     // longest stretch of frames at or below it
-    const fin=m.filter(isFinite), tol=s.latTol; let sole=false;
+    const fin=m.filter(isFinite), tol=s.latTol; let sole=false, soleY=null;
     if(fin.length>=2){
-      let lev=fin[0], best=-1; for(const v of fin){ const n=fin.filter(w=>Math.abs(w-v)<=tol).length; if(n>best||(n===best&&v<lev)){ best=n; lev=v; } }
+      let lev=fin[0], best=-1; for(const v of fin){ const n=fin.filter(w=>Math.abs(w-v)<=tol).length; if(n>best||(n===best&&v<lev)){ best=n; lev=v; } } soleY=lev;
       let ra=-1, rz=-1, a=-1;
       for(let i=0;i<=m.length;i++){ const inn=i<m.length && m[i]<=lev+tol; if(inn&&a<0) a=i; if(!inn&&a>=0){ if(i-1-a>rz-ra){ ra=a; rz=i-1; } a=-1; } }
       if(ra>=0 && fr[rz].t-fr[ra].t+dtF>=Math.min(minDur,0.05*S.slow)){ on=fr[ra].t; off=fr[rz].t+dtF;
@@ -3070,7 +3075,7 @@ function analyzeSteps(s){
     }
     if(wide && !sole) continue;
     if(toeB>=s.nb-2) continue;                     // toe cut off by the edge of the picture
-    c.push({x:s.Xlo+(toeB+1)*s.binW-BALL*s.upm, on, off, ok:!g.its.some(x=>x.tail), n:g.its.length});
+    c.push({x:s.Xlo+(toeB+1)*s.binW-BALL*s.upm, on, off, ok:!g.its.some(x=>x.tail), n:g.its.length, y:soleY});
   }
   c.sort((a,b)=>a.on-b.on);
   // a foot is down for a fraction of a second at approach speed; anything that sits still longer is the pole,
@@ -3095,8 +3100,13 @@ function analyzeSteps(s){
   }
   // approach steps are never this short: of two plants closer than 1.2 m, keep the clearer one
   for(let again=true; again;){ again=false;
-    for(let i=1;i<out.length;i++) if((out[i].x-out[i-1].x)/s.upm<1.2){ out.splice(out[i].n>=out[i-1].n?i-1:i,1); again=true; break; } }
-  return {c:out, units:isPv()?'ft':'m', fps:Math.round(1/dtF)};
+    for(let i=1;i<out.length;i++) if((out[i].x-out[i-1].x)/s.upm<1.2){
+      // a real plant is under the body at mid-contact; a dragging foot or a shadow isn't
+      const A=out[i-1], B=out[i], d= bodyAt ? near(A)-near(B) : 0;
+      out.splice(Math.abs(d)>0.08 ? (d>0?i-1:i) : (B.n>=A.n?i-1:i),1); again=true; break; } }
+  // feet landing well below the near lane line: the grid was set too high in the picture, so lengths are off too
+  const ys=out.map(k=>k.y).filter(v=>v!=null).sort((p,q)=>p-q), lowGrid= ys.length>=2 && ys[ys.length>>1] < -0.25*s.upm;
+  return {c:out, units:isPv()?'ft':'m', fps:Math.round(1/dtF), lowGrid};
 }
 // the last few steps, newest last. Lengths in meters, times in seconds of real time
 function stepMetrics(res,toM){
