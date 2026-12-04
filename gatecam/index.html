@@ -2941,6 +2941,10 @@ function stepStart(){
   const H= h.pw ? {pw:true,m:h.m,inv1:invH1(h.h1),inv2:invH1(h.h2)} : {inv:invH1(h)};
   if((H.pw&&(!H.inv1||!H.inv2))||(!H.pw&&!H.inv)) return;
   const a=vid.videoHeight/vid.videoWidth, lw=S.cal.lw, upm=isPv()?1/FT:1, mg=0.15*upm;
+  // the marked lane lines are rarely perfect and athletes drift to the edge of the runway: look for feet well past
+  // both lines (more on the camera side, where a foot below the line still shows), but judge each spot against the
+  // lane's own size so a wider search doesn't need a bigger foot to count
+  const mgN=0.6*upm, mgF=0.3*upm;
   // the stretch of runway that is in the picture
   const ds=S.lines.map(l=>+l.d), lo0=Math.min(...ds,S.cal.a)-25*upm, hi0=Math.max(...ds,S.cal.b,0)+3*upm;
   let Xlo=null, Xhi=null;
@@ -2955,22 +2959,22 @@ function stepStart(){
   if(Xlo==null || Xhi-Xlo<2*upm) return;
   // the lane in the picture, as a box to copy each frame
   let bx0=1,by0=1,bx1=0,by1=0;
-  for(let X=Xlo; X<=Xhi+1e-9; X+=(Xhi-Xlo)/24) for(const Y of [-mg,lw+mg]){ const q=applyH(h,X,Y), x=q[0], y=q[1]/a; bx0=Math.min(bx0,x); bx1=Math.max(bx1,x); by0=Math.min(by0,y); by1=Math.max(by1,y); }
+  for(let X=Xlo; X<=Xhi+1e-9; X+=(Xhi-Xlo)/24) for(const Y of [-mgN,lw+mgF]){ const q=applyH(h,X,Y), x=q[0], y=q[1]/a; bx0=Math.min(bx0,x); bx1=Math.max(bx1,x); by0=Math.min(by0,y); by1=Math.max(by1,y); }
   bx0=Math.max(0,bx0); by0=Math.max(0,by0); bx1=Math.min(1,bx1); by1=Math.min(1,by1);
   const sw=(bx1-bx0)*vid.videoWidth, sh=(by1-by0)*vid.videoHeight; if(sw<40||sh<6) return;
-  const cw=Math.min(960,Math.round(sw)), ch=Math.max(6,Math.min(96,Math.round(sh)));   // keep full height: lane depth is where the foot's height shows
+  const cw=Math.min(960,Math.round(sw)), ch=Math.max(6,Math.min(128,Math.round(sh)));   // keep full height: lane depth is where the foot's height shows
   sc.width=cw; sc.height=ch;
   const binW=0.02*upm, nb=Math.ceil((Xhi-Xlo)/binW)+1, map=new Int32Array(cw*ch).fill(-1), lat=new Float32Array(cw*ch), per=new Uint32Array(nb);
   for(let j=0;j<ch;j++) for(let i=0;i<cw;i++){
     const x=bx0+(i+.5)/cw*(bx1-bx0), y=by0+(j+.5)/ch*(by1-by0), q=floorOf(H,x,y*a);
-    if(!isFinite(q[0])||q[1]<-mg||q[1]>lw+mg||q[0]<Xlo||q[0]>Xhi) continue;
-    const b=Math.floor((q[0]-Xlo)/binW); map[j*cw+i]=b; lat[j*cw+i]=q[1]; per[b]++;
+    if(!isFinite(q[0])||q[1]<-mgN||q[1]>lw+mgF||q[0]<Xlo||q[0]>Xhi) continue;
+    const b=Math.floor((q[0]-Xlo)/binW); map[j*cw+i]=b; lat[j*cw+i]=q[1]; if(q[1]>=-mg&&q[1]<=lw+mg) per[b]++;
   }
   // how far across the lane one pixel of picture height is, near the middle of the picture
   const mx=(bx0+bx1)/2, my=(by0+by1)/2, dpx=(by1-by0)/ch, qa=floorOf(H,mx,my*a), qb=floorOf(H,mx,(my+dpx)*a);
   const latTol=Math.max(0.03*upm, 1.3*Math.abs(qb[1]-qa[1]));
   stp={rec:true, stopAt:null, lastT:-1, sx:bx0*vid.videoWidth, sy:by0*vid.videoHeight, sw, sh, cw, ch, map, lat, latTol, per, nb, Xlo, Xhi, binW, upm,
-       frames:[]};
+       frames:[], maxF:Math.max(240,Math.min(900,Math.floor(9e7/(cw*ch))))};
 }
 function stepFrame(t){
   if(!stp || !stp.rec || t===stp.lastT) return;
@@ -2981,7 +2985,7 @@ function stepFrame(t){
   const d=sctx.getImageData(0,0,cw,ch).data, L=new Uint8Array(n);
   for(let p=0;p<n;p++) L[p]=(77*d[p*4]+150*d[p*4+1]+29*d[p*4+2])>>8;
   stp.frames.push({t,L});
-  if(stp.frames.length>900) stp.frames.shift();
+  if(stp.frames.length>stp.maxF) stp.frames.shift();
 }
 // the empty runway: per pixel, the middle value over frames spread across the clip (a runner only passes
 // any one spot briefly). Then each frame's foot pixels: brighter or clearly darker than the runway; a mildly
@@ -3033,25 +3037,26 @@ function analyzeSteps(s){
     if(st>=0){ const dur=F[last].t-F[st].t+dtF; if(dur>=minDur) items.push({b,ts:F[st].t,te:F[last].t+dtF,tail:true}); }
   }
   items.sort((x,y)=>x.ts-y.ts);
-  const groups=[], gapB=Math.round(0.08/0.02);
+  const groups=[], gapB=Math.round(0.08/0.02), maxSpanB=Math.round(1.0/0.02);
   for(const it of items){
-    let g=groups.find(g=>it.b>=g.b0-gapB && it.b<=g.b1+gapB && it.ts<g.te && it.te>g.ts);
+    // a group is one foot plus at most the shin above it: it can't keep growing along the runway or in time
+    let g=groups.find(g=>it.b>=g.b0-gapB && it.b<=g.b1+gapB && it.ts<g.te && it.te>g.ts && Math.max(g.b1,it.b)-Math.min(g.b0,it.b)<=maxSpanB && Math.max(g.te,it.te)-Math.min(g.ts,it.ts)<=maxDur);
     if(!g){ g={b0:it.b,b1:it.b,ts:it.ts,te:it.te,its:[]}; groups.push(g); }
     g.its.push(it); g.b0=Math.min(g.b0,it.b); g.b1=Math.max(g.b1,it.b); g.ts=Math.min(g.ts,it.ts); g.te=Math.max(g.te,it.te);
   }
   const pct=(a,p)=>{ const v=a.slice().sort((x,y)=>x-y); return v[Math.min(v.length-1,Math.max(0,Math.round(p*(v.length-1))))]; };
   let c=[];
   for(const g of groups){
-    const span=(g.b1-g.b0+1)*0.02; if(g.its.length<4 || span<0.06 || span>0.6) continue;
+    // a foot is about 0.3 m; wider means the lower leg is in the picture too, so the toe has to come from the sole's line below
+    const span=(g.b1-g.b0+1)*0.02, wide=span>0.6; if(g.its.length<4 || span<0.06 || span>1.4) continue;
     const bs=g.its.map(x=>x.b).sort((p,q)=>q-p); let toeB=bs[Math.min(1,bs.length-1)];   // the front edge: the second most forward spot that stayed covered
-    if(toeB>=s.nb-2) continue;                     // toe cut off by the edge of the picture
     let on=pct(g.its.map(x=>x.ts),0.1), off=pct(g.its.map(x=>x.te),0.9);
     const i0=F.findIndex(f=>f.t>=g.ts-2*dtF), i1=F.findIndex(f=>f.t>g.te+2*dtF), fr=F.slice(Math.max(0,i0), i1<0?F.length:i1);
     // per frame: the foot's lowest line across the lane, ignoring the odd noisy pixel (third lowest bin)
     const m=fr.map(f=>{ const v=[]; for(let b=g.b0;b<=g.b1;b++) if(f.occ[b]&&isFinite(f.low[b])) v.push(f.low[b]); if(v.length<3) return Infinity; v.sort((x,y)=>x-y); return v[2]; });
     // the sole's line is the value most frames agree on (a stray frame can read lower); the contact is the
     // longest stretch of frames at or below it
-    const fin=m.filter(isFinite), tol=s.latTol;
+    const fin=m.filter(isFinite), tol=s.latTol; let sole=false;
     if(fin.length>=2){
       let lev=fin[0], best=-1; for(const v of fin){ const n=fin.filter(w=>Math.abs(w-v)<=tol).length; if(n>best||(n===best&&v<lev)){ best=n; lev=v; } }
       let ra=-1, rz=-1, a=-1;
@@ -3060,9 +3065,11 @@ function analyzeSteps(s){
         // the front of the sole: the most forward spot that sits on the sole's line for most of the contact
         // (the toe can be a thin sliver of picture, too thin to count as covered on its own)
         const st=fr.slice(ra,rz+1);
-        for(let b=Math.min(s.nb-1,toeB+15); b>toeB; b--){ let k=0; for(const f of st) if(f.low[b]<=lev+tol) k++; if(k>=0.5*st.length){ toeB=b; break; } }
+        for(let b=Math.min(s.nb-1,(wide?g.b1:toeB)+15); b>(wide?g.b0:toeB); b--){ let k=0; for(const f of st) if(f.low[b]<=lev+tol) k++; if(k>=0.5*st.length){ toeB=b; sole=true; break; } }
       }
     }
+    if(wide && !sole) continue;
+    if(toeB>=s.nb-2) continue;                     // toe cut off by the edge of the picture
     c.push({x:s.Xlo+(toeB+1)*s.binW-BALL*s.upm, on, off, ok:!g.its.some(x=>x.tail), n:g.its.length});
   }
   c.sort((a,b)=>a.on-b.on);
@@ -3070,7 +3077,7 @@ function analyzeSteps(s){
   // the pit, a shadow or a person standing there
   c=c.filter(k=>(k.off-k.on)<=0.26*S.slow);
   // a foot plant is under the athlete: drop spots far from where the body was at that moment
-  if(bodyAt) c=c.filter(k=>near(k)<=1.1);
+  if(bodyAt) c=c.filter(k=>near(k)<=1.4);
   // a runner never has two feet down at once. Plants that overlap in time are one foot plus the leg above it
   // (seen at an angle, the shin lands on the runway behind the foot): keep the one closest to the body
   // (or the furthest forward when there are no gate times)
