@@ -1,0 +1,8 @@
+{
+  "appId": "com.paytonpitts.gatecamlive",
+  "appName": "GateCamLive",
+  "webDir": "www",
+  "backgroundColor": "#18121F",
+  "android": { "allowMixedContent": false },
+  "ios": { "contentInset": "never", "limitsNavigationsToAppBoundDomains": false }
+}

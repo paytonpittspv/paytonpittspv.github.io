@@ -1,0 +1,14 @@
+{
+  "name": "gatecamlive-native",
+  "private": true,
+  "version": "1.0.0",
+  "description": "GateCamLive for iPhone and Android: the web app in ../gatecam wrapped with Capacitor.",
+  "type": "module",
+  "scripts": {
+    "web": "node scripts/copy-web.mjs",
+    "sync": "node scripts/copy-web.mjs && npx cap sync && node scripts/native-setup.mjs",
+    "android": "npm run sync && npx cap open android",
+    "ios": "npm run sync && npx cap open ios",
+    "icons": "npx @capacitor/assets generate --iconBackgroundColor '#18121F' --splashBackgroundColor '#18121F'"
+  }
+}
