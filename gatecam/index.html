@@ -92,7 +92,7 @@ button{cursor:pointer}
 h1,h2,h3{margin:0;text-wrap:balance}
 
 /* header */
-.app-head{position:sticky;top:0;z-index:20;background:var(--bg);display:flex;align-items:center;gap:14px;padding-block:12px;max-width:1280px;margin:0 auto}
+.app-head{position:relative;z-index:20;background:var(--bg);display:flex;align-items:center;gap:14px;padding-block:12px;max-width:1280px;margin:0 auto}
 .brand{display:flex;align-items:center;gap:10px;font:800 25px/1 var(--f-disp);letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
 .brand svg{width:36px;height:36px;flex:none}
 .brand span{text-transform:none;letter-spacing:.01em}
@@ -407,6 +407,7 @@ details.fix .frow{display:grid;grid-template-columns:52px 1fr auto;gap:8px;align
 .agrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .abtn{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-height:60px;padding:8px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);text-align:left;min-width:0;color:var(--ink)}
 .abtn b{font-size:17px;font-weight:700;max-width:100%;overflow-wrap:anywhere;line-height:1.15}
+.abtn>span{max-width:100%;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere}
 .abtn span{font-size:12px;color:var(--muted);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .abtn[aria-pressed="true"]{border-color:var(--brand);background:var(--brand);color:var(--brand-ink)}
 .abtn[aria-pressed="true"] span{color:rgba(255,255,255,.82)}
@@ -567,11 +568,12 @@ body.live-on .tabbar{display:none}
 .btn-grad:active{transform:translateY(1px)}
 .btn-block{display:block;width:100%;margin-top:10px}
 .hrowcard{display:block;width:100%;text-align:left;color:var(--ink);font:inherit}
-.hc-stats{display:flex;gap:22px;flex-wrap:wrap}
-.hc-stats div{display:flex;flex-direction:column;gap:2px}
+.hc-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px}
+.hc-stats>div{display:flex;flex-direction:column;gap:4px;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0;text-align:left}
+.hc-stats i{font:700 11px/1 var(--f-body);font-style:normal;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
 .hc-stats b{font:800 30px/1 var(--f-disp)}
 .hc-stats b small{font:600 13px var(--f-body);color:var(--muted);margin-left:3px}
-.hc-stats span{color:var(--muted);font-size:13px}
+.hc-stats span{color:var(--muted);font-size:13px;overflow-wrap:anywhere}
 .hc-go{display:block;margin-top:14px;color:var(--brand-text);font-weight:700}
 /* setup steps */
 #v-timer .setup{display:block}
@@ -745,7 +747,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   #evTiles .tile .tx{min-width:0}
   [data-step="1"] .field-h{margin-top:14px}
 }
-.wiz-head{position:sticky;top:calc(var(--hdh,64px) - 6px);z-index:15;background:var(--bg);padding:2px 0 8px;margin-bottom:6px}
+.wiz-head{position:sticky;top:0;z-index:15;background:var(--bg);padding:2px 0 8px;margin-bottom:6px}
 .wiz-head .wiz-top{margin-top:6px}
 @media(max-width:699px){
   .wiz-head .wiz-top{flex-direction:row-reverse;align-items:center;gap:12px;margin:4px 0 0}
@@ -916,6 +918,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 .stage-msg.calprompt b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .stage-msg.calprompt .dbtn.primary{background:var(--grad);border:0;color:#fff;font-weight:800;min-height:46px;padding:0 22px}
 .live.calon .tripod-note,.live.calon #railAlign .rtabs,.live.calon #railAlign .lv-cta,.live.calon #calBox .callist{display:none!important}
+.boardpic{margin:2px 0 4px}.boardpic svg{display:block;width:100%;max-width:340px;height:auto}
+@media (max-height:520px){.boardpic{display:none}}
 .callist{margin:2px 0 0;padding-left:18px;display:grid;gap:4px;font-size:14px;line-height:1.35;color:var(--ink-2)}
 .callist li::marker{color:var(--muted)}
 .calnote{margin-top:4px}
@@ -2155,15 +2159,17 @@ function draw(){
     for(const y of [S.band.top/100*H,S.band.bot/100*H]){ ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
     ctx.setLineDash([]);
   }else if(cal){
-    const h=getH(), a=asp(), c=S.cal, ds=S.lines.map(l=>+l.d).concat([c.a,c.b], isPv()&&editing?(isBoard()?[-BOARD_W/FT-0.5,0.5]:[-PV_TICKS[1],-PV_TICKS[0]]):[]), lo=Math.min(...ds), hi=Math.max(...ds);
+    const h=getH(), a=asp(), c=S.cal, ds=S.lines.map(l=>+l.d).concat([c.a,c.b], isPv()&&isBoard()?[-BOARD_W/FT-0.5,0.5]:isPv()&&editing?[-PV_TICKS[1],-PV_TICKS[0]]:[]), lo=Math.min(...ds), hi=Math.max(...ds);
     const P=(X,Y)=>{ const q=applyH(h,X,Y); return [q[0]*W,q[1]/a*H]; };
     ctx.strokeStyle='rgba(196,166,255,.5)'; ctx.lineWidth=1.5; ctx.setLineDash([8,6]);
     for(const Y of [0,c.lw]){ ctx.beginPath(); for(let i=0;i<=40;i++){ const q=P(lo+(hi-lo)*i/40,Y); i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]); } ctx.stroke(); }
     ctx.setLineDash([]);
-    if(isPv() && isBoard() && editing){ // the takeoff board, to check against the real one
-      const q=[P(-BOARD_W/FT,-0.3),P(0,-0.3),P(0,c.lw+0.3),P(-BOARD_W/FT,c.lw+0.3)];
-      ctx.save(); ctx.fillStyle='rgba(255,255,255,.28)'; ctx.strokeStyle='#FFE08A'; ctx.lineWidth=2.5; ctx.beginPath(); q.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p)); ctx.closePath(); ctx.fill(); ctx.stroke();
-      const tf=Math.max(11,Math.round(fs*.72)), t=P(-BOARD_W/FT/2,c.lw+1.6); ctx.font=`700 ${tf}px "Figtree",system-ui,sans-serif`; ctx.textAlign='center'; ctx.lineWidth=3; ctx.strokeStyle='rgba(0,0,0,.7)'; ctx.strokeText('Board',t[0],t[1]); ctx.fillStyle='#FFE08A'; ctx.fillText('Board',t[0],t[1]); ctx.restore();
+    if(isPv() && isBoard()){ // the takeoff board, always on show, so it can be checked against the real one
+      const q=[P(-BOARD_W/FT,-0.3),P(0,-0.3),P(0,c.lw+0.3),P(-BOARD_W/FT,c.lw+0.3)], fl=[P(0,-0.6),P(0,c.lw+0.6)];
+      ctx.save(); ctx.fillStyle=editing?'rgba(255,201,51,.30)':'rgba(255,201,51,.18)'; ctx.strokeStyle='#FFC933'; ctx.lineWidth=2.5; ctx.beginPath(); q.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p)); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle='rgba(0,0,0,.6)'; ctx.lineWidth=6; ctx.beginPath(); ctx.moveTo(...fl[0]); ctx.lineTo(...fl[1]); ctx.stroke();
+      ctx.strokeStyle='#FF8A5B'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(...fl[0]); ctx.lineTo(...fl[1]); ctx.stroke();
+      const tf=Math.max(11,Math.round(fs*.72)), t=P(-BOARD_W/FT/2,c.lw+1.6); ctx.font=`800 ${tf}px "Figtree",system-ui,sans-serif`; ctx.textAlign='center'; ctx.lineWidth=3; ctx.strokeStyle='rgba(0,0,0,.75)'; ctx.strokeText('Takeoff board',t[0],t[1]); ctx.fillStyle='#FFC933'; ctx.fillText('Takeoff board',t[0],t[1]); ctx.restore();
     }
     if(isPv() && !isBoard() && editing){ // a small tick every foot from 9 to 15 ft, to check against the takeoff marks
       const tf=Math.max(11,Math.round(fs*.72)); ctx.save(); ctx.font=`700 ${tf}px "Figtree",system-ui,sans-serif`; ctx.textAlign='center';
@@ -2298,7 +2304,13 @@ cv.addEventListener('pointerup',endDrag); cv.addEventListener('pointercancel',en
 /* ---------- Align rail: perspective ---------- */
 const CAL_STEPS_RUN=['Near lane line at your first cone','Far lane line at your first cone','Near lane line at your last cone','Far lane line at your last cone'];
 const CAL_STEPS_PV=['Near lane line at the far mark (15 ft)','Far lane line at the far mark (15 ft)','Near lane line at the near mark (9 ft)','Far lane line at the near mark (9 ft)'];
-const CAL_STEPS_BOARD=['Near runway edge at the far cone','Far runway edge at the far cone','Near runway edge at the foul line','Far runway edge at the foul line'];
+// where the four taps go for long and triple jump: two at a cone back up the runway, two on the foul line
+const BOARD_PIC=`<svg viewBox="0 0 320 92" aria-hidden="true"><polygon points="40,22 268,22 304,78 4,78" fill="#A8432E" opacity=".9"/><line x1="40" y1="22" x2="268" y2="22" stroke="#fff" stroke-width="2" opacity=".85"/><line x1="4" y1="78" x2="304" y2="78" stroke="#fff" stroke-width="2" opacity=".85"/>
+  <polygon points="236,22 252,22 284,78 266,78" fill="#fff" opacity=".9"/><polygon points="252,22 268,22 304,78 284,78" fill="#E9D9B8" opacity=".9"/><text x="290" y="16" font-size="10" font-weight="800" fill="#FFC933" text-anchor="middle">PIT →</text>
+  <path d="M66 12 l-6 10 h12 z" fill="#F59A5B"/><path d="M62 80 l-6 10 h12 z" fill="#F59A5B"/>
+  ${[[60,78,1],[66,22,2],[266,78,3],[252,22,4]].map(([x,y,n])=>`<circle cx="${x}" cy="${y}" r="9" fill="#B48BF2" stroke="#fff" stroke-width="1.5"/><text x="${x}" y="${y+3.6}" font-size="10" font-weight="800" fill="#fff" text-anchor="middle">${n}</text>`).join('')}
+  <text x="160" y="56" font-size="10" font-weight="700" fill="#fff" opacity=".85" text-anchor="middle">run-up →</text></svg>`;
+const CAL_STEPS_BOARD=['Far cone, near runway edge','Far cone, far runway edge','Foul line, near end (the board\'s pit edge)','Foul line, far end'];
 const calSteps=()=>!isPv()?CAL_STEPS_RUN:isBoard()?CAL_STEPS_BOARD:CAL_STEPS_PV;
 // perspective is marked at the first and last cone (vault: farthest and nearest cone, in feet; the box never has to be seen)
 // vault: the runway's foot marks (15 ft and 9 ft) are on every runway; elsewhere the first and last cone
@@ -2314,11 +2326,11 @@ function renderCal(){
   }else if(calMode){
     const c=calMode, n=c.pts.length;
     h=`<div class="calin">
-        <label class="f">${isPv()?(isBoard()?'Far cone':'Far mark'):'First cone'}<span class="unit" data-u="${isPv()?uTag()+' out':rU()}"><input id="calA" type="number" inputmode="decimal" step="any" value="${isPv()?uNum(-c.a):rd(c.a)}"></span></label>
-        <label class="f">${isPv()?(isBoard()?'Foul line (0) or near cone':'Near mark'):'Last cone'}<span class="unit" data-u="${isPv()?uTag()+' out':rU()}"><input id="calB" type="number" inputmode="decimal" step="any" value="${isPv()?uNum(-c.b):rd(c.b)}"></span></label>
+        <label class="f">${isPv()?(isBoard()?'Far cone':'Far mark'):'First cone'}<span class="unit" data-u="${isPv()?uTag()+(isBoard()?'':' out'):rU()}"><input id="calA" type="number" inputmode="decimal" step="any" value="${isPv()?uNum(-c.a):rd(c.a)}"></span></label>
+        <label class="f">${isPv()?(isBoard()?'Foul line (0) or near cone':'Near mark'):'Last cone'}<span class="unit" data-u="${isPv()?uTag()+(isBoard()?'':' out'):rU()}"><input id="calB" type="number" inputmode="decimal" step="any" value="${isPv()?uNum(-c.b):rd(c.b)}"></span></label>
         <label class="f">Lane width<span class="unit" data-u="${isPv()?uTag():rU()}"><input id="calW" type="number" inputmode="decimal" step="0.01" value="${isPv()?uNum(c.lw):rFt()?r1(c.lw/0.3048):c.lw}"></span></label>
       </div>
-      ${isPv()&&isBoard()?'<p class="help">Tap where the far cone lines up with each edge of the runway, then where the foul line (the pit edge of the board) meets each edge. Measure the far cone from the foul line with a tape. A near cone works too: type its distance instead of 0.</p>':''}${isPv()&&!isBoard()?'<p class="help">Use the takeoff marks painted on the runway: tap where the 15 ft mark meets each lane line, then the 9 ft mark. Use other marks or cones if you like; just change the numbers. The box never has to be in the picture.</p>':''}
+      ${isPv()&&isBoard()?`<div class="boardpic">${BOARD_PIC}</div><p class="help">1–2: the far cone at each runway edge (tape it back from the foul line). 3–4: both ends of the foul line, the board's pit edge. Then check the gold board sits on the real one.</p>`:''}${isPv()&&!isBoard()?'<p class="help">Use the takeoff marks painted on the runway: tap where the 15 ft mark meets each lane line, then the 9 ft mark. Use other marks or cones if you like; just change the numbers. The box never has to be in the picture.</p>':''}
       <ol class="calsteps">${calSteps().map((t,i)=>`<li class="${i<n?'ok':i===n?'now':''}">${t}</li>`).join('')}</ol>
       <ul class="callist"><li>Pause on a clear frame</li><li>Hold, slide the crosshair onto the spot, lift</li></ul>
       <div class="row"><button class="btn" id="calUndo" ${n?'':'disabled'}>Undo point</button><button class="btn" id="calCancel">Cancel</button></div>`;
@@ -2389,7 +2401,7 @@ function calTap(fx,fy){
     const prev=S.cal; S.cal={a:c.a,b:c.b,lw:c.lw,pts:c.pts}; calMode=null; hCache.key='';
     if(isPv()) S.pvCalFt=[r1(-c.a),r1(-c.b)];
     if(!getH()){ S.cal=prev; hCache.key=''; toast("Those points don't form a lane. Try again, in order."); renderCal(); renderStageMsg(); return; }
-    save(); resetBg(); toast(swapped?(isPv()?`Perspective fixed. The ${uLen(-c.a)} mark is on the run-up side, so I used it that way.`:'Perspective fixed. The first cone is on the start side, so I used it that way.'):'Perspective fixed',4200); beep(988,.08);
+    save(); resetBg(); toast(swapped?(isPv()?`Perspective fixed. The ${uLen(-c.a)} mark is on the run-up side, so I used it that way.`:'Perspective fixed. The first cone is on the start side, so I used it that way.'):(isPv()&&isBoard()?'Perspective fixed. Check the gold board sits on the real board.':'Perspective fixed'),4200); beep(988,.08);
     sessCal=true;
     // jumps with gates far past the marks: offer the third cone first; otherwise straight to timing
     if(isPv() && Math.min(...S.lines.map(l=>+l.d)) < S.cal.a-3){ postCal='third'; renderAlign(); renderStageMsg(); syncFsUndo(); return; }
@@ -2914,7 +2926,7 @@ function renderRunCard(){
     h=`<div class="rc-k"><i></i>Jump complete</div><div class="rc-name">${who?esc(who):'Who jumped?'}</div>${who?'':'<div class="rc-sub">Tap an athlete below to label this jump.</div>'}
       <div class="rc-big num">${x?f2(x.v):'–'}<small>m/s</small></div>
       <div class="rc-sub num">End speed · ${x?segLabFt(x.a/FT,x.b/FT):''} · ${x?f1(x.v*MPS2MPH)+' mph':''} · ±${f2(x?errSpeed(e,x.v,x.b-x.a,x.dt):0)} m/s</div>
-      ${p.last?`<div class="pvsub num">First split ${segLabFt(p.last.a/FT,p.last.b/FT)}: ${f2(p.last.v)} m/s · end speed <span class="${dv>=0?'up':'down'}"><b>${dv>=0?'+':'−'}${f2(Math.abs(dv))}</b></span>${dv<-0.05?' · slowed into the box':''}</div>`:''}
+      ${p.last?`<div class="pvsub num">First split ${segLabFt(p.last.a/FT,p.last.b/FT)}: ${f2(p.last.v)} m/s · end speed <span class="${dv>=0?'up':'down'}"><b>${dv>=0?'+':'−'}${f2(Math.abs(dv))}</b></span>${dv<-0.05?` · slowed into the ${refW()}`:''}</div>`:''}
       <div class="pvsub num">${L} lefts${ru?` · run-up ${fmtRun(ru)}`:''}${st&&x?` · <b>${Math.round(x.v/st*100)}%</b> of best sprint speed`:''}</div>
  ${miniSplitsFt(g)}
       ${stepsCardHTML()}
@@ -2932,7 +2944,7 @@ function renderRunCard(){
       <div class="row"><button class="btn btn-primary btn-lg" data-rc="save" ${who?'':'disabled'}>Save${who?' · '+esc(who.split(' ')[0]):''}</button><button class="btn btn-lg" data-rc="discard">${timingOn&&who&&source==='camera'?'Discard · re-run':timingOn&&who&&source==='file'?'Discard · try again':'Discard'}</button></div>
       ${source==='file'?fixGatesHTML():''}`;
   }
-  else if(ph==='saved') h=`<div class="rc-k"><i></i>Saved</div><div class="rc-name">${esc(justSaved.name)} · <span class="num">${justSaved.txt}</span></div>${prHTML(justSaved)}<div class="rc-sub">${timingOn?'Tap the next athlete to record their run.':'Tap Start timing to record more runs.'}</div><div class="row"><button class="btn" data-rc="undo">Undo save</button>${clipBtnHTML(justSaved.id)}</div>`;
+  else if(ph==='saved') h=`<div class="rc-k"><i></i>Saved</div><div class="rc-name">${esc(shortName(justSaved.name))} · <span class="num">${justSaved.txt}</span></div>${prHTML(justSaved)}<div class="rc-sub">${timingOn?'Tap the next athlete to record their run.':'Tap Start timing to record more runs.'}</div><div class="row"><button class="btn" data-rc="undo">Undo save</button>${clipBtnHTML(justSaved.id)}</div>`;
   if(justSaved && ph!=='saved') h=`<div class="rc-saved"><span>Saved · <b>${esc(justSaved.name.split(' ')[0])}</b> · <span class="num">${justSaved.txt}</span>${justSaved.pr?' <span class="prchip">New PR</span>':''}</span><span class="row" style="gap:6px;flex-wrap:nowrap">${hasClip(justSaved.id)?`<button class="btn btn-sm" data-clip="${justSaved.id}">Clip</button>`:''}<button class="btn btn-sm" data-rc="undo">Undo</button></span></div>`+h;
   c.innerHTML=h; fitNames(c);
 }
@@ -3436,7 +3448,7 @@ function monotonePath(P){
   for(let i=0;i<n-1;i++){ const h=dx[i]/3; d+=` C${P[i][0]+h},${P[i][1]+t[i]*h} ${P[i+1][0]-h},${P[i+1][1]-t[i+1]*h} ${P[i+1][0]},${P[i+1][1]}`; }
   return d;
 }
-let CHART_PV=false; // set while drawing a vault chart, whose distances count back from the box
+let CHART_PV=false, CHART_REF='box'; // set while drawing a vault chart, whose distances count back from the box
 function ptLabel(x,y,p,color,dir,xmin,xmax,halo='var(--surface)'){
   const cx=Math.min(xmax-22,Math.max(xmin+22,x)), y1=dir<0?y-20:y+16, y2=dir<0?y-9:y+27;
   return `<text x="${cx}" y="${y1}" text-anchor="middle" font-size="11" font-weight="700" fill="${color}" paint-order="stroke" stroke="${halo}" stroke-width="3">${f1(p.y)} m/s</text>`+
@@ -3466,7 +3478,7 @@ function axes(W,H,L,R,T,B,d0,d1,ymax,X,Y,y0=0,xstep=null){
   if(!CHART_PV && rFt()){ const F=0.3048, span=(d1-d0)/F, sf=span>250?50:span>120?30:(W<480&&span>60?30:15), f0=Math.ceil(d0/F/sf)*sf;
     for(let f=f0; f*F<=d1+1e-6; f+=sf){ const dd=f*F; g+=`<line x1="${X(dd)}" x2="${X(dd)}" y1="${T}" y2="${H-B}" stroke="var(--line)"/><text x="${X(dd)}" y="${H-10}" text-anchor="middle" font-size="${fs}" fill="var(--muted)">${f}${f===f0?' ft':''}</text>`; }
     return g; }
-  for(let d=Math.ceil(d0/step)*step; d<=d1+1e-9; d+=step){ const dd=r1(d); g+=`<line x1="${X(dd)}" x2="${X(dd)}" y1="${T}" y2="${H-B}" stroke="var(--line)"/><text x="${X(dd)}" y="${H-10}" text-anchor="middle" font-size="${fs}" fill="var(--muted)">${CHART_PV?(Math.abs(dd)<1e-9?'box':r1(-dd)):dd}${d===Math.ceil(d0/step)*step?(CHART_PV?' m out':' m'):''}</text>`; }
+  for(let d=Math.ceil(d0/step)*step; d<=d1+1e-9; d+=step){ const dd=r1(d); g+=`<line x1="${X(dd)}" x2="${X(dd)}" y1="${T}" y2="${H-B}" stroke="var(--line)"/><text x="${X(dd)}" y="${H-10}" text-anchor="middle" font-size="${fs}" fill="var(--muted)">${CHART_PV?(Math.abs(dd)<1e-9?CHART_REF:r1(-dd)):dd}${d===Math.ceil(d0/step)*step?(CHART_PV?' m out':' m'):''}</text>`; }
   return g;
 }
 // speed colors: purple = slower, orange = faster. A vertical gradient pinned to the chart's speed axis,
@@ -3509,6 +3521,8 @@ function denseStep(span,W){ for(const s of [1,2,5,10]) if(span/s<=30 && W/(span/
 function multiChartSVG(series,W=600,opts={}){
   const all=series.filter(s=>s.gates&&s.gates.length>1), vis=all.filter(s=>!s.hidden);
   if(!all.length) return '';
+  // one athlete on show: the same chart as a run report (fill, labels, top-speed callout, fly zone)
+  if(!opts.dense && vis.length===1){ const g=vis[0].gates; return chartSVG(g, analyze(g, opts.fly||null), 'var(--surface)', W); }
   const H=opts.h||(chartH(W)+(opts.dense?60:10)),L=40,R=14,T=36,B=opts.peaks?44:30;
   const d0=Math.min(...all.map(s=>s.gates[0].d)), d1=Math.max(...all.map(s=>s.gates[s.gates.length-1].d)), span=Math.max(1,d1-d0);
   const curves=all.map(s=>({s,pts:curvePoints(s.gates)}));
@@ -3519,7 +3533,8 @@ function multiChartSVG(series,W=600,opts={}){
   const lines=curves.filter(c=>!c.s.hidden&&c.pts.length).map(c=>{
     const pts=c.pts, a=c.s.gates[0].d, b=c.s.gates[c.s.gates.length-1].d, [e0,e1]=curveEnds(pts,a,b,vmax,y0);
     const P=[[X(a),Y(e0)],...pts.map(p=>[X(p.x),Y(p.y)]),[X(b),Y(e1)]], dir=li++===0?-1:1, col=one?`url(#${gid})`:c.s.color;
-    return `<path d="${monotonePath(P)}" fill="none" stroke="${col}" stroke-width="${one?3.2:2.8}" stroke-linecap="round" stroke-linejoin="round"/>`+
+    const ln=monotonePath(P);
+    return `<path d="${ln} L${P[P.length-1][0]},${H-B} L${P[0][0]},${H-B} Z" fill="${one?`url(#${gid})`:c.s.color}" opacity="${one?.22:.09}"/><path d="${ln}" fill="none" stroke="${col}" stroke-width="${one?3.4:3}" stroke-linecap="round" stroke-linejoin="round"/>`+
       pts.map(p=>`<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="${one?4:5.4}" fill="url(#${gid})" stroke="${one?'var(--surface)':c.s.color}" stroke-width="${one?1.2:2.4}"/>`).join('')+
       (showLabels?pts.map(p=>ptLabel(X(p.x),Y(p.y),p,c.s.color,dir,L,W-R)).join(''):'');
   }).join('');
@@ -3527,14 +3542,18 @@ function multiChartSVG(series,W=600,opts={}){
   if(opts.peaks) all.forEach((s,i)=>{ const p=s.peak; if(!p||p.still||s.hidden) return; const x=X(p.x), yb=H-B;
     marks+=`<line x1="${x}" x2="${x}" y1="${T}" y2="${yb}" stroke="${s.color}" stroke-width="1.6" stroke-dasharray="3 4" opacity=".75"/><path d="M${x} ${yb+3}l-6 10h12z" fill="${s.color}"/>`; });
   const xstep=opts.dense?denseStep(span,W-L-R):null;
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Speed over distance, best run per athlete. Dots are purple when slower and orange when faster"><defs>${speedGrad(gid,yF,yS)}</defs>${axes(W,H,L,R,T,B,d0,d1,ymax,X,Y,y0,xstep)}<text x="${L}" y="${T-22}" font-size="11" fill="var(--muted)">m/s</text>${vis.length?speedBar(gid,L,yF,yS)+speedKey(W,R,T):''}${marks}${lines}</svg>`;
+  // the fastest moment on the chart gets the same callout as a run report
+  let call=''; { let best=null; curves.filter(c=>!c.s.hidden).forEach(c=>c.pts.forEach(p=>{ if(!best||p.y>best.p.y) best={p,c}; }));
+    if(best && !opts.dense){ const tx=X(best.p.x), ty=Y(best.p.y), lab=`${f1(best.p.y)} m/s · ${best.c.s.name.split(' ')[0]}`, lw=lab.length*7+18, lx=Math.min(W-R-lw/2,Math.max(L+lw/2,tx)), cy=Math.max(2,ty-34);
+      call=`<rect x="${lx-lw/2}" y="${cy}" width="${lw}" height="24" rx="6" fill="var(--surface)" stroke="var(--line)"/><text x="${lx}" y="${cy+16.5}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">${esc(lab)}</text><circle cx="${tx}" cy="${ty}" r="7" fill="var(--surface)" stroke="${best.c.s.color}" stroke-width="3"/>`; } }
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Speed over distance, best run per athlete. Dots are purple when slower and orange when faster"><defs>${speedGrad(gid,yF,yS)}</defs>${axes(W,H,L,R,T,B,d0,d1,ymax,X,Y,y0,xstep)}<text x="${L}" y="${T-22}" font-size="11" fill="var(--muted)">m/s</text>${vis.length?speedBar(gid,L,yF,yS)+speedKey(W,R,T):''}${marks}${lines}${call}</svg>`;
 }
 function progressSVG(runs,W=600){
   // best top speed per day, separate lines for with and without the pole
   const byDay={};
   for(const r of runs){ const a=headline(r).a; if(!a.top) continue; const k=ymd(new Date(r.date))+'|'+(r.pole?1:0); if(!byDay[k]||a.top.v>byDay[k].y) byDay[k]={x:new Date(ymd(new Date(r.date))+'T12:00:00').getTime(),y:a.top.v,p:r.pole?1:0}; }
   const pts=Object.values(byDay); if(pts.length<2) return '';
-  const H=Math.round(Math.max(200,Math.min(260,W*0.36))),L=40,R=18,T=18,B=32;
+  const H=Math.round(Math.max(230,Math.min(300,W*0.42))),L=40,R=18,T=50,B=32;
   const x0=Math.min(...pts.map(p=>p.x)), x1=Math.max(...pts.map(p=>p.x)), xs=Math.max(1,x1-x0);
   const y0=Math.floor(Math.min(...pts.map(p=>p.y))-0.5), y1=Math.ceil(Math.max(...pts.map(p=>p.y))+0.5);
   const X=x=>x1===x0?(L+W-R)/2:L+(x-x0)/xs*(W-L-R), Y=y=>T+(1-(y-y0)/(y1-y0))*(H-T-B);
@@ -3543,10 +3562,15 @@ function progressSVG(runs,W=600){
   const xl=x1===x0?[x0]:[x0,x1];
   g+=xl.map((x,i)=>`<text x="${X(x)}" y="${H-10}" text-anchor="${xl.length>1?(i?'end':'start'):'middle'}" font-size="11" fill="var(--muted)">${new Date(x).toLocaleDateString(undefined,{month:'short',day:'numeric'})}</text>`).join('');
   const col=['var(--chart)','#E8833A'], pg='pg'+Math.random().toString(36).slice(2,6);
-  const ser=[0,1].map(p=>pts.filter(q=>q.p===p).sort((a,b)=>a.x-b.x)).map((s,p)=>!s.length?'':
-    `<polyline points="${s.map(q=>`${X(q.x)},${Y(q.y)}`).join(' ')}" fill="none" stroke="${col[p]}" stroke-width="2.6" stroke-linejoin="round"/>`+s.map(q=>`<circle cx="${X(q.x)}" cy="${Y(q.y)}" r="4.6" fill="url(#${pg})" stroke="${col[p]}" stroke-width="1.8"/>`).join('')).join('');
   const yF=Y(Math.max(...pts.map(p=>p.y))), yS=Y(Math.min(...pts.map(p=>p.y)));
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Top speed by day"><defs>${speedGrad(pg,yF,yS)}</defs>${g}${speedBar(pg,L,yF,yS)}<text x="${L}" y="${T-6}" font-size="11" fill="var(--muted)">m/s</text>${ser}</svg>`;
+  const S2=[0,1].map(p=>pts.filter(q=>q.p===p).sort((a,b)=>a.x-b.x)), lab=S2.flat().length<=12;
+  const ser=S2.map((s,p)=>!s.length?'':
+    (s.length>1?`<path d="${monotonePath(s.map(q=>[X(q.x),Y(q.y)]))} L${X(s[s.length-1].x)},${H-B} L${X(s[0].x)},${H-B} Z" fill="${p?col[1]:`url(#${pg}a)`}" opacity="${p?.10:1}"/>`:'')+
+    `<path d="${s.length>1?monotonePath(s.map(q=>[X(q.x),Y(q.y)])):''}" fill="none" stroke="${p?col[1]:`url(#${pg})`}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>`+
+    s.map(q=>`<circle cx="${X(q.x)}" cy="${Y(q.y)}" r="4.6" fill="url(#${pg})" stroke="var(--surface)" stroke-width="1.4"/>`+(lab?`<text x="${Math.min(W-R-16,Math.max(L+16,X(q.x)))}" y="${Y(q.y)-11}" text-anchor="middle" font-size="11" font-weight="700" fill="${p?col[1]:'var(--chart)'}" paint-order="stroke" stroke="var(--surface)" stroke-width="3">${f1(q.y)}</text>`:'')).join('')).join('');
+  const best=pts.reduce((m,q)=>q.y>m.y?q:m,pts[0]), bl=`Best ${f1(best.y)} m/s · ${new Date(best.x).toLocaleDateString(undefined,{month:'short',day:'numeric'})}`, bw=bl.length*7+18, bx=Math.min(W-R-bw/2,Math.max(L+bw/2,X(best.x))), by=Math.max(2,Y(best.y)-44);
+  const call=`<rect x="${bx-bw/2}" y="${by}" width="${bw}" height="24" rx="6" fill="var(--surface)" stroke="var(--line)"/><text x="${bx}" y="${by+16.5}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">${bl}</text><circle cx="${X(best.x)}" cy="${Y(best.y)}" r="7" fill="var(--surface)" stroke="var(--fast)" stroke-width="3"/>`;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Top speed by day"><defs>${speedGrad(pg,yF,yS)}${speedGrad(pg+'a',yF,yS,.22)}</defs>${g}${speedBar(pg,L,yF,yS)}<text x="${L}" y="${T-6}" font-size="11" fill="var(--muted)">m/s</text>${ser}${call}</svg>`;
 }
 
 /* =========================================================
@@ -3633,7 +3657,7 @@ function groupCard(g,W){
   const series=rows.map(x=>({name:x.name,color:x.color,gates:x.gates,hidden:resHidden.has(g.key+'|'+x.name)}));
   return `<section class="card">
     <div class="gh"><h2>${esc(g.title)} ${poleBadge(g.pole)}</h2><span class="muted">${plural(rows.length,'athlete')} · best run each</span></div>
-    <details class="chartdet" ${W>=560||S.res.charts?'open':''}><summary>Speed chart</summary><div class="chartbox">${multiChartSVG(series,W)}</div>
+    <details class="chartdet" ${W>=560||S.res.charts?'open':''}><summary>Speed chart</summary><div class="chartbox">${multiChartSVG(series,W,{fly:g.key.startsWith('fly|')?+g.key.split('|')[1]:null})}</div>
     <div class="legend2">${rows.map(x=>`<button class="lg" data-hide="${esc(g.key+'|'+x.name)}" aria-pressed="${!resHidden.has(g.key+'|'+x.name)}"><i style="background:${x.color}"></i>${esc(x.name)}</button>`).join('')}</div></details>
     <div>${rows.map((x,i)=>{ const k=g.key+'|'+x.name, open=resOpen===k;
       return `<button class="lb num ${i===0?'first':''}" data-exp="${esc(k)}" aria-expanded="${open}"><span class="rk">${i+1}</span>
@@ -3832,17 +3856,18 @@ function cmpCands(r){
 }
 function cmpChartSVG(rs,W=600){
   const P=rs.map(r=>curvePoints(r.gates)); if(P.some(p=>!p.length)) return '';
-  const H=chartH(W),L=40,R=14,T=18,B=30, d0=Math.min(...rs.map(r=>r.gates[0].d)), d1=Math.max(...rs.map(r=>r.gates[r.gates.length-1].d)), span=Math.max(1,d1-d0);
+  const H=chartH(W),L=40,R=14,T=36,B=30, d0=Math.min(...rs.map(r=>r.gates[0].d)), d1=Math.max(...rs.map(r=>r.gates[r.gates.length-1].d));
   const ys=P.flat().map(p=>p.y), [y0,ymax]=yRange(Math.min(...ys),Math.max(...ys));
-  const X=d=>L+(d-d0)/span*(W-L-R), Y=v=>T+(1-(v-y0)/(ymax-y0))*(H-T-B), pv=rs[0].mode==='pv';
+  const X=d=>L+(d-d0)/Math.max(1,d1-d0)*(W-L-R), Y=v=>T+(1-(v-y0)/(ymax-y0))*(H-T-B);
+  CHART_PV=rs[0].mode==='pv'; CHART_REF=refW(jOf(rs[0]));
   const lines=P.map((pts,i)=>{ const g=rs[i].gates, vmax=Math.max(...pts.map(p=>p.y)), [e0,e1]=curveEnds(pts,g[0].d,g[g.length-1].d,vmax,y0);
-    const Pc=[[X(g[0].d),Y(e0)],...pts.map(p=>[X(p.x),Y(p.y)]),[X(g[g.length-1].d),Y(e1)]];
-    return `<path d="${monotonePath(Pc)}" fill="none" stroke="${CMP_COL[i]}" stroke-width="3" stroke-linecap="round"${i?' stroke-dasharray="7 5"':''}/>`; }).join('');
-  const yt=[0,1,2,3].map(k=>y0+(ymax-y0)*k/3), xt=[0,1,2,3,4].map(k=>d0+span*k/4);
-  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Speed over distance, both runs">
-    ${yt.map(v=>`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="var(--muted)">${f1(v)}</text>`).join('')}
-    ${xt.map(d=>`<text x="${X(d)}" y="${H-8}" text-anchor="middle" font-size="11" fill="var(--muted)">${pv?r1(-d/FT)+' ft':r1(d)+' m'}</text>`).join('')}
-    ${lines}</svg>`;
+    const Pc=[[X(g[0].d),Y(e0)],...pts.map(p=>[X(p.x),Y(p.y)]),[X(g[g.length-1].d),Y(e1)]], ln=monotonePath(Pc);
+    return `<path d="${ln} L${Pc[Pc.length-1][0]},${H-B} L${Pc[0][0]},${H-B} Z" fill="${CMP_COL[i]}" opacity="${i?.07:.14}"/>`+
+      `<path d="${ln}" fill="none" stroke="${CMP_COL[i]}" stroke-width="3.2" stroke-linecap="round"${i?' stroke-dasharray="7 5"':''}/>`+
+      pts.map(p=>`<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="4" fill="${CMP_COL[i]}" stroke="var(--surface)" stroke-width="1.2"/>`).join('')+
+      (pts.length<=6?pts.map(p=>{ if(i){ const o=P[0].find(q=>Math.abs(q.x-p.x)<1e-6); if(o&&Math.abs(Y(o.y)-Y(p.y))<34) return ''; } return ptLabel(X(p.x),Y(p.y),p,CMP_COL[i],i?1:-1,L,W-R,'var(--bg)'); }).join(''):''); }).join('');
+  const out=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Speed over distance, both runs">${axes(W,H,L,R,T,B,d0,d1,ymax,X,Y,y0)}<text x="${L}" y="${T-22}" font-size="11" fill="var(--muted)">m/s</text>${lines}</svg>`;
+  CHART_PV=false; CHART_REF='box'; return out;
 }
 function cmpHTML(A,B){
   const rs=[A,B], Hs=rs.map(headline), pv=A.mode==='pv';
@@ -3874,13 +3899,13 @@ function renderRunSheet(){
   const segLen=a.splits.length?r1(a.splits[0].b-a.splits[0].a):0, equal=a.splits.every(s=>Math.abs(r1(s.b-s.a)-segLen)<1e-6);
   const fast=a.splits.reduce((m,s)=>!m||(s.dt>0&&s.v>m.v)?s:m,null), pvR=r.mode==='pv', pvSt=pvR?sprintTop(r.athlete):null;
   const names=[...new Set(S.roster.concat(realRuns().map(x=>x.athlete)))].sort((x,y)=>x.localeCompare(y));
-  CHART_PV=pvR; const chartHtml=chartSVG(r.gates, isFly?a:{...a,flyBest:null}, 'var(--bg)', chartW($('runBody'))); CHART_PV=false;
+  CHART_PV=pvR; CHART_REF=pvR?refW(jOf(r)):'box'; const chartHtml=chartSVG(r.gates, isFly?a:{...a,flyBest:null}, 'var(--bg)', chartW($('runBody'))); CHART_PV=false; CHART_REF='box';
   $('runBody').innerHTML=`
     <div><h1 class="rt">${esc(r.athlete)}</h1><div class="meta">${pvR?esc(runEv(r))+(r.runup?` · run-up ${f2(r.runup)} m${r.runupFt?` (${fmtFt(r.runupFt)})`:''}`:''):esc(r.test||runEv(r))}${r.location?' · '+esc(r.location):''} · ${fmtDate(r.date,{weekday:'short',month:'short',day:'numeric',year:'numeric'})} ${poleBadge(r.pole)}${r.example?'<span class="badge">Reference</span>':''}</div>
       <div class="row" style="margin-top:10px"><button class="btn btn-sm" id="rCmp">Compare${proTag()}</button>${clipBtnHTML(r.id,'btn btn-sm')}</div></div>
     <div class="rtiles">
       ${pvR?`<div class="rtile"><div class="l">End speed · ${H.seg}</div><div class="val num">${f2(H.v)}<span>m/s</span></div><div class="sm num">${f1(H.v*MPS2MPH)} mph · ±${f2(H.t?errSpeed(E,H.v,5,H.t):0)} m/s${pvSt?` · ${Math.round(H.v/pvSt*100)}% of best sprint`:''}</div></div>
-      <div class="rtile"><div class="l">First split${H.last?' · '+segLab(H.last.a,H.last.b,true):''}</div><div class="val num">${H.last?f2(H.last.v):'–'}<span>m/s</span></div><div class="sm num">${H.last?`end speed ${H.v-H.last.v>=0?'+':'−'}${f2(Math.abs(H.v-H.last.v))} m/s${H.v-H.last.v<-0.05?' · slowed into the box':''}`:'use 3 or more gates to see this'}</div></div>
+      <div class="rtile"><div class="l">First split${H.last?' · '+segLab(H.last.a,H.last.b,true):''}</div><div class="val num">${H.last?f2(H.last.v):'–'}<span>m/s</span></div><div class="sm num">${H.last?`end speed ${H.v-H.last.v>=0?'+':'−'}${f2(Math.abs(H.v-H.last.v))} m/s${H.v-H.last.v<-0.05?` · slowed into the ${refW(jOf(r))}`:''}`:'use 3 or more gates to see this'}</div></div>
     </div>${runSteps(r)?`<div class="stepbox"><div class="stephead">Last steps${r.steps.fps?` · ${r.steps.fps} fps, contact ±${Math.round(1000/r.steps.fps)} ms`:''}</div>${stepsTableHTML(runSteps(r),false,toTargetM(r),r.steps.c.map(c=>-c.d),jOf(r)!=='pv')}</div>`:''}<div class="rtiles" style="display:none">`:''}
       <div class="rtile"><div class="l">${isFly?`Flying ${r.fly} m · ${H.seg}`:`${r.mode==='sprint'?'Sprint':'All gates'} · ${H.seg}`}</div><div class="val num">${f2(H.t)}<span>s</span></div><div class="sm num">±${fms(E.dt)} s · ${errNote(E)}</div></div>
       <div class="rtile"><div class="l">Top speed</div><div class="val num">${f1(a.top?.v)}<span>m/s</span></div><div class="sm num">${f1(a.top?a.top.v*MPS2MPH:null)} mph · ±${f1(vErr)} m/s</div></div>
@@ -4758,7 +4783,7 @@ function renderHome(){
     let top=null; for(const r of runs){ const a=headline(r).a; if(a.top&&(!top||a.top.v>top.v)) top={v:a.top.v,who:r.athlete}; }
     let pv=null; for(const r of runs) if(r.mode==='pv'){ const H=headline(r); if(H.v!=null&&(!pv||H.v>pv.v)) pv={v:H.v,who:r.athlete,j:jOf(r)}; }
     $('homeToday').innerHTML=`<button class="card hrowcard" data-go="results"><div class="hc-k">Today</div>
-      <div class="hc-stats num"><div><b>${runs.length}</b><span>${runs.length===1?'run':'runs'}</span></div>${top?`<div><b>${f1(top.v)}<small>m/s</small></b><span>top · ${esc(top.who.split(' ')[0])}</span></div>`:''}${pv?`<div><b>${f2(pv.v)}<small>m/s</small></b><span>${pv.j==='pv'?'vault':JUMPS[pv.j].short.toLowerCase()} end · ${esc(pv.who.split(' ')[0])}</span></div>`:''}</div>
+      <div class="hc-stats num"><div><i>Runs</i><b>${runs.length}</b><span>${plural(new Set(runs.map(r=>r.athlete)).size,'athlete')}</span></div>${top?`<div><i>Top speed</i><b>${f1(top.v)}<small>m/s</small></b><span>${esc(top.who.split(' ')[0])}</span></div>`:''}${pv?`<div><i>${pv.j==='pv'?'Vault':JUMPS[pv.j].short} end speed</i><b>${f2(pv.v)}<small>m/s</small></b><span>${esc(pv.who.split(' ')[0])}</span></div>`:''}</div>
       <span class="hc-go">See results ›</span></button>`;
   } else $('homeToday').innerHTML='';
   $('homeRoster').innerHTML= S.roster.length ? '' : `<div class="card"><div class="hc-k">Start here</div><p class="help">Add the athletes you'll be timing. Their names become big buttons on the timing screen.</p><div class="row"><button class="btn btn-lg" data-go="athletes">Add an athlete</button><button class="btn btn-lg" data-demo="load">See a sample session</button></div></div>`;
