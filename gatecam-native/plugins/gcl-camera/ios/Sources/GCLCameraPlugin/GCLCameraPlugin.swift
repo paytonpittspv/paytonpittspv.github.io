@@ -246,12 +246,12 @@ final class GCLRecorderViewController: UIViewController, AVCaptureFileOutputReco
         coordinator.animate(alongsideTransition: { _ in self.applyOrientation() })
     }
 
-    private var interfaceOrientation: UIInterfaceOrientation {
+    private var screenOrientation: UIInterfaceOrientation {
         view.window?.windowScene?.interfaceOrientation ?? .landscapeRight
     }
 
     private func videoOrientation() -> AVCaptureVideoOrientation {
-        switch interfaceOrientation {
+        switch screenOrientation {
         case .portrait: return .portrait
         case .portraitUpsideDown: return .portraitUpsideDown
         case .landscapeLeft: return .landscapeLeft
