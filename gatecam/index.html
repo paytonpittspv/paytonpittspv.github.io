@@ -591,6 +591,7 @@ body.live-on .tabbar{display:none}
 .btn-grad:active{transform:translateY(1px)}
 .btn-block{display:block;width:100%;margin-top:10px}
 .hrowcard{display:block;width:100%;text-align:left;color:var(--ink);font:inherit}
+.hc-brief{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:15px;color:var(--muted);margin:2px 0 6px}.hc-brief b{font:800 20px var(--f-disp);color:var(--ink)}
 .hc-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px}
 .hc-stats>div{display:flex;flex-direction:column;gap:4px;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0;text-align:left}
 .hc-stats i{font:700 11px/1 var(--f-body);font-style:normal;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
@@ -2214,11 +2215,11 @@ function draw(){
   requestAnimationFrame(draw);
   if(!liveOpen) return;
   tickFallback(); fitCanvas(); fitStage();
-  const W=cv.width, H=cv.height, cal=calOn(), editing=liveMode==='align';
+  const W=cv.width, H=cv.height, cal=calOn() && !calMode, editing=liveMode==='align';
   if(source!=='none' && vid.readyState>=2) ctx.drawImage(vid,0,0,W,H); else drawPlaceholder(W,H);
   if(loupe) grabLoupe(W,H);
   const fs=Math.max(14,Math.round(W/58)), ph=fs+12;
-  if(!cal && editing){
+  if(!cal && editing && !calMode){
     ctx.setLineDash([6,6]); ctx.strokeStyle='rgba(255,255,255,.35)'; ctx.lineWidth=1;
     for(const y of [S.band.top/100*H,S.band.bot/100*H]){ ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
     ctx.setLineDash([]);
@@ -2252,7 +2253,7 @@ function draw(){
   }
   ctx.font=`700 ${fs}px "Figtree",system-ui,sans-serif`; ctx.textAlign='center';
   const g=currentGates(), cum=Object.fromEntries(g.map(x=>[x.d,x.t]));
-  for(const l of S.lines){
+  if(!calMode) for(const l of S.lines){
     const sg=gateSeg(l), hit=crossings[l.id]!=null, st=det[l.id];
     const col= hit ? '#FFC933' : (st&&st.active ? '#FF453A' : '#C4A6FF');
     ctx.strokeStyle=col; ctx.fillStyle=col; ctx.lineWidth=(dragId===l.id)?4:2.5;
@@ -2436,7 +2437,7 @@ function renderCal(){
 function startCal(){
   if(source==='none'){ toast(S.src==='camera'?'Turn on the camera first so you can see the lane lines':'Upload a video first so you can see the lane lines',3600); return; }
   if(source==='file') vid.pause();
-  postCal=null; calMode={...calDefaults(), pts:[]}; if(S.cal?.lw && (S.cal.lw>3)===isPv()) calMode.lw=S.cal.lw; // first and last cone always come from the current gates
+  postCal=null; calMode={...calDefaults(), pts:[], intro:calOn()}; if(S.cal?.lw && (S.cal.lw>3)===isPv()) calMode.lw=S.cal.lw; // first and last cone always come from the current gates
   renderCal(); renderStageMsg(); syncFsUndo();
 }
 const CAL_STEPS_MID=['Near lane line at the third cone','Far lane line at the third cone'];
@@ -2823,6 +2824,10 @@ function renderStageMsg(){
     }
   }
   let low=false;
+  if(calMode && calMode.intro && !calMode.pts.length){
+    center=true;
+    h=`<b>Marking the lane again</b><p>The old perspective is hidden so it doesn't get in the way. Tap the 4 points in the order on the list${isPv()?'':': near then far lane line at your first cone, then at your last cone'}. Cancel brings the old one back.</p><span class="rowi"><button class="dbtn primary" data-act="calIntroOk">Got it, start tapping</button><button class="dbtn" data-act="calCancel">Cancel</button></span>`;
+  }
   if(!h && !calMode && source!=='none' && liveMode==='align' && calOn() && postCal==='third'){
     center=true; low=true;
     h=`<b>Perspective fixed</b><p>Your farthest gate (${gLab(Math.min(...S.lines.map(l=>+l.d)))}) is past the marks. A cone there makes it land exactly.</p><span class="rowi"><button class="dbtn primary" data-act="calMid">Add a third cone</button><button class="dbtn" data-act="goTiming">Start timing</button></span>`;
@@ -2836,7 +2841,7 @@ function renderStageMsg(){
     h=`<b>Fix the perspective</b><p>Mark the lane at two ${isPv()&&!isBoard()?'runway marks':'cones'} so every gate sits at its true distance. Timing stays off until it's done.</p><span class="rowi"><button class="dbtn primary" data-act="calGo">Fix perspective</button></span>`;
   }
   { const g=$('goTime'); if(g){ g.textContent= !calOn() ? 'Fix perspective first' : sessCal ? 'Done · Time runs' : 'Keep · Time runs'; g.classList.toggle('needcal',!calOn()); } }
-  m.hidden=!h; m.classList.toggle('center',center); m.classList.toggle('calmsg',!!calMode); m.classList.toggle('calprompt',!calMode&&center&&source!=='none'&&liveMode==='align'); m.classList.toggle('low',low); m.innerHTML=h; $('live').classList.toggle('calon',!!calMode);
+  m.hidden=!h; m.classList.toggle('center',center); const calIntro=!!(calMode&&calMode.intro&&!calMode.pts.length); m.classList.toggle('calmsg',!!calMode&&!calIntro); m.classList.toggle('calprompt',(!calMode||calIntro)&&center&&source!=='none'&&liveMode==='align'); m.classList.toggle('low',low); m.innerHTML=h; $('live').classList.toggle('calon',!!calMode);
 }
 $('stageMsg').onclick=e=>{
   const a=e.target.closest('[data-act]')?.dataset.act; if(!a) return;
@@ -2845,6 +2850,8 @@ $('stageMsg').onclick=e=>{
   else if(a==='calGo'){ $('railAlign').querySelector('.rtabs button')?.click(); startCal(); }
   else if(a==='calMid'){ $('railAlign').querySelector('.rtabs button')?.click(); postCal=null; startMid(); }
   else if(a==='goTiming'||a==='keepCal'){ goTiming(); }
+  else if(a==='calIntroOk'){ if(calMode) calMode.intro=false; renderStageMsg(); }
+  else if(a==='calCancel'){ calMode=null; renderCal(); renderStageMsg(); syncFsUndo(); }
   else if(a==='calUndo'){ calMode.pts.pop(); renderCal(); renderStageMsg(); syncFsUndo(); }
   else if(a==='calCancel'){ calMode=null; renderCal(); renderStageMsg(); syncFsUndo(); }
 };
@@ -4958,7 +4965,7 @@ function renderHome(){
     let top=null; for(const r of runs){ const a=headline(r).a; if(a.top&&(!top||a.top.v>top.v)) top={v:a.top.v,who:r.athlete}; }
     let pv=null; for(const r of runs) if(r.mode==='pv'){ const H=headline(r); if(H.v!=null&&(!pv||H.v>pv.v)) pv={v:H.v,who:r.athlete,j:jOf(r)}; }
     $('homeToday').innerHTML=`<button class="card hrowcard" data-openday="${today}"><div class="hc-k">Today</div>
-      <div class="hc-stats num"><div><i>Runs</i><b>${runs.length}</b><span>${plural(new Set(runs.map(r=>r.athlete)).size,'athlete')}</span></div>${top?`<div><i>Top speed</i><b>${f1(top.v)}<small>m/s</small></b><span>${esc(top.who.split(' ')[0])}</span></div>`:''}${pv?`<div><i>${pv.j==='pv'?'Vault':JUMPS[pv.j].short} end speed</i><b>${f2(pv.v)}<small>m/s</small></b><span>${esc(pv.who.split(' ')[0])}</span></div>`:''}</div>
+      <div class="hc-brief num"><span><b>${runs.length}</b> ${runs.length===1?'run':'runs'} · ${plural(new Set(runs.map(r=>r.athlete)).size,'athlete')}</span>${top?`<span>Top <b>${f1(top.v)}</b> m/s · ${esc(top.who.split(' ')[0])}</span>`:''}${pv?`<span>${pv.j==='pv'?'Vault':JUMPS[pv.j].short} end <b>${f2(pv.v)}</b> m/s · ${esc(pv.who.split(' ')[0])}</span>`:''}</div>
       <span class="hc-go">See session ›</span></button>`;
   } else $('homeToday').innerHTML='';
   $('homeRoster').innerHTML= S.roster.length ? '' : `<div class="card"><div class="hc-k">Start here</div><p class="help">Add the athletes you'll be timing. Their names become big buttons on the timing screen.</p><div class="row"><button class="btn btn-lg" data-setgo="athletes">Add an athlete</button><button class="btn btn-lg" data-demo="load">See a sample session</button></div></div>`;
