@@ -788,8 +788,8 @@ body.intro-on{overflow:hidden}
 .in-slide.play .a3-tap{animation:a2ring .6s ease-out .3s both}
 .in-slide.play .a3-pick{animation:a3pick .3s ease .6s both}
 @keyframes a3pick{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
-.in-slide.play .a3-run{animation:a3run 2.2s linear 1.2s both}
-@keyframes a3run{from{transform:translateX(-170px)}to{transform:translateX(80px)}}
+.in-slide.play .a3-run{animation:a3run 3.5s linear 1.2s both}
+@keyframes a3run{from{transform:translateX(-230px)}to{transform:translateX(170px)}}
 .in-slide.play .a3-fire,.in-slide.play .a3-t{animation:a3fire .25s ease var(--d) both}
 @keyframes a3fire{from{opacity:0}to{opacity:1}}
 .in-slide.play .a4-pr{animation:a2pop .4s cubic-bezier(.3,1.6,.5,1) 1.4s both}
@@ -5238,8 +5238,8 @@ const IN_ART2=`<svg viewBox="0 0 320 200" aria-hidden="true">${IN_GRAD}<rect cla
 const IN_ART3=`<svg viewBox="0 0 320 200" aria-hidden="true">${IN_GRAD}<rect class="ia-card" x="1" y="1" width="318" height="198" rx="18"/>
   <polygon points="44,84 276,84 304,128 16,128" class="ia-track"/><line x1="44" y1="84" x2="276" y2="84" class="ia-lane"/><line x1="16" y1="128" x2="304" y2="128" class="ia-lane"/>
   <line x1="30" y1="106" x2="290" y2="106" class="ia-grid"/>
-  ${[[86,'0.00',1.72],[160,'1.04',2.37],[234,'2.04',3.02]].map(([x,t,d])=>`<line x1="${x}" y1="32" x2="${x}" y2="128" class="ia-gate off"/><line x1="${x}" y1="32" x2="${x}" y2="128" class="ia-gate a3-fire" style="--d:${d}s"/><path d="M${x+(x-160)*0.06} 76 l-6 10 h12 z" class="ia-conef"/><path d="M${x+(x-160)*0.12} 120 l-6 10 h12 z" class="ia-conef"/><text x="${x}" y="25" class="ia-time a3-t" style="--d:${d}s">${t}</text>`).join('')}
-  <g class="a3-run"><rect x="188" y="48" width="18" height="58" rx="9" class="ia-runner"/><circle cx="197" cy="40" r="8" class="ia-runner"/></g>
+  ${[[86,'0.00',2.24],[160,'1.04',2.89],[234,'2.04',3.54]].map(([x,t,d])=>`<line x1="${x}" y1="32" x2="${x}" y2="128" class="ia-gate off"/><line x1="${x}" y1="32" x2="${x}" y2="128" class="ia-gate a3-fire" style="--d:${d}s"/><path d="M${x+(x-160)*0.06} 76 l-6 10 h12 z" class="ia-conef"/><path d="M${x+(x-160)*0.12} 120 l-6 10 h12 z" class="ia-conef"/><text x="${x}" y="25" class="ia-time a3-t" style="--d:${d}s">${t}</text>`).join('')}
+  <clipPath id="ia3clip"><rect x="1" y="1" width="318" height="198" rx="18"/></clipPath><g clip-path="url(#ia3clip)"><g class="a3-run"><rect x="188" y="48" width="18" height="58" rx="9" class="ia-runner"/><circle cx="197" cy="40" r="8" class="ia-runner"/></g></g>
   ${[['Ava',22,1],['Ben',122,0],['Cam',222,0]].map(([n,x,on])=>`<rect x="${x}" y="144" width="76" height="40" rx="11" class="ia-btn"/>${on?`<rect x="${x}" y="144" width="76" height="40" rx="11" class="ia-btn on a3-pick" style="transform-origin:${x+38}px 164px"/>`:''}<text x="${x+38}" y="169" class="ia-btnt">${n}</text>`).join('')}
   <circle cx="60" cy="164" r="16" class="ia-tap a3-tap" style="transform-origin:60px 164px"/></svg>`;
 // 4 · see it, share it
