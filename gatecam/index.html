@@ -626,6 +626,35 @@ details.more>summary::before,.chartdet>summary::before{content:'›';display:inl
 details[open].more>summary::before,.chartdet[open]>summary::before{transform:rotate(90deg)}
 /* results */
 .resacts{display:flex;gap:10px;align-items:center;margin:0 0 10px;flex-wrap:wrap}
+/* session board */
+#v-results .pagehead{margin-bottom:6px}
+.sess-who{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;flex-wrap:wrap;gap:6px 8px;padding:8px 0 10px;margin:0 0 6px;background:var(--bg)}
+.sess-who::-webkit-scrollbar{display:none}.sess-who .chip{flex:none;white-space:nowrap;padding:7px 13px}
+.sess-ath{scroll-margin-top:calc(64px + env(safe-area-inset-top,0px));margin-bottom:12px}
+.sa-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.sa-name{margin:0;font:800 24px/1.1 var(--f-disp);text-transform:uppercase;letter-spacing:.3px;min-width:0;overflow-wrap:anywhere}
+.sa-n{flex:none;font-size:14px;color:var(--muted);font-weight:700}
+.sa-best{margin-top:4px;font-size:14px;color:var(--muted);line-height:1.35}.sa-best b{color:var(--ink);font-weight:800}
+.sr-list{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+.sr{border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface-2);overflow:hidden}
+.sr.open{border-color:var(--brand-text)}
+.sr-row{display:grid;grid-template-columns:28px minmax(0,1fr) auto 14px;align-items:center;gap:10px;width:100%;padding:10px 12px;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.sr-row .sr-n{width:28px;height:28px;border-radius:50%;background:var(--brand-soft);display:grid;place-items:center;font-weight:800;font-size:13px}
+.sr-row .sr-mid{min-width:0}.sr-row .sr-mid b{display:block;font:800 24px/1.05 var(--f-disp)}.sr-row .sr-mid b small{font-size:13px;color:var(--muted);margin-left:3px;font-weight:700}
+.sr-row .sr-mid em{display:block;font-style:normal;font-size:12.5px;line-height:1.3;color:var(--muted);margin-top:2px}
+.sr-row .sr-t{display:flex;flex-direction:column;align-items:flex-end;gap:3px;font-size:12.5px;color:var(--muted);white-space:nowrap}
+.sr-best{font-style:normal;font-size:10.5px;font-weight:800;letter-spacing:.08em;padding:2px 7px;border-radius:99px;background:var(--grad);color:#fff}
+.sr-row .sr-ch{color:var(--muted);font-size:20px;transition:transform .15s}.sr.open .sr-ch{transform:rotate(90deg)}
+.sr-more{padding:0 12px 12px}
+.rtiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media(min-width:640px){.rtiles{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}}
+.rt{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:9px 11px;min-width:0}
+.rt span{display:block;font-size:12.5px;color:var(--muted);font-weight:700}.rt b{display:block;font:800 26px/1.1 var(--f-disp);margin-top:2px}.rt b small{font-size:13px;color:var(--muted);margin-left:3px}
+.rt em{display:block;font-style:normal;font-size:12.5px;color:var(--muted);margin-top:1px}
+.sr-acts{margin-top:10px;gap:8px}.sr-acts .btn{flex:1}
+.rprep .rp-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:14px}.rprep h2{margin:2px 0;font:800 26px var(--f-disp);text-transform:uppercase}
+.rprep .rp-k{font-size:12px;font-weight:800;letter-spacing:.1em;color:var(--muted);text-transform:uppercase}.rprep .rp-sub{font-size:13.5px;color:var(--muted)}
+.rprep .rp-big{font:800 44px/1 var(--f-disp)}.rprep .rp-big small{font-size:16px;color:var(--muted);margin-left:3px}.rprep .sr-more{padding:0}
 .menu{position:relative}
 .menu>summary{list-style:none}
 .menu>summary::-webkit-details-marker{display:none}
@@ -666,6 +695,7 @@ details[open].more>summary::before,.chartdet[open]>summary::before{transform:rot
 .switch input:checked+i::after{transform:translateX(22px)}
 .switch input:focus-visible+i{outline:2px solid var(--brand-text);outline-offset:2px}
 .sessback{width:auto;align-self:flex-start;margin-bottom:8px}
+.sesstop{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}.sesstop .sessback{margin:0}.sesstop .resacts{margin:0;flex-wrap:nowrap}#sessActs{display:flex}
 #v-results .sessback{margin-bottom:6px}
 .sessrow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:12px;width:100%;text-align:left;cursor:pointer;font:inherit;color:var(--ink);margin-bottom:10px}
 .sessrow .sr-l{display:flex;flex-direction:column;gap:3px;min-width:0}.sessrow .sr-l b{font:800 18px/1.2 var(--f-disp)}
@@ -683,8 +713,20 @@ details[open].more>summary::before,.chartdet[open]>summary::before{transform:rot
 .anath .chip[aria-pressed="true"],.antests .chip[aria-pressed="true"]{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
 .antests{margin-bottom:12px}
 .an3{grid-template-columns:repeat(3,minmax(0,1fr))}
-.anword{margin-top:12px;font:800 19px/1.2 var(--f-disp);text-transform:uppercase;letter-spacing:.3px}
+.anword{margin-top:12px;font:800 21px/1.2 var(--f-disp);letter-spacing:.2px}
 .anbars{display:block;width:100%;margin:10px auto 0}
+.stat.pbt{font:inherit;color:inherit;text-align:left;cursor:pointer}
+.takeaways{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:8px}.takeaways li{font-size:15.5px;line-height:1.45}
+.trend{display:block;width:100%;height:auto}
+.cmpr{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.cmpr-row{display:grid;grid-template-columns:22px minmax(0,7.5em) minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;padding:6px 8px;border:1px solid transparent;border-radius:10px;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.cmpr-row.me{border-color:var(--brand-text);background:var(--brand-soft)}
+.cmpr-row .cr-i{font-weight:800;color:var(--muted)}.cmpr-row .cr-n{font-weight:700;overflow-wrap:anywhere}
+.cmpr-row .cr-bar{height:10px;border-radius:99px;background:var(--surface-2);overflow:hidden}.cmpr-row .cr-bar i{display:block;height:100%;border-radius:99px;background:var(--grad)}
+.cmpr-row b{font:800 19px var(--f-disp)}.cmpr-row b small{font-size:12px;color:var(--muted);margin-left:2px}
+.cmpt{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}.cmpt th{text-align:left;font-size:12px;color:var(--muted);font-weight:700;padding:6px 8px;border-bottom:1px solid var(--line)}
+.cmpt td{padding:7px 8px;border-bottom:1px solid var(--line)}.cmpt tr.me td{font-weight:800}
+.amanage .toolbar{flex-wrap:wrap}.amanage .card-t{font-size:20px;line-height:1.15;overflow-wrap:anywhere}
 .backbtn{display:none;margin-bottom:10px;align-self:flex-start;width:auto}
 .apt{margin:14px 0}
 @media(min-width:880px){ #v-home,#v-settings{max-width:760px} }
@@ -1236,7 +1278,7 @@ b.addEventListener('click',go);b.addEventListener('keydown',function(e){if(e.key
 
   <!-- RESULTS -->
   <section class="view" id="v-results" hidden>
-    <button class="btn sessback" id="resBack" hidden>‹ Sessions</button>
+    <div class="sesstop" id="sessTop"><button class="btn sessback" id="resBack" hidden>‹ Sessions</button><span id="sessActs"></span></div>
     <div class="pagehead">
       <div style="min-width:0">
         <div class="eyebrow" id="resEye">Session</div>
@@ -1253,8 +1295,8 @@ b.addEventListener('click',go);b.addEventListener('keydown',function(e){if(e.key
       <div><b>Practice finished.</b> The full report has rankings, pole vs no pole, and where each athlete's speed peaked.</div>
       <button class="btn btn-primary btn-lg" id="resDoneOpen">Open practice report</button>
     </div>
-    <div class="resacts"><button class="btn btn-primary" id="resReport">Practice report</button>
-      <details class="menu"><summary class="btn" aria-label="More">More</summary><div class="menu-p"><button class="btn" id="resCopy">Copy results</button><button class="btn" id="resCsv">Export CSV<span class="protag">Pro</span></button></div></details></div>
+    <div class="resacts"><button class="btn btn-primary" id="resReport">Print report</button>
+      <details class="menu"><summary class="btn" aria-label="More: copy or export">•••</summary><div class="menu-p"><button class="btn" id="resCopy">Copy results</button><button class="btn" id="resCsv">Export CSV<span class="protag">Pro</span></button></div></details></div>
     <div class="hscroll" id="resFilters">
       <div class="seg" id="resEv"><button data-v="all">All</button><button data-v="fly">Fly</button><button data-v="sprint">Sprint</button><button data-v="pv">Jumps</button></div>
       <div class="seg" id="resPole"><button data-v="all">Any</button><button data-v="0">No pole</button><button data-v="1">Pole</button></div>
@@ -3756,8 +3798,8 @@ function resGroups(runs){
 function renderResults(){
   const all=realRuns(), days=[...new Set(all.map(r=>ymd(new Date(r.date))))].sort().reverse(), empty=!days.length;
   const list=!empty && !S.res.open;
-  $('resBack').hidden=empty||list; $('resEye').hidden=list||empty; document.querySelector('#v-results .resacts').hidden=empty||list;
-  $('resDayBar').hidden=empty||list; $('resFilters').hidden=empty||list; $('resStats').hidden=empty||list;
+  $('resBack').hidden=empty||list; $('resEye').hidden=true; const ra=document.querySelector('#v-results .resacts'); ra.hidden=empty||list; if(ra.parentNode!==$('sessActs')) $('sessActs').appendChild(ra); $('sessTop').hidden=empty||list;
+  $('resDayBar').hidden=true; $('resFilters').hidden=true; $('resStats').hidden=true;
   if(list){ sessListRender(days,all); return; }
   if(empty){
     $('resTitle').textContent='Sessions'; $('resSub').textContent='';
@@ -3768,24 +3810,14 @@ function renderResults(){
   $('resDay').innerHTML=days.map(k=>`<option value="${k}" ${k===S.res.day?'selected':''}>${dayLabel(k)}</option>`).join('');
   const i=days.indexOf(S.res.day); $('dayPrev').disabled=i>=days.length-1; $('dayNext').disabled=i<=0;
   pressed('#resEv [data-v]', b=>b.dataset.v===S.res.ev); pressed('#resPole [data-v]', b=>b.dataset.v===S.res.pole);
-  $('resReport').innerHTML='Practice report'+proTag();
-  const dr=dayRuns(S.res.day), runs=resFiltered(), d=new Date(S.res.day+'T12:00:00');
-  $('resTitle').textContent= ymd(new Date())===S.res.day ? 'Today' : d.toLocaleDateString(undefined,{weekday:'long'});
+  $('resReport').innerHTML='Print report'+proTag();
+  const dr=dayRuns(S.res.day), d=new Date(S.res.day+'T12:00:00');
+  const isToday=ymd(new Date())===S.res.day; $('resTitle').textContent= d.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
   const locs=[...new Set(dr.map(r=>r.location).filter(Boolean))];
-  $('resSub').textContent=`${d.toLocaleDateString(undefined,{month:'long',day:'numeric',year:'numeric'})}${locs.length?' · '+locs.join(', '):''} · ${plural(new Set(dr.map(r=>r.athlete)).size,'athlete')} · ${plural(dr.length,'run')}`;
-  if(!isPro() && !dayRecent(S.res.day)){ $('resStats').hidden=true; $('resBody').innerHTML=proLockCard('history','This session is in your history',`Free shows ${FREE_SESS_TXT()}. This day's ${plural(dr.length,'run')} are saved and come back the moment Pro is on. Export CSV still works.`); return; }
-  const groups=resGroups(runs), pvg=pvGroups(runs);
-  const shown=r=>r.mode==='pv'||!resHidden.has(`${r.mode}|${r.mode==='sprint'?runLen(r):r.fly}|${r.pole?1:0}|${r.athlete}`), anyHidden=runs.some(r=>!shown(r));
-  let top=null; for(const r of runs){ if(!shown(r)) continue; const a=headline(r).a; if(a.top&&(!top||a.top.v>top.v)) top={v:a.top.v,who:r.athlete,pole:r.pole}; }
-  const big=groups.slice().sort((a,b)=>Object.keys(b.rows).length-Object.keys(a.rows).length)[0];
-  let fastest=null; if(big){ const rows=Object.values(big.rows).filter(x=>!resHidden.has(big.key+'|'+x.name)).sort((a,b)=>a.best-b.best); if(rows.length) fastest={t:rows[0].best,who:rows[0].name,title:big.title+(big.pole?' · pole':'')}; }
-  $('resStats').innerHTML=`
-    <div class="stat"><div class="k">Athletes</div><div class="v num">${new Set(runs.map(r=>r.athlete)).size}</div><div class="s">${plural(runs.length,'run')}</div></div>
-    <div class="stat"><div class="k">Events</div><div class="v num">${groups.length+pvg.length}</div><div class="s">${(()=>{ const L=[...new Set(groups.map(g=>g.title+(g.pole?' (pole)':'')).concat(pvg.map(g=>`${JUMPS[g.j].short} ${g.L}L`)))]; return esc(L.length>2?`${L[0]} + ${L.length-1} more`:L.join(' · ')||'–'); })()}</div></div>
-    <div class="stat"><div class="k">Fastest ${fastest?esc(fastest.title):''}</div><div class="v num">${fastest?f2(fastest.t):'–'}<small>s</small></div><div class="s">${fastest?esc(fastest.who):''}</div></div>
-    <div class="stat"><div class="k">Top speed${anyHidden?' · shown':''}</div><div class="v num">${top?f1(top.v):'–'}<small>m/s</small></div><div class="s">${top?`${esc(top.who)}<br>${f1(top.v*MPS2MPH)}\u00a0mph${top.pole?' · pole':''}`:''}</div></div>`;
-  const W=chartW({clientWidth:$('resBody').clientWidth-38});
-  $('resBody').innerHTML = demoBanner() + ((groups.length||pvg.length) ? groups.map(g=>groupCard(g,W)).join('')+pvg.map(pvCard).join('') : '<div class="emptycard"><b>Nothing matches</b><p class="help">No runs of this kind on this day. Change the filters above.</p></div>') + sessRepsHTML(runs);
+  $('resSub').textContent=`${isToday?'Today':d.getFullYear()}${locs.length?' · '+locs.join(', '):''} · ${plural(new Set(dr.map(r=>r.athlete)).size,'athlete')} · ${plural(dr.length,'rep')}`;
+  if(!isPro() && !dayRecent(S.res.day)){ $('resBody').innerHTML=proLockCard('history','This session is in your history',`Free shows ${FREE_SESS_TXT()}. This day's ${plural(dr.length,'run')} are saved and come back the moment Pro is on. Export CSV still works.`); return; }
+  // a session is a results board, not analysis: every athlete's reps in order, numbers first. Charts live in Analytics.
+  $('resBody').innerHTML = demoBanner() + sessBoardHTML(dr);
 }
 // Sessions: every training day as one card, newest first (like the LiDAR Speed app). Tap one to open it.
 function sessListRender(days,all){
@@ -3802,15 +3834,57 @@ function sessListRender(days,all){
       ${top?`<span class="sr-r num"><b>${f1(top.v)}<small>m/s</small></b><span>${esc(top.who.split(' ')[0])}</span></span>`:''}<span class="chev">›</span></button>`;
   }).join('');
 }
-// one session: each athlete's reps in the order they ran them
-function sessRepsHTML(runs){
-  const who=[...new Set(runs.slice().sort((a,b)=>new Date(a.date)-new Date(b.date)).map(r=>r.athlete))];
+// ---------- one session, SpeedLiDAR style: name chips, then one card per athlete with their reps in order ----------
+let sessOpenRep=null;
+const isPvR = r => r.mode==='pv';
+const repMain = (r,H=headline(r)) => isPvR(r) ? (H.v!=null?{v:H.v,txt:f2(H.v),u:'m/s'}:null) : (H.t!=null?{v:H.t,txt:f2(H.t),u:'s'}:null);
+function repSub(r,H=headline(r)){
+  const a=H.a, sp=(a&&a.splits)||[];
+  if(isPvR(r)) return [`${JUMPS[jOf(r)].short} · ${r.lefts||'?'}L`, H.seg&&H.t!=null?`${H.seg} ${f2(H.t)} s`:''].filter(Boolean).join(' · ');
+  const ev=runEv(r)+(r.pole?' · pole':'');
+  if(r.mode==='sprint') return [ev, sp[0]?`${rSeg(sp[0].a,sp[0].b)} ${f2(sp[0].dt)}`:''].filter(Boolean).join(' · ');
+  return [ev, sp.length>1?sp.slice(0,2).map(x=>f2(x.dt)).join(' · '):''].filter(Boolean).join(' · ');
+}
+// each athlete's best rep for every test they did today
+function sessBests(rs){ const by={}; for(const r of rs){ const m=repMain(r); if(!m) continue; const k=runKey(r), low=!isPvR(r); if(!by[k]||(low?m.v<by[k].m.v:m.v>by[k].m.v)) by[k]={r,m}; } return by; }
+// the drop-down under a rep: its key numbers as big tiles, then the way into the full page and the report
+function repTiles(r){
+  const H=headline(r), a=H.a, T=[], tile=(k,v,u,sub)=>`<div class="rt"><span>${k}</span><b class="num">${v}${u?`<small>${u}</small>`:''}</b>${sub?`<em>${sub}</em>`:''}</div>`;
+  if(isPvR(r)){
+    if(H.v!=null) T.push(tile('End speed',f2(H.v),'m/s',`${f1(H.v*MPS2MPH)} mph`));
+    if(H.t!=null) T.push(tile(H.seg||'Approach',f2(H.t),'s'));
+    if(a&&a.top) T.push(tile('Top speed',f2(a.top.v),'m/s',`${f1(a.top.v*MPS2MPH)} mph`));
+    T.push(tile('Lefts',r.lefts||'–','',r.runupFt?`run-up ${fmtRun(r.runupFt)}`:''));
+    const st=runSteps(r); if(st&&st.toe!=null) T.push(tile('Takeoff',fmtRun(st.toe/FT),'',jOf(r)!=='pv'?'from the board':'from the box'));
+  } else {
+    if(r.mode!=='sprint'&&H.t!=null) T.push(tile(`Fly ${H.seg}`,f2(H.t),'s'));
+    if(r.mode==='sprint'&&a.total!=null) T.push(tile(`${runLen(r)} m`,f2(a.total),'s'));
+    (a.splits||[]).slice(0,6).forEach(x=>T.push(tile(rSeg(x.a,x.b),f2(x.dt),'s',`${f2(x.v)} m/s`)));
+    if(a.top) T.push(tile('Top speed',f2(a.top.v),'m/s',`${f1(a.top.v*MPS2MPH)} mph`));
+    const M=r.steps&&r.steps.c?sprintStepM(r.steps.c):null;
+    if(M){ T.push(tile('Step length',f2(M.len),'m')); T.push(tile('Step rate',f2(M.rate),'/s',M.ct?`contact ${Math.round(M.ct*1000)} ms`:'')); }
+  }
+  return `<div class="sr-more"><div class="rtiles">${T.join('')}</div><div class="row sr-acts"><button class="btn" data-open="${r.id}">All the details</button><button class="btn" data-reprep="${r.id}">Report</button></div></div>`;
+}
+function sessBoardHTML(dr){
+  const rs0=dr.slice().sort((a,b)=>new Date(a.date)-new Date(b.date)), who=[...new Set(rs0.map(r=>r.athlete))];
   if(!who.length) return '';
-  return `<section class="card"><div class="gh"><h2>Every rep</h2><span class="muted">in the order they ran · tap one to open it</span></div>${who.map(n=>{
-    const rs=runs.filter(r=>r.athlete===n).sort((a,b)=>new Date(a.date)-new Date(b.date));
-    return `<div class="sa"><div class="sa-h"><b>${esc(n)}</b><span class="muted">${plural(rs.length,'rep')}</span></div>${rs.map((r,i)=>{ const H=headline(r);
-      const big=r.mode==='pv'?(H.v!=null?`${f2(H.v)}<small>m/s</small>`:'–'):(H.t!=null?`${f2(H.t)}<small>s</small>`:'–');
-      return `<button class="srep num" data-open="${r.id}"><span class="sr-n">${i+1}</span><span class="sr-mid"><b>${big}</b><em>${esc(r.mode==='pv'?JUMPS[jOf(r)].name+(r.lefts?` · ${r.lefts}L`:''):runEv(r))}${r.pole?' · pole':''}${H.a&&H.a.top?` · top ${f1(H.a.top.v)} m/s`:''}</em></span><span class="sr-t">${fmtTime(r.date)}</span><span class="chev">›</span></button>`; }).join('')}</div>`; }).join('')}</section>`;
+  const fn=n=>n.split(' ')[0], nick=n=>who.filter(x=>fn(x)===fn(n)).length>1?shortName(n):fn(n);
+  const chips= who.length>1 ? `<div class="sess-who" role="navigation" aria-label="Jump to an athlete">${who.map((n,i)=>`<button class="chip" data-sajump="sa-${i}">${esc(nick(n))}</button>`).join('')}</div>` : '';
+  return chips+who.map((n,i)=>{
+    const rs=rs0.filter(r=>r.athlete===n), B=sessBests(rs), bestIds=new Set(Object.values(B).map(x=>x.r.id));
+    const bl=Object.values(B).sort((x,y)=>rs.filter(r=>runKey(r)===runKey(y.r)).length-rs.filter(r=>runKey(r)===runKey(x.r)).length).slice(0,2)
+      .map(x=>`best ${esc(isPvR(x.r)?`${JUMPS[jOf(x.r)].short} ${x.r.lefts||''}L`:runEv(x.r).replace(/^Flying /,'').replace(/ sprint$/,'')+(x.r.mode!=='sprint'&&!isPvR(x.r)?' fly':''))}${x.r.pole&&!isPvR(x.r)?' (pole)':''} <b>${x.m.txt} ${x.m.u}</b>`).join(' · ');
+    return `<section class="card sess-ath" id="sa-${i}"><div class="sa-top"><h2 class="sa-name">${esc(n)}</h2><span class="sa-n">${plural(rs.length,'rep')}</span></div>${bl?`<div class="sa-best">${bl}</div>`:''}
+      <div class="sr-list">${rs.map((r,k)=>{ const H=headline(r), m=repMain(r,H), open=sessOpenRep===r.id, best=bestIds.has(r.id)&&rs.filter(x=>runKey(x)===runKey(r)).length>1;
+        return `<div class="sr${open?' open':''}"><button class="sr-row" data-srep="${r.id}" aria-expanded="${open}"><span class="sr-n">${k+1}</span><span class="sr-mid"><b class="num">${m?m.txt:'–'}<small>${m?m.u:''}</small></b><em>${esc(repSub(r,H))}</em></span><span class="sr-t">${best?'<i class="sr-best">BEST</i>':''}<span>${fmtTime(r.date)}</span></span><span class="sr-ch" aria-hidden="true">›</span></button>${open?repTiles(r):''}</div>`; }).join('')}</div></section>`;
+  }).join('');
+}
+// a one-rep report: the same numbers on a clean page, ready to print or share
+function repReportHTML(r){
+  const H=headline(r), m=repMain(r,H);
+  return `<div class="rp-head"><div><div class="rp-k">GateCamLive · rep report</div><h2>${esc(r.athlete)}</h2><div class="rp-sub">${esc(runEv(r))}${r.pole&&!isPvR(r)?' · pole':''} · ${fmtDate(r.date,{weekday:'short',month:'short',day:'numeric',year:'numeric'})} · ${fmtTime(r.date)}${r.location?' · '+esc(r.location):''}</div></div>
+    <div class="rp-big num">${m?m.txt:'–'}<small>${m?m.u:''}</small></div></div>${repTiles(r).replace(/<div class="row sr-acts">[\s\S]*?<\/div>/,'')}`;
 }
 // vault approaches, one card per lefts count, ranked by approach speed
 function pvGroups(runs){
@@ -3854,6 +3928,9 @@ function groupCard(g,W){
 $('resBody').addEventListener('toggle',e=>{ if(e.target.classList&&e.target.classList.contains('chartdet')){ S.res.charts=e.target.open; save(); } },true);
 $('resBack').onclick=()=>{ S.res.open=false; save(); renderResults(); window.scrollTo(0,0); };
 $('resBody').onclick=e=>{
+  const sj=e.target.closest('[data-sajump]'); if(sj){ const t=document.getElementById(sj.dataset.sajump); if(t) t.scrollIntoView({behavior:'smooth',block:'start'}); return; }
+  const sr=e.target.closest('[data-srep]'); if(sr){ const id=sr.dataset.srep; sessOpenRep= sessOpenRep===id ? null : id; renderResults(); const el=document.querySelector(`[data-srep="${id}"]`); if(el&&sessOpenRep){ const b=el.getBoundingClientRect(); if(b.top<90) window.scrollBy({top:b.top-100,behavior:'smooth'}); } return; }
+  const rr=e.target.closest('[data-reprep]'); if(rr){ const run=S.runs.find(x=>x.id===rr.dataset.reprep); if(run){ $('reportBody').innerHTML=`<div class="rprep">${repReportHTML(run)}</div>`; $('rpT').textContent='Rep report'; $('rpSave').hidden=true; $('rpPrint').hidden=inClaude(); openSheet('reportSheet'); } return; }
   const sd=e.target.closest('[data-day]'); if(sd){ S.res.day=sd.dataset.day; S.res.open=true; S.res.ev='all'; S.res.pole='all'; save(); renderResults(); window.scrollTo(0,0); return; }
   const hb=e.target.closest('[data-hide]'); if(hb){ const k=hb.dataset.hide; resHidden.has(k)?resHidden.delete(k):resHidden.add(k); renderResults(); return; }
   const dl=e.target.closest('[data-delrun]'); if(dl){ const id=dl.dataset.delrun; confirmTap('rd'+id,()=>{ S.runs=S.runs.filter(r=>r.id!==id); save(); renderResults(); toast('Run deleted from Results and Athletes'); },renderResults); return; }
@@ -3897,6 +3974,7 @@ function prsOf(runs){
   for(const r of runs){ const H=headline(r);
     if(r.mode==='pv'){ if(H.v!=null){ const j=jOf(r); put('end|'+j,{lab:JUMPS[j].name+' end speed',v:H.v,lo:false,r,txt:`${f2(H.v)} m/s`,big:f2(H.v),u:'m/s'}); } continue; }
     if(H.t!=null) put(runKey(r),{lab:runEv(r)+(r.pole?' · pole':''),v:H.t,lo:true,r,txt:`${f2(H.t)} s`,big:f2(H.t),u:'s'});
+    if(H.a&&H.a.splits){ for(const x of H.a.splits) if(Math.abs((x.b-x.a)-10)<1e-6&&x.dt>0) put('split10|'+(r.pole?1:0),{lab:'Best 10 m split'+(r.pole?' · pole':''),v:x.dt,lo:true,r,txt:`${f2(x.dt)} s`,big:f2(x.dt),u:'s',sub:`${rSeg(x.a,x.b)} · ${f1(x.v)} m/s`}); }
     if(H.a&&H.a.top) put('top|'+(r.pole?1:0),{lab:'Top speed'+(r.pole?' · pole':''),v:H.a.top.v,lo:false,r,txt:`${f1(H.a.top.v)} m/s`,big:f1(H.a.top.v),u:'m/s'});
   }
   return P;
@@ -3910,10 +3988,11 @@ function prCheck(run){
 function prCardHTML(n,runs){
   const first=esc(n.split(' ')[0]);
   if(!isPro()) return runs.length>1 ? proLockCard('pr','Personal bests',`Every personal best for ${first}, in every event, with a New PR moment the second it happens.`,'ov') : '';
-  const P=prsOf(runs), ks=Object.keys(P).sort((a,b)=>(b.startsWith('top|')-a.startsWith('top|'))||(runs.filter(r=>runKey(r)===b).length-runs.filter(r=>runKey(r)===a).length));
+  const P=prsOf(runs), cnt=k=>runs.filter(r=>runKey(r)===k).length, rank=k=>k.startsWith('top|')?2:k.startsWith('split10|')?1:k.startsWith('end|')?3:0;
+  const ks=Object.keys(P).sort((a,b)=>(rank(a)-rank(b))||(cnt(b)-cnt(a))||(a.endsWith('|1')-b.endsWith('|1'))).slice(0,6);
   if(!ks.length) return '';
   return `<div class="card" data-sec="ov"><div class="gh"><h2 class="card-t">Personal bests</h2></div>
-    <div class="stats prs">${ks.map(k=>{ const o=P[k]; return `<div class="stat"><div class="k">${esc(o.lab)}</div><div class="v num">${o.big}<small>${o.u}</small></div><div class="s">${fmtDate(o.r.date,{month:'short',day:'numeric',year:'numeric'})}</div></div>`; }).join('')}</div></div>`;
+    <div class="stats prs">${ks.map(k=>{ const o=P[k]; return `<button class="stat pbt" data-open="${o.r.id}"><div class="k">${esc(o.lab)}</div><div class="v num">${o.big}<small>${o.u}</small></div><div class="s">${o.sub?esc(o.sub)+'<br>':''}${fmtDate(o.r.date,{month:'short',day:'numeric',year:'numeric'})}</div></button>`; }).join('')}</div></div>`;
 }
 // Analytics lead (as in the LiDAR Speed app): pick an event, then best, latest, the gap, a verdict and the last eight
 function anTests(runs){
@@ -3930,7 +4009,7 @@ function anLeadHTML(n,runs){
   const V=items.map(x=>x.v), best=t.low?Math.min(...V):Math.max(...V), latest=items[0], N=items.length, bestAt=items.find(x=>x.v===best);
   const gap=Math.abs(latest.v-best), pct=100*gap/best, isBest=gap<1e-9;
   const col=N<2?'var(--chart)':isBest||pct<=1?'var(--good)':pct<=3?'var(--gate-text)':'var(--danger)';
-  const word=N<2?'First one on record':isBest?'Latest is the best':pct<=1?'Right at the best':pct<=3?'Close to the best':'Off the best';
+  const word=N<2?'First one on record':isBest?'Latest is your best':pct<=1?'Right at your best':`${t.fmt(gap)} ${t.u} off your best`;
   const day=r=>fmtDate(r.date,{month:'short',day:'numeric'});
   // bars, oldest to newest
   const bars=items.slice(0,8).reverse(), nb=bars.length, BW=Math.max(170,nb*52), BH=124, y0=98, lo=Math.min(...bars.map(b=>b.v)), hi=Math.max(...bars.map(b=>b.v));
@@ -3947,6 +4026,69 @@ function anLeadHTML(n,runs){
       <div class="stat"><div class="k">Difference</div><div class="v num" style="color:${col}">${isBest?t.fmt(0):(t.low?'+':'−')+t.fmt(gap)}<small>${t.u}</small></div><div class="s">${N<2?'one so far':isBest?'level with best':`${pct.toFixed(1)}% ${t.low?'slower':'lower'}`}</div></div></div>
     <div class="anword" style="color:${col}">${word}</div>
     <div class="anchart">${svg}</div><p class="help" style="text-align:center"><b style="color:var(--good)">■</b> best · <b style="color:var(--chart)">■</b> the others · tap a bar to open it</p></div>`;
+}
+
+// the same test key everywhere in Analytics (lead card, trend, compare)
+const anKey = r => r.mode==='pv' ? 'pv|'+jOf(r)+'|'+(r.lefts||0) : runKey(r);
+// Key takeaways: three or four plain sentences about what the numbers say
+function takeawaysHTML(n,runs,t,{t0,t1}){
+  if(!t) return '';
+  const first=esc(n.split(' ')[0]), L=[], dayOf=r=>ymd(new Date(r.date));
+  const items=t.runs.map(r=>({v:t.pick(r),r,d:dayOf(r)})).filter(x=>x.v!=null&&isFinite(x.v));
+  const better=(a,b)=>t.low?a<b:a>b, fmt=v=>`${t.fmt(v)} ${t.u}`;
+  // trend: best of the first day against the best of the latest day
+  const days=[...new Set(items.map(x=>x.d))].sort();
+  if(days.length>=2){ const bd=k=>items.filter(x=>x.d===k).reduce((b,x)=>!b||better(x.v,b.v)?x:b,null), A=bd(days[0]), B=bd(days[days.length-1]);
+    const diff=Math.abs(B.v-A.v), wk=Math.max(1,Math.round((new Date(days[days.length-1])-new Date(days[0]))/6048e5));
+    if(diff<(t.low?0.01:0.05)) L.push(`Holding steady on the ${esc(t.lab)}: ${fmt(B.v)} on the latest day, the same as ${plural(wk,'week')} ago.`);
+    else if(better(B.v,A.v)) L.push(`Getting ${t.low?'faster':'quicker'} on the ${esc(t.lab)}: from ${fmt(A.v)} to ${fmt(B.v)} over ${plural(wk,'week')}.`);
+    else L.push(`The ${esc(t.lab)} has slipped: ${fmt(B.v)} on the latest day, against ${fmt(A.v)} ${plural(wk,'week')} ago.`); }
+  // consistency on the latest day
+  const last=items.filter(x=>x.d===days[days.length-1]);
+  if(last.length>=3){ const v=last.map(x=>x.v), sp=Math.max(...v)-Math.min(...v);
+    L.push(sp<=(t.low?0.04:0.15) ? `Very consistent on ${fmtDate(last[0].r.date,{month:'short',day:'numeric'})}: all ${last.length} reps within ${fmt(sp)} of each other.` : `Reps on ${fmtDate(last[0].r.date,{month:'short',day:'numeric'})} spread over ${fmt(sp)}, so one or two were well off the best.`); }
+  // where they are fastest, and whether they fade at the end
+  const runsT=t.runs.filter(r=>r.mode!=='pv'); const bestRun=items.reduce((b,x)=>!b||better(x.v,b.v)?x:b,null);
+  if(bestRun&&bestRun.r.mode!=='pv'){ const a=headline(bestRun.r).a, sp=a.splits||[];
+    if(a.top&&sp.length>1){ const lastS=sp[sp.length-1], drop=(a.top.v-lastS.v)/a.top.v*100;
+      L.push(`Fastest between ${rSeg(a.top.a,a.top.b)} on the best rep, at ${f1(a.top.v)} m/s (${f1(a.top.v*MPS2MPH)} mph).`);
+      if(lastS!==a.top&&drop>=2.5) L.push(`Slows ${drop.toFixed(0)}% by the last split (${rSeg(lastS.a,lastS.b)}), so speed endurance is worth some work.`);
+      else if(lastS===a.top) L.push(`Still speeding up at the last gate, so a longer zone might show an even higher top speed.`); } }
+  if(t.k.startsWith('pv|')){ const st=sprintTop(n); if(st&&bestRun) L.push(`Carries ${Math.round(bestRun.v/st*100)}% of the best sprint speed (${f1(st)} m/s) into the end of the run-up.`); }
+  else if(t0&&t1&&L.length<4) L.push(`Keeps ${Math.round(t1.v/t0.v*100)}% of top speed when carrying the pole (${f1(t1.v)} against ${f1(t0.v)} m/s).`);
+  if(!L.length) return '';
+  return `<div class="card"><h2 class="card-t">Key takeaways</h2><ul class="takeaways">${L.slice(0,4).map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
+}
+// best per day for the chosen test, compact; tap a dot to open that session
+function trendCardHTML(t,box){
+  const by={}; for(const r of t.runs){ const v=t.pick(r); if(v==null||!isFinite(v)) continue; const d=ymd(new Date(r.date)); if(!by[d]||(t.low?v<by[d].v:v>by[d].v)) by[d]={v,d,r}; }
+  const pts=Object.values(by).sort((a,b)=>a.d<b.d?-1:1); if(pts.length<2) return '';
+  const W=Math.max(300,Math.min(720,(box.clientWidth||360)-38)), H=170, L=44, R=16, T=26, B=28;
+  const lo=Math.min(...pts.map(p=>p.v)), hi=Math.max(...pts.map(p=>p.v)), pad=Math.max((hi-lo)*0.25, t.low?0.03:0.1);
+  const y0=lo-pad, y1=hi+pad, X=i=>pts.length===1?(L+W-R)/2:L+i/(pts.length-1)*(W-L-R);
+  const Y=v=> t.low ? T+(v-y0)/(y1-y0)*(H-T-B) : T+(1-(v-y0)/(y1-y0))*(H-T-B);   // faster always plots higher
+  const best=pts.reduce((b,p)=>!b||(t.low?p.v<b.v:p.v>b.v)?p:b,null);
+  const path=pts.map((p,i)=>`${i?'L':'M'}${X(i).toFixed(1)} ${Y(p.v).toFixed(1)}`).join(' ');
+  const lab=(i)=>new Date(pts[i].d+'T12:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric'});
+  const svg=`<svg viewBox="0 0 ${W} ${H}" class="trend" role="img" aria-label="${esc(t.name)}, best per day">
+    <line x1="${L}" x2="${W-R}" y1="${H-B}" y2="${H-B}" stroke="var(--line)"/>
+    <text x="${L-8}" y="${(Y(t.low?lo:hi)+4).toFixed(1)}" text-anchor="end" font-size="11" fill="var(--muted)">${t.fmt(t.low?lo:hi)}</text><text x="${L-8}" y="${(Y(t.low?hi:lo)+4).toFixed(1)}" text-anchor="end" font-size="11" fill="var(--muted)">${t.fmt(t.low?hi:lo)}</text>
+    <path d="${path}" fill="none" stroke="var(--chart)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+    ${pts.map((p,i)=>`<g data-openday="${p.d}" style="cursor:pointer"><circle cx="${X(i).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="14" fill="transparent"/><circle cx="${X(i).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="${p===best?6:4.5}" fill="${p===best?'var(--good)':'var(--chart)'}" stroke="var(--surface)" stroke-width="2"/>${p===best||i===pts.length-1?`<text x="${X(i).toFixed(1)}" y="${(Y(p.v)-11).toFixed(1)}" text-anchor="${i===pts.length-1?'end':i===0?'start':'middle'}" font-size="12" font-weight="800" fill="var(--ink)">${t.fmt(p.v)}</text>`:''}</g>`).join('')}
+    <text x="${L}" y="${H-8}" font-size="11" fill="var(--muted)">${lab(0)}</text><text x="${W-R}" y="${H-8}" text-anchor="end" font-size="11" fill="var(--muted)">${lab(pts.length-1)}</text></svg>`;
+  return `<div class="card"><div class="gh"><h2 class="card-t">Best per day</h2><span class="muted">${esc(t.lab)} · ${t.low?'faster':'higher'} is up · tap a day to open it</span></div><div class="chartbox">${svg}</div></div>`;
+}
+// everyone on the same test: a ranking with bars, then a small table
+function compareCardHTML(n,t){
+  const pool=(isPro()?realRuns():realRuns().filter(proRecent)).filter(r=>anKey(r)===t.k), by={};
+  for(const r of pool){ const v=t.pick(r); if(v==null||!isFinite(v)) continue; const o=by[r.athlete]||(by[r.athlete]={n:r.athlete,best:null,latest:null,reps:0}); o.reps++;
+    if(o.best==null||(t.low?v<o.best.v:v>o.best.v)) o.best={v,r}; if(!o.latest||new Date(r.date)>new Date(o.latest.r.date)) o.latest={v,r}; }
+  const rows=Object.values(by).sort((a,b)=>t.low?a.best.v-b.best.v:b.best.v-a.best.v); if(rows.length<2) return '';
+  const top=rows[0].best.v, bar=o=>t.low?top/o.best.v:o.best.v/top, mn=Math.min(...rows.map(bar));
+  const w=o=>Math.round(30+70*((bar(o)-mn)/((1-mn)||1)));
+  return `<div class="card"><div class="gh"><h2 class="card-t">Compare athletes</h2><span class="muted">${esc(t.lab)} · best of each</span></div>
+    <div class="cmpr">${rows.map((o,i)=>`<button class="cmpr-row${o.n===n?' me':''}" data-ach-go="${esc(o.n)}"><span class="cr-i">${i+1}</span><span class="cr-n">${esc(shortName(o.n))}</span><span class="cr-bar"><i style="width:${w(o)}%"></i></span><b class="num">${t.fmt(o.best.v)}<small>${t.u}</small></b></button>`).join('')}</div>
+    <div class="tbl-x"><table class="cmpt"><thead><tr><th>Athlete</th><th>Best</th><th>Latest</th><th>Reps</th></tr></thead><tbody>${rows.map(o=>`<tr${o.n===n?' class="me"':''}><td>${esc(shortName(o.n))}</td><td class="num">${t.fmt(o.best.v)}</td><td class="num">${t.fmt(o.latest.v)}</td><td class="num">${o.reps}</td></tr>`).join('')}</tbody></table></div></div>`;
 }
 function topOf(runs){ let t=null; for(const r of runs){ const a=headline(r).a; if(a.top&&(!t||a.top.v>t.v)) t={v:a.top.v,r}; } return t; }
 function renderAthletes(){
@@ -3974,59 +4116,38 @@ function renderProfile(){
   const mainK=Object.keys(cnt).sort((a,b)=>(cnt[b]-cnt[a])||(+a.endsWith('|1'))-(+b.endsWith('|1')))[0], mb=mainK&&bestBy[mainK];
   const t0=topOf(runs.filter(r=>!r.pole)), t1=topOf(runs.filter(r=>r.pole)), tAll=topOf(runs);
   const hasPv= runs.some(r=>r.mode==='pv') || (onRoster && (S.mode==='pv' || Object.keys(S.runups[n]||{}).length>0));
-  let pt=S.ath.pt||'ov'; if(pt==='pv'&&!hasPv) pt='ov';
-  let h=anLeadHTML(n,runs)+`<div class="card">
-    <div class="gh"><div style="min-width:0"><div class="eyebrow">${onRoster?'Athlete':'Not on the roster'}${runs.length?`<span class="athruns"> · ${plural(runs.length,'run')}</span>`:''}</div><h2 class="h1" style="font-size:clamp(32px,4vw,46px)">${esc(n)}</h2></div>
-      <div class="toolbar">${renaming?'':'<button class="btn" id="aRename">Rename</button>'}${onRoster?`<button class="btn btn-danger" id="aRemove">${isArmed('rm')?'Tap again to remove':'Remove from roster'}</button>`:'<button class="btn btn-primary" id="aAddBack">Add to roster</button>'}</div></div>
-    ${renaming?`<form class="addath" id="aRenameForm"><input id="aRenameName" value="${esc(n)}" aria-label="New name" autocomplete="off"><button class="btn btn-primary">Save</button><button class="btn" type="button" id="aRenameCancel">Cancel</button></form>`:''}
-    <div class="stats ath3">
-      <div class="stat"><div class="k">Runs</div><div class="v num">${runs.length}</div><div class="s">${runs.length?'since\u00a0'+fmtDate(runs[runs.length-1].date,{month:'short',day:'numeric',...(new Date(runs[runs.length-1].date).getFullYear()!==new Date().getFullYear()?{year:'numeric'}:{})}):'none yet'}</div></div>
-      <div class="stat"><div class="k">Best time</div><div class="v num">${mb?f2(mb.t):'–'}<small>s</small></div><div class="s">${mb?`${esc(nbsp(runEv(mb.r)))}${mb.r.pole?' · pole':''}`:''}</div></div>
-      <div class="stat"><div class="k">Top speed</div><div class="v num">${tAll?f1(tAll.v):'–'}<small>m/s</small></div><div class="s">${tAll?`${f1(tAll.v*MPS2MPH)} mph`:''}</div></div>
-    </div></div>
-    <div class="seg fill apt" id="aPt"><button data-pt="ov" aria-pressed="${pt==='ov'}">Overview</button>${hasPv?`<button data-pt="pv" aria-pressed="${pt==='pv'}">${runs.some(r=>r.mode==='pv'&&jOf(r)!=='pv')?'Jumps':'Vault'}</button>`:''}<button data-pt="runs" aria-pressed="${pt==='runs'}">Runs</button></div>`;
+  // Analytics reads top to bottom: numbers (lead card, personal bests), then words (takeaways), then charts and the full lists
+  const T=anTests(runs), tt=T.find(x=>x.k===S.ath.test)||T[0];
+  let h=anLeadHTML(n,runs);
   h+=prCardHTML(n,allRuns);
-  if(t0&&t1){
-    const pct=t1.v/t0.v*100;
-    const flyKeys=Object.keys(bestBy).filter(k=>k.startsWith('fly|')&&k.endsWith('|0')).filter(k=>bestBy[k.replace(/\|0$/,'|1')]);
-    const fk=flyKeys[0], sk=Object.keys(bestBy).filter(k=>k.startsWith('sprint|')&&k.endsWith('|0')).find(k=>bestBy[k.replace(/\|0$/,'|1')]);
-    const pair=fk||sk;
-    h+=`<div class="card" data-sec="ov"><div class="gh"><h2 class="card-t">With pole vs without</h2></div>
-      <div class="cmp">
-        <div><div class="k">Top speed, no pole</div><div class="v num">${f1(t0.v)}<small>m/s</small></div></div>
-        <div><div class="k">Top speed, with pole</div><div class="v num">${f1(t1.v)}<small>m/s</small></div></div>
-        <div><div class="k">Speed kept with pole</div><div class="v num">${pct.toFixed(0)}<small>%</small></div><div class="muted" style="font-size:13px">${t1.v-t0.v>=0?'+':'−'}${f1(Math.abs(t1.v-t0.v))} m/s</div></div>
-      </div>
-      ${pair?`<p class="help">${esc(runEv(bestBy[pair].r))}: ${f2(bestBy[pair].t)} s without the pole, ${f2(bestBy[pair.replace(/\|0$/,'|1')].t)} s with it.</p>`:''}
-      <p class="help">The closer this gets to 100%, the more of the athlete's sprint speed carries into the run-up.</p></div>`;
-  }
+  h+=takeawaysHTML(n,runs,tt,{t0,t1});
+  // charts
+  if(!isPro() && new Set(allRuns.map(r=>ymd(new Date(r.date)))).size>1) h+=proLockCard('trends','Progress by day',`See ${esc(n.split(' ')[0])}'s best, session by session${hiddenRuns?`, plus ${plural(hiddenRuns,'older run')}`:''}.`);
+  else if(tt) h+=trendCardHTML(tt,box);
   // vault: best approach for each lefts count, and the run-ups
   const pvr=runs.filter(r=>r.mode==='pv'), st=sprintTop(n);
   if(pvr.length){
     const byL={}; for(const r of pvr){ const H=headline(r); if(H.v==null) continue; const j=jOf(r), o=byL[j+r.lefts]||(byL[j+r.lefts]={L:r.lefts,j,best:0,last:null,n:0,r:null}); o.n++; if(H.v>o.best){ o.best=H.v; o.last=H.last?H.last.v:null; o.r=r; } }
-    h+=`<div class="card" data-sec="pv"><div class="gh"><h2 class="card-t">${[...new Set(pvr.map(jOf))].length===1?JUMPS[jOf(pvr[0])].name+' approach':'Jump approaches'}</h2><span class="muted">end speed, last split${st?` · best sprint ${f1(st)} m/s`:''}</span></div>
+    h+=`<div class="card" ><div class="gh"><h2 class="card-t">${[...new Set(pvr.map(jOf))].length===1?JUMPS[jOf(pvr[0])].name+' approach':'Jump approaches'}</h2><span class="muted">end speed, last split${st?` · best sprint ${f1(st)} m/s`:''}</span></div>
       <div class="tbl-x"><table class="rutab" style="min-width:520px"><thead><tr><th>Event</th><th>Best end speed</th><th>First split</th><th>% of sprint</th><th>Run-up</th><th>Jumps</th></tr></thead><tbody>
       ${Object.values(byL).sort((a,b)=>a.j.localeCompare(b.j)||a.L-b.L).map(o=>`<tr><td>${o.j==='pv'?'':JUMPS[o.j].short+' '}${o.L}L</td><td class="num"><b>${f2(o.best)} m/s</b></td><td class="num">${o.last!=null?f2(o.last)+' m/s':'–'}</td><td class="num">${st?Math.round(o.best/st*100)+'%':'–'}</td><td class="num">${o.r.runup?f2(o.r.runup)+' m':'–'}</td><td class="num">${o.n}</td></tr>`).join('')}
       </tbody></table></div>${st?'':'<p class="help">Time a fly or sprint without the pole to see how much of their sprint speed carries into the vault.</p>'}</div>`;
   }
-  if(onRoster) h+=`<div class="card" data-sec="pv"><div class="gh"><h2 class="card-t">Run-ups by lefts</h2><span class="muted">${pvM()?'meters':'feet'} from the box or board</span></div>
-    <div class="tbl-x"><table class="rutab"><thead><tr>${LEFTS.map(L=>`<th>${L}L</th>`).join('')}<th class="tocol">Takeoff target</th></tr></thead><tbody><tr>${LEFTS.map(L=>`<td><input type="text" inputmode="decimal" autocomplete="off" placeholder="–" data-ru="${esc(n)}|${L}" value="${fmtRun(runupOf(n,L))}" aria-label="${L} lefts run-up"></td>`).join('')}<td class="tocol"><input type="text" inputmode="decimal" autocomplete="off" placeholder="–" data-to="${esc(n)}" value="${fmtRun(toTargetFt(n))}" aria-label="Takeoff target from the box"></td></tr></tbody></table></div>
-    <p class="help">Takeoff target (pole vault): where the takeoff foot should land, from the box. Jumps within 4 in (10 cm) of it count as on target. Long and triple jump are always judged against the board.</p></div>`;
-  if(isPro()){ const tb=takeoffPoints(runs,null,true); if(tb.length) h+=`<div class="card" data-sec="pv"><div class="gh"><h2 class="card-t">Board accuracy and end speed</h2><span class="muted">${plural(tb.length,'jump')} · long and triple jump</span></div><div class="chartbox">${takeoffSVG(tb,chartW({clientWidth:box.clientWidth-38}))}</div><p class="help">${takeoffNote(tb)}</p></div>`; }
-  if(isPro()){ const tp=takeoffPoints(runs); if(tp.length) h+=`<div class="card" data-sec="pv"><div class="gh"><h2 class="card-t">Takeoff and end speed</h2><span class="muted">${plural(tp.length,'jump')} · target ${toTargetFt(n)!=null?fmtRun(toTargetFt(n))+' from the box':'as set when jumped'}</span></div><div class="chartbox">${takeoffSVG(tp,chartW({clientWidth:box.clientWidth-38}))}</div><p class="help">${takeoffNote(tp)}</p></div>`;
-    else if(runs.some(r=>r.mode==='pv'&&jOf(r)==='pv'&&runSteps(r))) h+=`<div class="card" data-sec="pv"><h2 class="card-t">Takeoff and end speed</h2><p class="help">Set a takeoff target above to see each jump as under, on target or out, against its end speed.</p></div>`; }
-  if(!isPro() && new Set(allRuns.map(r=>ymd(new Date(r.date)))).size>1) h+=proLockCard('trends','Progress by day',`See ${esc(n.split(' ')[0])}'s top speed and end speed session by session${hiddenRuns?`, plus ${plural(hiddenRuns,'older run')}`:''}.`,'ov');
-  const prog=isPro()?progressSVG(runs,chartW({clientWidth:box.clientWidth-38})):'';
-  if(prog) h+=`<div class="card" data-sec="ov"><div class="gh"><h2 class="card-t">Top speed by day</h2><span class="legend2"><span class="lg" style="cursor:default"><i style="background:var(--chart)"></i>No pole</span>${t1?'<span class="lg" style="cursor:default"><i style="background:#E8590C"></i>With pole</span>':''}</span></div><div class="chartbox">${prog}</div></div>`;
+  if(isPro()){ const tb=takeoffPoints(runs,null,true); if(tb.length) h+=`<div class="card" ><div class="gh"><h2 class="card-t">Board accuracy and end speed</h2><span class="muted">${plural(tb.length,'jump')} · long and triple jump</span></div><div class="chartbox">${takeoffSVG(tb,chartW({clientWidth:box.clientWidth-38}))}</div><p class="help">${takeoffNote(tb)}</p></div>`; }
+  if(isPro()){ const tp=takeoffPoints(runs); if(tp.length) h+=`<div class="card" ><div class="gh"><h2 class="card-t">Takeoff and end speed</h2><span class="muted">${plural(tp.length,'jump')} · target ${toTargetFt(n)!=null?fmtRun(toTargetFt(n))+' from the box':'as set when jumped'}</span></div><div class="chartbox">${takeoffSVG(tp,chartW({clientWidth:box.clientWidth-38}))}</div><p class="help">${takeoffNote(tp)}</p></div>`;
+    else if(runs.some(r=>r.mode==='pv'&&jOf(r)==='pv'&&runSteps(r))) h+=`<div class="card" ><h2 class="card-t">Takeoff and end speed</h2><p class="help">Set a takeoff target above to see each jump as under, on target or out, against its end speed.</p></div>`; }
+  if(tt) h+=compareCardHTML(n,tt);
   const ev=S.ath.ev, pl=S.ath.pole, list=runs.filter(r=>(ev==='all'||r.mode===ev)&&(pl==='all'||(r.pole?'1':'0')===pl));
   if(hiddenRuns) h+=proLockCard('history',`${plural(hiddenRuns,'older run')} saved`,`Free shows ${FREE_SESS_TXT()}. Older runs are kept and come back with Pro.`,'runs');
-  h+=`<div class="card" data-sec="runs"><div class="gh"><h2 class="card-t">All runs</h2>
+  h+=`<div class="card" ><div class="gh"><h2 class="card-t">All runs</h2>
       <div class="toolbar"><div class="seg" id="aEv">${[['all','All'],['fly','Fly'],['sprint','Sprint'],['pv','Jumps']].map(([v,l])=>`<button data-v="${v}" aria-pressed="${ev===v}">${l}</button>`).join('')}</div>
       <div class="seg" id="aPole">${[['all','Any'],['0','No pole'],['1','Pole']].map(([v,l])=>`<button data-v="${v}" aria-pressed="${pl===v}">${l}</button>`).join('')}</div></div></div>
     <div>${list.length?list.map(r=>{ const H=headline(r); return `<button class="hrow" data-open="${r.id}"><span class="n"><b>${esc(runEv(r))}</b> ${poleBadge(r.pole)}<span class="m">${fmtDate(r.date,{weekday:'short',month:'short',day:'numeric'})} · ${fmtTime(r.date)}${r.location?' · '+esc(r.location):''}</span></span><span class="v num">top ${f1(H.a.top?.v)} m/s</span><span class="t num">${resText(r,H)}</span></button>`; }).join(''):'<div class="empty">No runs match.</div>'}</div></div>`;
+  h+=`<div class="card amanage"><div class="gh"><div style="min-width:0"><div class="eyebrow">${onRoster?'Athlete':'Not on the roster'}</div><h2 class="card-t">${esc(n)}</h2></div>
+      <div class="toolbar">${renaming?'':'<button class="btn" id="aRename">Rename</button>'}${onRoster?`<button class="btn btn-danger" id="aRemove">${isArmed('rm')?'Tap again to remove':'Remove from roster'}</button>`:'<button class="btn btn-primary" id="aAddBack">Add to roster</button>'}</div></div>
+    ${renaming?`<form class="addath" id="aRenameForm"><input id="aRenameName" value="${esc(n)}" aria-label="New name" autocomplete="off"><button class="btn btn-primary">Save</button><button class="btn" type="button" id="aRenameCancel">Cancel</button></form>`:''}</div>`;
   box.innerHTML=h;
-  qa('#aprof [data-sec]').forEach(c=>c.hidden=c.dataset.sec!==pt);
-  if(pt==='ov' && !box.querySelector('[data-sec="ov"]')) box.insertAdjacentHTML('beforeend','<div class="emptycard" data-sec="ov"><p class="help">Save a few runs and their speed trends show up here.</p></div>');
+  if(!runs.length) box.insertAdjacentHTML('afterbegin','<div class="emptycard"><b>No runs yet</b><p class="help">Time a few runs and the numbers show up here.</p></div>');
 }
 $('alist').onclick=e=>{ const b=e.target.closest('[data-sel]'); if(!b) return; S.ath.sel=b.dataset.sel; renaming=false; save(); showTab('athletes'); };
 $('anAth').onclick=e=>{ const b=e.target.closest('[data-ach]'); if(!b) return; S.ath.sel=b.dataset.ach; S.ath.test=null; renaming=false; save(); renderAthletes(); };
@@ -4034,6 +4155,7 @@ $('aprof').addEventListener('click',e=>{
   const n=S.ath.sel, t=e.target;
   const op=t.closest('[data-open]'); if(op){ openRun(op.dataset.open); return; }
   const at=t.closest('[data-atest]'); if(at){ S.ath.test=at.dataset.atest; save(); renderProfile(); return; }
+  const ag=t.closest('[data-ach-go]'); if(ag){ S.ath.sel=ag.dataset.achGo; save(); renderAthletes(); window.scrollTo({top:0,behavior:'smooth'}); return; }
   const ev=t.closest('#aEv [data-v]'); if(ev){ S.ath.ev=ev.dataset.v; save(); renderProfile(); return; }
   const pl=t.closest('#aPole [data-v]'); if(pl){ S.ath.pole=pl.dataset.v; save(); renderProfile(); return; }
   if(t.closest('#aRename')){ renaming=true; renderProfile(); $('aRenameName')?.focus(); return; }
@@ -4506,6 +4628,7 @@ function openReport(day){
   const html=reportHTML(reportDay);
   if(!html){ toast('No runs on this day yet'); return; }
   $('reportBody').innerHTML=html;
+  $('rpT').textContent='Practice report'; $('rpSave').hidden=false;
   $('rpPrint').hidden=inClaude();
   openSheet('reportSheet'); $('reportSheet').querySelector('.sheet-panel').scrollTop=0;
 }
