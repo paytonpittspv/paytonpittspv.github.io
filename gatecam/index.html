@@ -798,16 +798,16 @@ body.intro-on{overflow:hidden}
 @keyframes a3run{from{transform:translateX(-230px)}to{transform:translateX(170px)}}
 .in-slide.play .a3-fire,.in-slide.play .a3-t{animation:a3fire .25s ease var(--d) both}
 @keyframes a3fire{from{opacity:0}to{opacity:1}}
-.in-slide.play .a4-pr{animation:a2pop .4s cubic-bezier(.3,1.6,.5,1) 1.4s both}
+.in-slide.play .a4-pr{animation:a2pop .4s cubic-bezier(.3,1.6,.5,1) 1.85s both}
 .a4-line{stroke-dasharray:1 1}
-.in-slide.play .a4-line{animation:a4draw 1.3s cubic-bezier(.4,0,.2,1) 1.5s both}
+.in-slide.play .a4-line{animation:a4draw 1.4s cubic-bezier(.33,1,.68,1) .4s both}
 @keyframes a4draw{0%{stroke-dashoffset:1;opacity:0}4%{opacity:1}100%{stroke-dashoffset:0;opacity:1}}
-.in-slide.play .a4-dot{animation:a2pop .3s ease 2.75s both}
-.in-slide.play .a4-splits{animation:a1fade .5s ease 2.2s both}
+.in-slide.play .a4-dot{animation:a2pop .3s ease 1.75s both}
+.in-slide.play .a4-splits{animation:a1fade .5s ease 2.05s both}
 .a4-glow{fill:none;stroke:url(#ing);stroke-width:3;opacity:0}
-.in-slide.play .a4-glow{animation:a4glow 1.1s ease-out 3s 2 both}
+.in-slide.play .a4-glow{animation:a4glow 1.1s ease-out 2.5s 2 both}
 @keyframes a4glow{0%{opacity:.9;transform:scale(.9)}100%{opacity:0;transform:scale(1.6)}}
-.in-slide.play .a4-share{animation:a4pulse .5s ease 3s 2 both}
+.in-slide.play .a4-share{animation:a4pulse .5s ease 2.5s 2 both}
 @keyframes a4pulse{0%,100%{transform:none}50%{transform:scale(1.15)}}
 @media (prefers-reduced-motion: reduce){.in-slide.play *{animation:none!important}}
 
@@ -5346,7 +5346,7 @@ function introPlay(i){
     inSnd.push(setTimeout(()=>{ beep(880,.09); beep(1320,.14,.13); },Math.max(...g)+250)); }
   // the time counts up on the results step
   const c=el.querySelector('.in-count'); if(!c) return;
-  const to=+c.dataset.to, t0=performance.now()+250, dur=1100;
+  const to=+c.dataset.to, t0=performance.now()+400, dur=1400;
   const tick=now=>{ if(!el.classList.contains('play')) { c.textContent=to.toFixed(2); return; }
     const k=Math.max(0,Math.min(1,(now-t0)/dur)), e=1-Math.pow(1-k,3); c.textContent=(to*e).toFixed(2); if(k<1) requestAnimationFrame(tick); };
   c.textContent='0.00'; requestAnimationFrame(tick);
