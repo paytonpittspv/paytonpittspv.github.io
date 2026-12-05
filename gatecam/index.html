@@ -5333,9 +5333,17 @@ function introGo(i){
   introPlay(i);
 }
 const IN_CALM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let inSnd=[];
 function introPlay(i){
+  inSnd.forEach(clearTimeout); inSnd=[];
   const sl=qa('#inSlides .in-slide'); sl.forEach(x=>x.classList.remove('play')); if(IN_CALM) return;
   const el=sl[i]; void el.offsetWidth; el.classList.add('play');
+  // the timing step makes the app's own sounds: the ready beep when the athlete is picked, a beep at each gate, the finish chime
+  const g=[...el.querySelectorAll('.ia-gbar.a3-fire')].map(b=>parseFloat(b.style.getPropertyValue('--d'))*1000).filter(isFinite);
+  if(g.length){ audioInit();
+    inSnd.push(setTimeout(()=>beep(660,.06),600));
+    g.forEach(t=>inSnd.push(setTimeout(()=>beep(1175,.05),t)));
+    inSnd.push(setTimeout(()=>{ beep(880,.09); beep(1320,.14,.13); },Math.max(...g)+250)); }
   // the time counts up on the results step
   const c=el.querySelector('.in-count'); if(!c) return;
   const to=+c.dataset.to, t0=performance.now()+250, dur=1100;
@@ -5344,6 +5352,7 @@ function introPlay(i){
   c.textContent='0.00'; requestAnimationFrame(tick);
 }
 function closeIntro(to){
+  inSnd.forEach(clearTimeout); inSnd=[];
   try{ localStorage.setItem(INTRO_KEY,'1'); }catch(e){}
   const el=$('intro'); if(!el) return;
   el.classList.add('out'); document.body.classList.remove('intro-on');
