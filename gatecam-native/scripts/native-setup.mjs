@@ -18,9 +18,12 @@ if (existsSync(manifest)) {
 const plist = join(root, "ios/App/App/Info.plist");
 if (existsSync(plist)) {
   let p = readFileSync(plist, "utf8");
-  if (!p.includes("NSCameraUsageDescription")) {
-    p = p.replace(/<dict>/, `<dict>\n\t<key>NSCameraUsageDescription</key>\n\t<string>GateCamLive uses the camera as a timing gate to time runs and measure steps. Video stays on your phone.</string>`);
-    writeFileSync(plist, p);
-  }
-  console.log("iPhone: camera permission text set");
+  const keys = [
+    ["NSCameraUsageDescription", "GateCamLive uses the camera as a timing gate to time runs and measure steps. Video stays on your phone."],
+    ["NSPhotoLibraryAddUsageDescription", "GateCamLive saves the clips you make to your Photos when you tap Save."],
+  ];
+  let changed = false;
+  for (const [k, v] of keys) if (!p.includes(k)) { p = p.replace(/<dict>/, `<dict>\n\t<key>${k}</key>\n\t<string>${v}</string>`); changed = true; }
+  if (changed) writeFileSync(plist, p);
+  console.log("iPhone: camera and save-to-Photos permission text set");
 }
