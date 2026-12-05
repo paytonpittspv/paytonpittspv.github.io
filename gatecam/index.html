@@ -4350,12 +4350,15 @@ async function renderClip(run,c,opt,ac,prog){
     const fin= pv ? f2(H.v) : f2(H.t), finU= pv ? 'm/s' : 's';
     const isPR= justSaved && justSaved.id===run.id && justSaved.pr;
     // ---- sound: the app's gate beep and finish chime, mixed into the video
-    let dest=null; if(ac){ try{ dest=ac.createMediaStreamDestination(); }catch(e){ dest=null; } }
+    let dest=null, bed=null; if(ac){ try{ dest=ac.createMediaStreamDestination();
+      // an inaudible tone the whole way through: with nothing playing the audio track gets gaps, and gaps pull later beeps early
+      bed=ac.createOscillator(); const bg=ac.createGain(); bed.frequency.value=40; bg.gain.value=0.0008; bed.connect(bg); bg.connect(dest); bed.start(); }catch(e){ dest=null; } }
     const tone=(f,d,when=0)=>{ if(!dest) return; try{ const o=ac.createOscillator(), g=ac.createGain(), t=ac.currentTime+when;
       o.type='sine'; o.frequency.value=f; g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.3,t+0.01); g.gain.exponentialRampToValueAtTime(0.0001,t+d);
       o.connect(g); g.connect(dest); o.start(t); o.stop(t+d+0.03); }catch(e){} };
     let rung=new Set();
-    const ring=vt=>{ G.forEach((g,i)=>{ if(vt>=g.t-off && !rung.has(i)){ rung.add(i); if(i===G.length-1){ tone(880,.09); tone(1320,.14,.13); } else tone(1175,.05); } }); };
+    // schedule each beep a little ahead, for the exact moment the gate is crossed (not the next frame drawn)
+    const ring=vt=>{ const rate=v.playbackRate||1; G.forEach((g,i)=>{ const dt=(g.t-off-vt)/rate; if(dt<=0.12 && !rung.has(i)){ rung.add(i); const w=Math.max(0,dt); if(i===G.length-1){ tone(880,.09,w); tone(1320,.14,w+.13); } else tone(1175,.05,w); } }); };
     // ---- the run's distance and speed at a moment of the video
     const RG=run.gates, rt=vt=>(vt-first)/sl;
     const distAt=vt=>{ const t=rt(vt); if(t<=RG[0].t) return RG[0].d; for(let i=1;i<RG.length;i++) if(t<=RG[i].t){ const k=(t-RG[i-1].t)/((RG[i].t-RG[i-1].t)||1); return RG[i-1].d+k*(RG[i].d-RG[i-1].d); } return RG[RG.length-1].d; };
@@ -4466,7 +4469,7 @@ async function renderClip(run,c,opt,ac,prog){
     await v.play(); await pass(tB,{});
     if(opt.replay){ hold0({replay:true}); rung=new Set(); await seekTo(v,rA); v.playbackRate=0.5; await v.play(); await pass(rB,{replay:true}); v.playbackRate=1; }
     const t1=performance.now(); await new Promise(res=>{ const step=()=>{ draw(v.currentTime,{replay:opt.replay,ending:true}); tick(); if((performance.now()-t1)/1000>=hold){ res(); return; } requestAnimationFrame(step); }; step(); });
-    prog(1); mr.stop(); await done;
+    prog(1); mr.stop(); await done; try{ bed&&bed.stop(); }catch(e){}
     return new Blob(chunks,{type:(mr.mimeType||mime||'video/webm').split(';')[0]});
   } finally { URL.revokeObjectURL(v.src); }
 }
