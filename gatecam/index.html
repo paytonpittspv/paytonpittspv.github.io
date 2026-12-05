@@ -190,11 +190,11 @@ input[type=range]{accent-color:var(--brand);width:100%;min-height:30px;margin:0}
 .cmp-whos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .cmp-who{display:flex;gap:10px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px;min-width:0}
 .cmp-who i{flex:none;width:12px;height:12px;border-radius:50%;margin-top:5px}
-.cmp-who div{min-width:0}.cmp-who b{display:block;overflow-wrap:anywhere}.cmp-who span{display:block;font-size:12.5px;color:var(--muted)}
+.cmp-who div{min-width:0}.cmp-who b{display:block;overflow-wrap:anywhere;line-height:1.2}.cmp-who span{display:block;font-size:12.5px;color:var(--muted)}
 .cmp-tbl{border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .cmp-row{display:grid;grid-template-columns:minmax(0,1.2fr) 1fr 1.4fr;gap:8px;align-items:baseline;padding:10px 14px;border-top:1px solid var(--line);font-size:17px}
 .cmp-row:first-child{border-top:0}.cmp-th{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;background:var(--surface)}
-.cmp-l{font-size:13px;color:var(--muted)}
+.cmp-l{font-size:13px;color:var(--muted)}.cmp-l small{display:block;font-size:11.5px}
 .cmp-d{display:inline-block;margin-left:6px;font-size:12.5px;font-weight:700;color:var(--muted)}.cmp-d.up{color:var(--good)}.cmp-d.down{color:var(--danger)}
 .cmp-list{display:flex;flex-direction:column;gap:8px}
 .cmp-pick{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;color:var(--ink);font:inherit;cursor:pointer}
@@ -235,6 +235,10 @@ input[type=range]{accent-color:var(--brand);width:100%;min-height:30px;margin:0}
 .pro-plan b{font-size:15px}.pro-plan span{font-size:17px;font-weight:700}.pro-plan small{color:var(--muted);font-size:12.5px}
 .pro-plan[aria-checked="true"]{border-color:var(--brand);background:var(--brand-soft);box-shadow:inset 0 0 0 1px var(--brand)}
 .pro-cta{width:100%;min-height:56px;font-size:17px}
+/* narrow phones: big buttons stay on one line */
+@media(max-width:400px){ .btn-grad{letter-spacing:.04em} .wiz-nav .btn-grad{font-size:17px;padding:16px 10px} .pro-cta{font-size:16px;letter-spacing:.03em;white-space:nowrap} .seg.fill>button{font-size:14px} }
+@media(max-width:340px){ .pro-cta{font-size:14px} }
+#btnStart{white-space:nowrap;font-size:clamp(15px,4.6vw,19px);letter-spacing:.04em;padding-inline:8px}
 .pro-fine{font-size:12.5px;line-height:1.45;color:var(--muted);margin:10px 0 0}
 .pro-code{display:flex;gap:8px;margin-top:16px}.pro-code .inp{flex:1;min-width:0}
 .pro-msg{margin:12px 0 0;font-weight:600}
@@ -402,7 +406,7 @@ details.fix .frow{display:grid;grid-template-columns:52px 1fr auto;gap:8px;align
 .btn-timing.on i{border-radius:3px}
 .agrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .abtn{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-height:60px;padding:8px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);text-align:left;min-width:0;color:var(--ink)}
-.abtn b{font-size:17px;font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.abtn b{font-size:17px;font-weight:700;max-width:100%;overflow-wrap:anywhere;line-height:1.15}
 .abtn span{font-size:12px;color:var(--muted);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .abtn[aria-pressed="true"]{border-color:var(--brand);background:var(--brand);color:var(--brand-ink)}
 .abtn[aria-pressed="true"] span{color:rgba(255,255,255,.82)}
@@ -419,15 +423,23 @@ details.fix .frow{display:grid;grid-template-columns:52px 1fr auto;gap:8px;align
 /* results & athletes */
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 @media(max-width:760px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;min-width:0}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;min-width:0;container-type:inline-size}
 .stat .k{font-size:12px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
 .stat .v{font:800 38px/1.05 var(--f-disp);margin-top:4px;white-space:nowrap}
 .stat .v small{font-size:17px;color:var(--muted);font-weight:700;margin-left:2px}
-.stat .s{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat .s{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.stats.ath3{grid-template-columns:repeat(3,minmax(0,1fr))} .athruns{display:none}
+@media(max-width:600px){ .stats.ath3{grid-template-columns:repeat(2,minmax(0,1fr))} .stats.ath3>.stat:first-child{display:none} .athruns{display:inline} }
+/* big numbers shrink with their tile so they never spill out */
+@supports (font-size:1cqi){ .stat .v{font-size:clamp(22px,30cqi,38px)} .stat .v small{font-size:clamp(11px,12cqi,17px)} }
+@media(max-width:430px){ .stat{padding:12px 12px} .stat .k{font-size:11px;letter-spacing:.06em} }
+/* long names: smaller, never more than two lines */
+.h1.nm-l,.report .rt.nm-l{font-size:clamp(24px,7vw,40px)!important} .h1.nm-xl,.report .rt.nm-xl{font-size:clamp(20px,5.6vw,34px)!important}
+.rc-name.nm-l{font-size:24px} .rc-name.nm-xl{font-size:18px}
 .gh{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .gh h2{font:800 26px/1 var(--f-disp);letter-spacing:.03em;text-transform:uppercase;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.chartbox{overflow-x:auto}
-.chartbox svg{display:block;width:100%;height:auto;min-width:330px}
+.chartbox{overflow:hidden}
+.chartbox svg{display:block;width:100%;height:auto}
 .legend2{display:flex;flex-wrap:wrap;gap:6px}
 .lg{border:1px solid var(--line);background:var(--surface-2);color:var(--ink);border-radius:999px;min-height:34px;padding:0 12px;font-size:13px;font-weight:600;display:inline-flex;gap:7px;align-items:center}
 .lg i,.dot{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none}
@@ -454,7 +466,7 @@ details.fix .frow{display:grid;grid-template-columns:52px 1fr auto;gap:8px;align
 .alist .eyebrow{margin:10px 2px 2px}
 .arow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;text-align:left;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
 .arow[aria-current="true"]{border-color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand)}
-.arow b{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.arow b{font-weight:700;overflow-wrap:anywhere}
 .arow .c{font-size:12px;color:var(--muted);grid-column:1/-1}
 .arow .t{font:700 19px var(--f-disp)}
 .cmp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
@@ -586,6 +598,7 @@ details[open].more>summary::before,.chartdet[open]>summary::before{transform:rot
 .menu-p{position:absolute;right:0;top:calc(100% + 6px);z-index:15;display:flex;flex-direction:column;gap:6px;padding:8px;background:var(--surface);border:1px solid var(--line-2);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.35);min-width:190px}
 .menu-p .btn{width:100%;justify-content:flex-start}
 .hscroll{display:flex;gap:8px;overflow-x:auto;margin:0 -16px 14px;padding:0 16px 2px;scrollbar-width:none}
+#resFilters{flex-wrap:wrap;overflow:visible}
 .hscroll::-webkit-scrollbar{display:none}
 .hscroll .seg{flex:none}
 .chartdet{margin:4px 0 6px}
@@ -601,7 +614,7 @@ details[open].more>summary::before,.chartdet[open]>summary::before{transform:rot
   .backbtn{display:inline-flex}
 }
 .setstack{max-width:760px}
-@media(max-width:600px){.hpill{max-width:52%;font-size:12px;padding:8px 12px}.wiz-nav{grid-template-columns:1fr 1.6fr}}
+@media(max-width:600px){.hpill{max-width:62%;font-size:12px;padding:8px 12px}.wiz-nav{grid-template-columns:1fr 1.6fr}}
 @media print{ .tabbar,.app-head{display:none!important}
   body{background:#fff!important;padding:0!important}
   body::before{display:none!important}
@@ -704,6 +717,15 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 .dseg button[aria-pressed="true"]{background:var(--brand);color:var(--brand-ink)}
 .lv-ev{font:800 22px/1 var(--f-disp);letter-spacing:.01em;color:var(--ink);flex:1 1 auto;min-width:0;max-width:none;order:0;flex-basis:auto}
 .lv-ev small{display:block;font:500 12.5px/1.3 var(--f-body);letter-spacing:0;color:var(--muted);margin-top:4px;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:430px){
+  .live .lv-ev{font-size:13.5px;letter-spacing:0;line-height:1.1;white-space:normal;overflow:visible;text-overflow:clip;text-wrap:balance}
+  .live .lv-ev small{display:none}
+  .live .lbar{gap:6px;padding-inline:10px}
+  .live #lvMode button{padding:0 9px}
+  .live .lbar2{gap:5px;padding-inline:10px}
+  .live .lbar2 .dseg button{padding:0 8px;font-size:13px}
+  .live .lbar2 .dbtn{padding:0 9px;font-size:13px}
+}
 .lbar .grow{display:none}
 .stage .status{position:absolute;left:10px;bottom:10px;z-index:3;min-height:32px;max-width:calc(100% - 20px);padding:0 12px;gap:8px;border-radius:999px;background:rgba(24,18,31,.84);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.16);font:700 12px/1 var(--f-body);letter-spacing:.07em;color:#fff;order:0;flex-basis:auto}
 .stage .status i{width:9px;height:9px}
@@ -1085,7 +1107,7 @@ b.addEventListener('click',go);b.addEventListener('keydown',function(e){if(e.key
     </section>
     <section class="card">
       <h2 class="card-t">After each run</h2>
-      <div class="seg fill" id="autoSeg"><button data-auto="0">Ask me to save</button><button data-auto="1">Save automatically</button></div>
+      <div class="seg fill" id="autoSeg"><button data-auto="0">Ask me to save</button><button data-auto="1">Save on its own</button></div>
       <p class="help">Automatic saving still gives you a few seconds to undo.</p>
       <div class="field-h">Sounds</div>
       <div class="seg fill" id="sndSeg"><button data-snd="1">Beep at gates</button><button data-snd="0">Silent</button></div>
@@ -2577,7 +2599,7 @@ $('lvMode').onclick=e=>{ const b=e.target.closest('[data-lm]'); if(b) setLiveMod
 $('goTime').onclick=()=>{ if(!calOn()){ $('railAlign').querySelector('.rtabs button')?.click(); if(!calMode) startCal(); return; } goTiming(); };
 
 function renderLiveHead(){
-  const es=evSummary(); $('lvEv').innerHTML=`${esc(es.main)}<small>${esc(es.sub)}</small>`;
+  const es=evSummary(); $('lvEv').innerHTML=`${esc(es.main.replace(/ approach$/,'').replace(/(\d) (m|ft)\b/g,'$1\u00a0$2'))}<small>${esc(es.sub)}</small>`;
 }
 function renderLive(){
   if(!liveOpen) return;
@@ -2792,6 +2814,18 @@ function fixGatesHTML(){
 }
 const prHTML = js => js.pr ? `<div class="rc-pr"><span class="prchip">New PR</span>${js.pr.map(p=>`<span>${esc(p.lab)} <b class="num">${p.txt}</b> <small>was ${p.was}</small></span>`).join('')}</div>`
   : js.prLocked ? `<div class="rc-pr locked"><button class="btn-link" data-pro="pr">Was that a PR? See PRs with Pro</button></div>` : '';
+// long names get a smaller size so they stay on two lines at most
+function fitNames(root){ if(!root) return; root.querySelectorAll('.rc-name,.h1,.report .rt').forEach(e=>{ const n=(e.firstChild&&e.firstChild.nodeType===3?e.firstChild.textContent:e.textContent).trim().length; e.classList.toggle('nm-l',n>14&&n<=22); e.classList.toggle('nm-xl',n>22); }); }
+const nbsp = t => String(t).replace(/ /g,'\u00a0');
+// everywhere: a number never ends a line apart from its unit ("9.3 m/s", "18 runs", "±0.3 m/s")
+const UNIT_T=/\d (?:m\/s|mph|ms|m|s|ft|in|cm|fps|runs?|athletes?|gates?|days?|jumps?|steps?|lefts?|L|×)(?![\w])/;
+function nbspText(n){
+  if(n.nodeType===3){ if(/\d–\d/.test(n.data)) n.data=n.data.replace(/(\d)–(\d)/g,'$1\u2060–\u2060$2'); if(UNIT_T.test(n.data)) n.data=n.data.replace(/(\d) (?=(?:m\/s|mph|ms|m|s|ft|in|cm|fps|runs?|athletes?|gates?|days?|jumps?|steps?|lefts?|L|×)(?![\w]))/g,'$1\u00a0'); return; }
+  if(n.nodeType===1 && !/^(SCRIPT|STYLE|TEXTAREA|INPUT|SELECT|OPTION|svg)$/i.test(n.tagName)){ const w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT); const L=[]; let t; while((t=w.nextNode())) L.push(t); L.forEach(nbspText); }
+}
+new MutationObserver(ms=>{ for(const m of ms) m.addedNodes.forEach(nbspText); }).observe(document.body,{childList:true,subtree:true});
+nbspText(document.body);
+const shortName = n => n.length>16 && n.includes(' ') ? n.split(' ')[0]+' '+n.split(' ').slice(-1)[0][0]+'.' : n;
 function renderRunCard(){
   const ph=phase(), c=$('runCard'), who=S.athlete;
   c.className='runcard '+ph+(justSaved&&ph!=='saved'?' hassaved':'');
@@ -2829,7 +2863,7 @@ function renderRunCard(){
   }
   else if(ph==='saved') h=`<div class="rc-k"><i></i>Saved</div><div class="rc-name">${esc(justSaved.name)} · <span class="num">${justSaved.txt}</span></div>${prHTML(justSaved)}<div class="rc-sub">${timingOn?'Tap the next athlete to record their run.':'Tap Start timing to record more runs.'}</div><div class="row"><button class="btn" data-rc="undo">Undo save</button>${clipBtnHTML(justSaved.id)}</div>`;
   if(justSaved && ph!=='saved') h=`<div class="rc-saved"><span>Saved · <b>${esc(justSaved.name.split(' ')[0])}</b> · <span class="num">${justSaved.txt}</span>${justSaved.pr?' <span class="prchip">New PR</span>':''}</span><span class="row" style="gap:6px;flex-wrap:nowrap">${hasClip(justSaved.id)?`<button class="btn btn-sm" data-clip="${justSaved.id}">Clip</button>`:''}<button class="btn btn-sm" data-rc="undo">Undo</button></span></div>`+h;
-  c.innerHTML=h;
+  c.innerHTML=h; fitNames(c);
 }
 $('runCard').addEventListener('toggle',e=>{ if(e.target.matches('details.fix')) fixOpen=e.target.open; },true);
 $('runCard').onclick=e=>{
@@ -2862,8 +2896,8 @@ function renderAgrid(){
   $('agrid').innerHTML = S.roster.length ? S.roster.map((n,k)=>{
     const o=c[n], on=n===S.athlete, ord=isPro()?`<i class="ord">${k+1}</i>`:'';
     if(isPv()){ const L=on?S.pvL:defaultLefts(n), ru=runupOf(n,L);
-      return `<button class="abtn ${on&&ph==='rec'?'rec':''}" data-ath="${esc(n)}" aria-pressed="${on}">${ord}<b>${esc(n)}</b><span class="num">${L}L${ru?' · '+fmtRun(ru):' · no run-up set'}${o?` · ${o.n} today${o.best!=null?' · '+f2(o.best)+' m/s':''}`:''}</span></button>`; }
-    return `<button class="abtn ${on&&ph==='rec'?'rec':''}" data-ath="${esc(n)}" aria-pressed="${on}">${ord}<b>${esc(n)}</b><span class="num">${o?`${o.n} today${o.best!=null?' · best '+f2(o.best):''}`:'No runs today'}</span></button>`;
+      return `<button class="abtn ${on&&ph==='rec'?'rec':''}" data-ath="${esc(n)}" aria-pressed="${on}">${ord}<b>${esc(shortName(n))}</b><span class="num">${L}L${ru?' · '+fmtRun(ru):' · no run-up set'}${o?` · ${o.n} today${o.best!=null?' · '+f2(o.best)+' m/s':''}`:''}</span></button>`; }
+    return `<button class="abtn ${on&&ph==='rec'?'rec':''}" data-ath="${esc(n)}" aria-pressed="${on}">${ord}<b>${esc(shortName(n))}</b><span class="num">${o?`${o.n} today${o.best!=null?' · best '+f2(o.best):''}`:'No runs today'}</span></button>`;
   }).join('') : '<div class="empty" style="grid-column:1/-1">Add your athletes below. Their names become big buttons here.</div>';
 }
 function pickAthlete(name){
@@ -3349,7 +3383,7 @@ function curveEnds(pts,a,b,vmax,lo=0){
   return [edge(0,1,a), edge(n-1,n-2,b)];
 }
 // charts are drawn at the width they're shown, so text stays a readable size on any screen
-const chartW = el => Math.round(Math.max(330, Math.min(1100, el && el.clientWidth ? el.clientWidth : 600)));
+const chartW = el => Math.round(Math.max(300, Math.min(1100, el && el.clientWidth ? el.clientWidth : 600)));
 const chartH = W => Math.round(Math.max(250, Math.min(340, W*0.46)));
 // speed axis: from 0 when the run starts slow, zoomed in when every split is fast (a fly)
 function yRange(vmin,vmax){ const top=Math.ceil((vmax+0.5)/2)*2, bot=vmin>6?Math.max(0,Math.floor((vmin-1.5)/2)*2):0; return [bot,top]; }
@@ -3494,9 +3528,9 @@ function renderResults(){
   let fastest=null; if(big){ const rows=Object.values(big.rows).filter(x=>!resHidden.has(big.key+'|'+x.name)).sort((a,b)=>a.best-b.best); if(rows.length) fastest={t:rows[0].best,who:rows[0].name,title:big.title+(big.pole?' · pole':'')}; }
   $('resStats').innerHTML=`
     <div class="stat"><div class="k">Athletes</div><div class="v num">${new Set(runs.map(r=>r.athlete)).size}</div><div class="s">${plural(runs.length,'run')}</div></div>
-    <div class="stat"><div class="k">Events</div><div class="v num">${groups.length+pvg.length}</div><div class="s">${esc([...new Set(groups.map(g=>g.title+(g.pole?' (pole)':'')).concat(pvg.map(g=>`${JUMPS[g.j].short} ${g.L}L`)))].join(' · ')||'–')}</div></div>
+    <div class="stat"><div class="k">Events</div><div class="v num">${groups.length+pvg.length}</div><div class="s">${(()=>{ const L=[...new Set(groups.map(g=>g.title+(g.pole?' (pole)':'')).concat(pvg.map(g=>`${JUMPS[g.j].short} ${g.L}L`)))]; return esc(L.length>2?`${L[0]} + ${L.length-1} more`:L.join(' · ')||'–'); })()}</div></div>
     <div class="stat"><div class="k">Fastest ${fastest?esc(fastest.title):''}</div><div class="v num">${fastest?f2(fastest.t):'–'}<small>s</small></div><div class="s">${fastest?esc(fastest.who):''}</div></div>
-    <div class="stat"><div class="k">Top speed${anyHidden?' · shown':''}</div><div class="v num">${top?f1(top.v):'–'}<small>m/s</small></div><div class="s">${top?`${esc(top.who)} · ${f1(top.v*MPS2MPH)} mph${top.pole?' · pole':''}`:''}</div></div>`;
+    <div class="stat"><div class="k">Top speed${anyHidden?' · shown':''}</div><div class="v num">${top?f1(top.v):'–'}<small>m/s</small></div><div class="s">${top?`${esc(top.who)}<br>${f1(top.v*MPS2MPH)}\u00a0mph${top.pole?' · pole':''}`:''}</div></div>`;
   const W=chartW({clientWidth:$('resBody').clientWidth-38});
   $('resBody').innerHTML = demoBanner() + ((groups.length||pvg.length) ? groups.map(g=>groupCard(g,W)).join('')+pvg.map(pvCard).join('') : '<div class="emptycard"><b>Nothing matches</b><p class="help">No runs of this kind on this day. Change the filters above.</p></div>');
 }
@@ -3628,13 +3662,13 @@ function renderProfile(){
   const hasPv= runs.some(r=>r.mode==='pv') || (onRoster && (S.mode==='pv' || Object.keys(S.runups[n]||{}).length>0));
   let pt=S.ath.pt||'ov'; if(pt==='pv'&&!hasPv) pt='ov';
   let h=`<button class="btn backbtn" id="aBack">‹ Roster</button><div class="card">
-    <div class="gh"><div style="min-width:0"><div class="eyebrow">${onRoster?'Athlete':'Not on the roster'}</div><h2 class="h1" style="font-size:clamp(32px,4vw,46px)">${esc(n)}</h2></div>
+    <div class="gh"><div style="min-width:0"><div class="eyebrow">${onRoster?'Athlete':'Not on the roster'}${runs.length?`<span class="athruns"> · ${plural(runs.length,'run')}</span>`:''}</div><h2 class="h1" style="font-size:clamp(32px,4vw,46px)">${esc(n)}</h2></div>
       <div class="toolbar">${renaming?'':'<button class="btn" id="aRename">Rename</button>'}${onRoster?`<button class="btn btn-danger" id="aRemove">${isArmed('rm')?'Tap again to remove':'Remove from roster'}</button>`:'<button class="btn btn-primary" id="aAddBack">Add to roster</button>'}</div></div>
     ${renaming?`<form class="addath" id="aRenameForm"><input id="aRenameName" value="${esc(n)}" aria-label="New name" autocomplete="off"><button class="btn btn-primary">Save</button><button class="btn" type="button" id="aRenameCancel">Cancel</button></form>`:''}
-    <div class="stats" style="grid-template-columns:repeat(3,minmax(0,1fr))">
-      <div class="stat"><div class="k">Runs</div><div class="v num">${runs.length}</div><div class="s">${runs.length?'since '+fmtDate(runs[runs.length-1].date,{month:'short',day:'numeric',year:'numeric'}):'none saved yet'}</div></div>
-      <div class="stat"><div class="k">Best ${mb?esc(runEv(mb.r)):'time'}</div><div class="v num">${mb?f2(mb.t):'–'}<small>s</small></div><div class="s">${mb?`${mb.r.pole?'With pole · ':''}${fmtDate(mb.r.date)}`:''}</div></div>
-      <div class="stat"><div class="k">Top speed</div><div class="v num">${tAll?f1(tAll.v):'–'}<small>m/s</small></div><div class="s">${tAll?`${f1(tAll.v*MPS2MPH)} mph · ${fmtDate(tAll.r.date)}`:''}</div></div>
+    <div class="stats ath3">
+      <div class="stat"><div class="k">Runs</div><div class="v num">${runs.length}</div><div class="s">${runs.length?'since\u00a0'+fmtDate(runs[runs.length-1].date,{month:'short',day:'numeric',...(new Date(runs[runs.length-1].date).getFullYear()!==new Date().getFullYear()?{year:'numeric'}:{})}):'none yet'}</div></div>
+      <div class="stat"><div class="k">Best time</div><div class="v num">${mb?f2(mb.t):'–'}<small>s</small></div><div class="s">${mb?`${esc(nbsp(runEv(mb.r)))}${mb.r.pole?' · pole':''}`:''}</div></div>
+      <div class="stat"><div class="k">Top speed</div><div class="v num">${tAll?f1(tAll.v):'–'}<small>m/s</small></div><div class="s">${tAll?`${f1(tAll.v*MPS2MPH)} mph`:''}</div></div>
     </div></div>
     <div class="seg fill apt" id="aPt"><button data-pt="ov" aria-pressed="${pt==='ov'}">Overview</button>${hasPv?`<button data-pt="pv" aria-pressed="${pt==='pv'}">${runs.some(r=>r.mode==='pv'&&jOf(r)!=='pv')?'Jumps':'Vault'}</button>`:''}<button data-pt="runs" aria-pressed="${pt==='runs'}">Runs</button></div>`;
   h+=prCardHTML(n,allRuns);
@@ -3741,12 +3775,12 @@ function cmpChartSVG(rs,W=600){
 }
 function cmpHTML(A,B){
   const rs=[A,B], Hs=rs.map(headline), pv=A.mode==='pv';
-  const who=(r,i)=>`<div class="cmp-who"><i style="background:${CMP_COL[i]}"></i><div><b>${esc(r.athlete)}</b><span>${esc(runEv(r))} · ${fmtDate(r.date,{month:'short',day:'numeric',year:'numeric'})}${r.pole?' · pole':''}</span></div></div>`;
+  const who=(r,i)=>`<div class="cmp-who"><i style="background:${CMP_COL[i]}"></i><div><b>${esc(shortName(r.athlete))}</b><span>${esc(nbsp(runEv(r)))} · ${nbsp(fmtDate(r.date,{month:'short',day:'numeric',...(new Date(r.date).getFullYear()!==new Date().getFullYear()?{year:'numeric'}:{})}))}${r.pole?' · pole':''}</span></div></div>`;
   const dl=(a,b,lo,dec,u)=>{ if(a==null||b==null) return ''; const d=b-a, good= lo ? d<0 : d>0; return Math.abs(d)<Math.pow(10,-dec)/2 ? '<span class="cmp-d">same</span>' : `<span class="cmp-d ${good?'up':'down'}">${d>0?'+':'−'}${Math.abs(d).toFixed(dec)} ${u}</span>`; };
   const row=(lab,va,vb,lo,dec,u)=>`<div class="cmp-row"><span class="cmp-l">${lab}</span><span class="num">${va!=null?va.toFixed(dec):'–'}</span><span class="num">${vb!=null?vb.toFixed(dec):'–'} ${dl(va,vb,lo,dec,u)}</span></div>`;
   let tiles='';
-  if(pv) tiles=row('End speed (m/s)',Hs[0].v,Hs[1].v,false,2,'')+row('First split (m/s)',Hs[0].last&&Hs[0].last.v,Hs[1].last&&Hs[1].last.v,false,2,'');
-  else tiles=row(`${Hs[0].seg===Hs[1].seg?'Time · '+Hs[0].seg:'Result'} (s)`,Hs[0].t,Hs[1].t,true,2,'s')+row('Top speed (m/s)',Hs[0].a.top&&Hs[0].a.top.v,Hs[1].a.top&&Hs[1].a.top.v,false,1,'');
+  if(pv) tiles=row('End speed<small>m/s</small>',Hs[0].v,Hs[1].v,false,2,'')+row('First split<small>m/s</small>',Hs[0].last&&Hs[0].last.v,Hs[1].last&&Hs[1].last.v,false,2,'');
+  else tiles=row(`Time<small>s${Hs[0].seg===Hs[1].seg?` · ${Hs[0].seg}`:''}</small>`,Hs[0].t,Hs[1].t,true,2,'s')+row('Top speed<small>m/s</small>',Hs[0].a.top&&Hs[0].a.top.v,Hs[1].a.top&&Hs[1].a.top.v,false,1,'');
   const segs=[...new Set(rs.flatMap(r=>headline(r).a.splits.map(x=>x.a+'|'+x.b)))].map(k=>k.split('|').map(Number)).sort((x,y)=>x[0]-y[0]||x[1]-y[1]);
   const sp=(r,a,b)=>headline(r).a.splits.find(x=>Math.abs(x.a-a)<1e-6&&Math.abs(x.b-b)<1e-6);
   const splitRows=segs.map(([a,b])=>{ const x=sp(A,a,b), y=sp(B,a,b); return row(segLab(a,b,pv),x&&x.dt,y&&y.dt,true,2,'s'); }).join('');
@@ -3797,6 +3831,7 @@ function renderRunSheet(){
       <div class="row"><button class="btn" id="rCopy">Copy splits</button><button class="btn btn-danger" id="rDel">${isArmed('sheetdel')?'Tap again to delete':'Delete run'}</button></div>
     </section>`}`;
 }
+{ const rp=renderProfile, rs=renderRunSheet; renderProfile=function(){ rp.apply(this,arguments); fitNames($('aprof')); }; renderRunSheet=function(){ rs.apply(this,arguments); fitNames($('runBody')); }; }
 function refreshViews(){ if(!$('v-results').hidden) renderResults(); if(!$('v-athletes').hidden) renderAthletes(); if(liveOpen) renderTime(); }
 $('runBody').addEventListener('change',e=>{
   const r=S.runs.find(x=>x.id===sheetRun); if(!r) return;
@@ -4597,7 +4632,7 @@ document.addEventListener('click',e=>{ const g=e.target.closest('[data-go]'); if
 
 /* ---------- header pill: what the next session will time ---------- */
 function renderHdr(){
-  const sm=evSummary(); $('hdrPillT').textContent=sm.main||'Set up';
+  const sm=evSummary(); $('hdrPillT').textContent=(sm.main||'Set up').replace(/ approach$/,'');
 }
 $('hdrPill').onclick=()=>{ S.wiz=1; showTab('timer'); };
 
