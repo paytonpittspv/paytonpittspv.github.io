@@ -4118,8 +4118,9 @@ function renderProfile(){
   const hasPv= runs.some(r=>r.mode==='pv') || (onRoster && (S.mode==='pv' || Object.keys(S.runups[n]||{}).length>0));
   // Analytics reads top to bottom: numbers (lead card, personal bests), then words (takeaways), then charts and the full lists
   const T=anTests(runs), tt=T.find(x=>x.k===S.ath.test)||T[0];
-  let h=anLeadHTML(n,runs);
-  h+=prCardHTML(n,allRuns);
+  // personal bests first, then the chosen test (its chips, best / latest / difference, the bars)
+  let h=prCardHTML(n,allRuns);
+  h+=anLeadHTML(n,runs);
   h+=takeawaysHTML(n,runs,tt,{t0,t1});
   // charts
   if(!isPro() && new Set(allRuns.map(r=>ymd(new Date(r.date)))).size>1) h+=proLockCard('trends','Progress by day',`See ${esc(n.split(' ')[0])}'s best, session by session${hiddenRuns?`, plus ${plural(hiddenRuns,'older run')}`:''}.`);
