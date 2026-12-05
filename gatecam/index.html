@@ -628,6 +628,52 @@ details[open].more>summary::before,.chartdet[open]>summary::before{transform:rot
   @page{margin:12mm}
 }
 @media (prefers-reduced-motion: reduce){.status.rec i,.runcard.rec .rc-k i{animation:none}}
+/* first launch intro */
+.intro{position:fixed;inset:0;z-index:9000;background:var(--bg);display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 10px) 20px calc(env(safe-area-inset-bottom,0px) + 16px);transition:opacity .3s ease}
+.intro.out{opacity:0;pointer-events:none}
+body.intro-on{overflow:hidden}
+.in-top,.in-stage,.in-nav{width:100%;max-width:540px;margin-inline:auto}
+.in-top{display:flex;align-items:center;justify-content:space-between;min-height:46px}
+.in-dots{display:flex;gap:6px}.in-dots i{display:block;width:8px;height:8px;border-radius:99px;background:var(--line-2);transition:width .25s,background .25s}.in-dots i.on{width:24px;background:var(--grad)}
+.in-skip{background:none;border:0;color:var(--muted);font:600 16px var(--f-body);padding:10px 2px;min-height:44px}
+.in-stage{flex:1;min-height:0;overflow:hidden;touch-action:pan-y}
+.in-slides{display:flex;height:100%;transition:transform .38s cubic-bezier(.2,.8,.2,1)}
+.in-slide{flex:0 0 100%;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:clamp(14px,3vh,26px);padding:6px 2px}
+.in-art{display:grid;place-items:center;min-height:0}
+.in-art>svg{width:100%;height:auto;max-height:min(34vh,300px)}
+.in-hero{display:grid;place-items:center;padding:clamp(6px,3vh,28px) 0}
+.in-logo{width:clamp(88px,15vh,124px);height:auto;border-radius:26px;box-shadow:0 18px 50px rgba(180,139,242,.35)}
+.in-k{font:800 12.5px/1 var(--f-body);letter-spacing:.12em;text-transform:uppercase;color:var(--brand-text);margin-bottom:10px}
+.in-h{font:800 clamp(28px,7.4vw,40px)/1.06 var(--f-disp);letter-spacing:-.01em;margin:0 0 10px;color:var(--ink)}
+.in-h .g{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.in-p{margin:0;font-size:clamp(16px,4.3vw,18px);line-height:1.45;color:var(--ink-2)}
+.in-feats{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.in-feats span{padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:13.5px;font-weight:600;color:var(--ink-2);white-space:nowrap}
+.in-nav{display:grid;gap:4px;padding-top:12px}
+.in-nav .btn-grad:focus:not(:focus-visible){outline:none}
+.in-nav .btn-grad{font-size:clamp(16px,4.6vw,20px);padding:18px 12px;white-space:nowrap}
+.in-alt{justify-self:center;min-height:44px;font-size:15px;text-decoration:none;color:var(--muted)}
+@media (max-height:700px){ .in-art>svg{max-height:27vh} .in-feats{margin-top:10px} .in-h{margin-bottom:6px} .in-nav .btn-grad{padding:15px 12px} }
+@media (prefers-reduced-motion: reduce){ .in-slides,.intro{transition:none} }
+.ia-card{fill:var(--surface);stroke:var(--line)}
+.ia-track{fill:#A8432E;opacity:.9}
+.ia-lane{stroke:#fff;stroke-width:2;opacity:.85}
+.ia-gate{stroke:#FFC933;stroke-width:4;stroke-linecap:round}.ia-gate.off{stroke:#fff;opacity:.75}
+.ia-cone{fill:#F59A5B}.ia-conef{fill:#F59A5B}
+.ia-path{stroke:#fff;stroke-width:2;stroke-dasharray:5 6;opacity:.7}.ia-arrow{fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
+.ia-tri{fill:var(--surface-2);stroke:var(--line-2)}.ia-phone{fill:var(--ink);opacity:.92}
+.ia-cap{font:800 11px var(--f-body);letter-spacing:.1em;fill:var(--muted)}
+.ia-grid{stroke:#fff;stroke-width:1.4;stroke-dasharray:4 5;opacity:.5}
+.ia-num{font:800 12px var(--f-body);fill:#fff;text-anchor:middle}
+.ia-tap{fill:none;stroke:var(--ink);stroke-width:2;opacity:.45}
+.ia-time{font:800 14px var(--f-body);fill:#FFC933;text-anchor:middle}
+.ia-runner{fill:var(--ink);opacity:.9}
+.ia-btn{fill:var(--surface-2);stroke:var(--line-2);stroke-width:1.5}.ia-btn.on{stroke:url(#ing);stroke-width:3}
+.ia-btnt{font:700 15px var(--f-body);fill:var(--ink);text-anchor:middle}
+.ia-big{font:800 64px var(--f-disp)}.ia-unit{font:700 22px var(--f-body);fill:var(--muted)}
+.ia-chip{font:800 11px var(--f-body);letter-spacing:.08em;fill:#fff;text-anchor:middle}
+.ia-split{font:600 14px var(--f-body);fill:var(--ink-2)}
+.ia-share{fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 </style>
 
 <div id="splash" aria-hidden="true"><div class="sp-in"><svg viewBox="0 0 40 40"><defs><linearGradient id="splg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F59A5B"/><stop offset=".5" stop-color="#D58FB3"/><stop offset="1" stop-color="#B48BF2"/></linearGradient></defs><rect width="40" height="40" rx="10" fill="url(#splg)"/><clipPath id="lgc1"><rect width="40" height="40" rx="10"/></clipPath><g clip-path="url(#lgc1)"><g class="lg-bars" stroke-width="3.2" stroke-linecap="round"><line class="lg-b1" x1="12" y1="9" x2="12" y2="31"/><line class="lg-b2" x1="20" y1="9" x2="20" y2="31"/><line class="lg-b3" x1="28" y1="9" x2="28" y2="31"/></g><circle class="lg-dot" cx="20" cy="20" r="4.8" fill="#F2B200"/></g></svg><div class="sp-name">GateCam<span>Live</span></div></div></div>
@@ -1126,6 +1172,11 @@ b.addEventListener('click',go);b.addEventListener('keydown',function(e){if(e.key
       <p class="help" id="bkMsg">A backup holds your roster, saved runs, gates and camera alignment. Videos are not included. Restoring replaces what's in the app now.</p>
     </section>
     <section class="card">
+      <h2 class="card-t">New here?</h2>
+      <p class="help">The short intro: what GateCamLive does and how a session works.</p>
+      <div class="row"><button class="btn" id="introAgain">Show the intro</button></div>
+    </section>
+    <section class="card">
       <h2 class="card-t">How accurate is it?</h2>
       <p class="help">Each gate time is pinned to a video frame, so times are good to about one frame: ±0.017 s at 60 fps, ±0.004 s in 240 fps slow-mo. Speeds also depend on how precisely the gates sit on the cones, about ±5 cm per gate with the perspective fix and ±15 cm without. Every result shows its own ± so you can judge it. Check it against laser gates once to know the real difference on your setup.</p>
     </section>
@@ -1387,6 +1438,8 @@ function migrate(o){
   if(!m.ath||typeof m.ath!=='object') m.ath={sel:null,ev:'all',pole:'all'};
   return m;
 }
+// a true first launch: nothing saved yet and the intro never seen
+const FIRST_RUN=(()=>{ try{ return !localStorage.getItem(KEY) && !localStorage.getItem('gatecam.intro'); }catch(e){ return false; } })();
 let S;
 try{ S=migrate(JSON.parse(localStorage.getItem(KEY))); }catch(e){ S=defaults(); }
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
@@ -4714,6 +4767,86 @@ applyTheme(); updTrig();
 const h0=location.hash.slice(1);
 showTab(TABS.includes(h0)?h0:(S.tab==='timer'?'home':S.tab||'home'));
 requestAnimationFrame(draw);
+/* ---------- first launch: a short welcome and an optional walkthrough. No sign-up, nothing to fill in. ---------- */
+const INTRO_KEY='gatecam.intro';
+const IN_LOGO=`<svg viewBox="0 0 40 40" class="in-logo" aria-hidden="true"><defs><linearGradient id="inlg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F59A5B"/><stop offset=".5" stop-color="#D58FB3"/><stop offset="1" stop-color="#B48BF2"/></linearGradient></defs><rect width="40" height="40" rx="10" fill="url(#inlg)"/><g stroke="#fff" stroke-width="3.2" stroke-linecap="round"><line x1="12" y1="9" x2="12" y2="31"/><line x1="20" y1="9" x2="20" y2="31"/><line x1="28" y1="9" x2="28" y2="31"/></g><circle cx="20" cy="20" r="4.8" fill="#F2B200"/></svg>`;
+const IN_GRAD=`<defs><linearGradient id="ing" x1="0" x2="1"><stop offset="0" stop-color="#F59A5B"/><stop offset=".5" stop-color="#D58FB3"/><stop offset="1" stop-color="#B48BF2"/></linearGradient><linearGradient id="infov" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#B48BF2" stop-opacity=".55"/><stop offset="1" stop-color="#B48BF2" stop-opacity=".06"/></linearGradient></defs>`;
+// 1 · camera: top-down, the phone on a tripod side-on to the lane, gates across it
+const IN_ART1=`<svg viewBox="0 0 320 200" aria-hidden="true">${IN_GRAD}<rect class="ia-card" x="1" y="1" width="318" height="198" rx="18"/>
+  <polygon points="160,160 46,84 274,84" fill="url(#infov)"/>
+  <rect x="18" y="38" width="284" height="46" rx="4" class="ia-track"/><line x1="18" y1="40" x2="302" y2="40" class="ia-lane"/><line x1="18" y1="82" x2="302" y2="82" class="ia-lane"/>
+  ${[96,160,224].map(x=>`<line x1="${x}" y1="34" x2="${x}" y2="88" class="ia-gate"/><circle cx="${x}" cy="34" r="3.6" class="ia-cone"/><circle cx="${x}" cy="88" r="3.6" class="ia-cone"/>`).join('')}
+  <line x1="34" y1="61" x2="286" y2="61" class="ia-path"/><path d="M280 55 L290 61 L280 67" class="ia-arrow"/>
+  <circle cx="160" cy="174" r="15" class="ia-tri"/><rect x="146" y="158" width="28" height="16" rx="4" class="ia-phone"/><circle cx="160" cy="161" r="2.6" fill="#B48BF2"/>
+  <text x="196" y="178" class="ia-cap">TRIPOD · SIDE-ON</text></svg>`;
+// 2 · mark the lane once: the camera's view, four taps where the lane lines meet two cones
+const IN_ART2=`<svg viewBox="0 0 320 200" aria-hidden="true">${IN_GRAD}<rect class="ia-card" x="1" y="1" width="318" height="198" rx="18"/>
+  <polygon points="44,104 276,104 304,168 16,168" class="ia-track"/><line x1="44" y1="104" x2="276" y2="104" class="ia-lane"/><line x1="16" y1="168" x2="304" y2="168" class="ia-lane"/>
+  <line x1="96" y1="104" x2="86" y2="168" class="ia-grid"/><line x1="226" y1="104" x2="236" y2="168" class="ia-grid"/><line x1="160" y1="104" x2="160" y2="168" class="ia-grid"/><line x1="30" y1="136" x2="290" y2="136" class="ia-grid"/>
+  <path d="M96 94 l-6 10 h12 z" class="ia-conef"/><path d="M226 94 l-6 10 h12 z" class="ia-conef"/>
+  ${[[86,168,1],[96,104,2],[236,168,3],[226,104,4]].map(([x,y,n])=>`<circle cx="${x}" cy="${y}" r="11" fill="url(#ing)"/><text x="${x}" y="${y+4.5}" class="ia-num">${n}</text>`).join('')}
+  <circle cx="226" cy="104" r="19" class="ia-tap"/>
+  <text x="160" y="44" class="ia-cap" text-anchor="middle">TAP 4 POINTS · ONCE PER SPOT</text></svg>`;
+// 3 · tap who's running: gates fire as the body crosses
+const IN_ART3=`<svg viewBox="0 0 320 200" aria-hidden="true">${IN_GRAD}<rect class="ia-card" x="1" y="1" width="318" height="198" rx="18"/>
+  <polygon points="40,96 280,96 300,124 20,124" class="ia-track"/>
+  ${[[80,'0.00',1],[160,'1.04',1],[240,'',0]].map(([x,t,on])=>`<line x1="${x}" y1="34" x2="${x}" y2="122" class="${on?'ia-gate':'ia-gate off'}"/>${t?`<text x="${x}" y="28" class="ia-time">${t}</text>`:''}`).join('')}
+  <rect x="186" y="52" width="20" height="62" rx="10" class="ia-runner"/><circle cx="196" cy="44" r="8" class="ia-runner"/>
+  ${[['Ava',22,1],['Ben',122,0],['Cam',222,0]].map(([n,x,on])=>`<rect x="${x}" y="142" width="76" height="40" rx="11" class="${on?'ia-btn on':'ia-btn'}"/><text x="${x+38}" y="167" class="ia-btnt">${n}</text>`).join('')}</svg>`;
+// 4 · see it, share it
+const IN_ART4=`<svg viewBox="0 0 320 200" aria-hidden="true">${IN_GRAD}<rect class="ia-card" x="1" y="1" width="318" height="198" rx="18"/>
+  <text x="24" y="36" class="ia-cap">FLYING 20 M · AVA</text>
+  <text x="22" y="92" class="ia-big" fill="url(#ing)">2.04</text><text x="172" y="92" class="ia-unit">s</text>
+  <rect x="24" y="104" width="74" height="22" rx="11" fill="url(#ing)"/><text x="61" y="119.5" class="ia-chip">NEW PR</text>
+  <path d="M24 170 C 70 150, 110 146, 150 142 S 230 136, 296 132" fill="none" stroke="url(#ing)" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="296" cy="132" r="5" fill="#fff"/>
+  <text x="200" y="74" class="ia-split">10.4 m/s top</text><text x="200" y="94" class="ia-split">1.04 · 1.00</text>
+  <rect x="262" y="16" width="40" height="40" rx="12" class="ia-btn"/><path d="M282 26 v16 M275 33 l7 -7 l7 7 M274 40 v6 h16 v-6" class="ia-share"/></svg>`;
+const IN_SLIDES=[
+  {art:`<div class="in-hero">${IN_LOGO}</div>`, h:`Welcome to <span class="g">GateCamLive</span>`, p:`Your phone becomes a set of timing gates. Splits, top speed and steps for flys, sprints and jump approaches.`,
+   feats:['Just a phone and a tripod','No sign-up','Works offline'], next:'Show me how', alt:'Skip, I\'ll look around'},
+  {art:IN_ART1, k:'1 · Set up', h:'Put the phone on a tripod', p:'Stand it side-on to the lane, so it sees the whole stretch you\'re timing. Gates go where your cones are.', next:'Next', alt:'Back'},
+  {art:IN_ART2, k:'2 · Mark the lane', h:'Tap four points, once', p:'Tap where the lane lines meet two cones. That lines the gates up with the real track, so every split is accurate.', next:'Next', alt:'Back'},
+  {art:IN_ART3, k:'3 · Time', h:'Tap who\'s running', p:'Pick the athlete and go. Each gate fires as their body crosses it, the way photo-finish timing reads the torso.', next:'Next', alt:'Back'},
+  {art:IN_ART4, k:'4 · Results', h:'See it. Share it.', p:'Splits, top speed and PRs for every athlete, plus a clip with the gates on it, ready to post.', next:'Set up my first session', alt:'Look around first'}];
+let inAt=0;
+function openIntro(){
+  let el=$('intro');
+  if(!el){ el=document.createElement('div'); el.id='intro'; el.className='intro'; el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true'); el.setAttribute('aria-label','Welcome to GateCamLive');
+    el.innerHTML=`<div class="in-top"><span class="in-dots">${IN_SLIDES.map((_,i)=>`<i data-i="${i}"></i>`).join('')}</span><button class="in-skip" id="inSkip">Skip</button></div>
+      <div class="in-stage" id="inStage"><div class="in-slides" id="inSlides">${IN_SLIDES.map((s,i)=>`<section class="in-slide" aria-hidden="${i!==0}">
+        <div class="in-art">${s.art}</div>
+        <div class="in-txt">${s.k?`<div class="in-k">${s.k}</div>`:''}<h2 class="in-h">${s.h}</h2><p class="in-p">${s.p}</p>${s.feats?`<div class="in-feats">${s.feats.map(f=>`<span>${f}</span>`).join('')}</div>`:''}</div></section>`).join('')}</div></div>
+      <div class="in-nav"><button class="btn-grad" id="inNext"></button><button class="btn-link in-alt" id="inAlt"></button></div>`;
+    document.body.appendChild(el);
+    $('inNext').onclick=()=>{ if(inAt<IN_SLIDES.length-1) introGo(inAt+1); else closeIntro('setup'); };
+    $('inAlt').onclick=()=>{ if(inAt===0||inAt===IN_SLIDES.length-1) closeIntro('home'); else introGo(inAt-1); };
+    $('inSkip').onclick=()=>closeIntro('home');
+    // swipe between steps
+    let x0=null,y0=null; const st=$('inStage');
+    st.addEventListener('pointerdown',e=>{ x0=e.clientX; y0=e.clientY; });
+    st.addEventListener('pointerup',e=>{ if(x0==null) return; const dx=e.clientX-x0, dy=e.clientY-y0; x0=null; if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)) introGo(Math.max(0,Math.min(IN_SLIDES.length-1,inAt+(dx<0?1:-1)))); });
+    el.addEventListener('keydown',e=>{ if(e.key==='ArrowRight') introGo(Math.min(IN_SLIDES.length-1,inAt+1)); if(e.key==='ArrowLeft') introGo(Math.max(0,inAt-1)); if(e.key==='Escape') closeIntro('home'); });
+  }
+  el.hidden=false; el.classList.remove('out'); document.body.classList.add('intro-on'); introGo(0);
+}
+function introGo(i){
+  inAt=i; const s=IN_SLIDES[i];
+  $('inSlides').style.transform=`translateX(${-100*i}%)`;
+  qa('#inSlides .in-slide').forEach((x,k)=>x.setAttribute('aria-hidden',String(k!==i)));
+  qa('#intro .in-dots i').forEach((d,k)=>d.classList.toggle('on',k===i));
+  $('inNext').textContent=s.next; $('inAlt').textContent=s.alt;
+  $('inSkip').style.visibility= i===IN_SLIDES.length-1 ? 'hidden' : 'visible';
+}
+function closeIntro(to){
+  try{ localStorage.setItem(INTRO_KEY,'1'); }catch(e){}
+  const el=$('intro'); if(!el) return;
+  el.classList.add('out'); document.body.classList.remove('intro-on');
+  setTimeout(()=>{ el.hidden=true; },300);
+  if(to==='setup'){ S.wiz=1; showTab('timer'); } else showTab('home');
+}
+$('introAgain').onclick=()=>openIntro();
+if(FIRST_RUN) openIntro();
 })();
 </script>
 <script>
