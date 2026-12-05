@@ -18,8 +18,36 @@ public class GCLCameraPlugin: CAPPlugin, CAPBridgedPlugin {
     public let jsName = "GCLCamera"
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "info", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "record", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "record", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "focus", returnType: CAPPluginReturnPromise)
     ]
+
+    /// Focus once on the middle of the picture and hold it there (lock: true), or go back to continuous autofocus.
+    /// Focus is a setting on the camera itself, so it also holds for the live camera the web view is using.
+    @objc func focus(_ call: CAPPluginCall) {
+        let lock = call.getBool("lock") ?? true
+        let lens = call.getString("lens") ?? "wide"
+        guard let d = GCLRecorderViewController.device(for: lens) ?? GCLRecorderViewController.device(for: "wide") else {
+            call.reject("No back camera found"); return
+        }
+        do {
+            try d.lockForConfiguration()
+            if lock {
+                if d.isFocusPointOfInterestSupported { d.focusPointOfInterest = CGPoint(x: 0.5, y: 0.5) }
+                if d.isSmoothAutoFocusSupported { d.isSmoothAutoFocusEnabled = false }
+                // autoFocus focuses once, then stays locked
+                if d.isFocusModeSupported(.autoFocus) { d.focusMode = .autoFocus }
+                else if d.isFocusModeSupported(.locked) { d.focusMode = .locked }
+                else { d.unlockForConfiguration(); call.reject("This camera can't lock focus"); return }
+            } else if d.isFocusModeSupported(.continuousAutoFocus) {
+                d.focusMode = .continuousAutoFocus
+            }
+            d.unlockForConfiguration()
+            call.resolve(["locked": lock, "lens": lens])
+        } catch {
+            call.reject("Couldn't change focus: \(error.localizedDescription)")
+        }
+    }
 
     @objc func info(_ call: CAPPluginCall) {
         var lenses: [String: Any] = [:]
@@ -344,7 +372,9 @@ final class GCLRecorderViewController: UIViewController, AVCaptureFileOutputReco
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("gcl-\(UUID().uuidString).mov")
         // hold focus still while recording so it doesn't hunt as the athlete passes
         if let d = device, (try? d.lockForConfiguration()) != nil {
-            if d.isFocusModeSupported(.locked) { d.focusMode = .locked }
+            if d.isFocusPointOfInterestSupported { d.focusPointOfInterest = CGPoint(x: 0.5, y: 0.5) }
+            if d.isFocusModeSupported(.autoFocus) { d.focusMode = .autoFocus }
+            else if d.isFocusModeSupported(.locked) { d.focusMode = .locked }
             d.unlockForConfiguration()
         }
         applyOrientation()
