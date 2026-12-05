@@ -92,7 +92,7 @@ button{cursor:pointer}
 h1,h2,h3{margin:0;text-wrap:balance}
 
 /* header */
-.app-head{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);display:flex;align-items:center;gap:14px;padding-block:12px;max-width:1280px;margin:0 auto}
+.app-head{position:sticky;top:0;z-index:20;background:var(--bg);display:flex;align-items:center;gap:14px;padding-block:12px;max-width:1280px;margin:0 auto}
 .brand{display:flex;align-items:center;gap:10px;font:800 25px/1 var(--f-disp);letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
 .brand svg{width:36px;height:36px;flex:none}
 .brand span{text-transform:none;letter-spacing:.01em}
@@ -681,7 +681,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   #evTiles .tile .tx{min-width:0}
   [data-step="1"] .field-h{margin-top:14px}
 }
-.wiz-head{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--hdh,64px) - 6px);z-index:15;background:var(--bg);padding:2px 0 8px;margin-bottom:6px}
+.wiz-head{position:sticky;top:calc(var(--hdh,64px) - 6px);z-index:15;background:var(--bg);padding:2px 0 8px;margin-bottom:6px}
 .wiz-head .wiz-top{margin-top:6px}
 @media(max-width:699px){
   .wiz-head .wiz-top{flex-direction:row-reverse;align-items:center;gap:12px;margin:4px 0 0}
