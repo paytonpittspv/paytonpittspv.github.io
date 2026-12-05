@@ -695,6 +695,19 @@ details[open].more>summary::before,.chartdet[open]>summary::before{transform:rot
 .switch input:checked+i::after{transform:translateX(22px)}
 .switch input:focus-visible+i{outline:2px solid var(--brand-text);outline-offset:2px}
 .sessback{width:auto;align-self:flex-start;margin-bottom:8px}
+.card.hshare{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:14px}.card.hshare>div{min-width:0;flex:1}.card.hshare .btn-grad{flex:none;width:auto;padding:14px 22px;font-size:18px}
+.sh-q{margin:6px 0 12px;font:800 22px/1.2 var(--f-disp)}
+.sh-types{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sh-type{display:flex;flex-direction:column;gap:5px;text-align:left;padding:16px;min-height:104px;border-radius:var(--r);border:1px solid var(--line);background:var(--surface-2);color:var(--ink);font:inherit;cursor:pointer}
+.sh-type b{font:800 18px/1.15 var(--f-disp)}.sh-type span{font-size:13.5px;line-height:1.3;color:var(--muted)}
+.sh-who{margin-bottom:10px}.sh-who .chip[aria-pressed="true"]{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.sh-list{display:flex;flex-direction:column;gap:6px}
+.sh-item{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:11px 14px;border-radius:var(--r-sm);border:1px solid var(--line);background:var(--surface-2);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.sh-item span{display:flex;flex-direction:column;gap:2px;min-width:0}.sh-item span b{font-weight:800}.sh-item em{font-style:normal;font-size:13px;color:var(--muted)}
+.sh-item>b{font:800 24px var(--f-disp);flex:none}.sh-item>b small{font-size:13px;color:var(--muted);margin-left:2px}
+.sh-fmt{margin:4px 0 12px}
+.sh-prev{display:flex;justify-content:center}.sh-prev img{display:block;max-width:100%;max-height:52vh;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.sh-acts{margin-top:14px;gap:10px}.sh-acts>*{flex:1}
 .sesstop{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}.sesstop .sessback{margin:0}.sesstop .resacts{margin:0;flex-wrap:nowrap}#sessActs{display:flex}
 #v-results .sessback{margin-bottom:6px}
 .sessrow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:12px;width:100%;text-align:left;cursor:pointer;font:inherit;color:var(--ink);margin-bottom:10px}
@@ -1155,6 +1168,7 @@ b.addEventListener('click',go);b.addEventListener('keydown',function(e){if(e.key
       <button class="btn btn-lg btn-block" id="homeAgain">Start with this setup</button>
     </div>
     <div id="homeToday"></div>
+    <div id="homeShare"></div>
     <div id="homeRoster"></div>
   </section>
 
@@ -1499,6 +1513,12 @@ tabs($('railAlign'),'align');tabs($('railTime'),'time');})();</script>
   <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="clipT">
     <div class="sheet-head"><span class="eyebrow" id="clipT">Share clip</span><button class="btn" data-close>Done</button></div>
     <div id="clipBody"></div>
+  </div>
+</div>
+<div class="sheet" id="shareSheet" hidden>
+  <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="shT">
+    <div class="sheet-head"><span class="eyebrow" id="shT">Share</span><button class="btn" data-close>Done</button></div>
+    <div id="shareBody"></div>
   </div>
 </div>
 <div class="sheet" id="proSheet" hidden>
@@ -5170,6 +5190,7 @@ function renderHome(){
       <div class="hc-brief num"><span><b>${runs.length}</b> ${runs.length===1?'run':'runs'} · ${plural(new Set(runs.map(r=>r.athlete)).size,'athlete')}</span>${top?`<span>Top <b>${f1(top.v)}</b> m/s · ${esc(top.who.split(' ')[0])}</span>`:''}${pv?`<span>${pv.j==='pv'?'Vault':JUMPS[pv.j].short} end <b>${f2(pv.v)}</b> m/s · ${esc(pv.who.split(' ')[0])}</span>`:''}</div>
       <span class="hc-go">See session ›</span></button>`;
   } else $('homeToday').innerHTML='';
+  $('homeShare').innerHTML = realRuns().length ? `<div class="card hshare"><div><div class="hc-k">Share</div><p class="help" style="margin:4px 0 0">Post a PR, a time or a leaderboard to Instagram.</p></div><button class="btn-grad" data-share-open>Share</button></div>` : '';
   $('homeRoster').innerHTML= S.roster.length ? '' : `<div class="card"><div class="hc-k">Start here</div><p class="help">Add the athletes you'll be timing. Their names become big buttons on the timing screen.</p><div class="row"><button class="btn btn-lg" data-setgo="athletes">Add an athlete</button><button class="btn btn-lg" data-demo="load">See a sample session</button></div></div>`;
 }
 $('homeNew').onclick=()=>{ S.wiz=1; showTab('timer'); };
@@ -5200,6 +5221,15 @@ const HS={ p:null, info:null,
   plugin(){ try{ const C=window.Capacitor; if(!(C&&C.isNativePlatform&&C.isNativePlatform())) return null; return this.p||(this.p=(C.registerPlugin?C.registerPlugin('GCLCamera'):null)||(C.Plugins&&C.Plugins.GCLCamera)||null); }catch(e){ return null; } },
   async init(){ const P=this.plugin(); if(!P) return; try{ this.info=await P.info(); }catch(e){ this.info=null; } hsUI(); } };
 function hsUI(){ focusUI(); const b=$('btnHs'); if(!b) return; const f=HS.info&&HS.info.maxFps; b.hidden=!(f>60); if(f>60) b.innerHTML=`Record ${f} fps${proTag()}`; }
+/* share and save through the app itself (the share sheet with Instagram, or straight to Photos). Older app builds
+   without share() fall back to the web share sheet. */
+if(HS.plugin()) window.GCLShare={ async file(blob,name,title){
+  const save=/^Save/.test(title||''), P=HS.plugin();
+  const b64=await new Promise((ok,no)=>{ const fr=new FileReader(); fr.onload=()=>ok(String(fr.result).split(',')[1]); fr.onerror=no; fr.readAsDataURL(blob); });
+  try{ const o=await P.share({b64,name,mime:blob.type||'image/png',save}); if(save&&o&&o.saved) toast('Saved to Photos'); return o; }
+  catch(err){ const m=String(err&&err.message||err);
+    if(/not implemented|UNIMPLEMENTED/i.test(m)){ const f=new File([blob],name,{type:blob.type}); if(navigator.canShare&&navigator.canShare({files:[f]})) return navigator.share({files:[f],title}); }
+    toast(m.length<90?m:"Couldn't share that",3200); const e=new Error(m); e.name='AbortError'; throw e; } } };
 async function hsRecord(){
   const P=HS.plugin(); if(!P) return;
   if(!isPro()) return openPaywall('hs');
@@ -5243,6 +5273,117 @@ $('btnFocus').onclick=async()=>{ const want=!focusLocked; const ok=await focusSe
   if(!ok) toast("This camera won't let the app hold focus. Tap to focus on the lane in your camera app before you start, or film at 240 fps (focus is held there).",5200);
   else toast(want?'Focus locked on the lane. It won\'t refocus when someone runs through.':'Focus is back on auto',3200); };
 focusReady=true;
+
+
+/* ---------- share cards: one place (Home) to turn a PR, a time, a comparison or a session into an image to post ---------- */
+const SH={step:'type', type:null, ath:null, item:null, fmt:'story'};
+const SH_FMT={story:[1080,1920,'Story'], post:[1080,1350,'Post'], square:[1080,1080,'Square']};
+function shareOpen(){ SH.step='type'; SH.item=null; if(!SH.ath||!realRuns().some(r=>r.athlete===SH.ath)) SH.ath=(realRuns().slice(-1)[0]||{}).athlete||null; openSheet('shareSheet'); renderShare(); }
+document.addEventListener('click',e=>{ if(e.target.closest('[data-share-open]')) shareOpen(); });
+const shRuns = () => isPro() ? realRuns() : realRuns().filter(proRecent);
+function shTests(){ const by={}; for(const r of shRuns()){ const k=anKey(r); (by[k]=by[k]||{k,runs:[],who:new Set()}); by[k].runs.push(r); by[k].who.add(r.athlete); }
+  return Object.values(by).filter(x=>x.who.size>=2).map(x=>({...anTests(x.runs).find(t=>t.k===x.k), all:x.runs})).filter(x=>x.k).sort((a,b)=>b.all.length-a.all.length); }
+function shDays(){ return [...new Set(shRuns().map(r=>ymd(new Date(r.date))))].sort().reverse().slice(0,10); }
+// what goes on the card
+function shCard(){
+  const T=SH.type, it=SH.item;
+  const tilesOf=r=>{ const H=headline(r), a=H.a, t=[]; if(r.mode==='pv'){ if(a&&a.top) t.push({k:'Top speed',v:f1(a.top.v),u:'m/s'}); if(H.t!=null) t.push({k:'Last split',v:f2(H.t),u:'s'}); t.push({k:'Lefts',v:String(r.lefts||'–'),u:''}); return t; }
+    (a.splits||[]).slice(0,3).forEach(x=>t.push({k:rSeg(x.a,x.b),v:f2(x.dt),u:'s'})); if(a.top) t.push({k:'Top speed',v:f1(a.top.v),u:'m/s'}); return t.slice(0,4); };
+  if(T==='pb'||T==='time'){ const r=S.runs.find(x=>x.id===it); if(!r) return null; const m=repMain(r);
+    const pb=T==='pb'?prsOf(runsOf(r.athlete).filter(x=>shRuns().includes(x)))[SH.pk]:null;
+    return {label:T==='pb'?'Personal best':'Time', name:r.athlete, event:pb?pb.lab:(runEv(r)+(r.pole&&r.mode!=='pv'?' · pole':'')), big:pb?pb.big:(m?m.txt:'–'), unit:pb?pb.u:(m?m.u:''), date:fmtDate(r.date,{weekday:'short',month:'short',day:'numeric',year:'numeric'}), tiles:tilesOf(r)}; }
+  if(T==='cmp'){ const t=shTests().find(x=>x.k===it); if(!t) return null; const by={};
+    for(const r of t.all){ const v=t.pick(r); if(v==null||!isFinite(v)) continue; if(!by[r.athlete]||(t.low?v<by[r.athlete]:v>by[r.athlete])) by[r.athlete]=v; }
+    const rows=Object.entries(by).map(([n,v])=>({n,v})).sort((a,b)=>t.low?a.v-b.v:b.v-a.v).slice(0,8), top=rows[0].v;
+    return {label:'Leaderboard', name:t.name, event:'Best of each athlete', rows:rows.map(x=>({n:x.n,v:t.fmt(x.v),u:t.u,w:t.low?top/x.v:x.v/top})), date:fmtDate(t.all.slice().sort((a,b)=>new Date(b.date)-new Date(a.date))[0].date,{month:'short',day:'numeric',year:'numeric'})}; }
+  if(T==='sess'){ const dr=dayRuns(it); if(!dr.length) return null; const cnt={}; dr.forEach(r=>cnt[anKey(r)]=(cnt[anKey(r)]||0)+1); const k=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];
+    const t=anTests(dr.filter(r=>anKey(r)===k))[0], by={}; for(const r of dr.filter(x=>anKey(x)===k)){ const v=t.pick(r); if(v==null) continue; if(!by[r.athlete]||(t.low?v<by[r.athlete]:v>by[r.athlete])) by[r.athlete]=v; }
+    const rows=Object.entries(by).map(([n,v])=>({n,v})).sort((a,b)=>t.low?a.v-b.v:b.v-a.v).slice(0,8), top=rows[0].v;
+    return {label:'Session', name:new Date(it+'T12:00:00').toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'}), event:`${t.name} · ${plural(dr.length,'rep')} · ${plural(new Set(dr.map(r=>r.athlete)).size,'athlete')}`, rows:rows.map(x=>({n:x.n,v:t.fmt(x.v),u:t.u,w:t.low?top/x.v:x.v/top})), date:''}; }
+  return null;
+}
+// draw the card onto a canvas, in the app's colours
+function shDraw(card,fmt){
+  const [W,H]=SH_FMT[fmt], c=document.createElement('canvas'); c.width=W; c.height=H; const g=c.getContext('2d'), F='Figtree,system-ui,-apple-system,sans-serif';
+  g.fillStyle='#15122A'; g.fillRect(0,0,W,H);
+  const blob=(x,y,r,col)=>{ const gr=g.createRadialGradient(x,y,0,x,y,r); gr.addColorStop(0,col); gr.addColorStop(1,'rgba(21,18,42,0)'); g.fillStyle=gr; g.fillRect(0,0,W,H); };
+  blob(W*0.1,H*0.08,W*0.75,'rgba(245,154,91,.30)'); blob(W*0.95,H*0.45,W*0.8,'rgba(180,139,242,.30)'); blob(W*0.2,H*0.98,W*0.8,'rgba(91,140,242,.28)');
+  const grad=(x0,x1)=>{ const q=g.createLinearGradient(x0,0,x1,0); q.addColorStop(0,'#F59A5B'); q.addColorStop(.5,'#D58FB3'); q.addColorStop(1,'#B48BF2'); return q; };
+  const rr=(x,y,w,h,rad)=>{ g.beginPath(); g.moveTo(x+rad,y); g.arcTo(x+w,y,x+w,y+h,rad); g.arcTo(x+w,y+h,x,y+h,rad); g.arcTo(x,y+h,x,y,rad); g.arcTo(x,y,x+w,y,rad); g.closePath(); };
+  const fit=(txt,font,size,maxW)=>{ let s=size; do{ g.font=`${font} ${s}px ${F}`; if(g.measureText(txt).width<=maxW) break; s-=4; }while(s>20); return s; };
+  const M=80, ST=fmt==='story', SQ=fmt==='square'; let y=ST?150:SQ?70:96;
+  // logo + wordmark
+  rr(M,y,84,84,22); g.fillStyle=grad(M,M+84); g.fill(); g.fillStyle='#fff'; [M+25,M+42,M+59].forEach(x=>{ rr(x-4,y+18,8,48,4); g.fill(); }); g.fillStyle='#F2B200'; g.beginPath(); g.arc(M+42,y+42,11,0,Math.PI*2); g.fill();
+  g.font=`800 46px ${F}`; g.textBaseline='middle'; g.fillStyle='#fff'; g.fillText('GateCam',M+108,y+44); const gw=g.measureText('GateCam').width; g.fillStyle=grad(M+108+gw,M+108+gw+90); g.fillText('Live',M+108+gw,y+44);
+  y+=ST?200:SQ?110:130;
+  // label pill
+  g.font=`800 32px ${F}`; const lab=card.label.toUpperCase(), lw=g.measureText(lab).width+56; rr(M,y,lw,64,32); g.fillStyle=grad(M,M+lw); g.fill(); g.fillStyle='#fff'; g.fillText(lab,M+28,y+33); y+=ST?110:95;
+  // name and event
+  g.fillStyle='#fff'; const ns=fit(card.name.toUpperCase(),'800',SQ?84:ST?112:100,W-2*M); g.font=`800 ${ns}px ${F}`; g.textBaseline='alphabetic'; g.fillText(card.name.toUpperCase(),M,y+ns*0.82); y+=ns+18;
+  g.fillStyle='rgba(232,228,242,.78)'; const es=fit(card.event,'600',48,W-2*M); g.font=`600 ${es}px ${F}`; g.fillText(card.event,M,y+es*0.8); y+=es+(SQ?30:40);
+  if(card.rows){
+    const rh=ST?Math.max(118,Math.min(170,Math.floor((H-y-330)/card.rows.length))):SQ?80:98, n=Math.min(card.rows.length, Math.floor((H-y-(SQ?140:170))/rh));
+    card.rows.slice(0,n).forEach((o,i)=>{ const yy=y+i*rh; g.fillStyle=i===0?'#FFC933':'rgba(232,228,242,.6)'; g.font=`800 44px ${F}`; g.fillText(String(i+1),M,yy+52);
+      g.fillStyle='#fff'; const nn=shortName(o.n); g.font=`700 ${fit(nn,'700',46,330)}px ${F}`; g.fillText(nn,M+70,yy+52);
+      const bx=M+420, bw=W-M-bx-230; rr(bx,yy+26,bw,26,13); g.fillStyle='rgba(255,255,255,.10)'; g.fill(); rr(bx,yy+26,Math.max(30,bw*(0.3+0.7*Math.max(0,(o.w-0.85)/0.15))),26,13); g.fillStyle=grad(bx,bx+bw); g.fill();
+      g.fillStyle='#fff'; g.font=`800 52px ${F}`; g.textAlign='right'; g.fillText(o.v,W-M-50,yy+56); g.font=`700 30px ${F}`; g.fillStyle='rgba(232,228,242,.7)'; g.fillText(o.u,W-M,yy+56); g.textAlign='left'; });
+    y+=n*rh;
+  } else {
+    // the big number
+    const bs=ST?330:SQ?190:240; g.font=`800 ${bs}px ${F}`; const bw=g.measureText(card.big).width; g.fillStyle=grad(M,M+bw); g.fillText(card.big,M-8,y+bs*0.78);
+    g.font=`800 ${Math.round(bs*0.3)}px ${F}`; g.fillStyle='rgba(232,228,242,.85)'; g.fillText(card.unit,M+bw+10,y+bs*0.78); y+=bs*0.95;
+    g.font=`600 40px ${F}`; g.fillStyle='rgba(232,228,242,.7)'; g.fillText(card.date,M,y+30); y+=ST?110:SQ?70:85;
+    // tiles
+    const T=card.tiles.slice(0,SQ?3:4), cols=ST?2:T.length, tw=(W-2*M-30*(cols-1))/cols, th=ST?180:SQ?140:160, vf=ST?72:60;
+    T.forEach((t,i)=>{ const x=M+(i%cols)*(tw+30), yy=y+Math.floor(i/cols)*(th+26); rr(x,yy,tw,th,28); g.fillStyle='rgba(255,255,255,.07)'; g.fill(); g.strokeStyle='rgba(255,255,255,.14)'; g.lineWidth=2; g.stroke();
+      g.fillStyle='rgba(232,228,242,.7)'; g.font=`700 ${ST?32:28}px ${F}`; g.fillText(t.k,x+26,yy+50); g.fillStyle='#fff'; g.font=`800 ${vf}px ${F}`; g.fillText(t.v,x+26,yy+th-34); const vw=g.measureText(t.v).width; g.font=`700 ${ST?32:26}px ${F}`; g.fillStyle='rgba(232,228,242,.7)'; g.fillText(t.u,x+32+vw,yy+th-34); });
+  }
+  if(card.rows&&card.date){ g.font=`600 36px ${F}`; g.fillStyle='rgba(232,228,242,.65)'; g.fillText(card.date,M,H-(ST?210:SQ?105:130)); }
+  g.font=`700 34px ${F}`; g.fillStyle='rgba(232,228,242,.6)'; g.fillText('Timed with GateCamLive',M,H-(ST?130:SQ?55:70));
+  return c;
+}
+function renderShare(){
+  const b=$('shareBody'), runs=shRuns(); let h='';
+  if(SH.step==='type'){
+    const opts=[['pb','A personal best','Their best ever, big and bold'],['time','A time','Any rep, with its splits'],['cmp','A leaderboard','Everyone\'s best on one test'],['sess','A session','The day\'s results in one card']];
+    h=`<h2 class="sh-q">What do you want to share?</h2><div class="sh-types">${opts.map(([k,t,d])=>`<button class="sh-type" data-sht="${k}"><b>${t}</b><span>${d}</span></button>`).join('')}</div>`;
+  } else if(SH.step==='pick'){
+    const back=`<button class="btn sessback" data-shback>‹ Back</button>`, who=[...new Set(runs.map(r=>r.athlete))];
+    if(SH.type==='pb'||SH.type==='time'){
+      if(!who.includes(SH.ath)) SH.ath=who[0];
+      h=back+`<h2 class="sh-q">${SH.type==='pb'?'Which personal best?':'Which time?'}</h2><div class="chips sh-who">${who.map(n=>`<button class="chip" data-shath="${esc(n)}" aria-pressed="${n===SH.ath}">${esc(shortName(n))}</button>`).join('')}</div>`;
+      if(SH.type==='pb'){ const P=prsOf(runsOf(SH.ath).filter(r=>runs.includes(r))); h+=`<div class="sh-list">${Object.entries(P).map(([k,o])=>`<button class="sh-item" data-shpk="${esc(k)}" data-shit="${o.r.id}"><span><b>${esc(o.lab)}</b><em>${fmtDate(o.r.date,{month:'short',day:'numeric',year:'numeric'})}</em></span><b class="num">${o.big}<small>${o.u}</small></b></button>`).join('')}</div>`; }
+      else { const L=runs.filter(r=>r.athlete===SH.ath).sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,20); h+=`<div class="sh-list">${L.map(r=>{ const m=repMain(r); return `<button class="sh-item" data-shit="${r.id}"><span><b>${esc(runEv(r))}${r.pole&&r.mode!=='pv'?' · pole':''}</b><em>${fmtDate(r.date,{weekday:'short',month:'short',day:'numeric'})} · ${fmtTime(r.date)}</em></span><b class="num">${m?m.txt:'–'}<small>${m?m.u:''}</small></b></button>`; }).join('')}</div>`; }
+    } else if(SH.type==='cmp'){ const T=shTests();
+      h=back+`<h2 class="sh-q">Which test?</h2>`+(T.length?`<div class="sh-list">${T.map(t=>`<button class="sh-item" data-shit="${esc(t.k)}"><span><b>${esc(t.name)}</b><em>${plural(new Set(t.all.map(r=>r.athlete)).size,'athlete')} · ${plural(t.all.length,'rep')}</em></span><span class="chev">›</span></button>`).join('')}</div>`:'<p class="help">Time at least two athletes on the same test to make a leaderboard.</p>');
+    } else { const D=shDays();
+      h=back+`<h2 class="sh-q">Which session?</h2><div class="sh-list">${D.map(d=>{ const dr=dayRuns(d); return `<button class="sh-item" data-shit="${d}"><span><b>${esc(dayLabel(d))}</b><em>${plural(dr.length,'rep')} · ${plural(new Set(dr.map(r=>r.athlete)).size,'athlete')}</em></span><span class="chev">›</span></button>`; }).join('')}</div>`; }
+  } else {
+    const card=shCard(); if(!card){ SH.step='pick'; return renderShare(); }
+    const cv=shDraw(card,SH.fmt); SH.canvas=cv;
+    h=`<button class="btn sessback" data-shback>‹ Back</button><div class="seg fill sh-fmt">${Object.entries(SH_FMT).map(([k,v])=>`<button data-shfmt="${k}" aria-pressed="${k===SH.fmt}">${v[2]}</button>`).join('')}</div>
+      <div class="sh-prev"><img alt="Preview of the share card" src="${cv.toDataURL('image/png')}"></div>
+      <div class="row sh-acts"><button class="btn-grad" data-shgo="share">Share</button><button class="btn btn-lg" data-shgo="save">Save image</button></div>
+      <p class="help" style="text-align:center">Share opens your phone's share sheet: pick Instagram for a post or a story.</p>`;
+  }
+  b.innerHTML=h;
+}
+$('shareBody').addEventListener('click',async e=>{
+  const t=e.target, q=s=>t.closest(s);
+  if(q('[data-sht]')){ SH.type=q('[data-sht]').dataset.sht; SH.step='pick'; return renderShare(); }
+  if(q('[data-shback]')){ SH.step= SH.step==='preview' ? 'pick' : 'type'; return renderShare(); }
+  if(q('[data-shath]')){ SH.ath=q('[data-shath]').dataset.shath; return renderShare(); }
+  if(q('[data-shit]')){ const b=q('[data-shit]'); SH.item=b.dataset.shit; SH.pk=b.dataset.shpk||null; SH.step='preview'; $('shareSheet').querySelector('.sheet-panel').scrollTop=0; return renderShare(); }
+  if(q('[data-shfmt]')){ SH.fmt=q('[data-shfmt]').dataset.shfmt; return renderShare(); }
+  const go=q('[data-shgo]'); if(!go||!SH.canvas) return;
+  const blob=await new Promise(r=>SH.canvas.toBlob(r,'image/png')), name=`GateCamLive-${SH.type}-${ymd(new Date())}.png`, f=new File([blob],name,{type:'image/png'});
+  try{
+    if(window.GCLShare) return await window.GCLShare.file(blob,name,go.dataset.shgo==='save'?'Save image':'GateCamLive');
+    if(go.dataset.shgo==='share' && navigator.canShare && navigator.canShare({files:[f]})) return await navigator.share({files:[f],title:'GateCamLive'});
+  }catch(err){ if(err&&err.name==='AbortError') return; }
+  const u=URL.createObjectURL(blob), a=document.createElement('a'); a.href=u; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000);
+  toast(go.dataset.shgo==='share'?'Sharing isn\'t available here, so the image was saved instead':'Image saved',3200);
+});
 
 /* ---------- seeing the track: marking taps click onto the painted line under them ---------- */
 const VIS={cv:document.createElement('canvas'), src:null, lines:null, linesAt:0};

@@ -3,6 +3,7 @@ import Capacitor
 import AVFoundation
 import CoreMotion
 import UIKit
+import Photos
 
 /// GateCamLive high-speed camera.
 /// The web camera inside the app stops at about 60 fps. This plugin opens its own camera screen,
@@ -12,6 +13,7 @@ import UIKit
 /// JS: Capacitor.Plugins.GCLCamera
 ///   info()   -> { available, maxFps, lenses: { wide, ultra } }
 ///   record({ fps, lens: 'wide' | 'ultra', maxSec }) -> { path, webPath, fps, width, height, fov, pitch, roll, gravity }
+///   focus({ lock, lens }) and share({ b64, name, mime, save })
 @objc(GCLCameraPlugin)
 public class GCLCameraPlugin: CAPPlugin, CAPBridgedPlugin {
     public let identifier = "GCLCameraPlugin"
@@ -19,8 +21,54 @@ public class GCLCameraPlugin: CAPPlugin, CAPBridgedPlugin {
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "info", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "record", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "focus", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "focus", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "share", returnType: CAPPluginReturnPromise)
     ]
+
+    /// Share or save a file the web app made (a share card image or a clip).
+    /// share({ b64, name, mime, save }) -> { completed, activity? } or { saved: true }
+    /// save: true puts it straight into Photos; otherwise the share sheet opens (Instagram, Messages, Save Image…).
+    @objc func share(_ call: CAPPluginCall) {
+        guard let b64 = call.getString("b64"), let data = Data(base64Encoded: b64) else { call.reject("Nothing to share"); return }
+        let name = call.getString("name") ?? "GateCamLive"
+        let mime = call.getString("mime") ?? "image/png"
+        let save = call.getBool("save") ?? false
+        let isImage = mime.hasPrefix("image/")
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(name)
+        do { try? FileManager.default.removeItem(at: url); try data.write(to: url) } catch { call.reject("Couldn't write the file"); return }
+
+        if save {
+            PHPhotoLibrary.requestAuthorization(for: .addOnly) { status in
+                guard status == .authorized || status == .limited else { call.reject("Photos access is off. Turn it on in Settings › GateCamLive › Photos."); return }
+                PHPhotoLibrary.shared().performChanges({
+                    if isImage { PHAssetChangeRequest.creationRequestForAssetFromImage(atFileURL: url) }
+                    else { PHAssetChangeRequest.creationRequestForAssetFromVideo(atFileURL: url) }
+                }) { ok, err in
+                    if ok { call.resolve(["saved": true]) } else { call.reject(err?.localizedDescription ?? "Couldn't save to Photos") }
+                }
+            }
+            return
+        }
+
+        DispatchQueue.main.async {
+            guard let host = self.bridge?.viewController else { call.reject("No screen to share from"); return }
+            // an image goes in as a picture so Instagram (post and story) shows up in the sheet
+            let item: Any = isImage ? (UIImage(data: data) ?? url) : url
+            let vc = UIActivityViewController(activityItems: [item], applicationActivities: nil)
+            vc.completionWithItemsHandler = { activity, completed, _, err in
+                if let err = err { call.reject(err.localizedDescription); return }
+                var out: [String: Any] = ["completed": completed]
+                if let a = activity { out["activity"] = a.rawValue }
+                call.resolve(out)
+            }
+            if let pop = vc.popoverPresentationController {   // iPad: anchor the sheet near the middle of the screen
+                pop.sourceView = host.view
+                pop.sourceRect = CGRect(x: host.view.bounds.midX, y: host.view.bounds.midY, width: 1, height: 1)
+                pop.permittedArrowDirections = []
+            }
+            host.present(vc, animated: true)
+        }
+    }
 
     /// Focus once on the middle of the picture and hold it there (lock: true), or go back to continuous autofocus.
     /// Focus is a setting on the camera itself, so it also holds for the live camera the web view is using.
