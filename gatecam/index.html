@@ -629,13 +629,47 @@ details[open].more>summary::before,.chartdet[open]>summary::before{transform:rot
 .chartdet{margin:4px 0 6px}
 /* athletes */
 .athsw{margin:0 0 14px;max-width:520px}
+.smenu{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+
+.stile{position:relative;display:flex;flex-direction:column;justify-content:center;gap:4px;text-align:left;min-height:92px;padding:14px 14px;border-radius:var(--r);border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;font:inherit}
+.stile b{font:800 17px/1.15 var(--f-disp);letter-spacing:.2px;padding-right:32px}.stile span{font-size:13px;line-height:1.3;color:var(--muted)}
+.stile .sico{position:absolute;top:13px;right:13px;width:24px;height:24px;color:var(--brand-text)}
+.stile:active{background:var(--surface-2)}
+.stile.wide{grid-column:1/-1;min-height:76px}
+.swrow{flex-direction:row;align-items:center;justify-content:space-between;gap:12px;min-height:64px;cursor:pointer}
+.swrow .sico{position:static;flex:none;order:-1}
+.swrow .swt{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.swrow .swt b{padding-right:0}
+.switch{position:relative;flex:none;width:54px;height:32px}
+.switch input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.switch i{position:absolute;inset:0;border-radius:999px;background:var(--line-2);transition:background .2s}
+.switch i::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+.switch input:checked+i{background:var(--brand-text)}
+.switch input:checked+i::after{transform:translateX(22px)}
+.switch input:focus-visible+i{outline:2px solid var(--brand-text);outline-offset:2px}
+.sessback{width:auto;align-self:flex-start;margin-bottom:8px}
+#v-results .sessback{margin-bottom:6px}
+.sessrow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:12px;width:100%;text-align:left;cursor:pointer;font:inherit;color:var(--ink);margin-bottom:10px}
+.sessrow .sr-l{display:flex;flex-direction:column;gap:3px;min-width:0}.sessrow .sr-l b{font:800 18px/1.2 var(--f-disp)}
+.sessrow .m{font-size:13px;line-height:1.35;color:var(--muted);overflow-wrap:anywhere}
+.sessrow .sr-r{display:flex;flex-direction:column;align-items:flex-end}.sessrow .sr-r b{font:800 22px/1 var(--f-disp)}.sessrow .sr-r b small{font-size:12px;color:var(--muted);margin-left:2px}.sessrow .sr-r span{font-size:12px;color:var(--muted)}
+.chev{color:var(--muted);font-size:22px;line-height:1}
+.sa{margin-top:12px}.sa-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}.sa-h b{font:800 17px var(--f-disp)}
+.srep{display:grid;grid-template-columns:28px minmax(0,1fr) auto auto;align-items:center;gap:10px;width:100%;text-align:left;padding:9px 10px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface-2);color:var(--ink);font:inherit;margin-top:6px;cursor:pointer}
+.srep .sr-n{width:26px;height:26px;border-radius:50%;background:var(--brand-soft);display:grid;place-items:center;font-weight:800;font-size:13px}
+.srep .sr-mid{min-width:0}.srep .sr-mid b{display:block;font:800 19px/1.1 var(--f-disp)}.srep .sr-mid b small{font-size:12px;color:var(--muted);margin-left:2px}
+.srep .sr-mid em{display:block;font-style:normal;font-size:12.5px;line-height:1.3;color:var(--muted)}
+.srep .sr-t{font-size:12.5px;color:var(--muted)}
+.anhead{flex-direction:row!important;align-items:flex-start;justify-content:space-between;flex-wrap:nowrap!important}.anhead .btn{flex:none;margin-top:6px}
+.anath{margin-bottom:12px}.anath .chip,.antests .chip{flex:none;white-space:nowrap}
+.anath .chip[aria-pressed="true"],.antests .chip[aria-pressed="true"]{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.antests{margin-bottom:12px}
+.an3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.anword{margin-top:12px;font:800 19px/1.2 var(--f-disp);text-transform:uppercase;letter-spacing:.3px}
+.anbars{display:block;width:100%;margin:10px auto 0}
 .backbtn{display:none;margin-bottom:10px;align-self:flex-start;width:auto}
 .apt{margin:14px 0}
 @media(min-width:880px){ #v-home,#v-settings{max-width:760px} }
 @media(max-width:879px){
-  #v-athletes.detail #athRoster>div:first-child{display:none}
-  #v-athletes:not(.detail) #aprof{display:none}
-  #v-athletes.detail .athsw, #v-athletes.detail .pagehead{display:none}
   .backbtn{display:inline-flex}
 }
 .setstack{max-width:760px}
@@ -1135,9 +1169,10 @@ b.addEventListener('click',go);b.addEventListener('keydown',function(e){if(e.key
 
   <!-- RESULTS -->
   <section class="view" id="v-results" hidden>
+    <button class="btn sessback" id="resBack" hidden>‹ Sessions</button>
     <div class="pagehead">
       <div style="min-width:0">
-        <div class="eyebrow">Results</div>
+        <div class="eyebrow" id="resEye">Session</div>
         <h1 class="h1" id="resTitle">Today</h1>
         <div class="sum" id="resSub"></div>
       </div>
@@ -1161,49 +1196,49 @@ b.addEventListener('click',go);b.addEventListener('keydown',function(e){if(e.key
     <div class="stack" id="resBody" style="margin-top:16px"></div>
   </section>
 
-  <!-- ATHLETES -->
+  <!-- ANALYTICS (one athlete in depth; the roster itself lives in Settings) -->
   <section class="view" id="v-athletes" hidden>
-    <div class="pagehead">
-      <div style="min-width:0">
-        <div class="eyebrow">Athletes</div>
-        <h1 class="h1">Roster</h1>
-        <div class="sum" id="athSub"></div>
-      </div>
-      <button class="btn" id="btnPaste">Paste names</button>
+    <div class="pagehead anhead">
+      <div style="min-width:0"><h1 class="h1">Analytics</h1><div class="sum" id="athSub"></div></div>
+      <button class="btn btn-sm" data-setgo="athletes">Roster</button>
     </div>
-    <div class="seg fill athsw" id="athSw"><button data-as="roster">Roster</button><button data-as="ru">Vault run-ups</button></div>
-    <div id="athRu" hidden>      <section class="card" id="ruCard">
-        <h2 class="card-t"><span class="n">★</span><span id="ruHead">Run-ups by lefts, in feet</span></h2>
-        <p class="help"><span id="ruHelp">Each athlete's run-up from the box in feet, for every lefts count they use. Type 79.5, 79'6 or 79 6.</span> Leave the ones they don't use blank. You pick the lefts for each jump on the timing screen.</p>
-        <div class="tbl-x" id="ruTable"></div>
-      </section></div>
-    <div class="alay" id="athRoster">
-      <div>
-        <form class="addath" id="athAddForm"><input id="athAddName" placeholder="Add an athlete" autocomplete="off" aria-label="Athlete name"><button class="btn btn-primary">Add</button></form>
-        <div class="alist" id="alist"></div>
-      </div>
-      <div class="stack" id="aprof"></div>
-    </div>
+    <div class="chips anath" id="anAth"></div>
+    <div class="stack" id="aprof"></div>
   </section>
 
   <!-- SETTINGS -->
   <section class="view" id="v-settings" hidden>
-    <h1 class="h1 pt">Settings</h1>
-    <div class="stack setstack">
-    <section class="card" id="planCard"></section>
-    <section class="card">
+    <div id="setHead"><h1 class="h1 pt">Settings</h1></div>
+    <div class="smenu" id="setMenu"></div>
+    <div class="stack setstack" id="setPages">
+    <section class="card" id="planCard" data-ss="pro"></section>
+    <section class="card" data-ss="athletes">
+      <div class="seg fill athsw" id="athSw"><button data-as="roster">Roster</button><button data-as="ru">Vault run-ups</button></div>
+      <div id="athRu" hidden><div id="ruCard">
+        <h2 class="card-t"><span id="ruHead">Run-ups by lefts, in feet</span></h2>
+        <p class="help"><span id="ruHelp">Each athlete's run-up from the box in feet, for every lefts count they use. Type 79.5, 79'6 or 79 6.</span> Leave the ones they don't use blank. You pick the lefts for each jump on the timing screen.</p>
+        <div class="tbl-x" id="ruTable"></div>
+      </div></div>
+      <div id="athRoster">
+        <form class="addath" id="athAddForm"><input id="athAddName" placeholder="Add an athlete" autocomplete="off" aria-label="Athlete name"><button class="btn btn-primary">Add</button></form>
+        <div class="alist" id="alist"></div>
+        <div class="row" style="margin-top:12px"><button class="btn" id="btnPaste">Paste a list of names</button></div>
+        <p class="help">Tap a name to see their numbers in Analytics, rename them or take them off the roster.</p>
+      </div>
+    </section>
+    <section class="card" data-ss="look" hidden>
       <h2 class="card-t">Appearance</h2>
       <div class="seg fill" id="thSeg"><button data-th="system">System</button><button data-th="light">Light</button><button data-th="dark">Dark</button></div>
       <p class="help">Light is easiest to read in bright sun. The timing screen keeps a dark frame around the video either way.</p>
     </section>
-    <section class="card">
+    <section class="card" data-ss="run">
       <h2 class="card-t">After each run</h2>
       <div class="seg fill" id="autoSeg"><button data-auto="0">Ask me to save</button><button data-auto="1">Save on its own</button></div>
       <p class="help">Automatic saving still gives you a few seconds to undo.</p>
       <div class="field-h">Sounds</div>
       <div class="seg fill" id="sndSeg"><button data-snd="1">Beep at gates</button><button data-snd="0">Silent</button></div>
     </section>
-    <section class="card">
+    <section class="card" data-ss="data">
       <h2 class="card-t">Backup and restore</h2>
       <div class="row">
         <button class="btn btn-primary" id="bkSave">Save backup file</button>
@@ -1216,12 +1251,12 @@ b.addEventListener('click',go);b.addEventListener('keydown',function(e){if(e.key
       <textarea class="inp" id="bkText" rows="3" placeholder="Paste a backup here, then tap Restore pasted text."></textarea>
       <p class="help" id="bkMsg">A backup holds your roster, saved runs, gates and camera alignment. Videos are not included. Restoring replaces what's in the app now.</p>
     </section>
-    <section class="card">
+    <section class="card" data-ss="help">
       <h2 class="card-t">New here?</h2>
       <p class="help">The short intro: what GateCamLive does and how a session works.</p>
       <div class="row"><button class="btn" id="introAgain">Show the intro</button></div>
     </section>
-    <section class="card">
+    <section class="card" data-ss="help">
       <h2 class="card-t">How accurate is it?</h2>
       <p class="help">Each gate time is pinned to a video frame, so times are good to about one frame: ±0.017 s at 60 fps, ±0.004 s in 240 fps slow-mo. Speeds also depend on how precisely the gates sit on the cones, about ±5 cm per gate with the perspective fix and ±15 cm without. Every result shows its own ± so you can judge it. Check it against laser gates once to know the real difference on your setup.</p>
     </section>
@@ -1231,9 +1266,9 @@ b.addEventListener('click',go);b.addEventListener('keydown',function(e){if(e.key
 
 <nav class="tabbar" aria-label="Sections">
   <button data-tab="home" id="tab-home"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></button>
-  <button data-tab="athletes" id="tab-athletes"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.9.6 3.1 2.4 3.5 5.2"/></svg><span>Athletes</span></button>
+  <button data-tab="results" id="tab-results"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Sessions</span></button>
   <button class="tb-new" id="tabNew" aria-label="New session"><b><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></b></button>
-  <button data-tab="results" id="tab-results"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Results</span></button>
+  <button data-tab="athletes" id="tab-athletes"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Analytics</span></button>
   <button data-tab="settings" id="tab-settings"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Settings</span></button>
 </nav>
 
@@ -2706,7 +2741,7 @@ function endSession(force){
   stopCamera(); unloadVideo(); source='none'; resetDetection(); setFs(false);
   liveOpen=false; $('live').hidden=true; document.body.classList.remove('live-on'); keepAwake(false);
   const mine=S.runs.filter(r=>r.sid===S.sid);
-  if(mine.length && !force){ S.res.day=ymd(new Date(mine[0].date)); S.res.ev='all'; S.res.pole='all'; save(); showTab('results'); $('resDone').hidden=false; toast(`Session ended · ${plural(mine.length,'run')} saved`); }
+  if(mine.length && !force){ S.res.day=ymd(new Date(mine[0].date)); S.res.open=true; S.res.ev='all'; S.res.pole='all'; save(); showTab('results'); $('resDone').hidden=false; toast(`Session ended · ${plural(mine.length,'run')} saved`); }
   else showTab(S.tab==='timer'?'home':S.tab);
 }
 $('lvEnd').onclick=()=>endSession(false);
@@ -3640,9 +3675,12 @@ function resGroups(runs){
 }
 function renderResults(){
   const all=realRuns(), days=[...new Set(all.map(r=>ymd(new Date(r.date))))].sort().reverse(), empty=!days.length;
-  $('resDayBar').hidden=empty; $('resFilters').hidden=empty; $('resStats').hidden=empty;
+  const list=!empty && !S.res.open;
+  $('resBack').hidden=empty||list; $('resEye').hidden=list||empty; document.querySelector('#v-results .resacts').hidden=empty||list;
+  $('resDayBar').hidden=empty||list; $('resFilters').hidden=empty||list; $('resStats').hidden=empty||list;
+  if(list){ sessListRender(days,all); return; }
   if(empty){
-    $('resTitle').textContent='Results'; $('resSub').textContent='';
+    $('resTitle').textContent='Sessions'; $('resSub').textContent='';
     $('resBody').innerHTML=`<div class="emptycard"><b>No runs yet</b><p class="help">Time a few athletes and the day's comparison shows up here: rankings, speed curves and splits for every distance.</p><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button class="btn btn-primary" data-go="timer">Set up a session</button><button class="btn" data-demo="load">See a sample session</button></div></div>`;
     return;
   }
@@ -3667,7 +3705,32 @@ function renderResults(){
     <div class="stat"><div class="k">Fastest ${fastest?esc(fastest.title):''}</div><div class="v num">${fastest?f2(fastest.t):'–'}<small>s</small></div><div class="s">${fastest?esc(fastest.who):''}</div></div>
     <div class="stat"><div class="k">Top speed${anyHidden?' · shown':''}</div><div class="v num">${top?f1(top.v):'–'}<small>m/s</small></div><div class="s">${top?`${esc(top.who)}<br>${f1(top.v*MPS2MPH)}\u00a0mph${top.pole?' · pole':''}`:''}</div></div>`;
   const W=chartW({clientWidth:$('resBody').clientWidth-38});
-  $('resBody').innerHTML = demoBanner() + ((groups.length||pvg.length) ? groups.map(g=>groupCard(g,W)).join('')+pvg.map(pvCard).join('') : '<div class="emptycard"><b>Nothing matches</b><p class="help">No runs of this kind on this day. Change the filters above.</p></div>');
+  $('resBody').innerHTML = demoBanner() + ((groups.length||pvg.length) ? groups.map(g=>groupCard(g,W)).join('')+pvg.map(pvCard).join('') : '<div class="emptycard"><b>Nothing matches</b><p class="help">No runs of this kind on this day. Change the filters above.</p></div>') + sessRepsHTML(runs);
+}
+// Sessions: every training day as one card, newest first (like the LiDAR Speed app). Tap one to open it.
+function sessListRender(days,all){
+  $('resTitle').textContent='Sessions';
+  $('resSub').textContent=`${plural(days.length,'session')} · ${plural(all.length,'run')}`;
+  $('resBody').innerHTML = demoBanner() + days.map(k=>{
+    const dr=all.filter(r=>ymd(new Date(r.date))===k), who=[...new Set(dr.map(r=>r.athlete))];
+    const evs=[...new Set(dr.map(r=>r.mode==='pv'?JUMPS[jOf(r)].name:runEv(r)))];
+    let top=null; for(const r of dr){ const a=headline(r).a; if(a&&a.top&&(!top||a.top.v>top.v)) top={v:a.top.v,who:r.athlete}; }
+    const locked=!isPro() && !dayRecent(k), locs=[...new Set(dr.map(r=>r.location).filter(Boolean))];
+    return `<button class="card sessrow" data-day="${k}"><span class="sr-l"><b>${esc(dayLabel(k))}${locked?proTag():''}</b>
+      <span class="m">${plural(dr.length,'run')} · ${who.length===1?esc(who[0]):plural(who.length,'athlete')}${locs.length?' · '+esc(locs[0]):''}</span>
+      <span class="m">${esc(evs.length>3?evs.slice(0,3).join(' · ')+' …':evs.join(' · '))}</span></span>
+      ${top?`<span class="sr-r num"><b>${f1(top.v)}<small>m/s</small></b><span>${esc(top.who.split(' ')[0])}</span></span>`:''}<span class="chev">›</span></button>`;
+  }).join('');
+}
+// one session: each athlete's reps in the order they ran them
+function sessRepsHTML(runs){
+  const who=[...new Set(runs.slice().sort((a,b)=>new Date(a.date)-new Date(b.date)).map(r=>r.athlete))];
+  if(!who.length) return '';
+  return `<section class="card"><div class="gh"><h2>Every rep</h2><span class="muted">in the order they ran · tap one to open it</span></div>${who.map(n=>{
+    const rs=runs.filter(r=>r.athlete===n).sort((a,b)=>new Date(a.date)-new Date(b.date));
+    return `<div class="sa"><div class="sa-h"><b>${esc(n)}</b><span class="muted">${plural(rs.length,'rep')}</span></div>${rs.map((r,i)=>{ const H=headline(r);
+      const big=r.mode==='pv'?(H.v!=null?`${f2(H.v)}<small>m/s</small>`:'–'):(H.t!=null?`${f2(H.t)}<small>s</small>`:'–');
+      return `<button class="srep num" data-open="${r.id}"><span class="sr-n">${i+1}</span><span class="sr-mid"><b>${big}</b><em>${esc(r.mode==='pv'?JUMPS[jOf(r)].name+(r.lefts?` · ${r.lefts}L`:''):runEv(r))}${r.pole?' · pole':''}${H.a&&H.a.top?` · top ${f1(H.a.top.v)} m/s`:''}</em></span><span class="sr-t">${fmtTime(r.date)}</span><span class="chev">›</span></button>`; }).join('')}</div>`; }).join('')}</section>`;
 }
 // vault approaches, one card per lefts count, ranked by approach speed
 function pvGroups(runs){
@@ -3709,7 +3772,9 @@ function groupCard(g,W){
   </section>`;
 }
 $('resBody').addEventListener('toggle',e=>{ if(e.target.classList&&e.target.classList.contains('chartdet')){ S.res.charts=e.target.open; save(); } },true);
+$('resBack').onclick=()=>{ S.res.open=false; save(); renderResults(); window.scrollTo(0,0); };
 $('resBody').onclick=e=>{
+  const sd=e.target.closest('[data-day]'); if(sd){ S.res.day=sd.dataset.day; S.res.open=true; S.res.ev='all'; S.res.pole='all'; save(); renderResults(); window.scrollTo(0,0); return; }
   const hb=e.target.closest('[data-hide]'); if(hb){ const k=hb.dataset.hide; resHidden.has(k)?resHidden.delete(k):resHidden.add(k); renderResults(); return; }
   const dl=e.target.closest('[data-delrun]'); if(dl){ const id=dl.dataset.delrun; confirmTap('rd'+id,()=>{ S.runs=S.runs.filter(r=>r.id!==id); save(); renderResults(); toast('Run deleted from Results and Athletes'); },renderResults); return; }
   const op=e.target.closest('[data-open]'); if(op){ openRun(op.dataset.open); return; }
@@ -3770,6 +3835,39 @@ function prCardHTML(n,runs){
   return `<div class="card" data-sec="ov"><div class="gh"><h2 class="card-t">Personal bests</h2></div>
     <div class="stats prs">${ks.map(k=>{ const o=P[k]; return `<div class="stat"><div class="k">${esc(o.lab)}</div><div class="v num">${o.big}<small>${o.u}</small></div><div class="s">${fmtDate(o.r.date,{month:'short',day:'numeric',year:'numeric'})}</div></div>`; }).join('')}</div></div>`;
 }
+// Analytics lead (as in the LiDAR Speed app): pick an event, then best, latest, the gap, a verdict and the last eight
+function anTests(runs){
+  const T={};
+  for(const r of runs){ const H=headline(r);
+    if(r.mode==='pv'){ if(H.v==null) continue; const k='pv|'+jOf(r)+'|'+(r.lefts||0); (T[k]=T[k]||{k,lab:JUMPS[jOf(r)].short+(r.lefts?` ${r.lefts}L`:''),name:JUMPS[jOf(r)].name+' end speed'+(r.lefts?` · ${r.lefts} lefts`:''),low:false,u:'m/s',fmt:f2,pick:x=>headline(x).v,runs:[]}).runs.push(r); }
+    else { if(H.t==null) continue; const k=runKey(r); (T[k]=T[k]||{k,lab:runEv(r)+(r.pole?' · pole':''),name:runEv(r)+(r.pole?' with the pole':''),low:true,u:'s',fmt:f2,pick:x=>headline(x).t,runs:[]}).runs.push(r); } }
+  return Object.values(T).sort((a,b)=>b.runs.length-a.runs.length);
+}
+function anLeadHTML(n,runs){
+  const T=anTests(runs); if(!T.length) return '';
+  let t=T.find(x=>x.k===S.ath.test)||T[0]; S.ath.test=t.k;
+  const items=t.runs.map(r=>({v:t.pick(r),r})).filter(x=>x.v!=null&&isFinite(x.v)).sort((a,b)=>new Date(b.r.date)-new Date(a.r.date));
+  const V=items.map(x=>x.v), best=t.low?Math.min(...V):Math.max(...V), latest=items[0], N=items.length, bestAt=items.find(x=>x.v===best);
+  const gap=Math.abs(latest.v-best), pct=100*gap/best, isBest=gap<1e-9;
+  const col=N<2?'var(--chart)':isBest||pct<=1?'var(--good)':pct<=3?'var(--gate-text)':'var(--danger)';
+  const word=N<2?'First one on record':isBest?'Latest is the best':pct<=1?'Right at the best':pct<=3?'Close to the best':'Off the best';
+  const day=r=>fmtDate(r.date,{month:'short',day:'numeric'});
+  // bars, oldest to newest
+  const bars=items.slice(0,8).reverse(), nb=bars.length, BW=Math.max(170,nb*52), BH=124, y0=98, lo=Math.min(...bars.map(b=>b.v)), hi=Math.max(...bars.map(b=>b.v));
+  const base=lo-Math.max((hi-lo)*0.6,hi*0.06), top=hi+(hi-lo)*0.05+1e-9, slot=BW/nb;
+  const hgt=v=>Math.max(6,(y0-18)*((v-base)/(top-base)));
+  const svg=`<svg viewBox="0 0 ${BW} ${BH}" class="anbars" style="max-width:${Math.max(220,nb*70)}px" role="img" aria-label="${esc(t.name)}, last ${nb}">${bars.map((b,i)=>{ const h=hgt(b.v), x=slot*(i+.5), w=Math.min(18,slot*.5);
+      return `<g data-open="${b.r.id}" style="cursor:pointer"><rect x="${(x-w/2).toFixed(1)}" y="${(y0-h).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="3" fill="${b.v===best?'var(--good)':'var(--chart)'}"/>
+        <text x="${x.toFixed(1)}" y="${(y0-h-5).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="800" fill="var(--ink)">${t.fmt(b.v)}</text>
+        <text x="${x.toFixed(1)}" y="${BH-8}" text-anchor="middle" font-size="9.5" fill="var(--muted)">${day(b.r)}</text></g>`; }).join('')}<line x1="0" x2="${BW}" y1="${y0}" y2="${y0}" stroke="var(--line)"/></svg>`;
+  return `<div class="chips antests" data-sec="ov">${T.map(x=>`<button class="chip" data-atest="${esc(x.k)}" aria-pressed="${x.k===t.k}">${esc(x.lab)}</button>`).join('')}</div>
+  <div class="card anlead" data-sec="ov"><div class="gh"><h2 class="card-t">${esc(t.name)}</h2><span class="muted">${plural(N,t.k.startsWith('pv|')?'jump':'run')}</span></div>
+    <div class="stats an3"><div class="stat"><div class="k">Best</div><div class="v num">${t.fmt(best)}<small>${t.u}</small></div><div class="s">${day(bestAt.r)}</div></div>
+      <div class="stat"><div class="k">Latest</div><div class="v num" style="color:var(--chart)">${t.fmt(latest.v)}<small>${t.u}</small></div><div class="s">${day(latest.r)}</div></div>
+      <div class="stat"><div class="k">Difference</div><div class="v num" style="color:${col}">${isBest?t.fmt(0):(t.low?'+':'−')+t.fmt(gap)}<small>${t.u}</small></div><div class="s">${N<2?'one so far':isBest?'level with best':`${pct.toFixed(1)}% ${t.low?'slower':'lower'}`}</div></div></div>
+    <div class="anword" style="color:${col}">${word}</div>
+    <div class="anchart">${svg}</div><p class="help" style="text-align:center"><b style="color:var(--good)">■</b> best · <b style="color:var(--chart)">■</b> the others · tap a bar to open it</p></div>`;
+}
 function topOf(runs){ let t=null; for(const r of runs){ const a=headline(r).a; if(a.top&&(!t||a.top.v>t.v)) t={v:a.top.v,r}; } return t; }
 function renderAthletes(){
   const withRuns=[...new Set(realRuns().map(r=>r.athlete))], others=withRuns.filter(n=>!S.roster.includes(n)).sort(), allN=S.roster.concat(others);
@@ -3782,13 +3880,14 @@ function renderAthletes(){
   if(others.length) h+='<div class="eyebrow">Not on the roster</div>'+others.map(row).join('');
   if(ex) h+=`<div class="eyebrow">Reference</div><button class="arow" data-sel="__ex" aria-current="${S.ath.sel==='__ex'}"><b>Pro Example</b><span class="t num">${f1(headline(ex).a.top?.v)}<small class="muted" style="font:600 12px var(--f-body)"> m/s</small></span><span class="c">${esc(runEv(ex))} · a sample run to compare against</span></button>`;
   $('alist').innerHTML=h;
+  $('anAth').innerHTML=allN.map(n=>`<button class="chip" data-ach="${esc(n)}" aria-pressed="${S.ath.sel===n}">${esc(n)}</button>`).join('')+(ex?`<button class="chip" data-ach="__ex" aria-pressed="${S.ath.sel==='__ex'}">Pro Example</button>`:'');
   renderProfile();
   athLayout();
 }
 function renderProfile(){
   const n=S.ath.sel, box=$('aprof');
   if(n==='__ex'){ const ex=S.runs.find(r=>r.example); box.innerHTML=`<div class="card"><div class="eyebrow">Reference</div><h2 class="h1" style="font-size:clamp(32px,4vw,44px)">Pro Example</h2><p class="help">An elite flying 20 m for comparison. It stays out of your rankings and results.</p><div class="row"><button class="btn btn-primary" data-open="${ex.id}">Open the run report</button></div></div>`; return; }
-  if(!n){ box.innerHTML=`<div class="emptycard"><b>Build your roster</b><p class="help">Add each athlete once. On the timing screen their names become big buttons, so you can tap whoever runs next.</p></div>`; return; }
+  if(!n){ box.innerHTML=`<div class="emptycard"><b>No athletes yet</b><p class="help">Add each athlete once. On the timing screen their names become big buttons, and their numbers show up here.</p><button class="btn btn-primary" data-setgo="athletes">Add athletes</button></div>`; return; }
   const allRuns=runsOf(n), runs=isPro()?allRuns:allRuns.filter(proRecent), hiddenRuns=allRuns.length-runs.length, onRoster=S.roster.includes(n);
   const bestBy={}; for(const r of runs){ if(r.mode==='pv') continue; const H=headline(r); if(H.t==null) continue; const k=runKey(r); if(!bestBy[k]||H.t<bestBy[k].t) bestBy[k]={t:H.t,r}; }
   const cnt={}; runs.forEach(r=>{ if(r.mode==='pv') return; const k=runKey(r); cnt[k]=(cnt[k]||0)+1; });
@@ -3796,7 +3895,7 @@ function renderProfile(){
   const t0=topOf(runs.filter(r=>!r.pole)), t1=topOf(runs.filter(r=>r.pole)), tAll=topOf(runs);
   const hasPv= runs.some(r=>r.mode==='pv') || (onRoster && (S.mode==='pv' || Object.keys(S.runups[n]||{}).length>0));
   let pt=S.ath.pt||'ov'; if(pt==='pv'&&!hasPv) pt='ov';
-  let h=`<button class="btn backbtn" id="aBack">‹ Roster</button><div class="card">
+  let h=anLeadHTML(n,runs)+`<div class="card">
     <div class="gh"><div style="min-width:0"><div class="eyebrow">${onRoster?'Athlete':'Not on the roster'}${runs.length?`<span class="athruns"> · ${plural(runs.length,'run')}</span>`:''}</div><h2 class="h1" style="font-size:clamp(32px,4vw,46px)">${esc(n)}</h2></div>
       <div class="toolbar">${renaming?'':'<button class="btn" id="aRename">Rename</button>'}${onRoster?`<button class="btn btn-danger" id="aRemove">${isArmed('rm')?'Tap again to remove':'Remove from roster'}</button>`:'<button class="btn btn-primary" id="aAddBack">Add to roster</button>'}</div></div>
     ${renaming?`<form class="addath" id="aRenameForm"><input id="aRenameName" value="${esc(n)}" aria-label="New name" autocomplete="off"><button class="btn btn-primary">Save</button><button class="btn" type="button" id="aRenameCancel">Cancel</button></form>`:''}
@@ -3849,10 +3948,12 @@ function renderProfile(){
   qa('#aprof [data-sec]').forEach(c=>c.hidden=c.dataset.sec!==pt);
   if(pt==='ov' && !box.querySelector('[data-sec="ov"]')) box.insertAdjacentHTML('beforeend','<div class="emptycard" data-sec="ov"><p class="help">Save a few runs and their speed trends show up here.</p></div>');
 }
-$('alist').onclick=e=>{ const b=e.target.closest('[data-sel]'); if(!b) return; S.ath.sel=b.dataset.sel; renaming=false; save(); renderAthletes(); };
+$('alist').onclick=e=>{ const b=e.target.closest('[data-sel]'); if(!b) return; S.ath.sel=b.dataset.sel; renaming=false; save(); showTab('athletes'); };
+$('anAth').onclick=e=>{ const b=e.target.closest('[data-ach]'); if(!b) return; S.ath.sel=b.dataset.ach; S.ath.test=null; renaming=false; save(); renderAthletes(); };
 $('aprof').addEventListener('click',e=>{
   const n=S.ath.sel, t=e.target;
   const op=t.closest('[data-open]'); if(op){ openRun(op.dataset.open); return; }
+  const at=t.closest('[data-atest]'); if(at){ S.ath.test=at.dataset.atest; save(); renderProfile(); return; }
   const ev=t.closest('#aEv [data-v]'); if(ev){ S.ath.ev=ev.dataset.v; save(); renderProfile(); return; }
   const pl=t.closest('#aPole [data-v]'); if(pl){ S.ath.pole=pl.dataset.v; save(); renderProfile(); return; }
   if(t.closest('#aRename')){ renaming=true; renderProfile(); $('aRenameName')?.focus(); return; }
@@ -3993,14 +4094,42 @@ $('runBody').addEventListener('click',e=>{
 /* =========================================================
    Settings, backup, files
    ========================================================= */
+const SICO=d=>`<svg class="sico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const SET_ICON={
+  pro:SICO('<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>'),
+  athletes:SICO('<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17.5" cy="9" r="2.4"/><path d="M17 14.2c2.5.3 4.3 2.4 4.3 5"/>'),
+  look:SICO('<circle cx="12" cy="12" r="8"/><path d="M12 4v16a8 8 0 0 0 0-16z" fill="currentColor"/>'),
+  run:SICO('<path d="M4 9.5v5h3.5L12 18V6L7.5 9.5z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6"/><path d="M18.3 6.5a8 8 0 0 1 0 11"/>'),
+  data:SICO('<ellipse cx="12" cy="6" rx="7" ry="2.8"/><path d="M5 6v6c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6"/><path d="M5 12v6c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-6"/>'),
+  help:SICO('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.3a2.6 2.6 0 0 1 5 .9c0 1.8-2.5 2.3-2.5 3.8"/><path d="M12 17.3v.2"/>')};
+function setMenu(){
+  return [
+    ['pro', isPro()?'GateCamLive Pro':'Get Pro', isPro()?'Your plan, restore purchases':'Steps, PRs, 240 fps, every session','wide'],
+    ['athletes','Athletes', S.roster.length?`${plural(S.roster.length,'athlete')} · names and vault run-ups`:'Add the people you time','wide'],
+    ['run','After a run', `${S.autoSave?'Saves on its own':'Asks to save'} · ${S.sound?'beeps on':'silent'}`],
+    ['data','Your data', `${plural(realRuns().length,'run')} saved · backup`],
+    ['help','Help', 'The intro, and how accurate it is','wide']];
+}
 function renderSettings(){
+  const M=setMenu(), sec=M.some(m=>m[0]===S.setSec)?S.setSec:null;
+  $('setMenu').hidden=!!sec;
+  $('setHead').innerHTML= sec ? `<button class="btn sessback" id="setBack">‹ Settings</button><h1 class="h1 pt" style="margin-top:6px">${M.find(m=>m[0]===sec)[1]}</h1>` : '<h1 class="h1 pt">Settings</h1>';
+  if(!sec){ const dk=isDarkNow();
+    $('setMenu').innerHTML=M.map(([k,t,d,w])=>`<button class="stile${w?' wide':''}" data-ss-open="${k}">${SET_ICON[k]}<b>${t}</b><span>${d}</span></button>`).join('')
+      +`<label class="stile wide swrow">${SET_ICON.look}<span class="swt"><b>Dark mode</b><span>${dk?'On':'Off · light is easiest to read in bright sun'}</span></span><span class="switch"><input type="checkbox" id="darkSw" ${dk?'checked':''} aria-label="Dark mode"><i></i></span></label>`; }
+  qa('#setPages [data-ss]').forEach(c=>c.hidden=c.dataset.ss!==sec);
+  if(sec==='athletes') renderAthletes();
   renderPlan();
   pressed('#thSeg [data-th]', b=>b.dataset.th===(S.theme||'system'));
   pressed('#autoSeg [data-auto]', b=>(b.dataset.auto==='1')===!!S.autoSave);
   pressed('#sndSeg [data-snd]', b=>(b.dataset.snd==='1')===!!S.sound);
 }
-$('btnSettings').onclick=()=>showTab('settings');
-$('thSeg').onclick=e=>{ const b=e.target.closest('[data-th]'); if(!b) return; S.theme=b.dataset.th; save(); applyTheme(); };
+$('btnSettings').onclick=()=>{ S.setSec=null; showTab('settings'); };
+const isDarkNow=()=>S.theme==='dark'||(S.theme!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);
+$('v-settings').addEventListener('change',e=>{ if(e.target.id==='darkSw'){ S.theme=e.target.checked?'dark':'light'; save(); applyTheme(); renderSettings(); } });
+$('v-settings').addEventListener('click',e=>{ const o=e.target.closest('[data-ss-open]'); if(o){ S.setSec=o.dataset.ssOpen; save(); renderSettings(); window.scrollTo(0,0); return; }
+  if(e.target.closest('#setBack')){ S.setSec=null; save(); renderSettings(); window.scrollTo(0,0); } });
+$('thSeg').onclick=e=>{ const b=e.target.closest('[data-th]'); if(!b) return; S.theme=b.dataset.th; save(); applyTheme(); renderSettings(); };
 $('autoSeg').onclick=e=>{ const b=e.target.closest('[data-auto]'); if(!b) return; S.autoSave=b.dataset.auto==='1'; save(); renderSettings(); };
 $('sndSeg').onclick=e=>{ const b=e.target.closest('[data-snd]'); if(!b) return; S.sound=b.dataset.snd==='1'; save(); renderSettings(); if(S.sound){ audioInit(); beep(988,.08); } };
 let downloads=null;
@@ -4769,7 +4898,9 @@ function showTab(t){
   if(t==='home') renderHome(); else if(t==='timer'){ renderSetup(); renderWiz(); } else if(t==='results') renderResults(); else if(t==='athletes') renderAthletes(); else renderSettings();
   renderHdr(); window.scrollTo(0,0);
 }
-qa('.tabbar [data-tab]').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+qa('.tabbar [data-tab]').forEach(b=>b.onclick=()=>{ if(b.dataset.tab==='results') S.res.open=false; if(b.dataset.tab==='settings') S.setSec=null; showTab(b.dataset.tab); });
+document.addEventListener('click',e=>{ const d=e.target.closest('[data-openday]'); if(d){ S.res.day=d.dataset.openday; S.res.open=true; S.res.ev='all'; S.res.pole='all'; save(); showTab('results'); } });
+document.addEventListener('click',e=>{ const g=e.target.closest('[data-setgo]'); if(g){ S.setSec=g.dataset.setgo; save(); showTab('settings'); } });
 $('tabNew').onclick=()=>{ S.wiz=1; showTab('timer'); };
 document.addEventListener('click',e=>{ const g=e.target.closest('[data-go]'); if(g) showTab(g.dataset.go); });
 
@@ -4826,27 +4957,23 @@ function renderHome(){
   if(runs.length){
     let top=null; for(const r of runs){ const a=headline(r).a; if(a.top&&(!top||a.top.v>top.v)) top={v:a.top.v,who:r.athlete}; }
     let pv=null; for(const r of runs) if(r.mode==='pv'){ const H=headline(r); if(H.v!=null&&(!pv||H.v>pv.v)) pv={v:H.v,who:r.athlete,j:jOf(r)}; }
-    $('homeToday').innerHTML=`<button class="card hrowcard" data-go="results"><div class="hc-k">Today</div>
+    $('homeToday').innerHTML=`<button class="card hrowcard" data-openday="${today}"><div class="hc-k">Today</div>
       <div class="hc-stats num"><div><i>Runs</i><b>${runs.length}</b><span>${plural(new Set(runs.map(r=>r.athlete)).size,'athlete')}</span></div>${top?`<div><i>Top speed</i><b>${f1(top.v)}<small>m/s</small></b><span>${esc(top.who.split(' ')[0])}</span></div>`:''}${pv?`<div><i>${pv.j==='pv'?'Vault':JUMPS[pv.j].short} end speed</i><b>${f2(pv.v)}<small>m/s</small></b><span>${esc(pv.who.split(' ')[0])}</span></div>`:''}</div>
-      <span class="hc-go">See results ›</span></button>`;
+      <span class="hc-go">See session ›</span></button>`;
   } else $('homeToday').innerHTML='';
-  $('homeRoster').innerHTML= S.roster.length ? '' : `<div class="card"><div class="hc-k">Start here</div><p class="help">Add the athletes you'll be timing. Their names become big buttons on the timing screen.</p><div class="row"><button class="btn btn-lg" data-go="athletes">Add an athlete</button><button class="btn btn-lg" data-demo="load">See a sample session</button></div></div>`;
+  $('homeRoster').innerHTML= S.roster.length ? '' : `<div class="card"><div class="hc-k">Start here</div><p class="help">Add the athletes you'll be timing. Their names become big buttons on the timing screen.</p><div class="row"><button class="btn btn-lg" data-setgo="athletes">Add an athlete</button><button class="btn btn-lg" data-demo="load">See a sample session</button></div></div>`;
 }
 $('homeNew').onclick=()=>{ S.wiz=1; showTab('timer'); };
 $('homeAgain').onclick=()=>$('btnStart').click();
 
 /* ---------- athletes: roster or vault run-ups; on a phone the profile is its own page ---------- */
-let athDetail=false;
 function athLayout(){
   const sw=S.athSw||'roster';
   pressed('#athSw [data-as]', b=>b.dataset.as===sw);
   $('athRu').hidden=sw!=='ru'; $('athRoster').hidden=sw==='ru';
   if(sw==='ru') renderRunups();
-  $('v-athletes').classList.toggle('detail', athDetail && !!S.ath.sel);
 }
 $('athSw').onclick=e=>{ const b=e.target.closest('[data-as]'); if(!b) return; S.athSw=b.dataset.as; save(); athLayout(); };
-$('alist').addEventListener('click',e=>{ if(e.target.closest('[data-sel]')){ athDetail=true; athLayout(); window.scrollTo(0,0); } });
-document.addEventListener('click',e=>{ if(e.target.closest('#aBack')){ athDetail=false; athLayout(); window.scrollTo(0,0); } });
 document.addEventListener('click',e=>{ const b=e.target.closest('#aPt [data-pt]'); if(!b) return; S.ath.pt=b.dataset.pt; save(); renderProfile(); });
 
 qa('.info').forEach(b=>b.onclick=()=>{ const el=$(b.getAttribute('aria-controls')), open=b.getAttribute('aria-expanded')!=='true'; b.setAttribute('aria-expanded',String(open)); el.hidden=!open; });
