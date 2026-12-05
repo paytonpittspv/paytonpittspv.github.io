@@ -306,6 +306,9 @@ select.dbtn{padding:0 10px}
 .status.align i{background:#C4A6FF}
 @keyframes blink{50%{opacity:.12}}
 .tc{font-size:13px;color:var(--bar-muted);min-width:64px}
+.lbar2.hsrep #btnCam,.lbar2.hsrep #camCtl .lensSeg,.lbar2.hsrep #btnUpload{display:none}
+#camCtl,#btnHs{flex-shrink:0}
+.dbtn.hsbtn{border-color:#B48BF2;color:#E0D2FF;font-weight:700}
 .fpschip{font-size:13px;font-weight:600;color:#E0D2FF;background:#2A2040;border:1px solid #4A3A6E;border-radius:999px;padding:6px 11px;white-space:nowrap}
 .fpschip.lowfps{color:#FFD27A;border-color:#5C4812;background:#2A2209}
 .scrubwrap{position:relative;flex:1;min-width:140px;display:flex;align-items:center}
@@ -1248,7 +1251,7 @@ b.addEventListener('click',go);b.addEventListener('keydown',function(e){if(e.key
   </div>
   <div class="lbar2" id="lbar2">
     <div class="dseg" id="srcSeg"><button data-src="camera">Camera</button><button data-src="file">Video</button></div>
-    <span class="rowi" id="camCtl"><button class="dbtn" id="btnCam">Turn on camera</button><span class="dseg lensSeg"><button data-lens="0.5">0.5×</button><button data-lens="1">1×</button></span><span class="fpschip num" id="fpsChip" hidden></span></span>
+    <span class="rowi" id="camCtl"><button class="dbtn hsbtn" id="btnHs" hidden>Record 240 fps</button><button class="dbtn" id="btnCam">Turn on camera</button><span class="dseg lensSeg"><button data-lens="0.5">0.5×</button><button data-lens="1">1×</button></span><span class="fpschip num" id="fpsChip" hidden></span></span>
     <span class="rowi grow" id="fileCtl">
       <button class="dbtn" id="btnUpload">Upload video</button>
       <button class="dbtn icon" id="btnBack" aria-label="Back one frame">‹</button>
@@ -2071,6 +2074,12 @@ function currentGates(){
 /* ---------- perspective ---------- */
 // World: X = distance along the track (m), Y = across the lane (m). Image in width units, so the maths is isotropic.
 let calMode=null, hCache={key:'',h:null};
+// marking taps click onto the painted line under the crosshair (only up or down, so they stay at the cone)
+let hsRep=false; // the video on screen is a rep from the high-speed camera (the camera stays the source)
+let calSnap=null, snapT=0, snapQ=false;
+const snapOn=()=>isPro() && !S.noSnap;
+function snapSoon(){ if(!snapOn()||snapQ) return; snapQ=true; const go=()=>{ snapQ=false; snapT=performance.now(); try{ calSnap=calPlace?snapToLine(calPlace.x,calPlace.y):null; }catch(e){ calSnap=null; } };
+  const w=60-(performance.now()-snapT); if(w>0) setTimeout(go,w); else requestAnimationFrame(go); }
 let sessCal=false, postCal=null, autoCalT=null;   // sessCal: the perspective was marked or kept this session
 const asp = () => cv.height/cv.width;
 function solveH(src,dst){
@@ -2240,6 +2249,8 @@ function draw(){
     ctx.fillStyle='rgba(0,0,0,.22)'; ctx.fillRect(0,0,W,H);
     if(calPlace){ const px=calPlace.x*W, py=calPlace.y*H, r=22; ctx.beginPath(); ctx.moveTo(px-r,py); ctx.lineTo(px+r,py); ctx.moveTo(px,py-r); ctx.lineTo(px,py+r);
       ctx.strokeStyle='rgba(0,0,0,.7)'; ctx.lineWidth=4; ctx.stroke(); ctx.strokeStyle='#FFC933'; ctx.lineWidth=2; ctx.stroke(); }
+    if(calPlace && calSnap){ const q=calSnap; ctx.beginPath(); ctx.moveTo(q.x0*W,q.y0*H); ctx.lineTo(q.x1*W,q.y1*H); ctx.strokeStyle='rgba(0,0,0,.55)'; ctx.lineWidth=6; ctx.stroke(); ctx.strokeStyle='#5BE49B'; ctx.lineWidth=3; ctx.stroke();
+      ctx.beginPath(); ctx.arc(q.x*W,q.y*H,8,0,Math.PI*2); ctx.lineWidth=3; ctx.strokeStyle='#5BE49B'; ctx.stroke(); }
     calMode.pts.forEach((p,i)=>{ ctx.fillStyle='#FFC933'; ctx.beginPath(); ctx.arc(p.x*W,p.y*H,10,0,Math.PI*2); ctx.fill(); ctx.fillStyle='#1E1600'; ctx.fillText(String(i+1),p.x*W,p.y*H+fs*.36); });
   }
   if(!editing && !armed) drawSteps(W,H);
@@ -2287,7 +2298,7 @@ const clamp01 = v => Math.min(.995,Math.max(.005,v));
 cv.addEventListener('pointerdown',e=>{
   if(liveMode!=='align') return;
   const {fx,fy,r}=evPos(e);
-  if(calMode){ calPlace={x:fx,y:fy}; anchor={fx,fy,x:fx,y:fy}; loupe={x:fx,y:fy}; cv.setPointerCapture(e.pointerId); return; }
+  if(calMode){ calPlace={x:fx,y:fy}; anchor={fx,fy,x:fx,y:fy}; loupe={x:fx,y:fy}; calSnap=null; snapSoon(); cv.setPointerCapture(e.pointerId); return; }
   if(calOn()){
     const cp=calPts(); let bi=-1,bd=Infinity; cp.forEach((p,i)=>{ const d=Math.hypot((p.x-fx)*r.width,(p.y-fy)*r.height); if(d<bd){bd=d;bi=i;} });
     if(bd<34){ dragCal=bi; anchor={fx,fy,x:cp[bi].x,y:cp[bi].y}; loupe={x:cp[bi].x,y:cp[bi].y}; cv.setPointerCapture(e.pointerId); }
@@ -2304,7 +2315,7 @@ cv.addEventListener('pointerdown',e=>{
 });
 cv.addEventListener('pointermove',e=>{
   const {fx,fy}=evPos(e);
-  if(calPlace){ calPlace={x:clamp01(anchor.x+(fx-anchor.fx)*FINE),y:clamp01(anchor.y+(fy-anchor.fy)*FINE)}; loupe={...calPlace}; return; }
+  if(calPlace){ calPlace={x:clamp01(anchor.x+(fx-anchor.fx)*FINE),y:clamp01(anchor.y+(fy-anchor.fy)*FINE)}; loupe={...calPlace}; snapSoon(); return; }
   if(dragCal>=0){ const p={x:clamp01(anchor.x+(fx-anchor.fx)*FINE),y:clamp01(anchor.y+(fy-anchor.fy)*FINE)}; if(dragCal<4) S.cal.pts[dragCal]=p; else S.cal.mid.pts[dragCal-4]=p; loupe={...p}; resetBg(); return; }
   if(!dragId) return;
   loupe={x:clamp01(fx),y:clamp01(fy)};
@@ -2316,7 +2327,7 @@ cv.addEventListener('pointermove',e=>{
 });
 const endDrag=e=>{
   loupe=null;
-  if(calPlace){ const p=calPlace; calPlace=null; if(calMode && e.type==='pointerup') calTap(p.x,p.y); return; }
+  if(calPlace){ const p=calPlace; calPlace=null; calSnap=null; if(calMode && e.type==='pointerup'){ let q=null; try{ q=snapOn()?snapToLine(p.x,p.y):null; }catch(err){} calTap(p.x,q?q.y:p.y); } return; }
   if(dragId||dragCal>=0){ dragId=null; dragCal=-1; save(); }
 };
 cv.addEventListener('pointerup',endDrag); cv.addEventListener('pointercancel',endDrag);
@@ -2352,7 +2363,7 @@ function renderCal(){
       </div>
       ${isPv()&&isBoard()?`<div class="boardpic">${BOARD_PIC}</div><p class="help">1–2: the far cone at each runway edge (tape it back from the foul line). 3–4: both ends of the foul line, the board's pit edge. Then check the gold board sits on the real one.</p>`:''}${isPv()&&!isBoard()?'<p class="help">Use the takeoff marks painted on the runway: tap where the 15 ft mark meets each lane line, then the 9 ft mark. Use other marks or cones if you like; just change the numbers. The box never has to be in the picture.</p>':''}
       <ol class="calsteps">${calSteps().map((t,i)=>`<li class="${i<n?'ok':i===n?'now':''}">${t}</li>`).join('')}</ol>
-      <ul class="callist"><li>Pause on a clear frame</li><li>Hold, slide the crosshair onto the spot, lift</li></ul>
+      <ul class="callist"><li>Pause on a clear frame</li><li>Hold, slide the crosshair onto the spot, lift</li><li>${!isPro()?'Pro: taps click onto the painted line.':snapOn()?'It clicks onto the painted line (green).':'Clicking onto lines is off.'} <button class="btn-link" id="calSnapT">${!isPro()?'See Pro':snapOn()?'Turn off':'Turn on'}</button></li></ul>
       <div class="row"><button class="btn" id="calUndo" ${n?'':'disabled'}>Undo point</button><button class="btn" id="calCancel">Cancel</button></div>`;
   }else if(calOn()){
     h=`<div class="okline">Perspective fixed</div>
@@ -2377,6 +2388,7 @@ function renderCal(){
     $('calA').oninput=e=>{ const v=parseFloat(e.target.value)||0; calMode.a=isPv()?-Math.abs(uIn(v)):rin(v); };
     $('calB').oninput=e=>{ const v=parseFloat(e.target.value)||0; calMode.b=isPv()?-Math.abs(uIn(v)):rin(v); };
     $('calW').oninput=e=>{ const v=parseFloat(e.target.value); calMode.lw= v>0 ? (isPv()?uIn(v):rFt()?r3(v*0.3048):v) : (isPv()?4:1.22); };
+    $('calSnapT').onclick=()=>{ if(!isPro()) return openPaywall('snap'); S.noSnap=!S.noSnap; save(); renderCal(); };
     $('calUndo').onclick=()=>{ calMode.pts.pop(); renderCal(); renderStageMsg(); syncFsUndo(); };
     $('calCancel').onclick=()=>{ calMode=null; renderCal(); renderStageMsg(); syncFsUndo(); };
   }else if(calOn()){
@@ -2582,14 +2594,22 @@ function unloadVideo(){
   if(vid.src){ URL.revokeObjectURL(vid.src); vid.removeAttribute('src'); try{ vid.load(); }catch(e){} }
   if(source==='file'){ source='none'; armed=false; }
 }
-$('file').onchange=e=>{
-  const f=e.target.files[0]; e.target.value=''; if(!f) return; curFile=f;
+$('file').onchange=e=>{ const f=e.target.files[0]; e.target.value=''; if(f) loadVideo(f); };
+// hs: a rep just recorded by the native high-speed camera ({fps}). It plays slowed so every frame is looked at, and times itself.
+function loadVideo(f,hs){
+  curFile=f;
   stopCamera(); unloadVideo();
-  S.src='file';
+  if(!hs) S.src='file';
+  if(hs){ const r=hs.fps>=200?'0.25':hs.fps>=100?'0.5':'1'; $('rate').value=r; }
   vid.srcObject=null; vid.src=URL.createObjectURL(f); vid.playbackRate=+$('rate').value;
-  setSessionDate(null,'reading video…'); readVideoDate(f);
+  if(hs) setSessionDate(new Date(),''); else { setSessionDate(null,'reading video…'); readVideoDate(f); }
   vid.onloadeddata=()=>{
     vid.onloadeddata=null; source='file'; fitKey=''; trim={in:0,out:null}; vid.currentTime=0; resetDetection();
+    hsRep=!!hs;
+    if(hs){ fileCue=false; renderLive();
+      if(liveMode==='time' && S.athlete){ vid.play().catch(()=>{ fileCue=true; renderLive(); }); toast(`${hs.fps} fps rep recorded. Timing it now.`,3000); }
+      else toast(liveMode==='time'?`${hs.fps} fps rep recorded. Pick who ran, then press play.`:`${hs.fps} fps rep recorded. Pause on a clear frame to align.`,3600);
+      return; }
     // wait for a tap so a shaky start can be trimmed off before timing
     fileCue = liveMode==='time' && timingOn && !!S.athlete;
     renderLive();
@@ -2710,7 +2730,7 @@ function renderLive(){
   pressed('#lvMode [data-lm]', b=>b.dataset.lm===liveMode);
   renderLiveHead();
   pressed('#srcSeg [data-src]', b=>b.dataset.src===S.src);
-  $('camCtl').hidden=S.src!=='camera'; $('fileCtl').hidden=S.src!=='file';
+  $('camCtl').hidden=S.src!=='camera'; $('fileCtl').hidden=S.src!=='file' && !(hsRep && source==='file'); $('lbar2').classList.toggle('hsrep',hsRep && source==='file' && S.src==='camera');
   $('btnCam').textContent= source==='camera' ? 'Camera off' : 'Turn on camera';
   const hasFile=source==='file';
   ['btnBack','btnPlay','btnFwd','rate','scrubWrap','tc','btnIn','btnOut'].forEach(id=>$(id).hidden=!hasFile);
@@ -4630,6 +4650,8 @@ async function renderClip(run,c,opt,ac,prog){
 
 /* ---------- paywall ---------- */
 const PRO_WHY={
+  snap:'Taps that click onto the painted lines are part of Pro.',
+  hs:'The 240 fps high-speed camera is part of Pro.',
   steps:'Last steps and takeoff are part of Pro.',
   report:'Practice reports are part of Pro.',
   history:`Free keeps ${FREE_SESS_TXT()}. Older results are saved and come back with Pro; nothing is deleted.`,
@@ -4647,6 +4669,7 @@ const PRO_FEATS=[
   ['Your whole team','Unlimited athletes and an automatic running order.'],
   ['PRs and compare','A New PR moment, and any two runs side by side.'],
   ['Pro clips','Square and landscape, with a live speed curve.'],
+  ['Pro camera','240 fps reps, and perspective taps that click onto the lines.'],
   ['Reports and full history','Practice reports, CSV export and every session.']];
 let proPlan='annual', proWhy='settings', proBusy=false, proMsg='';
 function openPaywall(why){ proWhy=why||'settings'; proMsg=''; renderPaywall(); openSheet('proSheet'); }
@@ -4680,6 +4703,7 @@ function renderPaywall(){
 function proHash(s){ s=String(s).trim().toUpperCase().replace(/\s+/g,''); let h=0x811c9dc5; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,0x01000193)>>>0; } return 'h'+h.toString(36); }
 function proChanged(){
   if(!$('proSheet').hidden) renderPaywall();
+  try{ hsUI(); if(calMode) renderCal(); }catch(e){}
   renderPlan();
   if(typeof renderSetup==='function' && !$('v-timer').hidden) renderSetup();
   if(!$('v-results').hidden) renderResults();
@@ -4833,6 +4857,80 @@ applyTheme(); updTrig();
 const h0=location.hash.slice(1);
 showTab(TABS.includes(h0)?h0:(S.tab==='timer'?'home':S.tab||'home'));
 requestAnimationFrame(draw);
+/* ---------- native high-speed camera (the iPhone/iPad app only). The web camera stops at about 60 fps, so for 120/240 fps
+   the app opens its own camera screen, records one rep, and hands the video straight back here to be timed. ---------- */
+const HS={ p:null, info:null,
+  plugin(){ try{ const C=window.Capacitor; if(!(C&&C.isNativePlatform&&C.isNativePlatform())) return null; return this.p||(this.p=(C.registerPlugin?C.registerPlugin('GCLCamera'):null)||(C.Plugins&&C.Plugins.GCLCamera)||null); }catch(e){ return null; } },
+  async init(){ const P=this.plugin(); if(!P) return; try{ this.info=await P.info(); }catch(e){ this.info=null; } hsUI(); } };
+function hsUI(){ const b=$('btnHs'); if(!b) return; const f=HS.info&&HS.info.maxFps; b.hidden=!(f>60); if(f>60) b.innerHTML=`Record ${f} fps${proTag()}`; }
+async function hsRecord(){
+  const P=HS.plugin(); if(!P) return;
+  if(!isPro()) return openPaywall('hs');
+  stopCamera();
+  try{
+    const r=await P.record({fps:HS.info.maxFps, lens:S.lens==='0.5'?'ultra':'wide', maxSec:30});
+    const res=await fetch(r.webPath); const blob=await res.blob();
+    const f=new File([blob],`rep-${Date.now()}.mov`,{type:blob.type||'video/quicktime'});
+    S.hsCam={fov:r.fov, pitch:r.pitch, roll:r.roll, w:r.width, h:r.height};   // kept for later; the lens and tilt the rep was shot with
+    loadVideo(f,{fps:Math.round(r.fps)||HS.info.maxFps});
+  }catch(e){ const m=String(e&&e.message||e); if(!/cancel/i.test(m)) toast("The high-speed camera didn't open. "+m.slice(0,80),4200); if(S.src==='camera' && source==='none') startCamera(); }
+}
+$('btnHs').onclick=hsRecord;
+HS.init();
+
+/* ---------- seeing the track: marking taps click onto the painted line under them ---------- */
+const VIS={cv:document.createElement('canvas'), src:null, lines:null, linesAt:0};
+VIS.ctx=VIS.cv.getContext('2d',{willReadFrequently:true});
+// the current frame, scaled to at most 960 wide: whiteness per pixel (bright and colourless = paint)
+function visFrame(maxW=960){
+  const s=VIS.src||vid, sw=s.videoWidth||s.width, shh=s.videoHeight||s.height; if(!sw||!shh) return null;
+  const k=Math.min(1,maxW/sw), W=Math.round(sw*k), H=Math.round(shh*k);
+  VIS.cv.width=W; VIS.cv.height=H; try{ VIS.ctx.drawImage(s,0,0,W,H); }catch(e){ return null; }
+  const d=VIS.ctx.getImageData(0,0,W,H).data, w=new Int16Array(W*H);
+  for(let i=0,p=0;p<W*H;p++,i+=4){ const r=d[i],g=d[i+1],b=d[i+2], mn=Math.min(r,g,b), mx=Math.max(r,g,b); w[p]=mn-(((mx-mn)*0.6)|0); }
+  return {W,H,w};
+}
+// a painted line: a pixel clearly whiter than the ground a few pixels above and below it (lines here run across the picture)
+function visRidge(F,x0=0,y0=0,x1=F.W,y1=F.H){
+  const {W,H,w}=F, pts=[], S=[2,3,5,8,12].map(s=>Math.max(1,Math.round(s*W/960)));
+  for(let y=Math.max(13,y0); y<Math.min(H-13,y1); y++) for(let x=Math.max(0,x0); x<Math.min(W,x1); x++){
+    const p=y*W+x, v=w[p]; if(v<105) continue;
+    for(const s of S){ const a=w[p-s*W], b=w[p+s*W]; if(v-Math.max(a,b)>32 && v-Math.min(a,b)>32){ pts.push(x+0.5,y+0.5); break; } }
+  }
+  return pts;
+}
+// straight lines through the points: y = a x + b, flatter than 45 degrees
+function visFit(pts,minN,minSpan,tries=260){
+  const n=pts.length/2; if(n<minN) return null;
+  let best=null;
+  for(let t=0;t<tries;t++){
+    const i=(Math.random()*n)|0, j=(Math.random()*n)|0, xa=pts[2*i], ya=pts[2*i+1], xb=pts[2*j], yb=pts[2*j+1];
+    if(Math.abs(xb-xa)<minSpan*0.3) continue; const a=(yb-ya)/(xb-xa); if(Math.abs(a)>1) continue; const b=ya-a*xa;
+    let c=0; for(let k=0;k<n;k++) if(Math.abs(pts[2*k+1]-(a*pts[2*k]+b))<=1.8) c++;
+    if(!best||c>best.c) best={a,b,c};
+  }
+  if(!best||best.c<minN) return null;
+  // least squares on the points that agree
+  let sx=0,sy=0,sxx=0,sxy=0,m=0,x0=1e9,x1=-1e9;
+  for(let k=0;k<n;k++){ const x=pts[2*k], y=pts[2*k+1]; if(Math.abs(y-(best.a*x+best.b))<=1.8){ sx+=x; sy+=y; sxx+=x*x; sxy+=x*y; m++; x0=Math.min(x0,x); x1=Math.max(x1,x); } }
+  const den=m*sxx-sx*sx; if(m<minN||Math.abs(den)<1e-9||x1-x0<minSpan) return null;
+  const a=(m*sxy-sx*sy)/den, b=(sy-a*sx)/m; return {a,b,n:m,x0,x1};
+}
+const visDrop=(pts,L,tol=4)=>{ const out=[]; for(let k=0;k<pts.length;k+=2) if(Math.abs(pts[k+1]-(L.a*pts[k]+L.b))>tol) out.push(pts[k],pts[k+1]); return out; };
+// snap a marking tap onto the painted line under it (only up or down, so it stays at the cone)
+function snapToLine(fx,fy){
+  const F=visFrame(); if(!F) return null;
+  const X=fx*F.W, Y=fy*F.H, rw=Math.round(F.W*0.07), rh=Math.round(F.H*0.045);
+  let pts=visRidge(F,Math.round(X-rw),Math.round(Y-rh),Math.round(X+rw),Math.round(Y+rh)), best=null;
+  for(let k=0;k<3;k++){
+    const L=visFit(pts,Math.max(10,rw*0.35),rw*0.7); if(!L) break;
+    const ly=L.a*X+L.b, d=Math.abs(ly-Y); if(d<=rh && (!best||d<best.d)) best={d,y:ly,L};
+    pts=visDrop(pts,L);
+  }
+  if(!best) return null; const L=best.L, xa=X-rw, xb=X+rw;
+  return {x:fx, y:best.y/F.H, x0:xa/F.W, y0:(L.a*xa+L.b)/F.H, x1:xb/F.W, y1:(L.a*xb+L.b)/F.H};
+}
+
 /* ---------- number wheels (the same picker as the LiDAR Speed app): every distance is picked on a sliding wheel
    in a sheet from the bottom. The number box stays (hidden), so the code that reads it or listens to it doesn't change. ---------- */
 //   numWheel({ title, units: { key: { min, max, step, def, label, fi } }, unit, value, onDone(value, unit) })

@@ -14,6 +14,10 @@ You only edit the web app. This folder copies it in each time you build.
    ```
    npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/ios @revenuecat/purchases-capacitor
    ```
+   Then the high-speed camera (240 fps on iPhone and iPad):
+   ```
+   npm install ./plugins/gcl-camera
+   ```
 4. Create the native projects (once):
    ```
    node scripts/copy-web.mjs
@@ -37,6 +41,15 @@ You only edit the web app. This folder copies it in each time you build.
 2. `npm run ios` opens the project in Xcode.
 3. In **Signing & Capabilities**, pick your Apple Developer team.
 4. Plug in an iPhone and press **Run** to test. For TestFlight: **Product > Archive > Distribute App**.
+
+## High-speed camera (iPhone and iPad)
+
+The camera inside a web view stops at about 60 fps. `plugins/gcl-camera` is a small native plugin that opens its own
+camera screen, records one rep at the fastest rate the lens allows (up to 240 fps, stabilisation off, focus locked
+while recording) and hands the video back to the app, which times it frame by frame. In the app it shows up as
+**Record 240 fps** next to the camera controls on the Live screen. It only appears in the iPhone/iPad app.
+
+If it doesn't show up: run `npm install ./plugins/gcl-camera`, then `npm run sync`, then Run again in Xcode.
 
 ## Every time the web app changes
 

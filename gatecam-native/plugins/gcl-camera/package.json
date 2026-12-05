@@ -1,0 +1,9 @@
+{
+  "name": "gcl-camera",
+  "version": "1.0.0",
+  "description": "GateCamLive high-speed camera: records one rep at up to 240 fps and hands the video to the web app.",
+  "private": true,
+  "license": "UNLICENSED",
+  "files": ["ios/", "GclCamera.podspec", "Package.swift"],
+  "capacitor": { "ios": { "src": "ios" } }
+}

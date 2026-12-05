@@ -27,3 +27,9 @@ if (existsSync(plist)) {
   if (changed) writeFileSync(plist, p);
   console.log("iPhone: camera and save-to-Photos permission text set");
 }
+
+// the high-speed camera (120/240 fps on iPhone and iPad) is a small plugin in plugins/gcl-camera
+const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
+if (!(pkg.dependencies && pkg.dependencies["gcl-camera"])) {
+  console.log("\n  High-speed camera not installed yet. Run this once, then npm run sync again:\n    npm install ./plugins/gcl-camera\n");
+} else console.log("High-speed camera plugin: installed");
