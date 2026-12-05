@@ -4237,6 +4237,9 @@ const PRO_CFG={
   freeAthletes:3,                   // free plan: athletes on the roster
   entitlement:'pro',                // RevenueCat entitlement id
   rcKeys:{ios:'', android:''},      // RevenueCat public SDK keys, filled in for the store build
+  // RevenueCat Test Store key: fake purchases for Xcode / Android Studio test builds. Used only while the
+  // ios/android key above is empty. Fill those in before any store build: a release build crashes on purpose with a test_ key.
+  rcTestKey:'test_agDFzhRGrACLmkrGSIMsGkTMSxx',
   plans:[                           // store product ids; prices on the web are display only
     {id:'annual', pkg:'$rc_annual', product:'gcl_pro_annual', label:'Yearly', price:'$39.99', per:'year', note:'Best value · about $3.33 a month'},
     {id:'monthly', pkg:'$rc_monthly', product:'gcl_pro_monthly', label:'Monthly', price:'$4.99', per:'month', note:''}],
@@ -4277,7 +4280,7 @@ const Store={
   async init(){
     if(!this.native()) return;
     try{
-      const key=PRO_CFG.rcKeys[this.platform()]; if(!key) return;
+      const key=PRO_CFG.rcKeys[this.platform()]||PRO_CFG.rcTestKey; if(!key) return;
       await this.P().configure({apiKey:key}); this.ready=true;
       await this.refresh();
       const o=await this.P().getOfferings(); const cur=o&&(o.current||(o.all&&Object.values(o.all)[0]));
