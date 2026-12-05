@@ -146,6 +146,7 @@ input[type=range]{accent-color:var(--brand);width:100%;min-height:30px;margin:0}
 .wsheet-card{position:relative;width:100%;max-width:520px;background:var(--bg);border-radius:22px 22px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));transform:translateY(100%);transition:transform .25s ease;box-shadow:0 -10px 30px rgba(0,0,0,.25)}
 .wsheet.on .wsheet-bg{opacity:1}.wsheet.on .wsheet-card{transform:none}
 .wtitle{text-align:center;font-weight:700;margin:0 0 10px;color:var(--muted)}
+.wseg{width:min(240px,100%);margin:0 auto 8px}
 .wread{text-align:center;font-family:var(--f-disp);font-weight:800;font-size:22px;color:var(--muted)}.wread b{font-size:44px;color:var(--ink)}.wread small{font-size:.45em;margin:0 8px 0 3px;color:var(--muted)}
 .wheel-box{position:relative;height:220px;margin:6px 0 14px;display:flex;gap:10px}
 .wheel-box::before{content:"";position:absolute;left:0;right:0;top:88px;height:44px;border-radius:12px;background:var(--brand-soft);pointer-events:none}
@@ -155,7 +156,7 @@ input[type=range]{accent-color:var(--brand);width:100%;min-height:30px;margin:0}
 .wi{height:44px;display:grid;place-items:center;scroll-snap-align:center;font-family:var(--f-disp);font-weight:700;font-size:24px;color:var(--muted)}
 .wi.on{color:var(--ink);font-size:30px}
 .wsheet .row{display:flex;gap:10px}.wsheet .row .btn{flex:1;min-height:50px}
-@media (orientation:landscape) and (max-height:500px){ .wheel-box{height:132px}.wheel-box::before{top:44px}.wheel{padding:44px 0}.wread b{font-size:32px}.wtitle{margin-bottom:4px} }
+@media (orientation:landscape) and (max-height:500px){ .wsheet-card{padding:8px 16px calc(8px + env(safe-area-inset-bottom,0px))} .wtitle{font-size:13px;margin:0 0 4px} .wseg{margin:0 auto 4px}.wseg button{min-height:34px;padding:4px 10px} .wread{font-size:16px;line-height:1}.wread b{font-size:28px} .wheel-box{height:132px;margin:4px 0 8px}.wheel-box::before{top:44px}.wheel{padding:44px 0} .wsheet .row .btn{min-height:42px} }
 .badge{display:inline-flex;align-items:center;gap:5px;font:700 11px/1 var(--f-body);letter-spacing:.07em;text-transform:uppercase;padding:4px 7px;border-radius:6px;background:var(--surface-2);color:var(--muted);border:1px solid var(--line);vertical-align:2px;white-space:nowrap}
 .badge.pole{background:var(--pole-bg);color:var(--pole-ink);border-color:var(--pole-line)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -4841,6 +4842,7 @@ function numWheel(o){
   const sh=document.createElement('div'); sh.className='wsheet';
   sh.innerHTML=`<div class="wsheet-bg" data-w="cancel"></div><div class="wsheet-card" role="dialog" aria-label="${esc(o.title||'Pick a number')}">
     ${o.title?`<div class="wtitle">${esc(o.title)}</div>`:''}
+    ${keys.length>1?`<div class="seg fill wseg">${keys.map(k=>`<button data-w="u:${k}">${esc(o.units[k].label||k)}</button>`).join('')}</div>`:''}
     <div class="wread"><b class="wv"></b> <span class="wu"></span></div>
     <div class="wheel-box"><div class="wheel w1" tabindex="0"></div><div class="wheel w2" tabindex="0" hidden></div></div>
     <div class="row"><button class="btn" data-w="cancel">Cancel</button><button class="btn btn-primary" data-w="done">Done</button></div></div>`;
@@ -4860,15 +4862,20 @@ function numWheel(o){
     } else { const n=Math.round((W.max-W.min)/W.step)+1;
       for(let i=0;i<n;i++) h+=`<div class="wi">${(W.min+i*W.step).toFixed(dec())}</div>`; wh.innerHTML=h; wh2.hidden=true; wh2.innerHTML='';
       const t=isFinite(v)?Math.min(W.max,Math.max(W.min,v)):W.def; wh.scrollTop=Math.round((t-W.min)/W.step)*H; }
+    sh.querySelectorAll('.wseg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.w==='u:'+unit)));
     show(); };
   for(const w of [wh,wh2]){ w.addEventListener('scroll',show,{passive:true});
     w.addEventListener('keydown',e=>{ if(e.key==='ArrowUp'||e.key==='ArrowDown'){ e.preventDefault(); w.scrollTop+=e.key==='ArrowUp'?-H:H; } if(e.key==='Enter') q('[data-w="done"]').click(); if(e.key==='Escape') close(); }); }
   const close=()=>{ sh.classList.remove('on'); setTimeout(()=>sh.remove(),200); };
   sh.addEventListener('click',e=>{ const k=e.target.closest('[data-w]'); if(!k) return; const w=k.dataset.w;
+    if(w.startsWith('u:')){ const to=w.slice(2); if(to===unit) return; const v=cur(), from=unit; unit=to; if(o.onUnit) o.onUnit(to); build(o.convert?o.convert(v,from,to):v); return; }
     if(w==='cancel') close(); else { const v=fmt(cur()); close(); o.onDone(v,unit); } });
   build(parseFloat(o.value));
   requestAnimationFrame(()=>{ sh.classList.add('on'); wh.focus({preventScroll:true}); });
 }
+// the last way of picking used (the box's own unit, metres, or feet + inches) opens next time
+function wheelPref(def){ try{ const p=localStorage.getItem('gatecam.wheelUnit'); if(p==='fi') return 'fi'; if(p) return def==='fi'?'m':'u'; }catch(e){} return def; }
+function wheelPrefSet(to){ try{ localStorage.setItem('gatecam.wheelUnit', to==='fi'?'fi':'num'); }catch(e){} }
 // how far each box's wheel goes, in the unit shown next to it
 function wheelRange(inp){
   const u=((inp.closest('.unit')||{}).dataset||{}).u||'', ft=u.trim().startsWith('ft'), id=inp.id||'';
@@ -4899,13 +4906,18 @@ function wheelify(root){
     if(wrap) new MutationObserver(paint).observe(wrap,{attributes:true,attributeFilter:['data-u']});
     const set=v=>{ inp.value=v; inp.dispatchEvent(new Event('input',{bubbles:true})); inp.dispatchEvent(new Event('change',{bubbles:true})); };
     btn.onclick=e=>{ e.preventDefault();
-      if(run||tgt){ // run-ups and takeoff targets: feet and inches, or metres
-        const cur=parseLen(inp.value), [a,b,d]=run?[20,140,80]:[6,18,12];
-        if(pvM()) return numWheel({title, unit:'m', value: cur!=null?cur*FT:NaN, units:{m:{min:+(a*FT).toFixed(2),max:+(b*FT).toFixed(2),step:0.05,def:+(d*FT).toFixed(2),label:'m'}}, onDone:v=>set(fmtRun(+v/FT))});
-        return numWheel({title, unit:'fi', value: cur!=null?cur:NaN, units:{fi:{fi:true,min:a,max:b,def:d,label:'ft · in'}}, onDone:v=>set(fmtRun(+v))});
+      if(run||tgt){ // run-ups and takeoff targets: feet and inches or metres, either way
+        const cur=parseLen(inp.value), [a,b,d]=run?[20,140,80]:[6,18,12], first=wheelPref('fi');
+        return numWheel({title, unit:first, value: cur==null?NaN:first==='m'?cur*FT:cur,
+          units:{fi:{fi:true,min:a,max:b,def:d,label:'ft · in'}, m:{min:+(a*FT).toFixed(2),max:+(b*FT).toFixed(2),step:0.01,def:+(d*FT).toFixed(2),label:'m'}},
+          convert:(v,from,to)=>to==='m'?v*FT:v/FT, onUnit:wheelPrefSet, onDone:(v,un)=>set(fmtRun(un==='m'?+v/FT:+v))});
       }
-      const [min,max,step]=wheelRange(inp), u=wrap?(wrap.dataset.u||''):'';
-      numWheel({title, unit:'u', value: inp.value, units:{u:{min,max,step,def:inp.value!==''?+inp.value:(min+max)/2,label:u}}, onDone:v=>set(String(+v))});
+      const [min,max,step]=wheelRange(inp), u=(wrap?(wrap.dataset.u||''):'').trim(), isFt=u.startsWith('ft'), toFt=isFt?1:1/FT, first=wheelPref('u');
+      const val=inp.value===''?NaN:+inp.value;
+      numWheel({title, unit:first, value: first==='fi'?val*toFt:val,
+        units:{u:{min,max,step,def:inp.value!==''?+inp.value:(min+max)/2,label:u||'value'}, fi:{fi:true,min:min*toFt,max:max*toFt,def:(inp.value!==''?+inp.value:(min+max)/2)*toFt,label:'ft · in'}},
+        convert:(v,from,to)=>to==='fi'?v*toFt:v/toFt, onUnit:wheelPrefSet,
+        onDone:(v,un)=>{ if(un==='fi'){ const x=+v/toFt; set(String(+(x).toFixed(isFt?2:2))); } else set(String(+v)); }});
     };
   }
 }
