@@ -2827,7 +2827,7 @@ function renderRunCard(){
       ${source==='file'?fixGatesHTML():''}`;
   }
   else if(ph==='saved') h=`<div class="rc-k"><i></i>Saved</div><div class="rc-name">${esc(justSaved.name)} · <span class="num">${justSaved.txt}</span></div>${prHTML(justSaved)}<div class="rc-sub">${timingOn?'Tap the next athlete to record their run.':'Tap Start timing to record more runs.'}</div><div class="row"><button class="btn" data-rc="undo">Undo save</button>${clipBtnHTML(justSaved.id)}</div>`;
-  if(justSaved && ph!=='saved') h=`<div class="rc-saved"><span>Saved · <b>${esc(justSaved.name.split(' ')[0])}</b> · <span class="num">${justSaved.txt}</span>${justSaved.pr?' <span class="prchip">New PR</span>':''}</span><span class="row" style="gap:6px;flex-wrap:nowrap">${isPro()&&hasClip(justSaved.id)?`<button class="btn btn-sm" data-clip="${justSaved.id}">Clip</button>`:''}<button class="btn btn-sm" data-rc="undo">Undo</button></span></div>`+h;
+  if(justSaved && ph!=='saved') h=`<div class="rc-saved"><span>Saved · <b>${esc(justSaved.name.split(' ')[0])}</b> · <span class="num">${justSaved.txt}</span>${justSaved.pr?' <span class="prchip">New PR</span>':''}</span><span class="row" style="gap:6px;flex-wrap:nowrap">${hasClip(justSaved.id)?`<button class="btn btn-sm" data-clip="${justSaved.id}">Clip</button>`:''}<button class="btn btn-sm" data-rc="undo">Undo</button></span></div>`+h;
   c.innerHTML=h;
 }
 $('runCard').addEventListener('toggle',e=>{ if(e.target.matches('details.fix')) fixOpen=e.target.open; },true);
@@ -4215,7 +4215,7 @@ const Store={
   manageURL(){ return this.platform()==='android' ? 'https://play.google.com/store/account/subscriptions' : 'https://apps.apple.com/account/subscriptions'; }
 };
 
-/* ---------- shareable clips (Pro): the run's video with the gates, a running clock and the splits on it ---------- */
+/* ---------- shareable clips (free, every clip carries the GateCamLive name): the run's video with the gates, a running clock and the splits on it ---------- */
 const CLIP_MAX=8, CLIP_W=720, CLIP_H=1280;
 const clipStore=new Map();          // run id -> where its video is and what to draw
 let camRec=null, camClipP=null, curFile=null, clipBusy=false;
@@ -4225,7 +4225,7 @@ const clipOK = () => !!(window.MediaRecorder && HTMLCanvasElement.prototype.capt
 // live camera: record each run from the moment it's armed; a long wait before the run starts over every 45 s
 function camRecStart(){
   camRecDrop(); camClipP=null;
-  if(!isPro() || source!=='camera' || !stream || !clipOK()) return;
+  if(source!=='camera' || !stream || !clipOK()) return;
   try{ const mime=clipMime(), mr=new MediaRecorder(stream, mime?{mimeType:mime,videoBitsPerSecond:5e6}:{}), r={mr,chunks:[],t0:null,p0:performance.now(),mime:mr.mimeType||mime||'video/webm'};
     mr.ondataavailable=e=>{ if(e.data&&e.data.size) r.chunks.push(e.data); };
     mr.onstart=()=>{ r.t0=camLastT; r.p0=performance.now(); };
@@ -4240,7 +4240,7 @@ function camRecCut(){
 setInterval(()=>{ if(camRec && armed && !Object.keys(crossings).length && performance.now()-camRec.p0>45000) camRecStart(); },5000);
 // on save: remember the video and everything the clip draws
 function clipKeep(run){
-  if(!isPro() || !clipOK()) return;
+  if(!clipOK()) return;
   if(source==='camera' && camRec) camRecCut();
   const src= source==='file'&&curFile ? {file:curFile,off:0,mime:curFile.type} : source==='camera'&&camClipP ? camClipP : null;
   if(!src) return;
@@ -4250,7 +4250,6 @@ function clipKeep(run){
 }
 const hasClip = id => clipStore.has(id);
 function clipBtnHTML(id,cls='btn'){
-  if(!isPro()) return clipOK()?`<button class="${cls}" data-pro="clip">Share clip<span class="protag">Pro</span></button>`:'';
   return hasClip(id)?`<button class="${cls}" data-clip="${id}">Share clip</button>`:'';
 }
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-clip]'); if(!b) return; e.preventDefault(); openClip(b.dataset.clip); });
@@ -4367,7 +4366,6 @@ const PRO_WHY={
 };
 const PRO_FEATS=[
   ['Steps in every event','Step length, rate and contact; takeoff and board in the jumps.'],
-  ['Shareable clips','The run video with gates and splits on it, ready to post.'],
   ['Your whole team','Unlimited athletes and an automatic running order.'],
   ['PRs and compare','A New PR moment, and any two runs side by side.'],
   ['Reports and full history','Practice reports, CSV export and every session.']];
@@ -4392,7 +4390,7 @@ function renderPaywall(){
     <div class="sheet-head"><span class="eyebrow">GateCamLive Pro</span><button class="btn" data-close>Close</button></div>
     <div class="pro-hero"><h2>Win the last ten meters.</h2>${PRO_WHY[proWhy]?`<p class="pro-why">${PRO_WHY[proWhy]}</p>`:''}${head}</div>
     <ul class="pro-feats">${PRO_FEATS.map(([t,d])=>`<li><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><div><b>${t}</b><span>${d}</span></div></li>`).join('')}</ul>
-    <p class="help pro-free">Timing every event, the perspective fix, ${PRO_CFG.freeAthletes} athletes and ${FREE_SESS_TXT()} of results stay free. Your backup is always free.</p>
+    <p class="help pro-free">Timing every event, shareable clips, the perspective fix, ${PRO_CFG.freeAthletes} athletes and ${FREE_SESS_TXT()} of results stay free. Your backup is always free.</p>
     ${st.on&&st.kind!=='trial'?'':`<div class="pro-plans" role="radiogroup" aria-label="Plan">${pl.map(p=>`<button class="pro-plan" role="radio" data-plan="${p.id}" aria-checked="${p.id===proPlan}"><b>${p.label}</b><span class="num">${price(p.id)} / ${p.per}</span>${p.note?`<small>${p.note}</small>`:''}</button>`).join('')}</div>`}
     ${cta?`<button class="btn-grad pro-cta" id="proBuy" ${proBusy?'disabled':''}>${proBusy?'One moment…':cta}</button>`:''}
     ${fine?`<p class="pro-fine">${fine}</p>`:''}
@@ -4443,7 +4441,7 @@ function renderPlan(){
   const el=$('planCard'); if(!el) return; const st=proState();
   const line= st.on ? (st.kind==='trial' ? `Pro trial${st.left!=null?` · ${plural(st.left,'day')} left`:''}` : st.kind==='code' ? 'Pro · team code' : `Pro${PRO.until&&!String(PRO.until).startsWith('2999')?` · ${PRO.will===false?'ends':'renews'} ${fmtDate(PRO.until,{month:'short',day:'numeric',year:'numeric'})}`:''}`) : st.kind==='expired' ? 'Free · trial ended' : 'Free';
   el.innerHTML=`<h2 class="card-t">Your plan</h2><div class="planline"><b>${line}</b>${st.on?'<span class="protag on">Pro</span>':''}</div>
-    <p class="help">${st.on?'Steps, clips, your whole team, PRs, reports and full history are on.':`Timing, ${PRO_CFG.freeAthletes} athletes and ${FREE_SESS_TXT()} of results are free. Pro adds steps, shareable clips, your whole team, PRs, reports and full history.`}</p>
+    <p class="help">${st.on?'Steps, your whole team, PRs, compare, reports and full history are on.':`Timing, shareable clips, ${PRO_CFG.freeAthletes} athletes and ${FREE_SESS_TXT()} of results are free. Pro adds steps, your whole team, PRs, compare, reports and full history.`}</p>
     <div class="row"><button class="btn ${st.on?'':'btn-primary'}" data-pro="settings">${st.on?'Plan details':'See Pro'}</button>${Store.native()?`<button class="btn" id="planRestore">Restore purchases</button>`:''}</div>`;
 }
 document.addEventListener('click',async e=>{
