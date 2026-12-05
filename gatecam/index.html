@@ -137,6 +137,25 @@ input[type=range]{accent-color:var(--brand);width:100%;min-height:30px;margin:0}
 .unit{position:relative;display:block}
 .unit::after{content:attr(data-u);position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:14px;pointer-events:none}
 .unit input{padding-right:32px}
+.unit.wheeled::after{display:none}
+.wpick{display:flex;align-items:baseline;gap:6px;width:100%;min-height:44px;padding:0 12px;border-radius:var(--r-sm);border:1px solid var(--line);background:var(--surface-2);color:var(--ink);font:inherit;font-size:16px;text-align:left;cursor:pointer;align-items:center}
+.wpick b{font-size:18px;font-weight:700}.wpick .wpu{color:var(--muted);font-size:14px}
+.wpick.small{min-height:40px;padding:0 6px;justify-content:center;gap:3px}.wpick.small b{font-size:15px}
+.wsheet{position:fixed;inset:0;z-index:9600;display:flex;align-items:flex-end;justify-content:center}
+.wsheet-bg{position:absolute;inset:0;background:rgba(8,6,20,.55);opacity:0;transition:opacity .2s}
+.wsheet-card{position:relative;width:100%;max-width:520px;background:var(--bg);border-radius:22px 22px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));transform:translateY(100%);transition:transform .25s ease;box-shadow:0 -10px 30px rgba(0,0,0,.25)}
+.wsheet.on .wsheet-bg{opacity:1}.wsheet.on .wsheet-card{transform:none}
+.wtitle{text-align:center;font-weight:700;margin:0 0 10px;color:var(--muted)}
+.wread{text-align:center;font-family:var(--f-disp);font-weight:800;font-size:22px;color:var(--muted)}.wread b{font-size:44px;color:var(--ink)}.wread small{font-size:.45em;margin:0 8px 0 3px;color:var(--muted)}
+.wheel-box{position:relative;height:220px;margin:6px 0 14px;display:flex;gap:10px}
+.wheel-box::before{content:"";position:absolute;left:0;right:0;top:88px;height:44px;border-radius:12px;background:var(--brand-soft);pointer-events:none}
+.wheel-box::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(var(--bg),transparent 35%,transparent 65%,var(--bg))}
+.wheel{position:relative;flex:1;min-width:0;height:100%;overflow-y:scroll;scroll-snap-type:y mandatory;padding:88px 0;box-sizing:border-box;scrollbar-width:none;overscroll-behavior:contain;outline:none;-webkit-overflow-scrolling:touch}
+.wheel::-webkit-scrollbar{display:none}
+.wi{height:44px;display:grid;place-items:center;scroll-snap-align:center;font-family:var(--f-disp);font-weight:700;font-size:24px;color:var(--muted)}
+.wi.on{color:var(--ink);font-size:30px}
+.wsheet .row{display:flex;gap:10px}.wsheet .row .btn{flex:1;min-height:50px}
+@media (orientation:landscape) and (max-height:500px){ .wheel-box{height:132px}.wheel-box::before{top:44px}.wheel{padding:44px 0}.wread b{font-size:32px}.wtitle{margin-bottom:4px} }
 .badge{display:inline-flex;align-items:center;gap:5px;font:700 11px/1 var(--f-body);letter-spacing:.07em;text-transform:uppercase;padding:4px 7px;border-radius:6px;background:var(--surface-2);color:var(--muted);border:1px solid var(--line);vertical-align:2px;white-space:nowrap}
 .badge.pole{background:var(--pole-bg);color:var(--pole-ink);border-color:var(--pole-line)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -4813,6 +4832,86 @@ applyTheme(); updTrig();
 const h0=location.hash.slice(1);
 showTab(TABS.includes(h0)?h0:(S.tab==='timer'?'home':S.tab||'home'));
 requestAnimationFrame(draw);
+/* ---------- number wheels (the same picker as the LiDAR Speed app): every distance is picked on a sliding wheel
+   in a sheet from the bottom. The number box stays (hidden), so the code that reads it or listens to it doesn't change. ---------- */
+//   numWheel({ title, units: { key: { min, max, step, def, label, fi } }, unit, value, onDone(value, unit) })
+//   a unit with fi: true is feet and inches: two wheels side by side, the value is decimal feet
+function numWheel(o){
+  let unit=o.unit; const keys=Object.keys(o.units);
+  const sh=document.createElement('div'); sh.className='wsheet';
+  sh.innerHTML=`<div class="wsheet-bg" data-w="cancel"></div><div class="wsheet-card" role="dialog" aria-label="${esc(o.title||'Pick a number')}">
+    ${o.title?`<div class="wtitle">${esc(o.title)}</div>`:''}
+    <div class="wread"><b class="wv"></b> <span class="wu"></span></div>
+    <div class="wheel-box"><div class="wheel w1" tabindex="0"></div><div class="wheel w2" tabindex="0" hidden></div></div>
+    <div class="row"><button class="btn" data-w="cancel">Cancel</button><button class="btn btn-primary" data-w="done">Done</button></div></div>`;
+  document.body.appendChild(sh);
+  const q=s=>sh.querySelector(s), wh=q('.w1'), wh2=q('.w2'), H=44, U=()=>o.units[unit];
+  const dec=()=>U().fi?4:U().step<1?(String(U().step).split('.')[1]||'').length:0;
+  const fmt=v=>v.toFixed(dec()), idx=w=>Math.round(w.scrollTop/H);
+  const cur=()=>{ const W=U(); if(W.fi) return Math.min(W.max,Math.max(W.min,Math.floor(W.min)+idx(wh)+Math.min(11,idx(wh2))/12)); return Math.min(W.max,W.min+idx(wh)*W.step); };
+  const show=()=>{ const W=U(), v=cur();
+    if(W.fi){ const f=Math.floor(v+1e-6), inch=Math.round((v-f)*12); q('.wv').innerHTML=`${f}<small>ft</small> ${inch}<small>in</small>`; q('.wu').textContent=''; }
+    else { q('.wv').textContent=fmt(v); q('.wu').textContent=W.label||unit; }
+    for(const w of [wh,wh2]) [...w.children].forEach((c,i)=>c.classList.toggle('on',i===idx(w))); };
+  const build=v=>{ const W=U(); let h='';
+    if(W.fi){ const f0=Math.floor(W.min), f1=Math.floor(W.max);
+      for(let f=f0;f<=f1;f++) h+=`<div class="wi">${f} ft</div>`; wh.innerHTML=h; h=''; for(let i=0;i<12;i++) h+=`<div class="wi">${i} in</div>`; wh2.innerHTML=h; wh2.hidden=false;
+      const t=isFinite(v)?Math.min(W.max,Math.max(W.min,v)):W.def, ft=Math.floor(t+1e-6), inch=Math.min(11,Math.round((t-ft)*12)); wh.scrollTop=(ft-f0)*H; wh2.scrollTop=inch*H;
+    } else { const n=Math.round((W.max-W.min)/W.step)+1;
+      for(let i=0;i<n;i++) h+=`<div class="wi">${(W.min+i*W.step).toFixed(dec())}</div>`; wh.innerHTML=h; wh2.hidden=true; wh2.innerHTML='';
+      const t=isFinite(v)?Math.min(W.max,Math.max(W.min,v)):W.def; wh.scrollTop=Math.round((t-W.min)/W.step)*H; }
+    show(); };
+  for(const w of [wh,wh2]){ w.addEventListener('scroll',show,{passive:true});
+    w.addEventListener('keydown',e=>{ if(e.key==='ArrowUp'||e.key==='ArrowDown'){ e.preventDefault(); w.scrollTop+=e.key==='ArrowUp'?-H:H; } if(e.key==='Enter') q('[data-w="done"]').click(); if(e.key==='Escape') close(); }); }
+  const close=()=>{ sh.classList.remove('on'); setTimeout(()=>sh.remove(),200); };
+  sh.addEventListener('click',e=>{ const k=e.target.closest('[data-w]'); if(!k) return; const w=k.dataset.w;
+    if(w==='cancel') close(); else { const v=fmt(cur()); close(); o.onDone(v,unit); } });
+  build(parseFloat(o.value));
+  requestAnimationFrame(()=>{ sh.classList.add('on'); wh.focus({preventScroll:true}); });
+}
+// how far each box's wheel goes, in the unit shown next to it
+function wheelRange(inp){
+  const u=((inp.closest('.unit')||{}).dataset||{}).u||'', ft=u.trim().startsWith('ft'), id=inp.id||'';
+  const jump= id.startsWith('pv') || (isPv() && (/^cal[ABM]$/.test(id) || id.startsWith('d-')));
+  if(id==='calW') return ft?[2,7,0.1]:[0.6,2,0.01];
+  if(jump) return ft?[0,80,0.1]:[0,25,0.05];
+  if(id==='gEvery') return ft?[3,150,1]:[1,50,0.5];
+  if(id==='zFly'||id==='fly') return ft?[15,200,1]:[5,60,0.5];
+  return ft?[0,500,1]:[0,150,0.5];
+}
+const WHEEL_SEL='input[type="number"]:not([data-wheeled]), input[data-ru]:not([data-wheeled]), input[data-to]:not([data-wheeled])';
+const VAL=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');
+function wheelify(root){
+  if(!root || root.nodeType!==1) return;
+  const list=root.matches&&root.matches(WHEEL_SEL)?[root]:[...root.querySelectorAll(WHEEL_SEL)];
+  for(const inp of list){
+    if(inp.type==='range'||inp.closest('.wsheet')) continue;
+    inp.dataset.wheeled='1'; inp.style.display='none';
+    const run=inp.dataset.ru!=null, tgt=inp.dataset.to!=null, wrap=inp.closest('.unit');
+    if(wrap) wrap.classList.add('wheeled');
+    const lab=inp.closest('label'), title=inp.getAttribute('aria-label')||(lab?[...lab.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join(' ').trim():'')||'Pick a number';
+    const btn=document.createElement('button'); btn.type='button'; btn.className='wpick'+(inp.closest('.rutab')?' small':''); btn.setAttribute('aria-label',title);
+    const paint=()=>{ const v=VAL.get.call(inp), u=wrap?(wrap.dataset.u||''):'';
+      btn.innerHTML= v!=='' ? `<b class="num">${esc(v)}</b>${u?`<span class="wpu">${esc(u)}</span>`:''}` : `<span class="wpu">${esc(inp.placeholder||'Set')}</span>`; };
+    // redraw whenever the app sets the value itself
+    Object.defineProperty(inp,'value',{configurable:true, get(){ return VAL.get.call(this); }, set(v){ VAL.set.call(this,v); paint(); }});
+    inp.after(btn); paint();
+    if(wrap) new MutationObserver(paint).observe(wrap,{attributes:true,attributeFilter:['data-u']});
+    const set=v=>{ inp.value=v; inp.dispatchEvent(new Event('input',{bubbles:true})); inp.dispatchEvent(new Event('change',{bubbles:true})); };
+    btn.onclick=e=>{ e.preventDefault();
+      if(run||tgt){ // run-ups and takeoff targets: feet and inches, or metres
+        const cur=parseLen(inp.value), [a,b,d]=run?[20,140,80]:[6,18,12];
+        if(pvM()) return numWheel({title, unit:'m', value: cur!=null?cur*FT:NaN, units:{m:{min:+(a*FT).toFixed(2),max:+(b*FT).toFixed(2),step:0.05,def:+(d*FT).toFixed(2),label:'m'}}, onDone:v=>set(fmtRun(+v/FT))});
+        return numWheel({title, unit:'fi', value: cur!=null?cur:NaN, units:{fi:{fi:true,min:a,max:b,def:d,label:'ft · in'}}, onDone:v=>set(fmtRun(+v))});
+      }
+      const [min,max,step]=wheelRange(inp), u=wrap?(wrap.dataset.u||''):'';
+      numWheel({title, unit:'u', value: inp.value, units:{u:{min,max,step,def:inp.value!==''?+inp.value:(min+max)/2,label:u}}, onDone:v=>set(String(+v))});
+    };
+  }
+}
+new MutationObserver(ms=>{ for(const m of ms) m.addedNodes.forEach(n=>wheelify(n)); }).observe(document.body,{childList:true,subtree:true});
+wheelify(document.body);
+
 /* ---------- first launch: a short welcome and an optional walkthrough. No sign-up, nothing to fill in. ---------- */
 const INTRO_KEY='gatecam.intro';
 const IN_LOGO=`<svg viewBox="0 0 40 40" class="in-logo" aria-hidden="true"><defs><linearGradient id="inlg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F59A5B"/><stop offset=".5" stop-color="#D58FB3"/><stop offset="1" stop-color="#B48BF2"/></linearGradient></defs><rect width="40" height="40" rx="10" fill="url(#inlg)"/><g stroke="#fff" stroke-width="3.2" stroke-linecap="round"><line x1="12" y1="9" x2="12" y2="31"/><line x1="20" y1="9" x2="20" y2="31"/><line x1="28" y1="9" x2="28" y2="31"/></g><circle cx="20" cy="20" r="4.8" fill="#F2B200"/></svg>`;
