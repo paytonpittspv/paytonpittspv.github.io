@@ -204,6 +204,7 @@ input[type=range]{accent-color:var(--brand);width:100%;min-height:30px;margin:0}
 .stiles span{display:block;font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
 .stiles b{display:block;font-size:clamp(22px,4.5vw,28px);font-weight:800;line-height:1.15}
 .stiles small{font-size:.5em;font-weight:700;margin-left:2px;color:var(--muted)}
+.clip-opts{display:flex;flex-direction:column;gap:8px}.clip-opts .field-h{margin-top:6px}
 .clip-mk{padding:18px 0}.clip-bar{height:10px;border-radius:999px;background:var(--surface-2);overflow:hidden}.clip-bar i{display:block;height:100%;width:0;background:var(--grad);transition:width .2s}
 .clip-prev{display:block;width:100%;max-height:62vh;border-radius:14px;background:#000;margin-bottom:12px}
 .protag{display:inline-flex;align-items:center;margin-left:8px;padding:2px 7px;border-radius:999px;font:800 10.5px/1.3 var(--f-body,inherit);letter-spacing:.08em;text-transform:uppercase;color:#fff;background:var(--grad);vertical-align:middle}
@@ -4216,11 +4217,13 @@ const Store={
 };
 
 /* ---------- shareable clips (free, every clip carries the GateCamLive name): the run's video with the gates, a running clock and the splits on it ---------- */
-const CLIP_MAX=8, CLIP_W=720, CLIP_H=1280;
+const CLIP_MAX=8;
 const clipStore=new Map();          // run id -> where its video is and what to draw
 let camRec=null, camClipP=null, curFile=null, clipBusy=false;
-function clipMime(){ if(!window.MediaRecorder||!MediaRecorder.isTypeSupported) return '';
-  for(const m of ['video/mp4;codecs=avc1.42E01E','video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm']) if(MediaRecorder.isTypeSupported(m)) return m; return ''; }
+function clipMime(audio){ if(!window.MediaRecorder||!MediaRecorder.isTypeSupported) return '';
+  const L= audio ? ['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1,mp4a.40.2','video/mp4;codecs=avc1.42E01E,opus','video/mp4;codecs=avc1,opus','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm']
+                 : ['video/mp4;codecs=avc1.42E01E','video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'];
+  for(const m of L) if(MediaRecorder.isTypeSupported(m)) return m; return ''; }
 const clipOK = () => !!(window.MediaRecorder && HTMLCanvasElement.prototype.captureStream);
 // live camera: record each run from the moment it's armed; a long wait before the run starts over every 45 s
 function camRecStart(){
@@ -4256,28 +4259,67 @@ document.addEventListener('click',e=>{ const b=e.target.closest('[data-clip]'); 
 function waitEv(el,ev,ms=8000){ return new Promise((res,rej)=>{ const t=setTimeout(()=>rej(new Error('timeout '+ev)),ms); el.addEventListener(ev,()=>{ clearTimeout(t); res(); },{once:true}); }); }
 async function seekTo(v,t){ if(Math.abs(v.currentTime-t)<0.01) return; const p=waitEv(v,'seeked'); v.currentTime=t; await p; }
 let clipOut=null;
-async function openClip(id){
+// clip options: format (vertical for everyone; square and landscape with Pro), slow-mo replay (off unless picked),
+// live speed curve (Pro)
+const CLIP_FMTS={v:{W:720,H:1280,lab:'Vertical'}, sq:{W:960,H:960,lab:'Square'}, ls:{W:1280,H:720,lab:'Landscape'}};
+function clipOpts(){
+  const o=Object.assign({fmt:'v',replay:false,curve:true},S.clipOpt||{}), pro=isPro();
+  if(!pro){ o.fmt='v'; o.curve=false; }
+  if(!CLIP_FMTS[o.fmt]) o.fmt='v';
+  return o;
+}
+function openClip(id){
   const run=S.runs.find(r=>r.id===id), c=clipStore.get(id); if(!run||!c) return;
   openSheet('clipSheet');
-  if(clipBusy){ return; }
-  if(clipOut&&clipOut.id===id){ renderClipDone(); return; }
-  $('clipBody').innerHTML=`<div class="clip-mk"><div class="clip-bar"><i id="clipPct"></i></div><p class="help" id="clipMsg">Making ${esc(run.athlete.split(' ')[0])}'s clip. It plays through once, so keep this open.</p></div>`;
+  if(clipBusy) return;
+  if(clipOut&&clipOut.id===id&&clipOut.key===JSON.stringify(clipOpts())){ renderClipDone(); return; }
+  renderClipOpts(id);
+}
+function renderClipOpts(id){
+  const o=clipOpts(), pro=isPro(), run=S.runs.find(r=>r.id===id);
+  const fb=(f)=>`<button data-cf="${f}" aria-pressed="${o.fmt===f}"${f!=='v'&&!pro?' data-pro="clipfmt"':''}>${CLIP_FMTS[f].lab}${f!=='v'?proTag():''}</button>`;
+  $('clipBody').innerHTML=`<div class="clip-opts" data-id="${id}">
+    <p class="help" style="margin:0">${esc(run?run.athlete:'')} · ${run?esc(resText(run)):''}</p>
+    <div class="field-h">Format</div>
+    <div class="seg fill" id="clipFmt">${fb('v')}${fb('sq')}${fb('ls')}</div>
+    <div class="field-h">Slow-mo replay</div>
+    <div class="seg fill" id="clipRep"><button data-cr="0" aria-pressed="${!o.replay}">Off</button><button data-cr="1" aria-pressed="${o.replay}">On · half speed</button></div>
+    <div class="field-h">Live speed curve</div>
+    <div class="seg fill" id="clipCur"><button data-cc="1" aria-pressed="${o.curve}"${pro?'':' data-pro="clipfmt"'}>On${proTag()}</button><button data-cc="0" aria-pressed="${!o.curve}">Off</button></div>
+    <button class="btn btn-primary btn-lg" id="clipGo" style="width:100%;margin-top:14px">Make clip</button>
+    <p class="help">Comes with the timing beeps. It plays through once while it's made, so keep this open.</p></div>`;
+}
+function setClipOpt(k,v){ S.clipOpt=Object.assign({},S.clipOpt||{},{[k]:v}); save(); }
+async function makeClip(id){
+  const run=S.runs.find(r=>r.id===id), c=clipStore.get(id); if(!run||!c||clipBusy) return;
+  // sound has to start from the tap
+  let ac=null; try{ ac=new (window.AudioContext||window.webkitAudioContext)(); ac.resume(); }catch(e){ ac=null; }
+  const o=clipOpts();
+  $('clipBody').innerHTML=`<div class="clip-mk"><div class="clip-bar"><i id="clipPct"></i></div><p class="help">Making ${esc(run.athlete.split(' ')[0])}'s clip. It plays through once, so keep this open.</p></div>`;
   clipBusy=true;
-  try{ const out=await renderClip(run,c,f=>{ const el=$('clipPct'); if(el) el.style.width=Math.round(f*100)+'%'; });
+  try{ const out=await renderClip(run,c,o,ac,f=>{ const el=$('clipPct'); if(el) el.style.width=Math.round(f*100)+'%'; });
     if(clipOut) URL.revokeObjectURL(clipOut.url);
-    clipOut={id, blob:out, url:URL.createObjectURL(out), name:`${run.athlete.replace(/[^\w]+/g,'-')}-${ymd(new Date(run.date))}.${out.type.includes('mp4')?'mp4':'webm'}`};
+    clipOut={id, key:JSON.stringify(o), blob:out, url:URL.createObjectURL(out), name:`${run.athlete.replace(/[^\w]+/g,'-')}-${ymd(new Date(run.date))}${o.fmt==='v'?'':'-'+o.fmt}.${out.type.includes('mp4')?'mp4':'webm'}`};
     renderClipDone();
   }catch(err){ $('clipBody').innerHTML=`<p class="help">The clip couldn't be made on this device${err&&err.message?` (${esc(err.message)})`:''}. Try again, or time the run from a video file.</p>`; }
+  try{ ac&&ac.close(); }catch(e){}
   clipBusy=false;
 }
 function renderClipDone(){
   const o=clipOut; if(!o) return;
   const f=new File([o.blob],o.name,{type:o.blob.type}), canShare=!!(window.GCLShare || (navigator.canShare && navigator.canShare({files:[f]})));
   $('clipBody').innerHTML=`<video class="clip-prev" src="${o.url}" controls playsinline loop autoplay muted></video>
-    <div class="row">${canShare?'<button class="btn btn-primary btn-lg" id="clipShare">Share</button>':''}<button class="btn btn-lg" id="clipSave">Save video</button></div>
-    <p class="help">Vertical, ready for Stories, Reels and TikTok.</p>`;
+    <div class="row">${canShare?'<button class="btn btn-primary btn-lg" id="clipShare">Share</button>':''}<button class="btn btn-lg" id="clipSave">Save video</button><button class="btn btn-lg" id="clipRedo" data-id="${o.id}">Options</button></div>`;
 }
 $('clipBody').addEventListener('click',async e=>{
+  const op=e.target.closest('.clip-opts');
+  if(op){ const id=op.dataset.id, b=e.target.closest('button'); if(!b||b.dataset.pro) return;
+    if(b.dataset.cf){ setClipOpt('fmt',b.dataset.cf); renderClipOpts(id); }
+    else if(b.dataset.cr){ setClipOpt('replay',b.dataset.cr==='1'); renderClipOpts(id); }
+    else if(b.dataset.cc){ setClipOpt('curve',b.dataset.cc==='1'); renderClipOpts(id); }
+    else if(b.id==='clipGo') makeClip(id);
+    return; }
+  if(e.target.closest('#clipRedo')){ renderClipOpts(e.target.closest('#clipRedo').dataset.id); return; }
   const o=clipOut; if(!o) return;
   if(e.target.closest('#clipShare')){
     const f=new File([o.blob],o.name,{type:o.blob.type});
@@ -4288,64 +4330,143 @@ $('clipBody').addEventListener('click',async e=>{
     const a=document.createElement('a'); a.href=o.url; a.download=o.name; document.body.appendChild(a); a.click(); a.remove(); toast('Video saved');
   }
 });
-// draw it: a vertical 720×1280 card, video in the middle, plays once in real time while it's recorded
-async function renderClip(run,c,prog){
+// draw it. Plays once in real time while it's recorded (plus the replay, if picked), then holds on the result.
+async function renderClip(run,c,opt,ac,prog){
   const src=await c.src; if(!src) throw new Error('no video for this run');
   const blob=src.file||src.blob, off=src.off||0, v=document.createElement('video');
   v.muted=true; v.playsInline=true; v.setAttribute('playsinline',''); v.preload='auto'; v.src=URL.createObjectURL(blob);
   try{
     await waitEv(v,'loadedmetadata');
     if(!isFinite(v.duration)){ v.currentTime=1e7; await waitEv(v,'durationchange',5000).catch(()=>{}); }
-    const G=c.segs, sl=c.slow, first=G[0].t-off, last=G[G.length-1].t-off;
-    const pad=Math.min(4,1.0*sl), tA=Math.max(0,first-pad), tB=Math.min(isFinite(v.duration)?v.duration:last+pad, last+pad*1.2);
-    await seekTo(v,tA);
-    const cv2=document.createElement('canvas'); cv2.width=CLIP_W; cv2.height=CLIP_H; const x=cv2.getContext('2d');
-    const H=headline(run), a=H.a, pv=c.pv, splits=a.splits||[], hold=1.6;
-    const vh=Math.round(Math.min(CLIP_W*c.ar,600)), vw=Math.round(vh/c.ar), vx=Math.round((CLIP_W-vw)/2), vy=430, rows=Math.max(1,Math.floor((CLIP_H-150-(vy+vh+82))/50));
-    const mime=clipMime(), st=cv2.captureStream(30), mr=new MediaRecorder(st, mime?{mimeType:mime,videoBitsPerSecond:6e6}:{}), chunks=[];
-    mr.ondataavailable=e=>{ if(e.data&&e.data.size) chunks.push(e.data); };
-    const done=new Promise(res=>mr.onstop=res);
-    const grad=x.createLinearGradient(0,0,CLIP_W,0); grad.addColorStop(0,'#F59A5B'); grad.addColorStop(.5,'#D58FB3'); grad.addColorStop(1,'#B48BF2');
-    const resLab= pv ? `${JUMPS[jOf(run)].name} · end speed` : H.seg && a.flyBest && run.mode!=='sprint' ? `Flying ${run.fly} m` : runEv(run);
-    const fin= pv ? `${f2(H.v)}` : f2(H.t), finU= pv ? 'm/s' : 's';
-    const draw=(vt,ending)=>{
-      x.fillStyle='#18121F'; x.fillRect(0,0,CLIP_W,CLIP_H);
-      x.fillStyle=grad; x.fillRect(0,0,CLIP_W,8);
-      x.textAlign='left'; x.fillStyle='#C3BBD1'; x.font='700 26px Figtree, system-ui, sans-serif'; x.fillText(runEv(run).toUpperCase()+(run.pole?' · POLE':''),48,84);
-      x.fillStyle='#FFFFFF'; x.font='800 64px Figtree, system-ui, sans-serif'; let nm=run.athlete.toUpperCase(); while(x.measureText(nm).width>CLIP_W-96 && nm.length>3) nm=nm.slice(0,-2)+'…'; x.fillText(nm,48,156);
-      // clock: real time since the first gate, then the result
-      const el=Math.max(0,(vt-first)/sl), over=vt>=last-1e-3;
-      x.font='800 150px Figtree, system-ui, sans-serif'; x.fillStyle=over?grad:'#FFFFFF';
-      const big= over ? fin : vt<first ? '0.00' : f2(el), bu= over ? finU : 's';
-      x.fillText(big,44,330); const bw=x.measureText(big).width; x.font='700 44px Figtree, system-ui, sans-serif'; x.fillStyle='#C3BBD1'; x.fillText(bu,56+bw,330);
-      x.font='600 26px Figtree, system-ui, sans-serif'; x.fillStyle='#C3BBD1'; x.fillText(over?resLab:'',48,380);
-      // the video and its gates
-      x.save(); x.beginPath(); x.rect(vx,vy,vw,vh); x.clip(); try{ x.drawImage(v,vx,vy,vw,vh); }catch(e){}
-      for(const g of G){ const s=g.seg, hit=vt>=g.t-off, col=hit?'#FFC933':'rgba(255,255,255,.75)';
-        const P=(px,py)=>[vx+px*vw, vy+py*vh];
-        x.lineCap='round';
-        const a1=P(s.xa,s.ya), b1=P(s.xb,s.yb);
-        x.strokeStyle='rgba(0,0,0,.55)'; x.lineWidth=9; x.beginPath(); x.moveTo(...a1); x.lineTo(...b1); x.stroke();
-        x.strokeStyle=col; x.lineWidth=5; x.beginPath(); x.moveTo(...a1); x.lineTo(...b1); x.stroke();
-        if(s.cal&&s.f0){ const f0=P(...s.f0), f1=P(...s.f1); x.strokeStyle=col; x.lineWidth=3; x.globalAlpha=.8; x.beginPath(); x.moveTo(...f0); x.lineTo(...f1); x.stroke(); x.globalAlpha=1; }
-        if(hit){ const lab=f2((g.t-G[0].t)/sl); x.font='800 22px Figtree, system-ui, sans-serif'; x.textAlign='center'; const ty=Math.max(vy+26,Math.min(a1[1],b1[1])-12); x.lineWidth=5; x.strokeStyle='rgba(0,0,0,.7)'; x.strokeText(lab,a1[0],ty); x.fillStyle='#FFC933'; x.fillText(lab,a1[0],ty); x.textAlign='left'; }
+    const G=c.segs, sl=c.slow, first=G[0].t-off, last=G[G.length-1].t-off, dur=isFinite(v.duration)?v.duration:last+10;
+    const pad=Math.min(4,1.0*sl), tA=Math.max(0,first-pad), tB=Math.min(dur, last+pad*1.2);
+    const rB=Math.min(dur,last+0.3*sl), rA=Math.max(0,first-0.35*sl,rB-4), hold=1.6;
+    const F=CLIP_FMTS[opt.fmt], W=F.W, Hh=F.H;
+    const cv2=document.createElement('canvas'); cv2.width=W; cv2.height=Hh; const x=cv2.getContext('2d');
+    const H=headline(run), a=H.a, pv=c.pv, splits=a.splits||[];
+    const FONT='Figtree, system-ui, sans-serif', fnt=(w,sz)=>`${w} ${sz}px ${FONT}`;
+    const grad=(x0,x1)=>{ const g=x.createLinearGradient(x0,0,x1,0); g.addColorStop(0,'#F59A5B'); g.addColorStop(.5,'#D58FB3'); g.addColorStop(1,'#B48BF2'); return g; };
+    const resLab= pv ? `${JUMPS[jOf(run)].name} · end speed` : a.flyBest && run.mode!=='sprint' ? `Flying ${run.fly} m` : runEv(run);
+    const fin= pv ? f2(H.v) : f2(H.t), finU= pv ? 'm/s' : 's';
+    const isPR= justSaved && justSaved.id===run.id && justSaved.pr;
+    // ---- sound: the app's gate beep and finish chime, mixed into the video
+    let dest=null; if(ac){ try{ dest=ac.createMediaStreamDestination(); }catch(e){ dest=null; } }
+    const tone=(f,d,when=0)=>{ if(!dest) return; try{ const o=ac.createOscillator(), g=ac.createGain(), t=ac.currentTime+when;
+      o.type='sine'; o.frequency.value=f; g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.3,t+0.01); g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+      o.connect(g); g.connect(dest); o.start(t); o.stop(t+d+0.03); }catch(e){} };
+    let rung=new Set();
+    const ring=vt=>{ G.forEach((g,i)=>{ if(vt>=g.t-off && !rung.has(i)){ rung.add(i); if(i===G.length-1){ tone(880,.09); tone(1320,.14,.13); } else tone(1175,.05); } }); };
+    // ---- the run's distance and speed at a moment of the video
+    const RG=run.gates, rt=vt=>(vt-first)/sl;
+    const distAt=vt=>{ const t=rt(vt); if(t<=RG[0].t) return RG[0].d; for(let i=1;i<RG.length;i++) if(t<=RG[i].t){ const k=(t-RG[i-1].t)/((RG[i].t-RG[i-1].t)||1); return RG[i-1].d+k*(RG[i].d-RG[i-1].d); } return RG[RG.length-1].d; };
+    const pts=curvePoints(RG), d0=RG[0].d, d1=RG[RG.length-1].d;
+    let curve=null;
+    if(opt.curve && pts.length){ const vmax=Math.max(...pts.map(p=>p.y)), [y0,ym]=yRange(Math.min(...pts.map(p=>p.y)),vmax), [e0,e1]=curveEnds(pts,d0,d1,vmax,y0);
+      curve={y0,ym,P:[{x:d0,y:e0},...pts,{x:d1,y:e1}]}; }
+    const fit=(b,ar)=>{ let w=b.w, h=w*ar; if(h>b.h){ h=b.h; w=h/ar; } return {x:b.x+(b.w-w)/2, y:b.y+(b.h-h)/2, w, h}; };
+    // ---- layouts
+    let L;
+    if(opt.fmt==='v') L={bg:true, vbox:{x:0,y:362,w:W,h:420}, head:'v', curve:{x:40,y:0,w:W-80,h:170}, brand:{x:W/2,y:Hh-50,al:'center',sz:28}};
+    else if(opt.fmt==='sq') L={bg:true, vbox:{x:0,y:190,w:W,h:540}, head:'sq', curve:{x:40,y:0,w:430,h:170}, brand:{x:W-40,y:58,al:'right',sz:22}};
+    else L={bg:false, vbox:{x:0,y:0,w:W,h:Hh}, head:'ls', curve:{x:24,y:Hh-24-170,w:420,h:170}, brand:{x:W-28,y:Hh-28,al:'right',sz:26}};
+    const vr=fit(L.vbox,c.ar);
+    if(opt.fmt==='v'){ L.curve.y=vr.y+vr.h+22; L.spl={x:40,y:(curve?L.curve.y+L.curve.h:vr.y+vr.h)+50,w:W-80,sz:28,gap:44}; }
+    if(opt.fmt==='sq'){ L.curve.y=vr.y+vr.h+22; L.spl=curve?{x:510,y:vr.y+vr.h+50,w:410,sz:26,gap:40}:{x:40,y:vr.y+vr.h+50,w:W-80,sz:28,gap:42}; }
+    if(opt.fmt==='ls'){ L.spl={x:W-24-380,y:24,w:380,sz:24,gap:36,panel:true}; L.avoid=[{x:24,y:24,w:470,h:222},{x:W-404,y:24,w:380,h:24+36*(Math.min(splits.length,5)+0.6)},...(curve?[{x:24,y:Hh-194,w:420,h:170}]:[]),{x:24,y:Hh-24-40-(curve?190:0),w:250,h:40}]; }
+    L.spl.rows=Math.max(1,Math.floor(((opt.fmt==='ls'?Hh*0.6:Hh-(opt.fmt==='v'?120:40))-L.spl.y)/L.spl.gap));
+    const panel=(px,py,pw,ph)=>{ x.fillStyle='rgba(24,18,31,.93)'; x.beginPath(); x.roundRect?x.roundRect(px,py,pw,ph,16):x.rect(px,py,pw,ph); x.fill(); };
+    const txt=(s,px,py,font,col,al='left')=>{ x.font=font; x.fillStyle=col; x.textAlign=al; x.fillText(s,px,py); x.textAlign='left'; };
+    const clockOf=(vt,replay)=>{ const over=replay||vt>=last-1e-3; return {over, big: over?fin:vt<first?'0.00':f2(Math.max(0,rt(vt))), u: over?finU:'s'}; };
+    const nameFit=(sz,maxw)=>{ x.font=fnt(800,sz); let nm=run.athlete.toUpperCase(); while(x.measureText(nm).width>maxw&&nm.length>3) nm=nm.slice(0,-2)+'…'; return nm; };
+    function drawHead(vt,replay){
+      const k=clockOf(vt,replay), ev=runEv(run).toUpperCase()+(run.pole?' · POLE':'');
+      if(L.head==='v'){
+        x.fillStyle=grad(0,W); x.fillRect(0,0,W,8);
+        txt(ev,48,74,fnt(700,24),'#C3BBD1'); txt(nameFit(56,W-96),48,136,fnt(800,56),'#FFFFFF');
+        x.font=fnt(800,140); const bw=x.measureText(k.big).width; txt(k.big,44,290,fnt(800,140),k.over?grad(44,44+bw):'#FFFFFF'); txt(k.u,56+bw,290,fnt(700,42),'#C3BBD1');
+        if(k.over) txt(resLab,48,336,fnt(600,24),'#C3BBD1');
+      } else if(L.head==='sq'){
+        x.fillStyle=grad(0,W); x.fillRect(0,0,W,6);
+        txt(ev,40,58,fnt(700,20),'#C3BBD1'); txt(nameFit(48,W*0.5),40,116,fnt(800,48),'#FFFFFF');
+        x.font=fnt(700,34); const uw=x.measureText(k.u).width; x.font=fnt(800,104); const bw=x.measureText(k.big).width;
+        const rx=W-40-uw-10; txt(k.big,rx,150,fnt(800,104),k.over?grad(rx-bw,rx):'#FFFFFF','right'); txt(k.u,W-40,150,fnt(700,34),'#C3BBD1','right');
+        if(k.over) txt(resLab,W-40,178,fnt(600,20),'#C3BBD1','right');
+      } else {
+        panel(24,24,470,k.over?222:196);
+        txt(ev,46,62,fnt(700,20),'#C3BBD1'); txt(nameFit(40,426),46,108,fnt(800,40),'#FFFFFF');
+        x.font=fnt(800,92); const bw=x.measureText(k.big).width; txt(k.big,42,196,fnt(800,92),k.over?grad(42,42+bw):'#FFFFFF'); txt(k.u,52+bw,196,fnt(700,30),'#C3BBD1');
+        if(k.over) txt(resLab,46,228,fnt(600,18),'#C3BBD1');
       }
+    }
+    function drawVideo(vt,replay){
+      x.save(); x.beginPath(); x.rect(vr.x,vr.y,vr.w,vr.h); x.clip(); try{ x.drawImage(v,vr.x,vr.y,vr.w,vr.h); }catch(e){}
+      for(const g of G){ const s=g.seg, hit=vt>=g.t-off, col=hit?'#FFC933':'rgba(255,255,255,.75)', P=(px,py)=>[vr.x+px*vr.w, vr.y+py*vr.h], sc=vr.w/720;
+        x.lineCap='round'; const a1=P(s.xa,s.ya), b1=P(s.xb,s.yb);
+        x.strokeStyle='rgba(0,0,0,.55)'; x.lineWidth=9*sc; x.beginPath(); x.moveTo(...a1); x.lineTo(...b1); x.stroke();
+        x.strokeStyle=col; x.lineWidth=5*sc; x.beginPath(); x.moveTo(...a1); x.lineTo(...b1); x.stroke();
+        if(s.cal&&s.f0){ const f0=P(...s.f0), f1=P(...s.f1); x.strokeStyle=col; x.lineWidth=3*sc; x.globalAlpha=.8; x.beginPath(); x.moveTo(...f0); x.lineTo(...f1); x.stroke(); x.globalAlpha=1; }
+        if(hit){ const lab=f2((g.t-G[0].t)/sl), lx=a1[0]; let ty=Math.max(vr.y+26,Math.min(a1[1],b1[1])-12);
+          // keep the time off the info panels (landscape): try under the post, else leave it out
+          const hitP=yy=>(L.avoid||[]).some(r=>lx+40>r.x&&lx-40<r.x+r.w&&yy>r.y&&yy-30<r.y+r.h);
+          if(hitP(ty)){ ty=Math.max(a1[1],b1[1])+34; if(hitP(ty)||ty>vr.y+vr.h) continue; } x.font=fnt(800,Math.round(22*Math.max(1,sc*.9))); x.textAlign='center'; x.lineWidth=5; x.strokeStyle='rgba(0,0,0,.7)'; x.strokeText(lab,lx,ty); x.fillStyle='#FFC933'; x.fillText(lab,lx,ty); x.textAlign='left'; }
+      }
+      if(replay){ const by=opt.fmt==='ls'?Hh-24-40-(curve?190:0):vr.y+16, bx=opt.fmt==='ls'?24:vr.x+16; panel(bx,by,250,40); txt('SLOW-MO REPLAY · ½×',bx+16,by+27,fnt(800,18),'#FFC933'); }
       x.restore();
-      // splits as they happen
-      let y=vy+vh+70; x.font='700 24px Figtree, system-ui, sans-serif'; x.fillStyle='#C3BBD1'; x.fillText('SPLITS',48,y); y+=12;
-      splits.slice(-rows).forEach((sp,j,arr)=>{ const i=splits.length-arr.length+j; const endT=G[Math.min(i+1,G.length-1)].t-off; if(vt<endT-1e-3) return; y+=50;
-        x.font='600 30px Figtree, system-ui, sans-serif'; x.fillStyle='#EDE8F4'; x.textAlign='left'; x.fillText(segLab(sp.a,sp.b,pv),48,y);
-        x.textAlign='right'; x.fillStyle='#C3BBD1'; x.fillText(`${f1(sp.v)} m/s`,CLIP_W-200,y); x.fillStyle='#FFFFFF'; x.font='800 32px Figtree, system-ui, sans-serif'; x.fillText(`${f2(sp.dt)} s`,CLIP_W-48,y); x.textAlign='left'; });
-      if(ending && !pv && a.top && y<CLIP_H-200){ y+=64; x.font='700 30px Figtree, system-ui, sans-serif'; x.fillStyle=grad; x.fillText(`Top speed ${f1(a.top.v)} m/s · ${f1(a.top.v*MPS2MPH)} mph`,48,y); }
-      if(ending && justSaved && justSaved.id===run.id && justSaved.pr && y<CLIP_H-150){ y+=60; x.font='800 30px Figtree, system-ui, sans-serif'; x.fillStyle=grad; x.fillText('NEW PR',48,y); }
-      // brand
-      x.textAlign='center'; x.font='800 28px Figtree, system-ui, sans-serif'; x.fillStyle=grad; x.fillText('GateCamLive',CLIP_W/2,CLIP_H-56); x.textAlign='left';
-    };
-    draw(tA,false); mr.start(250);
-    await v.play();
-    await new Promise(res=>{ const step=()=>{ const t=v.currentTime; draw(t,false); prog(Math.min(.95,(t-tA)/(tB-tA+hold))); if(t>=tB||v.ended){ v.pause(); res(); return; } requestAnimationFrame(step); }; requestAnimationFrame(step); });
-    const t1=performance.now(); await new Promise(res=>{ const step=()=>{ draw(v.currentTime,true); const k=(performance.now()-t1)/1000; prog(Math.min(1,.95+k/hold*.05)); if(k>=hold){ res(); return; } requestAnimationFrame(step); }; step(); });
-    mr.stop(); await done;
+    }
+    function drawSplits(vt,replay){
+      const B=L.spl, shown=splits.map((sp,i)=>({sp,i})).filter(({i})=>replay||vt>=G[Math.min(i+1,G.length-1)].t-off-1e-3).slice(-B.rows);
+      if(B.panel){ if(!shown.length) return; panel(B.x,B.y,B.w,24+B.gap*(shown.length+0.6)); }
+      let y=B.y+(B.panel?34:0); txt('SPLITS',B.x+(B.panel?18:0),y,fnt(700,Math.round(B.sz*.75)),'#C3BBD1');
+      const ix=B.x+(B.panel?18:0), rx=B.x+B.w-(B.panel?18:0);
+      x.font=fnt(800,B.sz+2); const tw=Math.max(x.measureText('0.00 s').width,...shown.map(({sp})=>x.measureText(`${f2(sp.dt)} s`).width)), sx=rx-tw-Math.round(B.sz*0.8);
+      for(const {sp} of shown){ y+=B.gap; txt(segLab(sp.a,sp.b,pv),ix,y,fnt(600,B.sz),'#EDE8F4'); txt(`${f1(sp.v)} m/s`,sx,y,fnt(600,B.sz),'#C3BBD1','right'); txt(`${f2(sp.dt)} s`,rx,y,fnt(800,B.sz+2),'#FFFFFF','right'); }
+      return y;
+    }
+    function drawCurve(vt,replay){
+      if(!curve) return; const B=L.curve, pad=12;
+      if(!L.bg) panel(B.x,B.y,B.w,B.h);
+      const ix=B.x+pad, iw=B.w-2*pad, iy=B.y+44, ih=B.h-44-pad;
+      const X=d=>ix+(d-d0)/((d1-d0)||1)*iw, Y=s=>iy+(1-(s-curve.y0)/((curve.ym-curve.y0)||1))*ih;
+      const dNow=replay?d1:Math.max(d0,Math.min(d1,distAt(vt))), Pc=curve.P.map(p=>[X(p.x),Y(p.y)]);
+      x.strokeStyle='rgba(255,255,255,.12)'; x.lineWidth=1; for(let k=0;k<3;k++){ const yy=iy+ih*k/2; x.beginPath(); x.moveTo(ix,yy); x.lineTo(ix+iw,yy); x.stroke(); }
+      let path; try{ path=new Path2D(monotonePath(Pc)); }catch(e){ path=null; }
+      const cx=X(dNow);
+      x.save(); x.beginPath(); x.rect(ix-4,B.y,Math.max(0,cx-ix+4),B.h); x.clip();
+      x.lineWidth=4; x.strokeStyle=grad(ix,ix+iw); x.lineCap='round';
+      if(path) x.stroke(path); else { x.beginPath(); Pc.forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p)); x.stroke(); }
+      x.restore();
+      // speed now: the split the runner is in
+      let sNow=null; for(let i=1;i<Pc.length;i++) if(cx<=Pc[i][0]){ const k=(cx-Pc[i-1][0])/((Pc[i][0]-Pc[i-1][0])||1); sNow=curve.P[i-1].y+k*(curve.P[i].y-curve.P[i-1].y); x.fillStyle='#FFFFFF'; x.beginPath(); x.arc(cx,Pc[i-1][1]+k*(Pc[i][1]-Pc[i-1][1]),6,0,7); x.fill(); break; }
+      const over=replay||vt>=last-1e-3, show= over ? (pv?H.v:(a.top?a.top.v:sNow)) : (vt<first?null:sNow);
+      txt(over?(pv?'END SPEED':'TOP SPEED'):'SPEED',ix,B.y+30,fnt(700,16),'#C3BBD1');
+      if(show!=null){ x.font=fnt(700,16); const lw=x.measureText(over?(pv?'END SPEED':'TOP SPEED'):'SPEED').width; txt(`${f1(show)} m/s · ${f1(show*MPS2MPH)} mph`,ix+lw+12,B.y+31,fnt(800,22),'#FFFFFF'); }
+    }
+    function drawEnd(y){
+      if(L.head==='ls'){ if(isPR){ panel(W-24-160,Hh-24-40-50,160,40); txt('NEW PR',W-24-80,Hh-24-40-50+28,fnt(800,22),grad(W-184,W-24),'center'); } return; }
+      if(!curve && !pv && a.top && y<Hh-200){ y+=60; x.font=fnt(700,28); txt(`Top speed ${f1(a.top.v)} m/s · ${f1(a.top.v*MPS2MPH)} mph`,L.spl.x,y,fnt(700,28),grad(L.spl.x,L.spl.x+560)); }
+      if(isPR && y<Hh-110){ y+=54; txt('NEW PR',L.spl.x,y,fnt(800,30),grad(L.spl.x,L.spl.x+160)); }
+    }
+    function draw(vt,{replay=false,ending=false}={}){
+      if(L.bg){ x.fillStyle='#18121F'; x.fillRect(0,0,W,Hh); } else { x.fillStyle='#000'; x.fillRect(0,0,W,Hh); }
+      drawVideo(vt,replay); drawHead(vt,replay); drawCurve(vt,replay);
+      const y=drawSplits(vt,replay); if(ending) drawEnd(y||L.spl.y);
+      const b=L.brand; x.save(); if(!L.bg){ x.shadowColor='rgba(0,0,0,.7)'; x.shadowBlur=8; } x.font=fnt(800,b.sz); const bw=x.measureText('GateCamLive').width, bx0=b.al==='center'?b.x-bw/2:b.al==='right'?b.x-bw:b.x;
+      txt('GateCamLive',b.x,b.y,fnt(800,b.sz),grad(bx0,bx0+bw),b.al); x.restore();
+    }
+    // ---- record
+    const mime=clipMime(!!dest), vs=cv2.captureStream(30), stream2=new MediaStream([...vs.getVideoTracks(), ...(dest?dest.stream.getAudioTracks():[])]);
+    let mr; try{ mr=new MediaRecorder(stream2, mime?{mimeType:mime,videoBitsPerSecond:opt.fmt==='v'?6e6:7e6}:{}); }catch(e){ mr=new MediaRecorder(stream2); }
+    const chunks=[]; mr.ondataavailable=e=>{ if(e.data&&e.data.size) chunks.push(e.data); };
+    const done=new Promise(res=>mr.onstop=res);
+    const total=(tB-tA)+(opt.replay?(rB-rA)*2:0)+hold, T0=performance.now(), tick=()=>prog(Math.min(.99,(performance.now()-T0)/1000/total));
+    // the recording's clock starts at its first frame: keep frames coming while the video seeks or starts
+    let idle=null; const hold0=(o)=>{ clearInterval(idle); idle=setInterval(()=>draw(v.currentTime,o),33); }, go=()=>{ clearInterval(idle); idle=null; };
+    await seekTo(v,tA); draw(tA); hold0({}); mr.start(250);
+    const pass=(until,o)=>new Promise(res=>{ go(); const step=()=>{ const t=v.currentTime; ring(t); draw(t,o); tick(); if(t>=until||v.ended){ v.pause(); res(); return; } requestAnimationFrame(step); }; step(); });
+    await v.play(); await pass(tB,{});
+    if(opt.replay){ hold0({replay:true}); rung=new Set(); await seekTo(v,rA); v.playbackRate=0.5; await v.play(); await pass(rB,{replay:true}); v.playbackRate=1; }
+    const t1=performance.now(); await new Promise(res=>{ const step=()=>{ draw(v.currentTime,{replay:opt.replay,ending:true}); tick(); if((performance.now()-t1)/1000>=hold){ res(); return; } requestAnimationFrame(step); }; step(); });
+    prog(1); mr.stop(); await done;
     return new Blob(chunks,{type:(mr.mimeType||mime||'video/webm').split(';')[0]});
   } finally { URL.revokeObjectURL(v.src); }
 }
@@ -4358,7 +4479,7 @@ const PRO_WHY={
   roster:`Free has room for ${PRO_CFG.freeAthletes} athletes. Pro times your whole team.`,
   lineup:'The running order and auto-loading the next athlete are part of Pro.',
   csv:'CSV export is part of Pro. Your full backup in Settings is always free.',
-  clip:'Shareable clips are part of Pro.',
+  clipfmt:'Square and landscape clips and the live speed curve are part of Pro.',
   compare:'Comparing runs is part of Pro.',
   pr:'PRs are part of Pro.',
   trends:'Athlete trends over time are part of Pro.',
@@ -4368,6 +4489,7 @@ const PRO_FEATS=[
   ['Steps in every event','Step length, rate and contact; takeoff and board in the jumps.'],
   ['Your whole team','Unlimited athletes and an automatic running order.'],
   ['PRs and compare','A New PR moment, and any two runs side by side.'],
+  ['Pro clips','Square and landscape, with a live speed curve.'],
   ['Reports and full history','Practice reports, CSV export and every session.']];
 let proPlan='annual', proWhy='settings', proBusy=false, proMsg='';
 function openPaywall(why){ proWhy=why||'settings'; proMsg=''; renderPaywall(); openSheet('proSheet'); }
