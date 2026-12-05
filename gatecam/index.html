@@ -2420,8 +2420,8 @@ function calTap(fx,fy){
     if(Math.abs(c.d-S.cal.a)<=0.3 || Math.abs(c.d-S.cal.b)<=0.3){ toast('The third cone has to be at a different distance from the two marks'); c.pts.pop(); renderCal(); renderStageMsg(); return; }
     const prev=S.cal.mid; S.cal.mid={d:c.d, pts:c.pts}; calMode=null; hCache.key='';
     if(!getH()||!getH().pw){ if(prev) S.cal.mid=prev; else delete S.cal.mid; hCache.key=''; toast("That third cone didn't fit. Try again."); renderCal(); renderStageMsg(); return; }
-    save(); resetBg(); toast('Third cone added. The perspective now fits all three.',3600); beep(988,.08);
-    renderAlign(); renderStageMsg(); syncFsUndo(); goTiming(); return;
+    save(); resetBg(); toast('Third cone added. Hold any corner dot to fine-tune, then tap Done.',4200); beep(988,.08);
+    sessCal=true; postCal=null; renderAlign(); renderStageMsg(); syncFsUndo(); return;
   }
   if(calMode.pts.length===4){
     const c=calMode;
@@ -2433,11 +2433,11 @@ function calTap(fx,fy){
     const prev=S.cal; S.cal={a:c.a,b:c.b,lw:c.lw,pts:c.pts}; calMode=null; hCache.key='';
     if(isPv()) S.pvCalFt=[r1(-c.a),r1(-c.b)];
     if(!getH()){ S.cal=prev; hCache.key=''; toast("Those points don't form a lane. Try again, in order."); renderCal(); renderStageMsg(); return; }
-    save(); resetBg(); toast(swapped?(isPv()?`Perspective fixed. The ${uLen(-c.a)} mark is on the run-up side, so I used it that way.`:'Perspective fixed. The first cone is on the start side, so I used it that way.'):(isPv()&&isBoard()?'Perspective fixed. Check the gold board sits on the real board.':'Perspective fixed'),4200); beep(988,.08);
+    save(); resetBg(); toast((swapped?(isPv()?`Perspective fixed. The ${uLen(-c.a)} mark is on the run-up side, so I used it that way.`:'Perspective fixed. The first cone is on the start side, so I used it that way.'):(isPv()&&isBoard()?'Perspective fixed. Check the gold board sits on the real board.':'Perspective fixed.'))+' Hold any corner dot to fine-tune, then tap Done.',5200); beep(988,.08);
     sessCal=true;
     // jumps with gates far past the marks: offer the third cone first; otherwise straight to timing
     if(isPv() && Math.min(...S.lines.map(l=>+l.d)) < S.cal.a-3){ postCal='third'; renderAlign(); renderStageMsg(); syncFsUndo(); return; }
-    renderAlign(); renderStageMsg(); syncFsUndo(); goTiming(); return;
+    renderAlign(); renderStageMsg(); syncFsUndo(); return;
   }
   renderCal(); renderStageMsg(); syncFsUndo();
 }
