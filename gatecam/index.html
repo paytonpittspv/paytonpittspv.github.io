@@ -312,7 +312,10 @@ select.dbtn{padding:0 10px}
 .tc{font-size:13px;color:var(--bar-muted);min-width:64px}
 .lbar2.hsrep #btnCam,.lbar2.hsrep #camCtl .lensSeg,.lbar2.hsrep #btnUpload{display:none}
 #camCtl,#btnHs{flex-shrink:0}
-.dbtn#btnFocus.on{border-color:#FFC933;color:#FFC933}
+.dbtn#btnFocus{display:inline-flex;align-items:center;gap:6px}
+.dbtn#btnCam.camoff{display:inline-flex;align-items:center;gap:6px}
+@media (max-width:430px){.dbtn#btnCam.camoff span{display:none}.dbtn#btnCam.camoff{padding-left:11px;padding-right:11px}}
+@media (max-width:430px){.dbtn#btnFocus{font-size:0;gap:0;padding-left:11px;padding-right:11px}.dbtn#btnFocus svg{width:19px;height:19px}}.dbtn#btnFocus[hidden]{display:none}.dbtn#btnFocus.on{border-color:#FFC933;color:#FFC933}
 .dbtn.hsbtn{border-color:#B48BF2;color:#E0D2FF;font-weight:700}
 .fpschip{font-size:13px;font-weight:600;color:#E0D2FF;background:#2A2040;border:1px solid #4A3A6E;border-radius:999px;padding:6px 11px;white-space:nowrap}
 .fpschip.lowfps{color:#FFD27A;border-color:#5C4812;background:#2A2209}
@@ -1277,10 +1280,11 @@ b.addEventListener('click',go);b.addEventListener('keydown',function(e){if(e.key
     <div class="stack setstack" id="setPages">
     <section class="card" id="planCard" data-ss="pro"></section>
     <section class="card" data-ss="athletes">
-      <div class="seg fill athsw" id="athSw"><button data-as="roster">Roster</button><button data-as="ru">Vault run-ups</button></div>
+      <div class="seg fill athsw" id="athSw"><button data-as="roster">Roster</button><button data-as="ru">Run-ups</button></div>
       <div id="athRu" hidden><div id="ruCard">
         <h2 class="card-t"><span id="ruHead">Run-ups by lefts, in feet</span></h2>
-        <p class="help"><span id="ruHelp">Each athlete's run-up from the box in feet, for every lefts count they use. Type 79.5, 79'6 or 79 6.</span> Leave the ones they don't use blank. You pick the lefts for each jump on the timing screen.</p>
+        <div class="seg fill" id="ruJump" style="margin:10px 0" aria-label="Event"><button data-rj="pv">Vault</button><button data-rj="lj">Long</button><button data-rj="tj">Triple</button></div>
+        <p class="help"><span id="ruHelp"></span> Leave the rest blank, and pick the lefts for each jump when you time it.</p>
         <div class="tbl-x" id="ruTable"></div>
       </div></div>
       <div id="athRoster">
@@ -1562,7 +1566,7 @@ function migrate(o){
   if(!m.jcfg||typeof m.jcfg!=='object') m.jcfg={};
   if(!m.runups||typeof m.runups!=='object') m.runups={};
   if(!m.pvLast||typeof m.pvLast!=='object') m.pvLast={};
-  if(!(m.pvL>=3&&m.pvL<=9)) m.pvL=6;
+  if(!(m.pvL>=3&&m.pvL<=11)) m.pvL=6;
   m.runs.forEach(r=>{ r.pole=!!r.pole; if(r.example) r.athlete='Pro Example'; if(!r.mode) r.mode='fly'; if((r.example&&r.location==='Durham')||(r.demo&&r.location==='Sample session')) r.location='Tampa'; });
   if(!Array.isArray(m.roster)) m.roster=[...new Set(m.runs.filter(r=>!r.example).map(r=>r.athlete).filter(Boolean))].sort();
   if(!m.hz) m.hz={top:1.65,bot:0.55};
@@ -1699,7 +1703,8 @@ function headline(r){
 const poleBadge = p => p ? '<span class="badge pole">Pole</span>' : '';
 /* ---------- pole vault ---------- */
 // Vault gates are stored as negative distances (meters before the box, box = 0) so every split still runs low to high.
-const LEFTS=[3,4,5,6,7,8,9];
+const LEFTS=[3,4,5,6,7,8,9], LEFTS_J=[5,6,7,8,9,10,11];
+const leftsFor=j=>(j||jKey())==='pv'?LEFTS:LEFTS_J;
 // During setup and timing, vault gates are feet before the box (negative numbers). Saved runs are converted to meters.
 const FT=0.3048;
 const PV_TICKS=[9,15]; // feet: guide ticks drawn on the runway while aligning
@@ -1748,8 +1753,9 @@ function parseFeet(s){
 }
 function fmtFt(ft){ if(ft==null) return ''; let f=Math.floor(ft+1e-9), i=Math.round((ft-f)*12); if(i===12){ f++; i=0; } return i?`${f}' ${i}"`:`${f}'`; }
 // lefts to start a vaulter on: what they used last, else today's choice if they have a run-up for it, else their first run-up
-function defaultLefts(name){ if(S.pvLast[name]) return S.pvLast[name]; if(runupOf(name,S.pvL)) return S.pvL; const L=LEFTS.find(x=>runupOf(name,x)); return L||S.pvL; }
-function runupOf(name,L){ const v=S.runups?.[name]?.[L]; return v>0 ? +v : null; }   // feet
+function defaultLefts(name){ if(S.pvLast[name]) return S.pvLast[name]; if(runupOf(name,S.pvL)) return S.pvL; const L=leftsFor().find(x=>runupOf(name,x)); return L||S.pvL; }
+function ruStore(j){ j=j||jKey(); if(j==='pv') return S.runups||(S.runups={}); S.runupsJ=S.runupsJ||{}; return S.runupsJ[j]||(S.runupsJ[j]={}); }
+function runupOf(name,L,j){ const v=ruStore(j)?.[name]?.[L]; return v>0 ? +v : null; }   // feet, from the box (vault) or the board (long, triple)
 // vault: the headline is the END speed, over the last split before the box (gates negative, nearest the box last).
 // appr = that last split; last = the first split, when there are 3+ gates, to show gain or loss along the approach.
 function pvStats(r){
@@ -1961,14 +1967,16 @@ $('stepsSeg2').onclick=e=>{ const b=e.target.closest('[data-st]'); if(!b) return
 $('stepsSeg').onclick=e=>{ const b=e.target.closest('[data-st]'); if(!b) return; S.stepsOn=b.dataset.st==='1'; save(); renderSetup(); };
 $('pvFrom').addEventListener('change',pvFromInputs); $('pvTo').addEventListener('change',pvFromInputs); $('pvN').addEventListener('change',pvFromInputs);
 function renderRunups(){
-  const names=S.roster;
-  $('ruTable').innerHTML = names.length ? `<table class="rutab"><thead><tr><th>Athlete</th>${LEFTS.map(L=>`<th>${L}L</th>`).join('')}<th class="tocol">Takeoff target</th></tr></thead><tbody>
-    ${names.map(n=>`<tr><td>${esc(n)}</td>${LEFTS.map(L=>`<td><input type="text" inputmode="decimal" autocomplete="off" placeholder="–" data-ru="${esc(n)}|${L}" value="${fmtRun(runupOf(n,L))}" aria-label="${esc(n)} ${L} lefts run-up"></td>`).join('')}<td class="tocol"><input type="text" inputmode="decimal" autocomplete="off" placeholder="–" data-to="${esc(n)}" value="${fmtRun(toTargetFt(n))}" aria-label="${esc(n)} takeoff target in feet from the box"></td></tr>`).join('')}
-    </tbody></table>` : '<div class="empty">Add athletes on the Athletes page first. Their run-ups go here.</div>';
+  const names=S.roster, j=JUMPS[S.ruJump]?S.ruJump:'pv', L=leftsFor(j), from=j==='pv'?'box':'board';
+  pressed('#ruJump [data-rj]', b=>b.dataset.rj===j);
+  $('ruHelp').textContent=`Run-up from the ${from} for each lefts count${j==='pv'?'':' (16 strides = 8 lefts)'}.`;
+  $('ruTable').innerHTML = names.length ? `<table class="rutab"><thead><tr><th>Athlete</th>${L.map(x=>`<th>${x}L</th>`).join('')}${j==='pv'?'<th class="tocol">Takeoff target</th>':''}</tr></thead><tbody>
+    ${names.map(n=>`<tr><td>${esc(n)}</td>${L.map(x=>`<td><input type="text" inputmode="decimal" autocomplete="off" placeholder="–" data-ru="${esc(n)}|${x}" data-rj="${j}" value="${fmtRun(runupOf(n,x,j))}" aria-label="${esc(n)} ${JUMPS[j].short} ${x} lefts run-up"></td>`).join('')}${j==='pv'?`<td class="tocol"><input type="text" inputmode="decimal" autocomplete="off" placeholder="–" data-to="${esc(n)}" value="${fmtRun(toTargetFt(n))}" aria-label="${esc(n)} takeoff target in feet from the box"></td>`:''}</tr>`).join('')}
+    </tbody></table>` : '<div class="empty">Add athletes on the Roster tab first. Their run-ups go here.</div>';
 }
-function setRunup(name,L,ft){ if(!S.runups[name]) S.runups[name]={}; if(ft>0) S.runups[name][L]=Math.round(ft*12)/12; else delete S.runups[name][L]; save(); }
-document.addEventListener('input',e=>{ const k=e.target.dataset?.ru; if(!k) return; const i=k.lastIndexOf('|'); setRunup(k.slice(0,i),+k.slice(i+1),parseLen(e.target.value)); });
-document.addEventListener('change',e=>{ const k=e.target.dataset?.ru; if(!k) return; const i=k.lastIndexOf('|'); e.target.value=fmtRun(runupOf(k.slice(0,i),+k.slice(i+1))); });
+function setRunup(name,L,ft,j){ const R=ruStore(j); if(!R[name]) R[name]={}; if(ft>0) R[name][L]=Math.round(ft*12)/12; else delete R[name][L]; save(); }
+document.addEventListener('input',e=>{ const k=e.target.dataset?.ru; if(!k) return; const i=k.lastIndexOf('|'); setRunup(k.slice(0,i),+k.slice(i+1),parseLen(e.target.value),e.target.dataset.rj||'pv'); });
+document.addEventListener('change',e=>{ const k=e.target.dataset?.ru; if(!k) return; const i=k.lastIndexOf('|'); e.target.value=fmtRun(runupOf(k.slice(0,i),+k.slice(i+1),e.target.dataset.rj||'pv')); });
 $('flyView').onclick=e=>{
   const b=e.target.closest('[data-fv]'); if(!b||b.dataset.fv===S.flyView) return; S.flyView=b.dataset.fv;
   S.gen = S.flyView==='zone' ? zoneGen() : {from:0,to:r3((+S.runup||0)+(+S.fly||20)),every:rFt()?9.144:10};
@@ -2831,7 +2839,8 @@ function renderLive(){
   renderLiveHead();
   pressed('#srcSeg [data-src]', b=>b.dataset.src===S.src);
   $('camCtl').hidden=S.src!=='camera'; $('fileCtl').hidden=S.src!=='file' && !(hsRep && source==='file'); $('lbar2').classList.toggle('hsrep',hsRep && source==='file' && S.src==='camera');
-  $('btnCam').textContent= source==='camera' ? 'Camera off' : 'Turn on camera';
+  { const b=$('btnCam'), on=source==='camera'; b.classList.toggle('camoff',on); b.setAttribute('aria-label',on?'Turn the camera off':'Turn on camera');
+    b.innerHTML= on ? `<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v8"/><path d="M6.6 6.6a8 8 0 1 0 10.8 0"/></svg><span>Camera off</span>` : 'Turn on camera'; }
   const hasFile=source==='file';
   ['btnBack','btnPlay','btnFwd','rate','scrubWrap','tc','btnIn','btnOut'].forEach(id=>$(id).hidden=!hasFile);
   renderTrim();
@@ -3203,7 +3212,7 @@ function renderTime(){
   renderRunCard(); renderAgrid(); renderSessLog(); renderFsAth();
   pressed('#poleNow [data-pole]', b=>(b.dataset.pole==='1')===!!S.pole);
   const pv=isPv(); $('poleNow').hidden=pv; $('leftsRow').hidden=!pv;
-  if(pv){ $('leftsNow').innerHTML=LEFTS.map(L=>`<button data-l="${L}" aria-pressed="${L===S.pvL}">${L}L</button>`).join(''); }
+  if(pv){ if(!leftsFor().includes(S.pvL)) S.pvL=leftsFor()[3]; $('leftsNow').innerHTML=leftsFor().map(L=>`<button data-l="${L}" aria-pressed="${L===S.pvL}">${L}L</button>`).join(''); }
 }
 $('leftsNow').onclick=e=>{ const b=e.target.closest('[data-l]'); if(!b) return; S.pvL=+b.dataset.l; if(S.athlete) S.pvLast[S.athlete]=S.pvL; save(); renderTime(); };
 
@@ -4131,7 +4140,7 @@ function renderRunSheet(){
     <p class="errfoot">± is the likely measurement error. Each gate time is pinned to a video frame, so times are good to about one frame (${fms(E.dt)} s at ${E.fps} fps${E.assumed?', assumed because this run has no frame rate saved':''}). Speeds also count gate placement, about ±${Math.round(E.dd*100)} cm per gate${E.dd<=0.06?' with the perspective fix':' without the perspective fix'}, so short splits carry the most speed error.</p>
     ${r.example?'':`<section class="card"><h3 class="card-t">Edit this run</h3>
       <div class="editgrid">
-        ${pvR?`<label class="f">Lefts<select id="rLefts">${LEFTS.map(L=>`<option value="${L}" ${L===r.lefts?'selected':''}>${L}L</option>`).join('')}</select></label>`:''}
+        ${pvR?`<label class="f">Lefts<select id="rLefts">${leftsFor(jOf(r)).map(L=>`<option value="${L}" ${L===r.lefts?'selected':''}>${L}L</option>`).join('')}</select></label>`:''}
         <label class="f">Athlete<select id="rAth">${names.map(x=>`<option ${x===r.athlete?'selected':''}>${esc(x)}</option>`).join('')}</select></label>
         <label class="f">Date<input id="rDate" type="date" value="${ymd(new Date(r.date))}"></label>
         <div class="f" style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--muted)">Pole<div class="seg fill" id="rPole"><button data-pole="0" aria-pressed="${!r.pole}">No pole</button><button data-pole="1" aria-pressed="${!!r.pole}">Pole</button></div></div>
@@ -4143,7 +4152,7 @@ function renderRunSheet(){
 function refreshViews(){ if(!$('v-results').hidden) renderResults(); if(!$('v-athletes').hidden) renderAthletes(); if(liveOpen) renderTime(); }
 $('runBody').addEventListener('change',e=>{
   const r=S.runs.find(x=>x.id===sheetRun); if(!r) return;
-  if(e.target.id==='rLefts'){ r.lefts=+e.target.value; { const ft=runupOf(r.athlete,r.lefts); if(ft){ r.runupFt=ft; r.runup=m2(ft*FT); } } r.test=`${JUMPS[jOf(r)].name} · ${r.lefts}L`; save(); renderRunSheet(); refreshViews(); toast('Lefts changed'); }
+  if(e.target.id==='rLefts'){ r.lefts=+e.target.value; { const ft=runupOf(r.athlete,r.lefts,jOf(r)); if(ft){ r.runupFt=ft; r.runup=m2(ft*FT); } } r.test=`${JUMPS[jOf(r)].name} · ${r.lefts}L`; save(); renderRunSheet(); refreshViews(); toast('Lefts changed'); }
   if(e.target.id==='rAth'){ r.athlete=e.target.value; save(); renderRunSheet(); refreshViews(); toast('Athlete changed'); }
   if(e.target.id==='rDate' && e.target.value){ const old=new Date(r.date), d=new Date(`${e.target.value}T${hm(old)}:00`); if(!isNaN(d)){ r.date=d.toISOString(); save(); renderRunSheet(); refreshViews(); toast('Date changed'); } }
 });
@@ -4176,7 +4185,7 @@ const SET_ICON={
 function setMenu(){
   return [
     ['pro', isPro()?'GateCamLive Pro':'Get Pro', isPro()?'Your plan • Restore purchases':'Steps • PRs • 240 fps • Every session'],
-    ['athletes','Athletes', S.roster.length?`${plural(S.roster.length,'athlete')} • Vault run-ups`:'Add the people you time'],
+    ['athletes','Athletes', S.roster.length?`${plural(S.roster.length,'athlete')} • Run-ups for vault, long and triple`:'Add the people you time'],
     ['data','Your data', `${plural(realRuns().length,'run')} saved • Backup and restore`],
     ['help','Help', 'Intro • How accurate it is']];
 }
@@ -5049,6 +5058,7 @@ function athLayout(){
   $('athRu').hidden=sw!=='ru'; $('athRoster').hidden=sw==='ru';
   if(sw==='ru') renderRunups();
 }
+$('ruJump').onclick=e=>{ const b=e.target.closest('[data-rj]'); if(!b) return; S.ruJump=b.dataset.rj; save(); renderRunups(); };
 $('athSw').onclick=e=>{ const b=e.target.closest('[data-as]'); if(!b) return; S.athSw=b.dataset.as; save(); athLayout(); };
 document.addEventListener('click',e=>{ const b=e.target.closest('#aPt [data-pt]'); if(!b) return; S.ath.pt=b.dataset.pt; save(); renderProfile(); });
 
@@ -5087,7 +5097,8 @@ HS.init();
 var focusLocked=false, focusReady=false;
 function focusWeb(){ try{ const tr=stream&&stream.getVideoTracks()[0], m=tr&&tr.getCapabilities&&tr.getCapabilities().focusMode; return m&&(m.includes('manual')||m.includes('single-shot'))?tr:null; }catch(e){ return null; } }
 function focusAvail(){ return source==='camera' && (!!focusWeb() || !!(HS.plugin() && HS.info)); }
-function focusUI(){ const b=$('btnFocus'); if(!b) return; b.hidden=!focusAvail(); b.setAttribute('aria-pressed',String(focusLocked)); b.textContent=focusLocked?'Focus locked':'Lock focus'; b.classList.toggle('on',focusLocked); }
+function focusUI(){ const b=$('btnFocus'); if(!b) return; b.hidden=!focusAvail(); b.setAttribute('aria-pressed',String(focusLocked)); b.setAttribute('aria-label',focusLocked?'Focus locked. Tap to unlock':'Lock focus');
+  b.innerHTML=`<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="${focusLocked?'M8 11V8a4 4 0 0 1 8 0v3':'M8 11V8a4 4 0 0 1 7.5-2'}"/></svg>Focus`; b.classList.toggle('on',focusLocked); }
 async function focusSet(lock){
   let ok=false;
   const tr=focusWeb();
@@ -5236,7 +5247,7 @@ function wheelify(root){
     const set=v=>{ inp.value=v; inp.dispatchEvent(new Event('input',{bubbles:true})); inp.dispatchEvent(new Event('change',{bubbles:true})); };
     btn.onclick=e=>{ e.preventDefault();
       if(run||tgt){ // run-ups and takeoff targets: feet and inches or metres, either way
-        const cur=parseLen(inp.value), [a,b,d]=run?[20,140,80]:[6,18,12], first=wheelPref('fi');
+        const cur=parseLen(inp.value), jr=inp.dataset.rj&&inp.dataset.rj!=='pv', [a,b,d]=run?(jr?[30,160,110]:[20,140,80]):[6,18,12], first=wheelPref('fi');
         return numWheel({title, unit:first, value: cur==null?NaN:first==='m'?cur*FT:cur,
           units:{fi:{fi:true,min:a,max:b,def:d,label:'ft · in'}, m:{min:+(a*FT).toFixed(2),max:+(b*FT).toFixed(2),step:0.01,def:+(d*FT).toFixed(2),label:'m'}},
           convert:(v,from,to)=>to==='m'?v*FT:v/FT, onUnit:wheelPrefSet, onDone:(v,un)=>set(fmtRun(un==='m'?+v/FT:+v))});
