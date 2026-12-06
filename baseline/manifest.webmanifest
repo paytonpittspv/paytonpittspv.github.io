@@ -1,2 +1,2 @@
-{"name":"Baseline Testing","short_name":"Baseline","start_url":"./","display":"standalone","orientation":"any","background_color":"#1e1e1e","theme_color":"#1e1e1e",
+{"name":"Baseline Testing","short_name":"Baseline","start_url":"./","display":"standalone","orientation":"any","background_color":"#0b0915","theme_color":"#8b5cf6",
 "icons":[{"src":"icon-180.png","sizes":"180x180","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png"},{"src":"icon.svg","sizes":"any","type":"image/svg+xml"}]}
