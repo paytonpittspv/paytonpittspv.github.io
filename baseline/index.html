@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Baseline Testing</title><meta name="description" content="Record broad jump and 10 m fly baselines for the vault squad, import GateCamLive runs, and print a report."><meta name="theme-color" content="#0b0915"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Baseline"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-180.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Baseline Testing</title><meta name="description" content="Record broad jump and 10 m fly baselines for the vault squad, import GateCamLive runs, and print a report."><meta name="theme-color" content="#0e0e1a"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Baseline"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-180.png"><link rel="preload" href="fonts/BarlowCondensed-ExtraBold.woff" as="font" type="font/woff" crossorigin>
 <style id="nozoom">html{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 @supports (-webkit-touch-callout:none){input,select,textarea{font-size:16px!important}}</style>
 <script>/* no zooming anywhere: pinch, double-tap or text boxes */
@@ -8,33 +8,42 @@ document.addEventListener('touchmove',function(e){if(e.scale!==undefined&&e.scal
 document.addEventListener('wheel',function(e){if(e.ctrlKey)e.preventDefault()},{passive:false});
 try{var th=localStorage.getItem('vault-baseline-theme');if(th==='light'||th==='dark')document.documentElement.setAttribute('data-theme',th);}catch(e){}})();</script>
 <style id="css">
-/* Layout: phone-first. Short pages, one job each: Record, Import, Report, Setup in a tab bar at the bottom.
+@font-face{font-family:"Barlow Condensed";src:url(fonts/BarlowCondensed-Bold.woff) format("woff");font-weight:600 749;font-display:swap}
+@font-face{font-family:"Barlow Condensed";src:url(fonts/BarlowCondensed-ExtraBold.woff) format("woff");font-weight:750 900;font-display:swap}
+@font-face{font-family:"Figtree";src:url(fonts/figtree-latin-400-normal.woff2) format("woff2");font-weight:400 500;font-display:swap}
+@font-face{font-family:"Figtree";src:url(fonts/figtree-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Figtree";src:url(fonts/figtree-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Figtree";src:url(fonts/figtree-latin-800-normal.woff2) format("woff2");font-weight:800 900;font-display:swap}
+/* DAR Sports Lab look (same surfaces and fonts as the DAR Sports Lab app's device list): navy-black base,
+   Barlow Condensed for headings and numbers, the logo's pink/purple/blue for accents.
+   Layout: phone-first. Short pages, one job each: Record, Import, Report, Setup in a tab bar at the bottom.
    The page's main button sits pinned just above the tab bar. World Athletics colours: pink, purple, blue (the same tokens as the SpeedLiDAR app). */
 :root{
-  --bg:#ffffff; --card:#f6f4fd; --ink:#17142c; --muted:#5f5a80; --line:#dcd6f3; --track:#ece8fb;
+  --bg:#ffffff; --card:#f5f5fa; --card2:#ebebf3; --ink:#0e0e1a; --muted:#55566b; --line:#e4e4ee; --track:#e9e9f2;
   --pink:#e0147a; --purple:#7444e8; --blue:#0f8fd6; --accent-ink:#7444e8;
   --grad:linear-gradient(120deg,#ff2d8a,#8b5cf6 55%,#22b8ff);
   --s-bj:#0f8fd6; --s-fly:#7444e8; --s-pole:#e0147a;
   --ok:#13a35f; --warn:#a15c00; --danger:#d62650; --bar:#ffffff;
   --tabh:59px; --safe-b:env(safe-area-inset-bottom,0px);
-  --display:"Archivo","Arial Narrow",system-ui,sans-serif;
+  --display:"Barlow Condensed","Avenir Next Condensed","Arial Narrow",system-ui,sans-serif;
   --body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --dar:linear-gradient(90deg,#ff5aa8,#a78bfa,#60a5fa);
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
     color-scheme:dark;
-    --bg:#0b0915; --card:#171329; --ink:#f4f1ff; --muted:#9c95b8; --line:#2b2546; --track:#221d3a;
+    --bg:#0e0e1a; --card:#191927; --card2:#222234; --ink:#f5f5fa; --muted:#9a9ab3; --line:#2a2a3d; --track:#26263a;
     --pink:#ff2d8a; --purple:#8b5cf6; --blue:#22b8ff; --accent-ink:#a98bff;
     --s-bj:#1ba6ee; --s-fly:#8b5cf6; --s-pole:#ff2d8a;
-    --ok:#2bd47d; --warn:#ffb020; --danger:#ff4d6d; --bar:#100d1e;
+    --ok:#2bd47d; --warn:#ffb020; --danger:#ff4d6d; --bar:#0b0b15;
   }
 }
 :root[data-theme="dark"]{
   color-scheme:dark;
-  --bg:#0b0915; --card:#171329; --ink:#f4f1ff; --muted:#9c95b8; --line:#2b2546; --track:#221d3a;
+  --bg:#0e0e1a; --card:#191927; --card2:#222234; --ink:#f5f5fa; --muted:#9a9ab3; --line:#2a2a3d; --track:#26263a;
   --pink:#ff2d8a; --purple:#8b5cf6; --blue:#22b8ff; --accent-ink:#a98bff;
   --s-bj:#1ba6ee; --s-fly:#8b5cf6; --s-pole:#ff2d8a;
-  --ok:#2bd47d; --warn:#ffb020; --danger:#ff4d6d; --bar:#100d1e;
+  --ok:#2bd47d; --warn:#ffb020; --danger:#ff4d6d; --bar:#0b0b15;
 }
 *{box-sizing:border-box}
 html,body{margin:0}
@@ -44,9 +53,11 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 :focus-visible{outline:3px solid var(--accent-ink);outline-offset:2px}
 .wrap{max-width:860px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:14px}
-.top{display:flex;flex-direction:column;gap:2px;min-width:0}
-.stripe{height:5px;width:84px;border-radius:3px;background:var(--grad)}
-h1{font-family:var(--display);font-stretch:85%;font-weight:900;font-size:24px;line-height:1.05;margin:6px 0 0;text-transform:uppercase;letter-spacing:.01em;text-wrap:balance}
+.top{display:flex;align-items:center;gap:12px;min-width:0}
+.top .mk{flex:none;width:40px;height:40px;display:block}
+.top .tt{min-width:0;display:flex;flex-direction:column;gap:2px}
+.stripe{height:5px;width:84px;border-radius:3px;background:var(--dar)}
+h1{font-family:var(--display);font-weight:800;font-size:30px;line-height:1.02;margin:0;letter-spacing:.2px;text-wrap:balance}
 .sub{color:var(--muted);font-size:13px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:12px;min-width:0}
 .eyebrow{font-family:var(--display);font-stretch:90%;font-weight:800;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
@@ -103,7 +114,7 @@ h2{font-family:var(--display);font-stretch:88%;font-weight:800;font-size:20px;ma
 .dots i.f{background:var(--ok);border-color:var(--ok)}
 .tag{font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--accent-ink);margin-left:auto}
 .entry{gap:10px}
-.who{font-family:var(--display);font-stretch:85%;font-weight:900;font-size:clamp(22px,6.4vw,30px);line-height:1.05;text-transform:uppercase;overflow-wrap:anywhere}
+.who{font-family:var(--display);font-weight:800;font-size:clamp(26px,7.4vw,34px);line-height:1.02;overflow-wrap:anywhere}
 .read{display:flex;flex-direction:column;gap:2px;min-width:0}
 .read b{font-family:var(--display);font-stretch:85%;font-weight:900;font-size:clamp(52px,16vw,76px);line-height:.95;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
 .read b small{font-size:.38em;margin-left:5px;color:var(--muted);letter-spacing:0}
@@ -122,6 +133,47 @@ h2{font-family:var(--display);font-stretch:88%;font-weight:800;font-size:20px;ma
 .val{border:1px solid var(--line);background:var(--bg);border-radius:9px;padding:6px 10px;font-weight:700;font-variant-numeric:tabular-nums;font-size:15px;min-height:38px}
 .val.best{border-color:var(--pink);border-width:2px}
 
+/* home */
+.logo{display:block;height:44px;width:auto;max-width:100%}
+.logo.l{display:none}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]) .logo.d{display:none}:root:not([data-theme="dark"]) .logo.l{display:block}}
+:root[data-theme="light"] .logo.d{display:none}:root[data-theme="light"] .logo.l{display:block}
+.hero{display:flex;flex-direction:column;gap:6px}
+.hero .lede{color:var(--muted);font-size:15px;margin:0}
+.bign{font-family:var(--display);font-weight:800;font-size:clamp(54px,17vw,80px);line-height:.92;font-variant-numeric:tabular-nums}
+.bign small{font-size:.36em;color:var(--muted);margin-left:6px;font-weight:700}
+.meter{height:10px;border-radius:5px;background:var(--track);overflow:hidden}
+.meter i{display:block;height:100%;border-radius:5px;background:var(--grad)}
+.tchips{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;font-weight:700}
+/* settings rows, modelled on LaneVISION's settings */
+.menu{display:flex;flex-direction:column;gap:10px}
+.mrow{min-height:72px;padding:12px 14px;border-radius:18px;background:var(--card);border:1px solid var(--line);color:inherit;display:flex;align-items:center;gap:14px;text-align:left;text-decoration:none;width:100%;font:inherit}
+.mrow .ib{width:44px;height:44px;border-radius:14px;flex:none;display:flex;align-items:center;justify-content:center;background:var(--card2)}
+.mrow .ib svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mrow .mt{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.mrow .mt b{font-size:16px;font-weight:600;overflow-wrap:anywhere}
+.mrow .mt span{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.mrow .chev{flex:none;width:16px;height:16px;fill:none;stroke:var(--muted);stroke-width:2}
+.mrow.done .ib{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.mrow.dash{background:transparent;border-style:dashed;min-height:56px}
+.ic-pink{color:var(--pink)} .ic-purple{color:var(--purple)} .ic-blue{color:var(--blue)} .ic-muted{color:var(--muted)}
+.shead{display:flex;align-items:center;gap:12px}
+.shead .x{width:44px;height:44px;border-radius:14px;background:var(--card);border:1px solid var(--line);color:inherit;display:flex;align-items:center;justify-content:center;flex:none;text-decoration:none}
+.shead .x svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
+.shead .tt{display:flex;flex-direction:column;gap:3px;min-width:0}
+.epill{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;align-self:flex-start;padding:2px 8px;border-radius:6px;background:var(--purple);color:#fff}
+.shead h2{font-family:var(--body);font-size:24px;font-weight:800}
+.srow{min-height:56px;padding:6px 6px 6px 14px;border-radius:18px;background:var(--card);border:1px solid var(--line);display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.srow > span{flex:1;font-size:16px;font-weight:600;min-width:100px}
+.segs{display:flex;flex-direction:column;gap:8px}
+.segs > span{font-size:13px;font-weight:600}
+.seg.full{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);width:100%}
+.switch{width:46px;height:28px;border-radius:14px;background:var(--line);position:relative;flex:none;transition:background .15s}
+.switch i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .15s;box-shadow:0 1px 2px rgba(0,0,0,.3)}
+.switch.on{background:var(--purple)} .switch.on i{left:21px}
+.foot{color:var(--muted);font-size:12px;text-align:center;margin-top:4px}
+.back{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-weight:700;font-size:14px;text-decoration:none;align-self:flex-start;min-height:36px}
+.demo{border:1.5px dashed var(--purple);color:var(--accent-ink);border-radius:12px;padding:8px 12px;font-size:13px;font-weight:700}
 /* tests and programs */
 .tlist{display:flex;flex-direction:column;gap:6px}
 .trow{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 8px 8px 12px}
@@ -172,7 +224,7 @@ textarea{min-height:110px;font-family:ui-monospace,Menlo,monospace;font-size:16p
 .tile em{font-style:normal;font-size:12px;color:var(--muted)}
 .acard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:14px;break-inside:avoid;min-width:0}
 .aname{display:flex;justify-content:space-between;align-items:flex-end;gap:8px 12px;flex-wrap:wrap;border-bottom:3px solid transparent;border-image:linear-gradient(90deg,var(--pink),var(--purple),var(--blue)) 1;padding-bottom:8px}
-.aname h3{font-family:var(--display);font-stretch:82%;font-weight:900;font-size:clamp(24px,7vw,32px);line-height:1;margin:0;text-transform:uppercase;overflow-wrap:anywhere;min-width:0}
+.aname h3{font-family:var(--display);font-weight:800;font-size:clamp(28px,8vw,36px);line-height:1;margin:0;overflow-wrap:anywhere;min-width:0}
 .tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
 .tb{background:var(--bg);border:1px solid var(--line);border-top:5px solid var(--c,var(--line));border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px;min-width:0}
 .c-bj{--c:var(--s-bj)} .c-fly{--c:var(--s-fly)} .c-pole{--c:var(--s-pole)}
@@ -221,8 +273,13 @@ th,td{padding:6px 8px;text-align:left;border-bottom:1px solid var(--line)}
 </style></head><body>
 <div id="app"></div><script id="seed" type="application/json">{"v":1,"updatedAt":0,"date":"","location":"","roster":[],"results":{},"cur":{"test":"bj","ath":null}}</script><script id="appjs">
 "use strict";
-var HEAD = '<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Vault Squad Baseline Testing</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">';
-var LS_KEY = 'vault-baseline-v1', THEME_KEY = 'vault-baseline-theme';
+var HEAD = '<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Vault Squad Baseline Testing</title>';
+var LS_KEY = 'vault-baseline-v1', THEME_KEY = 'vault-baseline-theme', PREF_KEY = 'vault-baseline-prefs', DEMO_KEY = 'vault-baseline-demo';
+/* this phone's own settings (not part of the testing data or backups) */
+var P = {entry:'cm', dist:'metric', speed:'mph', role:'coach', me:null, demo:false, unitsSet:false};
+function loadPrefs(){ try{ var p=JSON.parse(localStorage.getItem(PREF_KEY)||'null'); if(p) for(var k in p) P[k]=p[k]; }catch(e){} }
+function savePrefs(){ try{ localStorage.setItem(PREF_KEY,JSON.stringify(P)); }catch(e){} }
+function lsKey(){ return P.demo?DEMO_KEY:LS_KEY; }
 /* every test the app knows. kind: jump = a distance (saved in inches, wheel in cm or ft + in), time = seconds
    (seg = meters timed, for speed), count = reps. min/max are cm for the cm wheel, ft is the feet wheel's range,
    def is where the wheel starts for an athlete with no trials yet (inches, seconds or reps). */
@@ -289,8 +346,7 @@ function fmtVal(tid,v){
   var t=testById(tid);
   if(t.kind==='time') return v.toFixed(2)+' s';
   if(t.kind==='count') return Math.round(v)+' reps';
-  if(t.inCm) return cmOf(v)+' cm';
-  return (v*0.0254).toFixed(2)+' m';
+  return distTxt(v,t);
 }
 function cmOf(inches){ return Math.round(inches*2.54); }
 /* typed entry (still used by tests and kept for pasted values) */
@@ -332,7 +388,17 @@ function niceDate(d){
   var dt=new Date(+m[1],+m[2]-1,+m[3]);
   return ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][dt.getDay()]+', '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][dt.getMonth()]+' '+dt.getDate()+', '+dt.getFullYear();
 }
-function jumpUnit(){ return S.jumpUnit==='fi'?'fi':'cm'; }
+function jumpUnit(){ return P.entry==='fi'?'fi':'cm'; }
+/* distances are kept in inches; show them the way Settings says */
+function distTxt(v,t){ if(P.dist==='imperial') return ftIn(v); return t&&t.inCm?cmOf(v)+' cm':(v*0.0254).toFixed(2)+' m'; }
+function distBig(v,t){
+  if(P.dist==='imperial'){ var hh=Math.round(v*2)/2, f=Math.floor(hh/12), r=hh-f*12; return (f?f+'<small>ft</small> ':'')+(r%1?Math.floor(r)+'½':r)+'<small>in</small>'; }
+  return t&&t.inCm?cmOf(v)+'<small>cm</small>':(v*0.0254).toFixed(2)+'<small>m</small>';
+}
+function distAlt(v,t){ if(P.dist==='imperial') return t&&t.inCm?cmOf(v)+' cm':(v*0.0254).toFixed(2)+' m · '+cmOf(v)+' cm'; return t&&t.inCm?(v*0.0254).toFixed(2)+' m · '+esc(ftIn(v)):cmOf(v)+' cm · '+esc(ftIn(v)); }
+function spdOne(ms,u){ return u==='kmh'?(ms*3.6).toFixed(1)+' km/h':u==='ms'?ms.toFixed(2)+' m/s':(ms*MPH).toFixed(1)+' mph'; }
+function spdTxt(ms){ return spdOne(ms,P.speed); }
+function spdAll(ms){ return [P.speed].concat(['ms','mph','kmh'].filter(function(u){return u!==P.speed;})).map(function(u){return spdOne(ms,u);}).join(' · '); }
 
 /* ---------- number wheels ----------
    broad jump: one centimeter wheel, or feet + inches (half inches). fly: seconds . hundredths.
@@ -378,12 +444,11 @@ function wheelHTML(p,tid,unit,val){
 function readHTML(tid,v){
   var t=testById(tid);
   if(t.kind==='count') return '<b>'+Math.round(v)+'<small>reps</small></b><span>'+esc(t.name)+'</span>';
-  if(t.inCm) return '<b>'+cmOf(v)+'<small>cm</small></b><span>'+(v*0.0254).toFixed(2)+' m · '+esc(ftIn(v))+'</span>';
   if(t.kind==='time'){
     if(!(v>0)) return '<b>0.00<small>s</small></b><span>Pick the time</span>';
-    var sp=(t.seg||10)/v; return '<b>'+v.toFixed(2)+'<small>s</small></b><span>'+sp.toFixed(2)+' m/s · '+(sp*MPH).toFixed(1)+' mph</span>';
+    var sp=(t.seg||10)/v; return '<b>'+v.toFixed(2)+'<small>s</small></b><span>'+spdAll(sp)+'</span>';
   }
-  return '<b>'+(v*0.0254).toFixed(2)+'<small>m</small></b><span>'+cmOf(v)+' cm · '+esc(ftIn(v))+'</span>';
+  return '<b>'+distBig(v,t)+'</b><span>'+distAlt(v,t)+'</span>';
 }
 function bindWheels(p,onMove,onEnter){
   var st=ui.wv[p==='ed'?'edit':'entry']; if(!st) return;
@@ -472,20 +537,34 @@ function parseGateCam(text){
 /* ---------- storage ---------- */
 function persist(){
   S.updatedAt=Date.now();
-  try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); }catch(e){}
+  try{ localStorage.setItem(lsKey(), JSON.stringify(S)); }catch(e){}
 }
 function load(){
   var seed={}; try{ seed=JSON.parse(document.getElementById('seed').textContent); }catch(e){}
   SEED_AT=seed.updatedAt||0;
-  var local=null; try{ local=JSON.parse(localStorage.getItem(LS_KEY)||'null'); }catch(e){}
+  var local=null; try{ local=JSON.parse(localStorage.getItem(lsKey())||'null'); }catch(e){}
+  if(P.demo&&!(local&&local.roster)){ local=demoState(); }
+  if(local&&local.jumpUnit==='fi'&&!P.unitsSet){ P.entry='fi'; }
   S=(local&&local.roster&&(local.updatedAt||0)>=SEED_AT)?local:seed;
   if(!S.roster) S.roster=[];
   if(!S.date){ var d=new Date(); S.date=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
   if(!S.results) S.results={}; if(!S.cur) S.cur={test:'bj',ath:null};
   syncTests();
-  applyPreloads(seed.preload);
+  if(!P.demo) applyPreloads(seed.preload);
   delete S.preload;
   if(!athById(S.cur.ath)) S.cur.ath=S.roster.length?S.roster[0].id:null;
+}
+/* Demo: a made-up squad with a full Vault baseline day, kept apart from real results */
+function demoState(){
+  var names=['Alex Rivera','Jordan Lee','Sam Carter','Riley Brooks','Casey Morgan','Taylor Reed'], seed=7;
+  function rnd(){ seed=(seed*9301+49297)%233280; return seed/233280; }
+  var d=new Date(), iso=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);
+  var st={v:1,demo:true,updatedAt:Date.now(),date:iso,location:'Demo track',roster:[],results:{},tests:['bj','fly','flyp'],planned:2,program:'vault',cur:{test:'bj',ath:'d0'}};
+  names.forEach(function(n,i){ var id='d'+i, bj=96+rnd()*22, fl=1.02+rnd()*0.22; st.roster.push({id:id,name:n});
+    st.results[id]={bj:[{v:bj-rnd()*4,src:'manual'},{v:bj,src:'manual'}],fly:[{v:+(fl+rnd()*0.05).toFixed(2),seg:10,src:'manual'},{v:+fl.toFixed(2),seg:10,src:'manual'}],
+      flyp:[{v:+(fl+0.06+rnd()*0.06).toFixed(2),seg:10,src:'manual'}]};
+    if(i<3){ var b=st.results[id].fly[1]; b.gates='20: 0 | 25: '+(b.v*0.52).toFixed(2)+' | 30: '+b.v.toFixed(2); b.src='gatecam'; } });
+  return st;
 }
 /* results typed in for the user ahead of time: added once, on top of whatever is already on the device */
 function applyPreloads(list){
@@ -626,18 +705,16 @@ function athleteCard(a){
     if(!b){ h+='<div class="empty">Not tested yet</div></div>'; return; }
     if(t.kind==='count'){
       h+='<div class="bigv">'+Math.round(b.v)+'<small>reps</small></div>';
-    } else if(t.kind==='jump'&&t.inCm){
-      h+='<div class="bigv">'+cmOf(b.v)+'<small>cm</small></div><div class="alt">'+(b.v*0.0254).toFixed(2)+' m · '+esc(ftIn(b.v))+'</div>';
     } else if(t.kind==='jump'){
-      h+='<div class="bigv">'+(b.v*0.0254).toFixed(2)+'<small>m</small></div><div class="alt">'+cmOf(b.v)+' cm · '+esc(ftIn(b.v))+'</div>';
+      h+='<div class="bigv">'+distBig(b.v,t)+'</div><div class="alt">'+distAlt(b.v,t)+'</div>';
     } else {
       var v=speedOf(b);
-      h+='<div class="bigv">'+b.v.toFixed(2)+'<small>s</small></div><div class="alt">'+v.toFixed(2)+' m/s · '+(v*MPH).toFixed(1)+' mph · '+(v*3.6).toFixed(1)+' km/h'+(segOf(b)!==(t.seg||10)?' · timed over '+trim(segOf(b),1)+' m':'')+'</div>';
+      h+='<div class="bigv">'+b.v.toFixed(2)+'<small>s</small></div><div class="alt">'+spdAll(v)+(segOf(b)!==(t.seg||10)?' · timed over '+trim(segOf(b),1)+' m':'')+'</div>';
     }
     h+=barChart(tr.map(function(x,i){ return {label:'Trial '+(i+1), value:t.kind==='time'?speedOf(x):x.v, text:fmtVal(t.id,x.v), best:x===b}; }),t.color);
     if(tr.length>1){
       var vals=tr.map(function(x){return x.v;}), spread=Math.max.apply(null,vals)-Math.min.apply(null,vals);
-      h+='<div class="alt">Average '+(t.kind==='time'?avg(vals).toFixed(2)+' s':t.kind==='count'?avg(vals).toFixed(1)+' reps':t.inCm?cmOf(avg(vals))+' cm':(avg(vals)*0.0254).toFixed(2)+' m')+' · trials within '+(t.kind==='time'?spread.toFixed(2)+' s':t.kind==='count'?Math.round(spread)+' reps':(spread*2.54).toFixed(0)+' cm')+'</div>';
+      h+='<div class="alt">Average '+(t.kind==='time'?avg(vals).toFixed(2)+' s':t.kind==='count'?avg(vals).toFixed(1)+' reps':distTxt(avg(vals),t))+' · trials within '+(t.kind==='time'?spread.toFixed(2)+' s':t.kind==='count'?Math.round(spread)+' reps':P.dist==='imperial'?trim(spread,1)+' in':(spread*2.54).toFixed(0)+' cm')+'</div>';
     }
     h+='</div>';
   });
@@ -653,8 +730,8 @@ function athleteCard(a){
     var bjt=trials(a.id,'bj'); if(bjt.length>1) tile((avg(bjt.map(function(x){return x.v;}))/bj.v*100).toFixed(1)+'%','Jump consistency','Average trial as a share of best');
   }
   if(vj) tile(Math.sqrt(2*G*vj.v*0.0254).toFixed(2)+' m/s','Vertical takeoff speed','√(2gh) from best jump');
-  sprints.forEach(function(t){ if(t.id==='fly'||t.id==='flyp') return; var v=speedOf(bestTrial(a.id,t.id)); tile(v.toFixed(2)+' m/s',esc(t.short)+' average speed',(v*MPH).toFixed(1)+' mph over '+(t.seg||10)+' m'); });
-  if(f||fp){ var fb=fp||f, vb=speedOf(fb); tile((vb*MPH).toFixed(1)+' mph',fp?'Runway speed with pole':'Runway speed',vb.toFixed(2)+' m/s · '+(vb*3.6).toFixed(1)+' km/h'); }
+  sprints.forEach(function(t){ if(t.id==='fly'||t.id==='flyp') return; var v=speedOf(bestTrial(a.id,t.id)); tile(spdTxt(v),esc(t.short)+' average speed','Over '+(t.seg||10)+' m'); });
+  if(f||fp){ var fb=fp||f, vb=speedOf(fb); tile(spdTxt(vb),fp?'Runway speed with pole':'Runway speed',spdAll(vb).split(' · ').slice(1).join(' · ')); }
   if(f) tile((speedOf(f)*speedOf(f)/(2*G)).toFixed(2)+' m','Energy height, no pole','v² ÷ 2g from best fly');
   if(f&&fp){ var a1=speedOf(f), a2=speedOf(fp);
     tile((a2/a1*100).toFixed(1)+'%','Pole carryover','Speed kept while carrying');
@@ -712,6 +789,15 @@ function resultsText(){
 
 /* ---------- views ---------- */
 var ICONS = {
+  home:'<path d="M4 11l8-7 8 7M6 9.5V20h12V9.5M10 20v-5h4v5"/>',
+  settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',
+  athletes:'<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.2c2.4-.3 4.4 1.2 5 4.3"/>',
+  session:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>',
+  units:'<path d="M3 16l13-13 5 5L8 21zM7 12l2 2M10 9l2 2M13 6l2 2"/>',
+  data:'<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/>',
+  gate:'<path d="M5 20V5M19 20V5M5 8h14"/><circle cx="12" cy="14" r="2.5"/>',
+  print:'<path d="M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z"/>',
+  play:'<path d="M8 5l11 7-11 7z"/>',
   record:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
   import:'<path d="M12 4v11M7 10l5 5 5-5M5 19h14"/>',
   tests:'<path d="M10 6h10M10 12h10M10 18h10M3.5 6l1.5 1.5L7.5 5M3.5 12l1.5 1.5 2.5-2.5M3.5 18l1.5 1.5 2.5-2.5"/>',
@@ -725,10 +811,10 @@ function syncPill(){
   return '<span class="pill warn">Saved on this device only</span>';
 }
 function header(){
-  return '<header class="top noprint"><div class="stripe"></div><h1>Baseline Testing</h1><div class="sub"><span>'+esc(niceDate(S.date))+'</span><span>'+totalRecorded()+' of '+(S.roster.length*TESTS.length*PL())+' trials</span>'+syncPill()+'</div></header>';
+  return '<header class="top noprint"><img class="mk" src="dar-mark.svg" alt="DAR Sports Lab"><div class="tt"><h1>Baseline Testing</h1><div class="sub"><span>'+esc(niceDate(S.date))+'</span><span>'+totalRecorded()+' of '+(S.roster.length*TESTS.length*PL())+' trials</span>'+syncPill()+(P.demo?'<span class="pill warn">Demo</span>':'')+'</div></div></header>';
 }
 function tabbar(){
-  var tabs=[['record','Record'],['tests','Tests'],['import','Import'],['report','Report'],['setup','Setup']];
+  var tabs=[['home','Home'],['record','Record'],['tests','Tests'],['report','Report'],['settings','Settings']];
   return '<nav class="tabbar noprint" aria-label="Pages"><div class="in">'+tabs.map(function(t){ return '<a href="#'+t[0]+'" class="'+(ui.view===t[0]?'on':'')+'"'+(ui.view===t[0]?' aria-current="page"':'')+'><svg viewBox="0 0 24 24" aria-hidden="true">'+ICONS[t[0]]+'</svg>'+t[1]+'</a>'; }).join('')+'</div></nav>';
 }
 function msgHTML(){ return ui.msg?'<div class="msg '+ui.msg.kind+'" role="status">'+esc(ui.msg.text)+(ui.msg.undo?'<button type="button" class="btn sm" data-act="undo">Undo</button>':'')+'</div>':''; }
@@ -736,7 +822,7 @@ function recordView(){
   if(!TESTS.length) return '<div class="card"><div class="eyebrow">No tests picked</div><div>Choose what you are testing today on the Tests page, or start from a ready-made program.</div><div class="row"><a class="btn dark" href="#tests">Go to Tests</a></div></div>';
   var t=testById(S.cur.test), h='<div class="rec"><div class="side">';
   h+='<div class="tests" role="tablist">'+TESTS.map(function(x){return '<button data-act="test" data-id="'+x.id+'" class="'+(x.id===t.id?'on':'')+'" role="tab" aria-selected="'+(x.id===t.id)+'"><i class="k-'+x.color+'"></i>'+esc(x.short)+'<small>'+countDone(x.id)+'/'+(S.roster.length*PL())+'</small></button>';}).join('')+'</div>';
-  if(!S.roster.length) return h+'</div><div class="card">Add athletes in Setup first.</div></div>';
+  if(!S.roster.length) return h+'</div><div class="card"><div>Add your athletes first.</div><div class="row"><a class="btn dark" href="#settings/athletes">Add athletes</a></div></div></div>';
   var sug=nextAthlete(t.id,null), a=athById(S.cur.ath)||S.roster[0];
   var allDone=S.roster.every(function(x){return trials(x.id,t.id).length>=PL();});
   h+='<div><div class="eyebrow" style="margin-bottom:6px">Who is up?</div><div class="chips" id="chips">'+S.roster.map(function(x){
@@ -779,7 +865,7 @@ function testsView(){
   return h;
 }
 function importView(){
-  var h='<div class="card imp"><div class="eyebrow">GateCamLive import</div>';
+  var h='<a class="back" href="#'+(ui.from||'home')+'">‹ Back</a><div class="card imp"><div class="eyebrow">GateCamLive import</div>';
   if(!ui.imp){
     h+='<div class="hint">In GateCamLive open Results and tap Export CSV, then choose that file with the button below. Pole runs go to Fly + pole, the rest go to Fly.</div>';
     h+='<div class="row"><button class="btn" data-act="paste">'+(ui.paste?'Hide paste box':'Paste the CSV instead')+'</button></div>';
@@ -819,21 +905,101 @@ function reportView(){
   h+='</div><div class="printonly report">'+reportHTML()+'</div>';
   return h;
 }
-function setupView(){
-  var th=theme();
-  var h='<div class="card"><div class="eyebrow">Session</div><div class="row"><label class="field" for="fDate">Date<input id="fDate" type="date" value="'+esc(S.date)+'"></label><label class="field" for="fLoc">Location<input id="fLoc" type="text" value="'+esc(S.location)+'" placeholder="USF track"></label></div>'
-    +'<div class="row" style="align-items:center;justify-content:space-between"><span class="hint">Look</span><div class="seg" role="group" aria-label="Light or dark">'+[['auto','Auto'],['light','Light'],['dark','Dark']].map(function(o){ return '<button data-act="theme" data-id="'+o[0]+'" class="'+(th===o[0]?'on':'')+'">'+o[1]+'</button>'; }).join('')+'</div></div></div>';
-  h+='<div class="card"><div class="eyebrow">Roster and order</div><div class="rost">'+S.roster.map(function(a,i){
-    return '<div class="r"><input type="text" id="nm_'+a.id+'" data-name="'+a.id+'" value="'+esc(a.name)+'" aria-label="Athlete name"><button class="btn sm" data-act="up" data-id="'+a.id+'" aria-label="Move up"'+(i===0?' disabled':'')+'>↑</button><button class="btn sm" data-act="down" data-id="'+a.id+'" aria-label="Move down"'+(i===S.roster.length-1?' disabled':'')+'>↓</button><button class="btn sm danger" data-act="rm" data-id="'+a.id+'">'+(ui.confirm==='rm'+a.id?'Sure?':'Remove')+'</button></div>';
-  }).join('')+'</div><form class="row" id="addForm"><input class="btn" style="flex:1;text-align:left;font-weight:600;font-size:16px" id="addName" type="text" placeholder="Add an athlete" autocomplete="off" aria-label="New athlete name"><button class="btn dark" type="submit">Add</button></form></div>';
-  h+='<div class="card"><div class="eyebrow">Backup</div><div class="hint">'+(STANDALONE?'Results save on this device right away and the app works with no wifi. They live only in this browser, so '+(HOMEAPP?'share a backup to Files or to yourself':'download a backup')+' after practice.':'Every result saves on this device right away, even with no wifi. Back up to the page when you have a connection so the results open on your other devices too.')+'</div><div class="row">'
-    +(STANDALONE?'<label class="btn" for="bkFile">Restore a backup</label><input id="bkFile" class="hidefile" type="file" accept=".json,.txt,application/json,text/plain">':'')
-    +'<button class="btn danger" data-act="reset">'+(ui.confirm==='reset'?'Tap again to erase all results':'Erase all results')+'</button></div>'+msgHTML()+'</div>';
+function mrow(o){
+  return '<'+(o.href?'a href="'+o.href+'"':'button type="button"'+(o.act?' data-act="'+o.act+'"':'')+(o.id?' data-id="'+o.id+'"':''))+' class="mrow'+(o.done?' done':'')+(o.cls?' '+o.cls:'')+'"><span class="ib '+(o.done?'':(o.c||'ic-purple'))+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+(o.done?'<path d="M5 12.5l4.5 4.5L19 7"/>':ICONS[o.icon])+'</svg></span><span class="mt"><b>'+o.label+'</b><span>'+o.sub+'</span></span>'+(o.tail||'<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>')+'</'+(o.href?'a':'button')+'>';
+}
+function homeView(){
+  var pg=PROGRAMS.filter(function(p){return p.id===S.program;})[0];
+  var h='<div class="hero"><img class="logo d" src="dar-logo-dark.svg" alt="DAR Sports Lab"><img class="logo l" src="dar-logo-light.svg" alt="DAR Sports Lab" aria-hidden="true">'
+    +'<h1 style="margin-top:10px">Baseline Testing</h1><p class="lede">Set up a testing day, record every trial on a wheel, and print a sheet for each athlete.</p></div>';
+  if(P.demo) h+='<div class="demo">Demo is on: a made-up squad so you can look around. Turn it off in Settings.</div>';
+  h+='<div class="seg full" role="group" aria-label="Who is using the app"><button data-act="role" data-id="coach" class="'+(P.role!=='athlete'?'on':'')+'">I\'m a coach</button><button data-act="role" data-id="athlete" class="'+(P.role==='athlete'?'on':'')+'">I\'m an athlete</button></div>';
+  if(P.role==='athlete') return h+athleteHome();
+  var planned=S.roster.length*TESTS.length*PL(), rec=totalRecorded(), pct=planned?Math.round(rec/planned*100):0;
+  h+='<div class="card"><div class="eyebrow">Today · '+esc(niceDate(S.date))+'</div><div class="bign">'+rec+'<small>of '+planned+' trials</small></div><div class="meter" role="img" aria-label="'+pct+' percent done"><i style="width:'+pct+'%"></i></div>'
+    +'<div class="hint">'+(pg?esc(pg.name)+' · ':'')+S.roster.length+' athlete'+(S.roster.length===1?'':'s')+' · '+PL()+' trial'+(PL()===1?'':'s')+' per test</div>'
+    +(TESTS.length?'<div class="tchips">'+TESTS.map(function(t){ return '<span><i class="key k-'+t.color+'"></i>'+esc(t.short)+' '+countDone(t.id)+'/'+(S.roster.length*PL())+'</span>'; }).join('')+'</div>':'')+'</div>';
+  var steps=[
+    {href:'#settings/athletes',icon:'athletes',c:'ic-pink',done:S.roster.length>0,label:'Add your athletes',sub:S.roster.length?S.roster.length+' on the roster':'Names in the order they will test'},
+    {href:'#tests',icon:'tests',c:'ic-purple',done:TESTS.length>0,label:'Pick today\'s tests',sub:TESTS.length?(pg?pg.name+' · ':'')+TESTS.map(function(t){return t.short;}).join(', '):'Or start from a ready-made program'},
+    {href:'#settings/units',icon:'units',c:'ic-blue',done:!!P.unitsSet,label:'Choose your units',sub:(P.dist==='imperial'?'Feet and inches':'Meters')+' · '+(P.speed==='kmh'?'km/h':P.speed==='ms'?'m/s':'mph')+' · wheel in '+(P.entry==='fi'?'ft and in':'cm')},
+    {href:'#record',icon:'play',c:'ic-pink',done:rec>0,label:'Record the first trial',sub:rec?rec+' trials in so far':'Spin the wheel, tap Save'}
+  ];
+  var left=steps.filter(function(s){return !s.done;}).length;
+  h+='<div><div class="eyebrow" style="margin-bottom:8px">'+(left?'Get set up · '+(4-left)+' of 4 done':'All set · ready to test')+'</div><div class="menu">'+steps.map(mrow).join('')+'</div></div>';
+  h+='<div><div class="eyebrow" style="margin-bottom:8px">More</div><div class="menu">'
+    +mrow({href:'#import',icon:'gate',c:'ic-blue',label:'Import from GateCamLive',sub:'Bring in fly runs with gate splits'})
+    +mrow({href:'#report',icon:'print',c:'ic-purple',label:'Print the report',sub:'A sheet per athlete, with charts'})+'</div></div>';
+  return h;
+}
+function athleteHome(){
+  if(!S.roster.length) return '<div class="card"><div class="eyebrow">No athletes yet</div><div>Your coach adds the squad in Settings. Once your name is there, pick it here to see your marks.</div></div>';
+  var me=athById(P.me);
+  var h='<div><div class="eyebrow" style="margin-bottom:6px">'+(me?'Not you? Pick your name':'Who are you?')+'</div><div class="chips">'+S.roster.map(function(x){ return '<button class="chip'+(me&&x.id===me.id?' on':'')+'" data-act="me" data-id="'+x.id+'"><span class="nm">'+esc(x.name)+'</span></button>'; }).join('')+'</div></div>';
+  if(!me) return h;
+  var done=0; TESTS.forEach(function(t){ done+=Math.min(trials(me.id,t.id).length,PL()); });
+  h+='<div class="card"><div class="eyebrow">'+esc(niceDate(S.date))+'</div><h2>'+esc(me.name)+'</h2><div class="bign">'+done+'<small>of '+(TESTS.length*PL())+' trials done</small></div></div>';
+  h+='<div class="tiles">'+TESTS.map(function(t){ var b=bestTrial(me.id,t.id);
+    return '<div class="tile"><span><i class="key k-'+t.color+'"></i>'+esc(t.short)+'</span><b>'+(b?(t.kind==='jump'?distBig(b.v,t):t.kind==='count'?Math.round(b.v)+'<small style="font-size:14px;color:var(--muted)"> reps</small>':b.v.toFixed(2)+'<small style="font-size:14px;color:var(--muted)"> s</small>'):'–')+'</b><em>'+(b?(t.kind==='time'?spdTxt(speedOf(b)):'Best of '+trials(me.id,t.id).length):'Not tested yet')+'</em></div>'; }).join('')+'</div>';
+  return h;
+}
+function settingsHead(title,sub){
+  return '<div class="shead">'+(sub?'<a class="x" href="#settings" aria-label="Back to settings"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></a>':'')+'<div class="tt"><span class="epill">Settings</span><h2>'+title+'</h2></div></div>';
+}
+function segGroup(label,act,opts,cur){
+  return '<div class="segs"><span>'+label+'</span><div class="seg full" role="group" aria-label="'+label+'">'+opts.map(function(o){ return '<button data-act="'+act+'" data-id="'+o[0]+'" class="'+(cur===o[0]?'on':'')+'" aria-pressed="'+(cur===o[0])+'">'+o[1]+'</button>'; }).join('')+'</div></div>';
+}
+function settingsView(){
+  var sub=ui.sub, th=theme(), h='';
+  if(sub==='athletes'){
+    h+=settingsHead('Athletes',1);
+    h+='<div class="card"><div class="hint">In testing order. The app suggests who is up next in this order.</div><div class="rost">'+S.roster.map(function(a,i){
+      return '<div class="r"><input type="text" id="nm_'+a.id+'" data-name="'+a.id+'" value="'+esc(a.name)+'" aria-label="Athlete name"><button class="btn sm" data-act="up" data-id="'+a.id+'" aria-label="Move up"'+(i===0?' disabled':'')+'>↑</button><button class="btn sm" data-act="down" data-id="'+a.id+'" aria-label="Move down"'+(i===S.roster.length-1?' disabled':'')+'>↓</button><button class="btn sm danger" data-act="rm" data-id="'+a.id+'">'+(ui.confirm==='rm'+a.id?'Sure?':'Remove')+'</button></div>';
+    }).join('')+'</div><form class="row" id="addForm"><input class="btn" style="flex:1;text-align:left;font-weight:600;font-size:16px" id="addName" type="text" placeholder="Add an athlete" autocomplete="off" aria-label="New athlete name"><button class="btn dark" type="submit">Add</button></form>'+msgHTML()+'</div>';
+    return h;
+  }
+  if(sub==='session'){
+    h+=settingsHead('Session',1);
+    h+='<div class="card"><label class="field" for="fDate">Date<input id="fDate" type="date" value="'+esc(S.date)+'"></label><label class="field" for="fLoc">Location<input id="fLoc" type="text" value="'+esc(S.location)+'" placeholder="USF track"></label><div class="hint">The date and place go on the report.</div></div>';
+    return h;
+  }
+  if(sub==='units'){
+    h+=settingsHead('Units',1);
+    h+='<div class="card" style="gap:16px">'+segGroup('Distance wheel','pEntry',[['cm','cm'],['fi','ft · in']],P.entry)
+      +segGroup('Show distances in','pDist',[['metric','Meters'],['imperial','Feet & inches']],P.dist)
+      +segGroup('Show speed in','pSpeed',[['mph','mph'],['kmh','km/h'],['ms','m/s']],P.speed)
+      +'<div class="hint">Every result is saved exactly, so switching units never changes a mark. The report and the record screen show the other units in small print. Fly times are always in seconds.</div></div>';
+    return h;
+  }
+  if(sub==='data'){
+    h+=settingsHead('Backup and data',1);
+    h+='<div class="card"><div class="hint">'+(STANDALONE?'Results save on this device right away and the app works with no wifi. They live only in this browser, so '+(HOMEAPP?'share a backup to Files or to yourself':'download a backup')+' after practice. Athlete names are never stored on the website.':'Every result saves on this device right away, even with no wifi. Back up to the page when you have a connection.')+'</div><div class="row">'
+      +(STANDALONE?'<label class="btn" for="bkFile">Restore a backup</label><input id="bkFile" class="hidefile" type="file" accept=".json,.txt,application/json,text/plain">':'')
+      +'<button class="btn" data-act="dlCsv">'+(HOMEAPP?'Share CSV':'Download CSV')+'</button>'
+      +'<button class="btn danger" data-act="reset">'+(ui.confirm==='reset'?'Tap again to erase all results':'Erase all results')+'</button></div>'+msgHTML()+'</div>';
+    return h;
+  }
+  h+=settingsHead('Baseline Testing',0);
+  h+='<div class="menu">'
+    +mrow({href:'#settings/athletes',icon:'athletes',c:'ic-pink',label:'Athletes',sub:S.roster.length?S.roster.length+' athletes · '+S.roster.slice(0,2).map(function(a){return esc(a.name.split(' ')[0]);}).join(', ')+(S.roster.length>2?'…':''):'Add your squad'})
+    +mrow({href:'#settings/session',icon:'session',c:'ic-purple',label:'Session',sub:esc(niceDate(S.date))+(S.location?' · '+esc(S.location):'')})
+    +mrow({href:'#settings/units',icon:'units',c:'ic-blue',label:'Units',sub:(P.dist==='imperial'?'Feet and inches':'Meters')+' · '+(P.speed==='kmh'?'km/h':P.speed==='ms'?'m/s':'mph')+' · wheel in '+(P.entry==='fi'?'ft and in':'cm')})
+    +mrow({href:'#import',icon:'gate',c:'ic-blue',label:'GateCamLive import',sub:'Fly runs and gate splits from a CSV'})
+    +mrow({href:'#settings/data',icon:'data',c:'ic-purple',label:'Backup and data',sub:'Back up, restore, CSV, erase'})
+    +'</div>';
+  h+='<div class="srow"><span>Appearance</span><div class="seg" role="group" aria-label="Appearance">'+[['auto','Auto'],['dark','Dark'],['light','Light']].map(function(o){ return '<button data-act="theme" data-id="'+o[0]+'" class="'+(th===o[0]?'on':'')+'" aria-pressed="'+(th===o[0])+'">'+o[1]+'</button>'; }).join('')+'</div></div>';
+  h+='<button type="button" class="mrow dash" role="switch" aria-checked="'+P.demo+'" data-act="demo"><span class="mt"><b style="font-size:14px">Demo</b><span>A made-up squad with a full testing day. Your real results stay safe.</span></span><span class="switch'+(P.demo?' on':'')+'" aria-hidden="true"><i></i></span></button>';
+  h+=msgHTML()+'<div class="foot">Baseline Testing · DAR Sports Lab · Developed by Payton Pitts</div>';
   return h;
 }
 function dock(){
   var b='';
-  if(ui.view==='tests'){
+  if(ui.view==='home'){
+    if(P.role==='athlete'){ if(athById(P.me)) b='<button class="btn pri" data-act="mySheet">See my full sheet</button>'; }
+    else if(!S.roster.length) b='<a class="btn pri" href="#settings/athletes">Add athletes</a>';
+    else if(!TESTS.length) b='<a class="btn pri" href="#tests">Pick today\'s tests</a>';
+    else b='<a class="btn pri" href="#record">'+(totalRecorded()?'Keep recording':'Start recording')+'</a>';
+  } else if(ui.view==='tests'){
     if(TESTS.length) b='<a class="btn pri" href="#record">Start with '+esc(TESTS[0].short)+'</a>';
   } else if(ui.view==='record'){
     if(S.roster.length&&TESTS.length){ var st=ui.wv.entry; b='<button class="btn pri" id="dockSave" data-act="save">Save '+esc(st?fmtVal(st.tid,st.v):'')+'</button>'; }
@@ -843,7 +1009,7 @@ function dock(){
   } else if(ui.view==='report'){
     if(STANDALONE) b=HOMEAPP&&CAN_SHARE?'<button class="btn pri" data-act="shareReport">Share report to print</button>':'<button class="btn pri" data-act="print">Print report</button>';
     else if(ui.downloads) b='<button class="btn pri" data-act="dlReport">Download printable report</button>';
-  } else if(ui.view==='setup'){
+  } else if(ui.view==='settings'&&ui.sub==='data'){
     if(STANDALONE) b='<button class="btn pri" data-act="dlBackup">'+(HOMEAPP?'Share backup file':'Download backup')+'</button>';
     else if(ui.artifact) b='<button class="btn pri" data-act="publish"'+(ui.busy?' disabled':'')+'>'+(ui.busy?'Backing up…':'Back up to this page')+'</button>';
   }
@@ -861,10 +1027,10 @@ function modal(){
 function render(){
   var app=document.getElementById('app');
   var chipScroll=(document.getElementById('chips')||{}).scrollLeft||0;
-  var main=ui.view==='tests'?testsView():ui.view==='report'?reportView():ui.view==='setup'?setupView():ui.view==='import'?importView():recordView();
+  var main=ui.view==='tests'?testsView():ui.view==='report'?reportView():ui.view==='settings'?settingsView():ui.view==='home'?homeView():ui.view==='import'?importView():recordView();
   var md=modal(), d=dock();
   document.body.classList.toggle('nodock',!d);
-  app.innerHTML='<div class="wrap">'+header()+main+'</div>'+d+tabbar()+md;
+  app.innerHTML='<div class="wrap">'+(ui.view==='home'||ui.view==='settings'?'':header())+main+'</div>'+d+tabbar()+md;
   var ch=document.getElementById('chips'); if(ch) ch.scrollLeft=chipScroll;
   if(ui.view==='record'&&S.roster.length&&TESTS.length){
     bindWheels('en',function(v){ var r=document.getElementById('entryRead'); if(r) r.innerHTML=readHTML(S.cur.test,v); var b=document.getElementById('dockSave'); if(b) b.textContent='Save '+fmtVal(S.cur.test,v); },saveEntry);
@@ -927,7 +1093,13 @@ function onClick(e){
   else if(act==='planned'){ S.planned=Math.max(1,Math.min(6,PL()+(+id))); ui.msg=null; persist(); render(); }
   else if(act==='prog'){ var pg=PROGRAMS.filter(function(p){return p.id===id;})[0]; if(pg){ S.tests=pg.tests.slice(); S.planned=pg.planned; S.program=pg.id; syncTests(); S.cur.test=S.tests[0]; ui.wv.entry=null; setMsg('ok',pg.name+' is set for today.'); persist(); render(); } }
   else if(act==='saveEdit'){ saveEdit(); }
-  else if(act==='unit'){ S.jumpUnit=id; persist(); render(); }
+  else if(act==='unit'||act==='pEntry'){ P.entry=id; if(act==='pEntry') P.unitsSet=true; savePrefs(); render(); }
+  else if(act==='pDist'){ P.dist=id; P.unitsSet=true; savePrefs(); render(); }
+  else if(act==='pSpeed'){ P.speed=id; P.unitsSet=true; savePrefs(); render(); }
+  else if(act==='role'){ P.role=id; savePrefs(); render(); }
+  else if(act==='me'){ P.me=id; savePrefs(); render(); }
+  else if(act==='mySheet'){ ui.repAth=P.me; location.hash='#report'; }
+  else if(act==='demo'){ P.demo=!P.demo; savePrefs(); ui.wv={}; ui.repAth=null; load(); setMsg('ok',P.demo?'Demo is on. Your real results are put aside until you turn it off.':'Demo is off. Your own results are back.'); render(); }
   else if(act==='theme'){ setTheme(id); render(); }
   else if(act==='repAth'){ ui.repAth=id; render(); }
   else if(act==='undo'){ var u=ui.msg&&ui.msg.undo; if(u){ var arr=trials(u.ath,u.test); arr.pop(); S.cur.ath=u.ath; S.cur.test=u.test; ui.wv.entry=null; setMsg('ok','Removed the last result.'); persist(); render(); } }
@@ -996,12 +1168,14 @@ function onChange(e){
   else if(el.hasAttribute('data-name')){ var a=athById(el.getAttribute('data-name')); if(a&&el.value.trim()){ a.name=el.value.trim(); persist(); } }
 }
 function route(){
-  var hsh=(location.hash||'').replace('#','');
-  ui.view=(hsh==='report'||hsh==='setup'||hsh==='import'||hsh==='tests')?hsh:'record'; ui.msg=null; ui.confirm=null; ui.edit=null;
+  var hsh=(location.hash||'').replace('#',''), parts=hsh.split('/');
+  if(ui.view&&ui.view!=='import') ui.from=ui.view==='settings'?'settings':ui.view;
+  if(parts[0]==='setup') parts=['settings'];
+  ui.view=(['home','record','report','settings','import','tests'].indexOf(parts[0])>=0)?parts[0]:'home'; ui.sub=ui.view==='settings'?(parts[1]||null):null; ui.msg=null; ui.confirm=null; ui.edit=null;
   render(); window.scrollTo(0,0);
 }
 function init(){
-  load();
+  loadPrefs(); load();
   document.addEventListener('click',onClick);
   document.addEventListener('submit',onSubmit);
   document.addEventListener('change',onChange);
@@ -1009,7 +1183,7 @@ function init(){
   route();
   if(STANDALONE&&'serviceWorker' in navigator){ try{ navigator.serviceWorker.register('sw.js').catch(function(){}); }catch(e){} }
   if(window.claude&&typeof window.claude.use==='function'){
-    window.claude.use('artifact').then(function(a){ if(a){ ui.artifact=a; if(ui.view==='setup') render(); } },function(){});
+    window.claude.use('artifact').then(function(a){ if(a){ ui.artifact=a; if(ui.view==='settings') render(); } },function(){});
     window.claude.use('downloads').then(function(d){ if(d){ ui.downloads=d; if(ui.view==='report') render(); } },function(){});
   }
 }
