@@ -1,2 +1,35 @@
 node_modules/
 www/
+
+# Signing keys and passwords: never commit these (this repo is public).
+# Keep the Play upload key outside this folder and back it up somewhere safe.
+*.jks
+*.keystore
+keystore.properties
+*.p12
+*.p8
+*.mobileprovision
+*.cer
+google-services.json
+GoogleService-Info.plist
+.env*
+
+# Native build output and machine-only files (the folders themselves ARE committed)
+android/local.properties
+android/.gradle/
+android/build/
+android/app/build/
+android/app/release/
+android/.idea/
+android/capacitor-cordova-android-plugins/
+android/app/src/main/assets/public/
+ios/App/Pods/
+ios/App/build/
+ios/App/App/public/
+ios/DerivedData/
+*.xcuserstate
+xcuserdata/
+*.aab
+*.apk
+*.ipa
+.DS_Store
