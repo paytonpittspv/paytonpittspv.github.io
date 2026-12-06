@@ -54,7 +54,7 @@ h2{font-family:var(--display);font-stretch:88%;font-weight:800;font-size:20px;ma
 
 /* bottom tab bar and the pinned main button */
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--bar);border-top:1px solid var(--line);padding:0 env(safe-area-inset-right,0px) var(--safe-b) env(safe-area-inset-left,0px)}
-.tabbar .in{max-width:860px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
+.tabbar .in{max-width:860px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
 .tabbar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:58px;color:var(--muted);text-decoration:none;font:700 12px/1 var(--body)}
 .tabbar svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tabbar a.on{color:var(--ink)} .tabbar a.on svg{stroke:var(--accent-ink)}
@@ -84,7 +84,9 @@ h2{font-family:var(--display);font-stretch:88%;font-weight:800;font-size:20px;ma
 /* record */
 .rec{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;min-width:0}
 .side{display:flex;flex-direction:column;gap:14px;min-width:0}
-.tests{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.tests{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:1px}
+.tests::-webkit-scrollbar{display:none}
+.tests button{flex:1 0 98px}
 .tests button{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 4px 7px;display:flex;flex-direction:column;align-items:center;gap:3px;font-weight:700;font-size:14px;line-height:1.15;min-height:56px;min-width:0;overflow-wrap:anywhere}
 .tests button small{font-weight:600;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
 .tests button i{display:block;width:26px;height:4px;border-radius:2px}
@@ -120,6 +122,29 @@ h2{font-family:var(--display);font-stretch:88%;font-weight:800;font-size:20px;ma
 .val{border:1px solid var(--line);background:var(--bg);border-radius:9px;padding:6px 10px;font-weight:700;font-variant-numeric:tabular-nums;font-size:15px;min-height:38px}
 .val.best{border-color:var(--pink);border-width:2px}
 
+/* tests and programs */
+.tlist{display:flex;flex-direction:column;gap:6px}
+.trow{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 8px 8px 12px}
+.trow .key{flex:none;margin:0}
+.trow .tn{flex:1;min-width:0;display:flex;flex-direction:column}
+.trow .tn b{overflow-wrap:anywhere;line-height:1.2}
+.trow .tn span{font-size:12px;color:var(--muted)}
+.trow .btn.sm{min-width:40px;padding:6px 8px}
+.progs{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x mandatory;padding:2px;margin:0 -2px}
+.progs::-webkit-scrollbar{display:none}
+.progs .prog{flex:0 0 min(84%,340px);scroll-snap-align:start}
+.prog .btn{margin-top:auto}
+.prog{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.prog.on{border-color:var(--purple);box-shadow:0 0 0 2px color-mix(in srgb,var(--purple) 30%,transparent)}
+.prog .ph{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.prog .ph b{font-family:var(--display);font-stretch:88%;font-weight:800;font-size:19px;overflow-wrap:anywhere}
+.prog .pt{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;font-weight:700}
+.prog .pt .mut{color:var(--muted);font-weight:600}
+.addcat{display:flex;flex-direction:column;gap:6px}
+.btn.added{border-color:var(--purple);color:var(--accent-ink)}
+a.btn{text-decoration:none;color:inherit}
+a.btn.pri{color:#fff}
+.tabbar a{font-size:11.5px}
 /* import, setup */
 .field{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--muted);flex:1 1 150px;min-width:0}
 .field input,.field select,textarea{padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:600;min-width:0;width:100%;font-size:16px}
@@ -176,6 +201,7 @@ th,td{padding:6px 8px;text-align:left;border-bottom:1px solid var(--line)}
   .rec{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:start}
   .chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible}
   .chip{width:auto}
+  .progs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible}
   h1{font-size:28px}
 }
 @media print{
@@ -197,13 +223,43 @@ th,td{padding:6px 8px;text-align:left;border-bottom:1px solid var(--line)}
 "use strict";
 var HEAD = '<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Vault Squad Baseline Testing</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">';
 var LS_KEY = 'vault-baseline-v1', THEME_KEY = 'vault-baseline-theme';
-var PLANNED = 2;
-var TESTS = [
-  {id:'bj',   name:'Standing broad jump',  short:'Broad',      kind:'jump', color:'bj'},
-  {id:'fly',  name:'10 m fly, no pole',    short:'Fly',        kind:'time', color:'fly'},
-  {id:'flyp', name:'10 m fly, with pole',  short:'Fly + pole', kind:'time', color:'pole'}
+/* every test the app knows. kind: jump = a distance (saved in inches, wheel in cm or ft + in), time = seconds
+   (seg = meters timed, for speed), count = reps. min/max are cm for the cm wheel, ft is the feet wheel's range,
+   def is where the wheel starts for an athlete with no trials yet (inches, seconds or reps). */
+var LIB = {
+  bj:   {name:'Standing broad jump',          short:'Broad',     cat:'Jumps',    kind:'jump',  color:'bj',   min:100, max:400,  ft:[3,13],  def:102.36, note:'Two feet, stick the landing. Measure to the back heel.'},
+  vj:   {name:'Vertical jump',                short:'Vertical',  cat:'Jumps',    kind:'jump',  color:'bj',   min:10,  max:120,  ft:[0,4],   def:23.62,  inCm:true, note:'Countermovement with arm swing. Jump height, not reach.'},
+  stj:  {name:'Standing triple jump',         short:'Triple',    cat:'Jumps',    kind:'jump',  color:'bj',   min:300, max:1100, ft:[10,36], def:283.46, note:'Two-foot start, then hop, step, jump.'},
+  s5b:  {name:'Standing 5 bounds',            short:'5 bounds',  cat:'Jumps',    kind:'jump',  color:'bj',   min:600, max:2000, ft:[20,65], def:492.13, note:'Two-foot start, five alternate-leg bounds.'},
+  acc10:{name:'10 m acceleration',            short:'10 m acc',  cat:'Sprints',  kind:'time',  color:'fly',  seg:10,  maxS:4,   def:1.85,   note:'Three-point or standing start, time 0 to 10 m.'},
+  acc30:{name:'30 m from standing',           short:'30 m',      cat:'Sprints',  kind:'time',  color:'fly',  seg:30,  maxS:7,   def:4.30,   note:'Standing start, time 0 to 30 m.'},
+  fly:  {name:'10 m fly, no pole',            short:'Fly',       cat:'Sprints',  kind:'time',  color:'fly',  seg:10,  maxS:3,   def:1.15,   note:'Build up over 20 to 30 m, time the next 10 m. GateCamLive runs come in here.'},
+  flyp: {name:'10 m fly, with pole',          short:'Fly + pole',cat:'Sprints',  kind:'time',  color:'pole', seg:10,  maxS:3,   def:1.20,   note:'Same as the fly, carrying the pole. GateCamLive pole runs come in here.'},
+  fly20:{name:'20 m fly',                     short:'20 m fly',  cat:'Sprints',  kind:'time',  color:'fly',  seg:20,  maxS:5,   def:2.30,   note:'Build up over 20 m, time the next 20 m.'},
+  obt:  {name:'Overhead back throw (4 kg)',   short:'OH throw',  cat:'Throws',   kind:'jump',  color:'pole', min:300, max:2500, ft:[10,80], def:472.44, note:'Shot or med ball, back to the field, throw over the head.'},
+  uft:  {name:'Underhand forward throw (4 kg)',short:'UH throw', cat:'Throws',   kind:'jump',  color:'pole', min:300, max:2500, ft:[10,80], def:433.07, note:'Shot or med ball, swing between the legs and throw forward.'},
+  pu:   {name:'Pull-ups',                     short:'Pull-ups',  cat:'Strength', kind:'count', color:'fly',  maxN:50,  def:8,      note:'Dead hang, chin over the bar, full lockout.'},
+  ttb:  {name:'Toes to bar',                  short:'Toes to bar',cat:'Strength',kind:'count', color:'fly',  maxN:50,  def:10,     note:'Strict, no kip. Both feet touch the bar.'}
+};
+var LIB_ORDER = ['bj','vj','stj','s5b','acc10','acc30','fly','flyp','fly20','obt','uft','pu','ttb'];
+Object.keys(LIB).forEach(function(k){ LIB[k].id=k; });
+/* ready-made testing days. Tests are listed in the order to run them: jumps while fresh, then sprints, then throws and strength. */
+var PROGRAMS = [
+  {id:'vault',     name:'Vault baseline',      time:'About 45 min', planned:2, tests:['bj','fly','flyp'],                         desc:'The squad\'s standard day: takeoff power, then runway speed with and without the pole.'},
+  {id:'quick',     name:'Quick check-in',      time:'About 20 min', planned:2, tests:['bj','fly'],                                desc:'Two tests for an in-season check, or the day after a hard session.'},
+  {id:'speed',     name:'Speed day',           time:'About 60 min', planned:2, tests:['acc10','acc30','fly','flyp'],             desc:'Start, acceleration and top speed, plus what carrying the pole costs.'},
+  {id:'power',     name:'Power day',           time:'About 60 min', planned:3, tests:['vj','bj','stj','obt'],                     desc:'Jumps and a throw for elastic and whole-body power. Best of three.'},
+  {id:'combine',   name:'Pre-season combine',  time:'About 90 min', planned:2, tests:['vj','bj','stj','acc30','fly','flyp','obt','pu'], desc:'Everything once at the start of the season, to set each athlete\'s baseline.'}
 ];
-var DEFAULTS = {bj:102.36, fly:1.15, flyp:1.20};   /* where a wheel starts for an athlete with no trials yet: 2.60 m, 1.15 s, 1.20 s */
+var TESTS = [];
+function PL(){ return S&&S.planned>0?S.planned:2; }
+function syncTests(){
+  if(!Array.isArray(S.tests)) S.tests=['bj','fly','flyp'];
+  S.tests=S.tests.filter(function(id,i,arr){ return LIB[id]&&arr.indexOf(id)===i; });
+  TESTS=S.tests.map(function(id){ return LIB[id]; });
+  if(!S.cur) S.cur={test:null,ath:null};
+  if(S.tests.indexOf(S.cur.test)<0) S.cur.test=S.tests[0]||null;
+}
 var G = 9.81, MPH = 2.23694, WH = 44;
 var S = null, SEED_AT = 0;
 var STANDALONE = (typeof window!=='undefined') && !window.claude;
@@ -213,7 +269,7 @@ var ui = {view:'record', msg:null, edit:null, imp:null, confirm:null, artifact:n
 
 /* ---------- helpers ---------- */
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
-function testById(id){ for(var i=0;i<TESTS.length;i++) if(TESTS[i].id===id) return TESTS[i]; return TESTS[0]; }
+function testById(id){ return LIB[id]||TESTS[0]||LIB.bj; }
 function athById(id){ for(var i=0;i<S.roster.length;i++) if(S.roster[i].id===id) return S.roster[i]; return null; }
 function trials(aid,tid){ var r=S.results[aid]; return (r&&r[tid])||[]; }
 function trim(n,d){ return String(parseFloat(n.toFixed(d))); }
@@ -224,7 +280,7 @@ function bestTrial(aid,tid){
   var t=trials(aid,tid), k=testById(tid).kind, b=null;
   for(var i=0;i<t.length;i++){
     if(!b) b=t[i];
-    else if(k==='jump' ? t[i].v>b.v : speedOf(t[i])>speedOf(b)) b=t[i];
+    else if(k==='time' ? speedOf(t[i])>speedOf(b) : t[i].v>b.v) b=t[i];
   }
   return b;
 }
@@ -232,6 +288,8 @@ function ftIn(inches){ var h=Math.round(inches*2)/2, f=Math.floor(h/12), r=h-f*1
 function fmtVal(tid,v){
   var t=testById(tid);
   if(t.kind==='time') return v.toFixed(2)+' s';
+  if(t.kind==='count') return Math.round(v)+' reps';
+  if(t.inCm) return cmOf(v)+' cm';
   return (v*0.0254).toFixed(2)+' m';
 }
 function cmOf(inches){ return Math.round(inches*2.54); }
@@ -259,7 +317,7 @@ function parseEntry(tid,str){
   if(!isFinite(v)||v<=0) return {err:BAD};
   return {v:v, odd:(v<40||v>150)};
 }
-function countDone(tid){ var n=0; S.roster.forEach(function(a){ n+=Math.min(trials(a.id,tid).length,PLANNED); }); return n; }
+function countDone(tid){ var n=0; S.roster.forEach(function(a){ n+=Math.min(trials(a.id,tid).length,PL()); }); return n; }
 function totalRecorded(){ var n=0; TESTS.forEach(function(t){ n+=countDone(t.id); }); return n; }
 function anyTrials(){ for(var k in S.results){ var r=S.results[k]; for(var t in r) if(r[t]&&r[t].length) return true; } return false; }
 function nextAthlete(tid, afterId){
@@ -281,35 +339,49 @@ function jumpUnit(){ return S.jumpUnit==='fi'?'fi':'cm'; }
    values are kept as inches (jump) or seconds (fly), the same as saved trials. */
 function wRange(a,b,st,lab){ var out=[]; for(var i=0;a+i*st<=b+1e-9;i++){ var v=+(a+i*st).toFixed(2); out.push({v:v,l:lab(v)}); } return out; }
 function wheelCols(tid,unit){
-  if(testById(tid).kind==='time') return [wRange(0,3,1,String), wRange(0,99,1,function(x){return (x<10?'0':'')+x;})];
-  if(unit==='fi') return [wRange(3,13,1,function(x){return x+' ft';}), wRange(0,11.5,0.5,function(x){return (x%1?Math.floor(x)+'½':x)+' in';})];
-  return [wRange(100,400,1,String)];
+  var t=testById(tid), two=function(x){return (x<10?'0':'')+x;};
+  if(t.kind==='time') return [wRange(0,t.maxS||3,1,String), wRange(0,99,1,two)];
+  if(t.kind==='count') return [wRange(0,t.maxN||50,1,String)];
+  if(unit==='fi') return [wRange(t.ft[0],t.ft[1],1,function(x){return x+' ft';}), wRange(0,11.5,0.5,function(x){return (x%1?Math.floor(x)+'½':x)+' in';})];
+  if(t.max>500) return [wRange(Math.floor(t.min/100),Math.floor(t.max/100),1,String), wRange(0,99,1,two)];
+  return [wRange(t.min,t.max,1,String)];
 }
 function clampI(i,n){ return Math.max(0,Math.min(n-1,i)); }
 function toIdx(tid,unit,val){
-  if(testById(tid).kind==='time'){ var c=Math.round(val*100), s=Math.floor(c/100); return [clampI(s,4), c-s*100]; }
-  if(unit==='fi'){ var h=Math.round(val*2)/2, ft=Math.floor(h/12); return [clampI(ft-3,11), clampI(Math.round((h-ft*12)*2),24)]; }
-  return [clampI(Math.round(val*2.54)-100,301)];
+  var t=testById(tid);
+  if(t.kind==='time'){ var c=Math.round(val*100), s=Math.floor(c/100); return [clampI(s,(t.maxS||3)+1), c-s*100]; }
+  if(t.kind==='count') return [clampI(Math.round(val),(t.maxN||50)+1)];
+  if(unit==='fi'){ var h=Math.round(val*2)/2, ft=Math.floor(h/12); return [clampI(ft-t.ft[0],t.ft[1]-t.ft[0]+1), clampI(Math.round((h-ft*12)*2),24)]; }
+  var cm=Math.round(val*2.54);
+  if(t.max>500){ var m0=Math.floor(t.min/100), m=Math.floor(cm/100); return [clampI(m-m0,Math.floor(t.max/100)-m0+1), cm-m*100]; }
+  return [clampI(cm-t.min,t.max-t.min+1)];
 }
 function fromIdx(tid,unit,ix){
-  if(testById(tid).kind==='time') return ix[0]+ix[1]/100;
-  if(unit==='fi') return (3+ix[0])*12+ix[1]*0.5;
-  return (100+ix[0])/2.54;
+  var t=testById(tid);
+  if(t.kind==='time') return ix[0]+ix[1]/100;
+  if(t.kind==='count') return ix[0];
+  if(unit==='fi') return (t.ft[0]+ix[0])*12+ix[1]*0.5;
+  if(t.max>500) return ((Math.floor(t.min/100)+ix[0])*100+ix[1])/2.54;
+  return (t.min+ix[0])/2.54;
 }
 function wheelHTML(p,tid,unit,val){
-  var cols=wheelCols(tid,unit), ix=toIdx(tid,unit,val), t=testById(tid), names=t.kind==='time'?['Seconds','Hundredths']:unit==='fi'?['Feet','Inches']:['Centimeters'];
+  var cols=wheelCols(tid,unit), ix=toIdx(tid,unit,val), t=testById(tid), names=t.kind==='time'?['Seconds','Hundredths']:t.kind==='count'?['Reps']:unit==='fi'?['Feet','Inches']:t.max>500?['Meters','Centimeters']:['Centimeters'];
   var h='<div class="wheels" id="'+p+'W">';
   cols.forEach(function(c,ci){
     if(ci===1&&t.kind==='time') h+='<span class="wsep">.</span>';
+    if(ci===1&&t.kind==='jump'&&unit==='cm') h+='<span class="wsep">m</span>';
     h+='<div class="wheel" id="'+p+'w'+ci+'" tabindex="0" role="listbox" aria-label="'+names[ci]+'" data-ix="'+ix[ci]+'">'+c.map(function(it,i){ return '<div class="wi'+(i===ix[ci]?' on':'')+'">'+esc(it.l)+'</div>'; }).join('')+'</div>';
   });
-  h+='<span class="wsep">'+(t.kind==='time'?'s':unit==='fi'?'':'cm')+'</span></div>';
+  h+='<span class="wsep">'+(t.kind==='time'?'s':t.kind==='count'?'reps':unit==='fi'?'':'cm')+'</span></div>';
   return h;
 }
 function readHTML(tid,v){
-  if(testById(tid).kind==='time'){
+  var t=testById(tid);
+  if(t.kind==='count') return '<b>'+Math.round(v)+'<small>reps</small></b><span>'+esc(t.name)+'</span>';
+  if(t.inCm) return '<b>'+cmOf(v)+'<small>cm</small></b><span>'+(v*0.0254).toFixed(2)+' m · '+esc(ftIn(v))+'</span>';
+  if(t.kind==='time'){
     if(!(v>0)) return '<b>0.00<small>s</small></b><span>Pick the time</span>';
-    var sp=10/v; return '<b>'+v.toFixed(2)+'<small>s</small></b><span>'+sp.toFixed(2)+' m/s · '+(sp*MPH).toFixed(1)+' mph</span>';
+    var sp=(t.seg||10)/v; return '<b>'+v.toFixed(2)+'<small>s</small></b><span>'+sp.toFixed(2)+' m/s · '+(sp*MPH).toFixed(1)+' mph</span>';
   }
   return '<b>'+(v*0.0254).toFixed(2)+'<small>m</small></b><span>'+cmOf(v)+' cm · '+esc(ftIn(v))+'</span>';
 }
@@ -335,7 +407,7 @@ function bindWheels(p,onMove,onEnter){
 }
 function startVal(aid,tid){
   var tr=trials(aid,tid); if(tr.length) return tr[tr.length-1].v;
-  return DEFAULTS[tid];
+  return testById(tid).def;
 }
 function entryState(){
   var t=S.cur.test, a=S.cur.ath, u=jumpUnit(), st=ui.wv.entry;
@@ -410,7 +482,7 @@ function load(){
   if(!S.roster) S.roster=[];
   if(!S.date){ var d=new Date(); S.date=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
   if(!S.results) S.results={}; if(!S.cur) S.cur={test:'bj',ath:null};
-  if(!TESTS.some(function(t){return t.id===S.cur.test;})) S.cur.test='bj';
+  syncTests();
   applyPreloads(seed.preload);
   delete S.preload;
   if(!athById(S.cur.ath)) S.cur.ath=S.roster.length?S.roster[0].id:null;
@@ -480,6 +552,15 @@ function energyBars(vNo,vPole){
   });
   return s+'</svg>';
 }
+function sprintBars(rows){
+  var MAXV=12, X0=78, W=162, h=rows.length*32+26;
+  var s='<svg viewBox="0 0 300 '+h+'" role="img" aria-label="Average speed in each sprint test, 0 to 12 meters per second">';
+  [0,4,8,12].forEach(function(t){ var x=X0+t/MAXV*W; s+='<line x1="'+x+'" y1="4" x2="'+x+'" y2="'+(h-22)+'" stroke-width="1" class="s-track"/><text x="'+x+'" y="'+(h-8)+'" font-size="11" text-anchor="middle" class="mut">'+t+'</text>'; });
+  s+='<text x="'+(X0+W+12)+'" y="'+(h-8)+'" font-size="11" class="mut">m/s</text>';
+  rows.forEach(function(r,i){ var y=i*32+6, w=Math.min(1,r.v/MAXV)*W;
+    s+='<text x="0" y="'+(y+15)+'" font-size="12" class="mut">'+esc(r.t.short)+'</text><rect x="'+X0+'" y="'+y+'" width="'+w.toFixed(1)+'" height="22" rx="4" class="f-'+r.t.color+'"><title>'+esc(r.t.name)+': '+r.v.toFixed(2)+' m/s</title></rect><text x="'+(X0+w+6).toFixed(1)+'" y="'+(y+16)+'" font-size="13" font-weight="800">'+r.v.toFixed(2)+'</text>'; });
+  return s+'</svg>';
+}
 function ring(pct){
   var C=2*Math.PI*40, f=Math.max(0,Math.min(1,pct/100));
   return '<svg viewBox="0 0 180 112" role="img" aria-label="Pole carryover '+pct.toFixed(0)+' percent" style="max-height:170px">'
@@ -501,7 +582,7 @@ function jumpRuler(inches){
 }
 function consistencyChart(a){
   var rows=[]; TESTS.forEach(function(t){ var tr=trials(a.id,t.id), b=bestTrial(a.id,t.id); if(tr.length<2) return;
-    rows.push({t:t,p:tr.map(function(x){ return t.kind==='jump'?x.v/b.v*100:speedOf(x)/speedOf(b)*100; })}); });
+    if(!(b.v>0)) return; rows.push({t:t,p:tr.map(function(x){ return t.kind==='time'?speedOf(x)/speedOf(b)*100:x.v/b.v*100; })}); });
   if(!rows.length) return '';
   var lo=100; rows.forEach(function(r){ r.p.forEach(function(v){ lo=Math.min(lo,v); }); }); lo=Math.max(50,Math.min(94,Math.floor(lo-1)));
   var X0=78, W=200; function X(v){ return X0+(v-lo)/(100-lo)*W; }
@@ -536,35 +617,43 @@ function splitChart(series){
 
 /* ---------- report: one sheet per athlete, measured only against their own trials ---------- */
 function athleteCard(a){
-  var h='', done=0; TESTS.forEach(function(t){ done+=Math.min(trials(a.id,t.id).length,PLANNED); });
-  h+='<section class="acard"><div class="aname"><h3>'+esc(a.name)+'</h3><span class="pill '+(done>=TESTS.length*PLANNED?'ok':'')+'">'+done+' of '+(TESTS.length*PLANNED)+' trials</span></div>';
+  var h='', done=0; TESTS.forEach(function(t){ done+=Math.min(trials(a.id,t.id).length,PL()); });
+  h+='<section class="acard"><div class="aname"><h3>'+esc(a.name)+'</h3><span class="pill '+(done>=TESTS.length*PL()?'ok':'')+'">'+done+' of '+(TESTS.length*PL())+' trials</span></div>';
   h+='<div class="tgrid">';
   TESTS.forEach(function(t){
     var tr=trials(a.id,t.id), b=bestTrial(a.id,t.id);
     h+='<div class="tb c-'+t.color+'"><div class="eyebrow">'+esc(t.name)+'</div>';
     if(!b){ h+='<div class="empty">Not tested yet</div></div>'; return; }
-    if(t.kind==='jump'){
+    if(t.kind==='count'){
+      h+='<div class="bigv">'+Math.round(b.v)+'<small>reps</small></div>';
+    } else if(t.kind==='jump'&&t.inCm){
+      h+='<div class="bigv">'+cmOf(b.v)+'<small>cm</small></div><div class="alt">'+(b.v*0.0254).toFixed(2)+' m · '+esc(ftIn(b.v))+'</div>';
+    } else if(t.kind==='jump'){
       h+='<div class="bigv">'+(b.v*0.0254).toFixed(2)+'<small>m</small></div><div class="alt">'+cmOf(b.v)+' cm · '+esc(ftIn(b.v))+'</div>';
     } else {
       var v=speedOf(b);
-      h+='<div class="bigv">'+b.v.toFixed(2)+'<small>s</small></div><div class="alt">'+v.toFixed(2)+' m/s · '+(v*MPH).toFixed(1)+' mph · '+(v*3.6).toFixed(1)+' km/h'+(segOf(b)!==10?' · timed over '+trim(segOf(b),1)+' m':'')+'</div>';
+      h+='<div class="bigv">'+b.v.toFixed(2)+'<small>s</small></div><div class="alt">'+v.toFixed(2)+' m/s · '+(v*MPH).toFixed(1)+' mph · '+(v*3.6).toFixed(1)+' km/h'+(segOf(b)!==(t.seg||10)?' · timed over '+trim(segOf(b),1)+' m':'')+'</div>';
     }
-    h+=barChart(tr.map(function(x,i){ return {label:'Trial '+(i+1), value:t.kind==='jump'?x.v:speedOf(x), text:t.kind==='jump'?fmtVal(t.id,x.v):x.v.toFixed(2)+' s', best:x===b}; }),t.color);
+    h+=barChart(tr.map(function(x,i){ return {label:'Trial '+(i+1), value:t.kind==='time'?speedOf(x):x.v, text:fmtVal(t.id,x.v), best:x===b}; }),t.color);
     if(tr.length>1){
       var vals=tr.map(function(x){return x.v;}), spread=Math.max.apply(null,vals)-Math.min.apply(null,vals);
-      h+='<div class="alt">Average '+(t.kind==='time'?avg(vals).toFixed(2)+' s':(avg(vals)*0.0254).toFixed(2)+' m')+' · trials within '+(t.kind==='time'?spread.toFixed(2)+' s':(spread*2.54).toFixed(0)+' cm')+'</div>';
+      h+='<div class="alt">Average '+(t.kind==='time'?avg(vals).toFixed(2)+' s':t.kind==='count'?avg(vals).toFixed(1)+' reps':t.inCm?cmOf(avg(vals))+' cm':(avg(vals)*0.0254).toFixed(2)+' m')+' · trials within '+(t.kind==='time'?spread.toFixed(2)+' s':t.kind==='count'?Math.round(spread)+' reps':(spread*2.54).toFixed(0)+' cm')+'</div>';
     }
     h+='</div>';
   });
   h+='</div>';
 
-  var bj=bestTrial(a.id,'bj'), f=bestTrial(a.id,'fly'), fp=bestTrial(a.id,'flyp');
+  function act(id){ return S.tests.indexOf(id)>=0?bestTrial(a.id,id):null; }
+  var bj=act('bj'), f=act('fly'), fp=act('flyp'), vj=act('vj');
+  var sprints=TESTS.filter(function(t){ return t.kind==='time'&&bestTrial(a.id,t.id); });
   var tiles='';
   function tile(big,label,note){ tiles+='<div class="tile"><span>'+label+'</span><b>'+big+'</b>'+(note?'<em>'+note+'</em>':'')+'</div>'; }
   if(bj){
     tile(Math.sqrt(G*bj.v*0.0254).toFixed(2)+' m/s','Jump launch speed','Lowest takeoff speed that covers it');
     var bjt=trials(a.id,'bj'); if(bjt.length>1) tile((avg(bjt.map(function(x){return x.v;}))/bj.v*100).toFixed(1)+'%','Jump consistency','Average trial as a share of best');
   }
+  if(vj) tile(Math.sqrt(2*G*vj.v*0.0254).toFixed(2)+' m/s','Vertical takeoff speed','√(2gh) from best jump');
+  sprints.forEach(function(t){ if(t.id==='fly'||t.id==='flyp') return; var v=speedOf(bestTrial(a.id,t.id)); tile(v.toFixed(2)+' m/s',esc(t.short)+' average speed',(v*MPH).toFixed(1)+' mph over '+(t.seg||10)+' m'); });
   if(f||fp){ var fb=fp||f, vb=speedOf(fb); tile((vb*MPH).toFixed(1)+' mph',fp?'Runway speed with pole':'Runway speed',vb.toFixed(2)+' m/s · '+(vb*3.6).toFixed(1)+' km/h'); }
   if(f) tile((speedOf(f)*speedOf(f)/(2*G)).toFixed(2)+' m','Energy height, no pole','v² ÷ 2g from best fly');
   if(f&&fp){ var a1=speedOf(f), a2=speedOf(fp);
@@ -580,6 +669,7 @@ function athleteCard(a){
   if(f||fp) viz+='<div class="vz"><div class="eyebrow">Fly speed</div>'+speedBars(f?speedOf(f):0,fp?speedOf(fp):0)+'<div class="leg"><span><i class="key k-fly"></i>No pole</span><span><i class="key k-pole"></i>With pole</span><span>Best run, average through 10 m</span></div></div>';
   if(f&&fp) viz+='<div class="vz"><div class="eyebrow">Pole carryover</div>'+ring(speedOf(fp)/speedOf(f)*100)+'<div class="leg"><span>Share of no-pole speed kept with the pole</span></div></div>';
   if(f||fp) viz+='<div class="vz"><div class="eyebrow">Energy height</div>'+energyBars(f?speedOf(f):0,fp?speedOf(fp):0)+'<div class="leg"><span><i class="key k-fly"></i>No pole</span><span><i class="key k-pole"></i>With pole</span><span>How high that speed could lift the body (v² ÷ 2g)</span></div></div>';
+  if(sprints.length>=2) viz+='<div class="vz"><div class="eyebrow">Speed by sprint</div>'+sprintBars(sprints.map(function(t){ return {t:t,v:speedOf(bestTrial(a.id,t.id))}; }))+'<div class="leg"><span>Average speed of the best run in each sprint test</span></div></div>';
   var cc=consistencyChart(a);
   if(cc) viz+='<div class="vz"><div class="eyebrow">Trial consistency</div>'+cc+'<div class="leg">'+TESTS.filter(function(t){return trials(a.id,t.id).length>1;}).map(function(t){return '<span><i class="key k-'+t.color+'"></i>'+esc(t.short)+'</span>';}).join('')+'<span>Each trial as a share of this athlete\'s best</span></div></div>';
   var series=[];
@@ -589,27 +679,28 @@ function athleteCard(a){
   return h+'</section>';
 }
 function daySummary(){
-  var planned=S.roster.length*TESTS.length*PLANNED, rec=totalRecorded();
+  var planned=S.roster.length*TESTS.length*PL(), rec=totalRecorded();
   var h='<div class="tiles sum"><div class="tile"><span>Athletes</span><b>'+S.roster.length+'</b></div><div class="tile"><span>Trials recorded</span><b>'+rec+'<small style="font-size:14px;color:var(--muted)"> / '+planned+'</small></b></div>';
   TESTS.forEach(function(t){ var n=S.roster.filter(function(a){return trials(a.id,t.id).length;}).length; h+='<div class="tile"><span><i class="key k-'+t.color+'"></i>'+esc(t.short)+'</span><b>'+n+'<small style="font-size:14px;color:var(--muted)"> tested</small></b></div>'; });
   return h+'</div>';
 }
 function reportHTML(){
-  var h='<div class="rhead"><div class="stripe"></div><h1>Baseline Testing Report</h1><div class="sub">'+esc(niceDate(S.date))+(S.location?' · '+esc(S.location):'')+' · USF pole vault</div></div>';
+  var pg=PROGRAMS.filter(function(p){return p.id===S.program;})[0];
+  var h='<div class="rhead"><div class="stripe"></div><h1>Baseline Testing Report</h1><div class="sub">'+esc(niceDate(S.date))+(S.location?' · '+esc(S.location):'')+' · USF pole vault'+(pg?' · '+esc(pg.name):'')+'</div></div>';
   h+=daySummary();
   h+='<div class="hint">One page per athlete. Every number is compared only with that athlete\'s own trials. Broad jumps are in meters, fly times are for the 10 m timed zone.</div>';
   S.roster.forEach(function(a){ h+=athleteCard(a); });
   return h;
 }
 function exampleCard(){
-  var keep=S; S={jumpUnit:keep.jumpUnit,date:keep.date,location:'',roster:[{id:'ex',name:'Example Athlete'}],results:{ex:{bj:[{v:108},{v:110.5}],fly:[{v:1.12,gates:'20: 0 | 25: 0.57 | 30: 1.12'},{v:1.10,gates:'20: 0 | 25: 0.56 | 30: 1.10'}],flyp:[{v:1.18,gates:'20: 0 | 25: 0.60 | 30: 1.18'},{v:1.20}]}}};
+  var keep=S; S={tests:keep.tests,planned:keep.planned,jumpUnit:keep.jumpUnit,date:keep.date,location:'',roster:[{id:'ex',name:'Example Athlete'}],results:{ex:{bj:[{v:108},{v:110.5}],fly:[{v:1.12,gates:'20: 0 | 25: 0.57 | 30: 1.12'},{v:1.10,gates:'20: 0 | 25: 0.56 | 30: 1.10'}],flyp:[{v:1.18,gates:'20: 0 | 25: 0.60 | 30: 1.18'},{v:1.20}]}}};
   var h=athleteCard(S.roster[0]); S=keep; return h;
 }
 function resultsCSV(){
   function c(v){ var s=String(v==null?'':v); return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s; }
   var lines=[['Date','Athlete','Test','Trial','Result','Unit','Speed (m/s)','Source'].join(',')];
   S.roster.forEach(function(a){ TESTS.forEach(function(t){ trials(a.id,t.id).forEach(function(x,i){
-    lines.push([S.date,a.name,t.name,i+1,t.kind==='time'?x.v.toFixed(2):(x.v*2.54).toFixed(1),t.kind==='time'?'s':'cm',t.kind==='time'?speedOf(x).toFixed(2):'',x.src||'manual'].map(c).join(','));
+    lines.push([S.date,a.name,t.name,i+1,t.kind==='time'?x.v.toFixed(2):t.kind==='count'?Math.round(x.v):(x.v*2.54).toFixed(1),t.kind==='time'?'s':t.kind==='count'?'reps':'cm',t.kind==='time'?speedOf(x).toFixed(2):'',x.src||'manual'].map(c).join(','));
   }); }); });
   return lines.join('\n');
 }
@@ -623,6 +714,7 @@ function resultsText(){
 var ICONS = {
   record:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
   import:'<path d="M12 4v11M7 10l5 5 5-5M5 19h14"/>',
+  tests:'<path d="M10 6h10M10 12h10M10 18h10M3.5 6l1.5 1.5L7.5 5M3.5 12l1.5 1.5 2.5-2.5M3.5 18l1.5 1.5 2.5-2.5"/>',
   report:'<path d="M5 20V11M12 20V4M19 20v-7"/>',
   setup:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>'
 };
@@ -633,35 +725,57 @@ function syncPill(){
   return '<span class="pill warn">Saved on this device only</span>';
 }
 function header(){
-  return '<header class="top noprint"><div class="stripe"></div><h1>Baseline Testing</h1><div class="sub"><span>'+esc(niceDate(S.date))+'</span><span>'+totalRecorded()+' of '+(S.roster.length*TESTS.length*PLANNED)+' trials</span>'+syncPill()+'</div></header>';
+  return '<header class="top noprint"><div class="stripe"></div><h1>Baseline Testing</h1><div class="sub"><span>'+esc(niceDate(S.date))+'</span><span>'+totalRecorded()+' of '+(S.roster.length*TESTS.length*PL())+' trials</span>'+syncPill()+'</div></header>';
 }
 function tabbar(){
-  var tabs=[['record','Record'],['import','Import'],['report','Report'],['setup','Setup']];
+  var tabs=[['record','Record'],['tests','Tests'],['import','Import'],['report','Report'],['setup','Setup']];
   return '<nav class="tabbar noprint" aria-label="Pages"><div class="in">'+tabs.map(function(t){ return '<a href="#'+t[0]+'" class="'+(ui.view===t[0]?'on':'')+'"'+(ui.view===t[0]?' aria-current="page"':'')+'><svg viewBox="0 0 24 24" aria-hidden="true">'+ICONS[t[0]]+'</svg>'+t[1]+'</a>'; }).join('')+'</div></nav>';
 }
 function msgHTML(){ return ui.msg?'<div class="msg '+ui.msg.kind+'" role="status">'+esc(ui.msg.text)+(ui.msg.undo?'<button type="button" class="btn sm" data-act="undo">Undo</button>':'')+'</div>':''; }
 function recordView(){
+  if(!TESTS.length) return '<div class="card"><div class="eyebrow">No tests picked</div><div>Choose what you are testing today on the Tests page, or start from a ready-made program.</div><div class="row"><a class="btn dark" href="#tests">Go to Tests</a></div></div>';
   var t=testById(S.cur.test), h='<div class="rec"><div class="side">';
-  h+='<div class="tests" role="tablist">'+TESTS.map(function(x){return '<button data-act="test" data-id="'+x.id+'" class="'+(x.id===t.id?'on':'')+'" role="tab" aria-selected="'+(x.id===t.id)+'"><i class="k-'+x.color+'"></i>'+esc(x.short)+'<small>'+countDone(x.id)+'/'+(S.roster.length*PLANNED)+'</small></button>';}).join('')+'</div>';
+  h+='<div class="tests" role="tablist">'+TESTS.map(function(x){return '<button data-act="test" data-id="'+x.id+'" class="'+(x.id===t.id?'on':'')+'" role="tab" aria-selected="'+(x.id===t.id)+'"><i class="k-'+x.color+'"></i>'+esc(x.short)+'<small>'+countDone(x.id)+'/'+(S.roster.length*PL())+'</small></button>';}).join('')+'</div>';
   if(!S.roster.length) return h+'</div><div class="card">Add athletes in Setup first.</div></div>';
   var sug=nextAthlete(t.id,null), a=athById(S.cur.ath)||S.roster[0];
-  var allDone=S.roster.every(function(x){return trials(x.id,t.id).length>=PLANNED;});
+  var allDone=S.roster.every(function(x){return trials(x.id,t.id).length>=PL();});
   h+='<div><div class="eyebrow" style="margin-bottom:6px">Who is up?</div><div class="chips" id="chips">'+S.roster.map(function(x){
-    var n=trials(x.id,t.id).length, dots=''; for(var i=0;i<Math.max(PLANNED,n);i++) dots+='<i class="'+(i<n?'f':'')+'"></i>';
+    var n=trials(x.id,t.id).length, dots=''; for(var i=0;i<Math.max(PL(),n);i++) dots+='<i class="'+(i<n?'f':'')+'"></i>';
     return '<button class="chip'+(x.id===a.id?' on':'')+(x.id===sug&&!allDone?' next':'')+'" data-act="ath" data-id="'+x.id+'"><span class="nm">'+esc(x.name)+'</span><span class="dots">'+dots+(x.id===sug&&!allDone&&x.id!==a.id?'<span class="tag">Next</span>':'')+'</span></button>';
   }).join('')+'</div></div>';
-  if(allDone) h+='<div class="msg ok">Everyone has '+PLANNED+' trials here.'+(TESTS.indexOf(t)<TESTS.length-1?'<button type="button" class="btn sm dark" data-act="test" data-id="'+TESTS[TESTS.indexOf(t)+1].id+'">Go to '+esc(TESTS[TESTS.indexOf(t)+1].short)+'</button>':'')+'</div>';
+  if(allDone) h+='<div class="msg ok">Everyone has '+PL()+' trials here.'+(TESTS.indexOf(t)<TESTS.length-1?'<button type="button" class="btn sm dark" data-act="test" data-id="'+TESTS[TESTS.indexOf(t)+1].id+'">Go to '+esc(TESTS[TESTS.indexOf(t)+1].short)+'</button>':'')+'</div>';
   h+='</div>';
   var n=trials(a.id,t.id).length, st=entryState();
-  h+='<div class="card entry"><div class="ehead"><div style="min-width:0"><div class="eyebrow">'+esc(t.name)+' · Trial '+(n+1)+(n>=PLANNED?' (extra)':'')+'</div><div class="who">'+esc(a.name)+'</div></div>'
+  h+='<div class="card entry"><div class="ehead"><div style="min-width:0"><div class="eyebrow">'+esc(t.name)+' · Trial '+(n+1)+(n>=PL()?' (extra)':'')+'</div><div class="who">'+esc(a.name)+'</div></div>'
     +(t.kind==='jump'?'<div class="seg" role="group" aria-label="Wheel units"><button data-act="unit" data-id="cm" class="'+(st.unit==='cm'?'on':'')+'">cm</button><button data-act="unit" data-id="fi" class="'+(st.unit==='fi'?'on':'')+'">ft · in</button></div>':'')+'</div>';
   h+='<div class="read" id="entryRead">'+readHTML(t.id,st.v)+'</div>';
   h+=wheelHTML('en',t.id,st.unit,st.v);
   h+=msgHTML();
   var tr=trials(a.id,t.id), b=bestTrial(a.id,t.id);
   if(tr.length) h+='<div class="tr-list"><span class="hint">Tap to fix:</span>'+tr.map(function(v,i){return '<button class="val'+(v===b&&tr.length>1?' best':'')+'" data-act="edit" data-ath="'+a.id+'" data-i="'+i+'">'+esc(fmtVal(t.id,v.v))+(v.src==='gatecam'?' ⦿':'')+'</button>';}).join('')+'</div>';
-  else h+='<div class="hint">'+(t.kind==='time'?'Spin to the 10 m time, or bring runs in from GateCamLive on the Import page.':'Spin to the mark. It shows in meters and saves to the report in cm and m.')+'</div>';
+  else h+='<div class="hint">'+esc(t.note||'')+'</div>';
   h+='</div></div>';
+  return h;
+}
+function testsView(){
+  var h='<div class="card"><div class="ehead"><div><div class="eyebrow">Today\'s tests</div><h2>'+(TESTS.length?TESTS.length+' test'+(TESTS.length===1?'':'s')+' in this order':'Nothing picked yet')+'</h2></div>'
+    +'<div class="seg" role="group" aria-label="Trials per test"><button data-act="planned" data-id="-1" aria-label="Fewer trials">−</button><button class="on" tabindex="-1" aria-live="polite">'+PL()+' trial'+(PL()===1?'':'s')+'</button><button data-act="planned" data-id="1" aria-label="More trials">+</button></div></div>';
+  if(TESTS.length) h+='<div class="tlist">'+TESTS.map(function(t,i){ return '<div class="trow"><i class="key k-'+t.color+'"></i><div class="tn"><b>'+esc(t.name)+'</b><span>'+esc(t.cat)+(countDone(t.id)?' · '+countDone(t.id)+' trials in':'')+'</span></div>'
+    +'<button class="btn sm" data-act="tup" data-id="'+t.id+'" aria-label="Move '+esc(t.short)+' up"'+(i===0?' disabled':'')+'>↑</button><button class="btn sm" data-act="tdown" data-id="'+t.id+'" aria-label="Move '+esc(t.short)+' down"'+(i===TESTS.length-1?' disabled':'')+'>↓</button><button class="btn sm danger" data-act="trm" data-id="'+t.id+'" aria-label="Remove '+esc(t.short)+'">✕</button></div>'; }).join('')+'</div>';
+  else h+='<div class="hint">Add tests below, or start from a program.</div>';
+  h+='<div class="hint">Removing a test only hides it. Any results already saved come back if you add it again.</div>'+msgHTML()+'</div>';
+  h+='<div><div class="eyebrow" style="margin-bottom:6px">Programs · swipe for more</div><div class="progs">'+PROGRAMS.map(function(p){
+    var cur=S.program===p.id&&p.tests.join()===S.tests.join();
+    return '<div class="prog'+(cur?' on':'')+'"><div class="ph"><b>'+esc(p.name)+'</b><span class="pill">'+esc(p.time)+'</span></div><div class="hint">'+esc(p.desc)+'</div>'
+      +'<div class="pt">'+p.tests.map(function(id){ return '<span><i class="key k-'+LIB[id].color+'"></i>'+esc(LIB[id].short)+'</span>'; }).join('')+'<span class="mut">'+p.planned+' trials each</span></div>'
+      +(cur?'<div class="msg ok">In use today</div>':'<button class="btn dark" data-act="prog" data-id="'+p.id+'">Use this program</button>')+'</div>';
+  }).join('')+'</div></div>';
+  var cats=[]; LIB_ORDER.forEach(function(id){ if(cats.indexOf(LIB[id].cat)<0) cats.push(LIB[id].cat); });
+  h+='<div class="card"><div class="eyebrow">Add a test</div>'+cats.map(function(c){
+    var list=LIB_ORDER.filter(function(id){ return LIB[id].cat===c; });
+    return '<div class="addcat"><div class="hint" style="font-weight:700">'+esc(c)+'</div><div class="row">'+list.map(function(id){ var on=S.tests.indexOf(id)>=0;
+      return '<button class="btn sm'+(on?' added':'')+'" data-act="'+(on?'trm':'tadd')+'" data-id="'+id+'" aria-pressed="'+on+'">'+(on?'✓ ':'+ ')+esc(LIB[id].short)+'</button>'; }).join('')+'</div></div>';
+  }).join('')+'</div>';
   return h;
 }
 function importView(){
@@ -719,8 +833,10 @@ function setupView(){
 }
 function dock(){
   var b='';
-  if(ui.view==='record'){
-    if(S.roster.length){ var st=ui.wv.entry; b='<button class="btn pri" id="dockSave" data-act="save">Save '+esc(st?fmtVal(st.tid,st.v):'')+'</button>'; }
+  if(ui.view==='tests'){
+    if(TESTS.length) b='<a class="btn pri" href="#record">Start with '+esc(TESTS[0].short)+'</a>';
+  } else if(ui.view==='record'){
+    if(S.roster.length&&TESTS.length){ var st=ui.wv.entry; b='<button class="btn pri" id="dockSave" data-act="save">Save '+esc(st?fmtVal(st.tid,st.v):'')+'</button>'; }
   } else if(ui.view==='import'){
     if(ui.imp){ var on=ui.imp.rows.filter(function(r){return r.on&&r.target!=='skip';}).length; b='<button class="btn" data-act="impCancel">Cancel</button><button class="btn pri" data-act="impGo"'+(on?'':' disabled')+'>Add '+on+' run'+(on===1?'':'s')+'</button>'; }
     else b='<label class="btn pri" for="gcFile">Choose GateCamLive CSV</label><input id="gcFile" class="hidefile" type="file" accept=".csv,text/csv,text/plain">';
@@ -745,12 +861,12 @@ function modal(){
 function render(){
   var app=document.getElementById('app');
   var chipScroll=(document.getElementById('chips')||{}).scrollLeft||0;
-  var main=ui.view==='report'?reportView():ui.view==='setup'?setupView():ui.view==='import'?importView():recordView();
+  var main=ui.view==='tests'?testsView():ui.view==='report'?reportView():ui.view==='setup'?setupView():ui.view==='import'?importView():recordView();
   var md=modal(), d=dock();
   document.body.classList.toggle('nodock',!d);
   app.innerHTML='<div class="wrap">'+header()+main+'</div>'+d+tabbar()+md;
   var ch=document.getElementById('chips'); if(ch) ch.scrollLeft=chipScroll;
-  if(ui.view==='record'&&S.roster.length){
+  if(ui.view==='record'&&S.roster.length&&TESTS.length){
     bindWheels('en',function(v){ var r=document.getElementById('entryRead'); if(r) r.innerHTML=readHTML(S.cur.test,v); var b=document.getElementById('dockSave'); if(b) b.textContent='Save '+fmtVal(S.cur.test,v); },saveEntry);
     var on=ch&&ch.querySelector('.chip.on'); if(on&&ch.scrollWidth>ch.clientWidth){ var l=on.offsetLeft-ch.offsetLeft, r=l+on.offsetWidth; if(l<ch.scrollLeft||r>ch.scrollLeft+ch.clientWidth) ch.scrollLeft=Math.max(0,l-16); }
   }
@@ -762,33 +878,35 @@ function setMsg(kind,text,undo){ ui.msg={kind:kind,text:text,undo:undo||null}; }
 function saveEntry(){
   var t=testById(S.cur.test), a=athById(S.cur.ath), st=ui.wv.entry; if(!a||!st) return;
   var v=st.v;
-  if(!(v>0)){ setMsg('warn','Spin the wheel to the result first.'); render(); return; }
+  if(!(v>0)&&t.kind!=='count'){ setMsg('warn','Spin the wheel to the result first.'); render(); return; }
   if(!S.results[a.id]) S.results[a.id]={};
   if(!S.results[a.id][t.id]) S.results[a.id][t.id]=[];
-  S.results[a.id][t.id].push({v:v,ts:Date.now(),src:'manual'});
+  var rec={v:v,ts:Date.now(),src:'manual'}; if(t.kind==='time'&&t.seg) rec.seg=t.seg;
+  S.results[a.id][t.id].push(rec);
   setMsg('ok','Saved '+fmtVal(t.id,v)+' for '+a.name+'.',{ath:a.id,test:t.id});
   S.cur.ath=nextAthlete(t.id,a.id); ui.wv.entry=null;
   persist(); render();
 }
 function saveEdit(){
   var st=ui.wv.edit, tr=ui.edit&&trials(ui.edit.ath,S.cur.test)[ui.edit.i]; if(!st||!tr) return;
-  if(!(st.v>0)) return;
+  if(!(st.v>0)&&testById(st.tid).kind!=='count') return;
   tr.v=st.v; ui.edit=null; ui.wv.edit=null; ui.wv.entry=null; setMsg('ok','Trial fixed.'); persist(); render();
 }
 function doImport(){
-  var n=0;
+  var n=0, added={};
   ui.imp.rows.forEach(function(r){
     if(!r.on||r.target==='skip') return;
     var aid=r.target;
     if(aid==='new'){ var ex=matchAthlete(r.name); if(ex) aid=ex; else { aid='a'+Date.now().toString(36)+Math.floor(Math.random()*1e4); S.roster.push({id:aid,name:r.name}); } }
     if(!athById(aid)) return;
-    var tid=r.pole?'flyp':'fly';
+    var tid=r.pole?'flyp':'fly'; if(S.tests.indexOf(tid)<0){ S.tests.push(tid); added[tid]=1; }
     if(!S.results[aid]) S.results[aid]={};
     if(!S.results[aid][tid]) S.results[aid][tid]=[];
     S.results[aid][tid].push({v:r.v,ts:Date.now(),src:'gatecam',seg:r.seg,top:r.top,gates:r.gates,key:r.key});
     n++;
   });
-  ui.imp=null; ui.impErr=null; setMsg('ok','Added '+n+' GateCamLive run'+(n===1?'':'s')+'.'); persist(); render();
+  syncTests(); var ad=Object.keys(added).map(function(k){return LIB[k].short;});
+  ui.imp=null; ui.impErr=null; setMsg('ok','Added '+n+' GateCamLive run'+(n===1?'':'s')+'.'+(ad.length?' '+ad.join(' and ')+' added to today\'s tests.':'')); persist(); render();
 }
 function readImport(text){
   var res=parseGateCam(text);
@@ -803,6 +921,11 @@ function onClick(e){
   if(act==='test'){ S.cur.test=id; S.cur.ath=nextAthlete(id,null); ui.msg=null; persist(); render(); }
   else if(act==='ath'){ S.cur.ath=id; ui.msg=null; persist(); render(); }
   else if(act==='save'){ saveEntry(); }
+  else if(act==='tadd'){ S.tests.push(id); S.program=null; syncTests(); setMsg('ok',LIB[id].short+' added.'); persist(); render(); }
+  else if(act==='trm'){ S.tests=S.tests.filter(function(x){return x!==id;}); S.program=null; syncTests(); ui.wv.entry=null; setMsg('ok',LIB[id].short+' removed from today.'); persist(); render(); }
+  else if(act==='tup'||act==='tdown'){ var ti=S.tests.indexOf(id), tj=ti+(act==='tup'?-1:1); if(ti>=0&&tj>=0&&tj<S.tests.length){ S.tests[ti]=S.tests[tj]; S.tests[tj]=id; syncTests(); persist(); render(); } }
+  else if(act==='planned'){ S.planned=Math.max(1,Math.min(6,PL()+(+id))); ui.msg=null; persist(); render(); }
+  else if(act==='prog'){ var pg=PROGRAMS.filter(function(p){return p.id===id;})[0]; if(pg){ S.tests=pg.tests.slice(); S.planned=pg.planned; S.program=pg.id; syncTests(); S.cur.test=S.tests[0]; ui.wv.entry=null; setMsg('ok',pg.name+' is set for today.'); persist(); render(); } }
   else if(act==='saveEdit'){ saveEdit(); }
   else if(act==='unit'){ S.jumpUnit=id; persist(); render(); }
   else if(act==='theme'){ setTheme(id); render(); }
@@ -865,7 +988,7 @@ function onSubmit(e){
 function onChange(e){
   var el=e.target;
   if(el.id==='gcFile'&&el.files&&el.files[0]){ var fr=new FileReader(); fr.onload=function(){ readImport(String(fr.result||'')); }; fr.onerror=function(){ ui.impErr='Could not read that file.'; render(); }; fr.readAsText(el.files[0]); }
-  else if(el.id==='bkFile'&&el.files&&el.files[0]){ var br=new FileReader(); br.onload=function(){ try{ var d=JSON.parse(String(br.result||'')); if(!d||!Array.isArray(d.roster)||typeof d.results!=='object') throw 0; var ap=(S.applied||[]).concat(d.applied||[]); S=d; S.applied=ap; if(!S.cur) S.cur={test:'bj',ath:null}; if(!athById(S.cur.ath)) S.cur.ath=S.roster.length?S.roster[0].id:null; ui.wv.entry=null; persist(); setMsg('ok','Backup restored.'); }catch(err){ setMsg('warn','That file is not a baseline backup.'); } render(); }; br.readAsText(el.files[0]); }
+  else if(el.id==='bkFile'&&el.files&&el.files[0]){ var br=new FileReader(); br.onload=function(){ try{ var d=JSON.parse(String(br.result||'')); if(!d||!Array.isArray(d.roster)||typeof d.results!=='object') throw 0; var ap=(S.applied||[]).concat(d.applied||[]); S=d; S.applied=ap; if(!S.cur) S.cur={test:'bj',ath:null}; syncTests(); if(!athById(S.cur.ath)) S.cur.ath=S.roster.length?S.roster[0].id:null; ui.wv.entry=null; persist(); setMsg('ok','Backup restored.'); }catch(err){ setMsg('warn','That file is not a baseline backup.'); } render(); }; br.readAsText(el.files[0]); }
   else if(el.hasAttribute('data-imp')){ ui.imp.rows[+el.getAttribute('data-imp')].on=el.checked; render(); }
   else if(el.hasAttribute('data-impsel')){ var r=ui.imp.rows[+el.getAttribute('data-impsel')]; r.target=el.value; if(el.value!=='skip') r.on=true; render(); }
   else if(el.id==='fDate'){ if(el.value){ S.date=el.value; persist(); render(); } }
@@ -874,7 +997,7 @@ function onChange(e){
 }
 function route(){
   var hsh=(location.hash||'').replace('#','');
-  ui.view=(hsh==='report'||hsh==='setup'||hsh==='import')?hsh:'record'; ui.msg=null; ui.confirm=null; ui.edit=null;
+  ui.view=(hsh==='report'||hsh==='setup'||hsh==='import'||hsh==='tests')?hsh:'record'; ui.msg=null; ui.confirm=null; ui.edit=null;
   render(); window.scrollTo(0,0);
 }
 function init(){
