@@ -10,5 +10,12 @@
     "android": "npm run sync && npx cap open android",
     "ios": "npm run sync && npx cap open ios",
     "icons": "npx @capacitor/assets generate --iconBackgroundColor '#18121F' --splashBackgroundColor '#18121F'"
+  },
+  "dependencies": {
+    "@capacitor/cli": "^9.1.0",
+    "@capacitor/core": "^9.1.0",
+    "@capacitor/ios": "^9.1.0",
+    "@revenuecat/purchases-capacitor": "^15.1.0",
+    "gcl-camera": "file:plugins/gcl-camera"
   }
 }
