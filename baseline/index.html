@@ -65,7 +65,7 @@ h2{font-family:var(--display);font-stretch:88%;font-weight:800;font-size:20px;ma
 
 /* bottom tab bar and the pinned main button */
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--bar);border-top:1px solid var(--line);padding:0 env(safe-area-inset-right,0px) var(--safe-b) env(safe-area-inset-left,0px)}
-.tabbar .in{max-width:860px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
+.tabbar .in{max-width:860px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
 .tabbar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:58px;color:var(--muted);text-decoration:none;font:700 12px/1 var(--body)}
 .tabbar svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tabbar a.on{color:var(--ink)} .tabbar a.on svg{stroke:var(--accent-ink)}
@@ -270,6 +270,34 @@ th,td{padding:6px 8px;text-align:left;border-bottom:1px solid var(--line)}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 @media (prefers-reduced-motion:no-preference){ .chip,.btn,.tests button,.seg button{transition:border-color .12s,background .12s} }
+
+/* top-right settings cog, SpeedLiDAR-style settings */
+.top .tt{flex:1}
+.top h1{font-size:clamp(24px,7.4vw,30px)}
+.top .cog{align-self:flex-start}
+.cog{flex:none;width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;color:var(--ink);background:var(--card);border:1px solid var(--line);text-decoration:none;margin-left:auto}
+.cog svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.herotop{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.stop{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.smenu{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stile{display:flex;flex-direction:column;justify-content:center;gap:3px;text-align:left;min-height:84px;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--card);cursor:pointer;position:relative;color:inherit;min-width:0}
+.stile b{font-family:var(--display);font-weight:800;font-size:19px;line-height:1.1;letter-spacing:.3px;text-transform:uppercase;padding-right:30px;overflow-wrap:anywhere}
+.stile span{font-size:12px;line-height:1.3;color:var(--muted);overflow-wrap:anywhere}
+.stile .sico{position:absolute;top:10px;right:10px;width:24px;height:24px;color:var(--purple);fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.slist{display:flex;flex-direction:column;gap:8px}
+.between{display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.between .sl{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 120px}
+.between .sl b{font-size:16px}
+.small{font-size:12px;line-height:1.3} .muted{color:var(--muted)}
+.srow2{width:100%;text-align:left;color:inherit;flex-wrap:nowrap;background:var(--bg)}
+.fold{border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden}
+.foldh{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;padding:12px 14px;background:none;border:0;min-height:60px}
+.foldh > span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.foldh b{font-family:var(--display);font-weight:800;font-size:19px;letter-spacing:.3px;text-transform:uppercase}
+.foldh i{font-style:normal;font-size:22px;color:var(--muted);transition:transform .15s}
+.fold.open .foldh i{transform:rotate(90deg)}
+.foldb{padding:0 12px 12px;display:flex;flex-direction:column;gap:10px}
+@media (min-width:700px){ .smenu{grid-template-columns:1fr 1fr 1fr} }
 </style></head><body>
 <div id="app"></div><script id="seed" type="application/json">{"v":1,"updatedAt":0,"date":"","location":"","roster":[],"results":{},"cur":{"test":"bj","ath":null}}</script><script id="appjs">
 "use strict";
@@ -790,7 +818,8 @@ function resultsText(){
 /* ---------- views ---------- */
 var ICONS = {
   home:'<path d="M4 11l8-7 8 7M6 9.5V20h12V9.5M10 20v-5h4v5"/>',
-  settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',
+  settings:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
+  look:'<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/>',
   athletes:'<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.2c2.4-.3 4.4 1.2 5 4.3"/>',
   session:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>',
   units:'<path d="M3 16l13-13 5 5L8 21zM7 12l2 2M10 9l2 2M13 6l2 2"/>',
@@ -801,7 +830,7 @@ var ICONS = {
   record:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
   import:'<path d="M12 4v11M7 10l5 5 5-5M5 19h14"/>',
   tests:'<path d="M10 6h10M10 12h10M10 18h10M3.5 6l1.5 1.5L7.5 5M3.5 12l1.5 1.5 2.5-2.5M3.5 18l1.5 1.5 2.5-2.5"/>',
-  report:'<path d="M5 20V11M12 20V4M19 20v-7"/>',
+  report:'<rect x="5" y="4.5" width="14" height="17" rx="2"/><rect x="9" y="2.5" width="6" height="4" rx="1"/><path d="M9 11.5h6M9 15.5h4"/>',
   setup:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>'
 };
 function syncPill(){
@@ -810,11 +839,12 @@ function syncPill(){
   if(!dirty) return '<span class="pill ok">Backed up to this page</span>';
   return '<span class="pill warn">Saved on this device only</span>';
 }
+function cog(){ return '<a class="cog noprint" href="#settings" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true">'+ICONS.settings+'</svg></a>'; }
 function header(){
-  return '<header class="top noprint"><img class="mk" src="dar-mark.svg" alt="DAR Sports Lab"><div class="tt"><h1>Baseline Testing</h1><div class="sub"><span>'+esc(niceDate(S.date))+'</span><span>'+totalRecorded()+' of '+(S.roster.length*TESTS.length*PL())+' trials</span>'+syncPill()+(P.demo?'<span class="pill warn">Demo</span>':'')+'</div></div></header>';
+  return '<header class="top noprint"><img class="mk" src="dar-mark.svg" alt="DAR Sports Lab"><div class="tt"><h1>Baseline Testing</h1><div class="sub"><span>'+esc(niceDate(S.date))+'</span><span>'+totalRecorded()+' of '+(S.roster.length*TESTS.length*PL())+' trials</span>'+syncPill()+(P.demo?'<span class="pill warn">Demo</span>':'')+'</div></div>'+cog()+'</header>';
 }
 function tabbar(){
-  var tabs=[['home','Home'],['record','Record'],['tests','Tests'],['report','Report'],['settings','Settings']];
+  var tabs=[['home','Home'],['record','Record'],['tests','Tests'],['report','Report']];
   return '<nav class="tabbar noprint" aria-label="Pages"><div class="in">'+tabs.map(function(t){ return '<a href="#'+t[0]+'" class="'+(ui.view===t[0]?'on':'')+'"'+(ui.view===t[0]?' aria-current="page"':'')+'><svg viewBox="0 0 24 24" aria-hidden="true">'+ICONS[t[0]]+'</svg>'+t[1]+'</a>'; }).join('')+'</div></nav>';
 }
 function msgHTML(){ return ui.msg?'<div class="msg '+ui.msg.kind+'" role="status">'+esc(ui.msg.text)+(ui.msg.undo?'<button type="button" class="btn sm" data-act="undo">Undo</button>':'')+'</div>':''; }
@@ -910,9 +940,9 @@ function mrow(o){
 }
 function homeView(){
   var pg=PROGRAMS.filter(function(p){return p.id===S.program;})[0];
-  var h='<div class="hero"><img class="logo d" src="dar-logo-dark.svg" alt="DAR Sports Lab"><img class="logo l" src="dar-logo-light.svg" alt="DAR Sports Lab" aria-hidden="true">'
+  var h='<div class="hero"><div class="herotop"><img class="logo d" src="dar-logo-dark.svg" alt="DAR Sports Lab"><img class="logo l" src="dar-logo-light.svg" alt="DAR Sports Lab" aria-hidden="true">'+cog()+'</div>'
     +'<h1 style="margin-top:10px">Baseline Testing</h1><p class="lede">Set up a testing day, record every trial on a wheel, and print a sheet for each athlete.</p></div>';
-  if(P.demo) h+='<div class="demo">Demo is on: a made-up squad so you can look around. Turn it off in Settings.</div>';
+  if(P.demo) h+='<div class="demo">Demo is on: a made-up squad so you can look around. Turn it off in Settings (the cog, top right).</div>';
   h+='<div class="seg full" role="group" aria-label="Who is using the app"><button data-act="role" data-id="coach" class="'+(P.role!=='athlete'?'on':'')+'">I\'m a coach</button><button data-act="role" data-id="athlete" class="'+(P.role==='athlete'?'on':'')+'">I\'m an athlete</button></div>';
   if(P.role==='athlete') return h+athleteHome();
   var planned=S.roster.length*TESTS.length*PL(), rec=totalRecorded(), pct=planned?Math.round(rec/planned*100):0;
@@ -933,7 +963,7 @@ function homeView(){
   return h;
 }
 function athleteHome(){
-  if(!S.roster.length) return '<div class="card"><div class="eyebrow">No athletes yet</div><div>Your coach adds the squad in Settings. Once your name is there, pick it here to see your marks.</div></div>';
+  if(!S.roster.length) return '<div class="card"><div class="eyebrow">No athletes yet</div><div>Your coach adds the squad in Settings (the cog, top right). Once your name is there, pick it here to see your marks.</div></div>';
   var me=athById(P.me);
   var h='<div><div class="eyebrow" style="margin-bottom:6px">'+(me?'Not you? Pick your name':'Who are you?')+'</div><div class="chips">'+S.roster.map(function(x){ return '<button class="chip'+(me&&x.id===me.id?' on':'')+'" data-act="me" data-id="'+x.id+'"><span class="nm">'+esc(x.name)+'</span></button>'; }).join('')+'</div></div>';
   if(!me) return h;
@@ -943,52 +973,67 @@ function athleteHome(){
     return '<div class="tile"><span><i class="key k-'+t.color+'"></i>'+esc(t.short)+'</span><b>'+(b?(t.kind==='jump'?distBig(b.v,t):t.kind==='count'?Math.round(b.v)+'<small style="font-size:14px;color:var(--muted)"> reps</small>':b.v.toFixed(2)+'<small style="font-size:14px;color:var(--muted)"> s</small>'):'–')+'</b><em>'+(b?(t.kind==='time'?spdTxt(speedOf(b)):'Best of '+trials(me.id,t.id).length):'Not tested yet')+'</em></div>'; }).join('')+'</div>';
   return h;
 }
-function settingsHead(title,sub){
-  return '<div class="shead">'+(sub?'<a class="x" href="#settings" aria-label="Back to settings"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></a>':'')+'<div class="tt"><span class="epill">Settings</span><h2>'+title+'</h2></div></div>';
+function sback(){ return '<button type="button" class="btn sm" data-act="sback">‹ Settings</button>'; }
+function stitle(t){ return '<div class="stop">'+sback()+'<h1>'+t+'</h1></div>'; }
+function swRow(label,desc,act,on){
+  return '<button type="button" class="card between srow2" role="switch" aria-checked="'+on+'" data-act="'+act+'"><span class="sl"><b>'+label+'</b>'+(desc?'<span class="small muted">'+desc+'</span>':'')+'</span><span class="switch'+(on?' on':'')+'" aria-hidden="true"><i></i></span></button>';
 }
-function segGroup(label,act,opts,cur){
-  return '<div class="segs"><span>'+label+'</span><div class="seg full" role="group" aria-label="'+label+'">'+opts.map(function(o){ return '<button data-act="'+act+'" data-id="'+o[0]+'" class="'+(cur===o[0]?'on':'')+'" aria-pressed="'+(cur===o[0])+'">'+o[1]+'</button>'; }).join('')+'</div></div>';
+function segRow(label,desc,act,opts,cur){
+  return '<div class="card between"><div class="sl"><b>'+label+'</b>'+(desc?'<span class="small muted">'+desc+'</span>':'')+'</div><div class="seg" role="group" aria-label="'+label+'">'+opts.map(function(o){ return '<button data-act="'+act+'" data-id="'+o[0]+'" class="'+(cur===o[0]?'on':'')+'" aria-pressed="'+(cur===o[0])+'">'+o[1]+'</button>'; }).join('')+'</div></div>';
+}
+function fold(k,t,d,body){
+  var open=ui.fold===undefined?k==='backup':ui.fold===k;
+  return '<div class="fold'+(open?' open':'')+'"><button type="button" class="foldh" data-act="sfold" data-id="'+k+'" aria-expanded="'+open+'"><span><b>'+t+'</b><span class="small muted">'+d+'</span></span><i aria-hidden="true">›</i></button>'+(open?'<div class="foldb">'+body+'</div>':'')+'</div>';
 }
 function settingsView(){
   var sub=ui.sub, th=theme(), h='';
   if(sub==='athletes'){
-    h+=settingsHead('Athletes',1);
+    h+=stitle('Athletes');
     h+='<div class="card"><div class="hint">In testing order. The app suggests who is up next in this order.</div><div class="rost">'+S.roster.map(function(a,i){
       return '<div class="r"><input type="text" id="nm_'+a.id+'" data-name="'+a.id+'" value="'+esc(a.name)+'" aria-label="Athlete name"><button class="btn sm" data-act="up" data-id="'+a.id+'" aria-label="Move up"'+(i===0?' disabled':'')+'>↑</button><button class="btn sm" data-act="down" data-id="'+a.id+'" aria-label="Move down"'+(i===S.roster.length-1?' disabled':'')+'>↓</button><button class="btn sm danger" data-act="rm" data-id="'+a.id+'">'+(ui.confirm==='rm'+a.id?'Sure?':'Remove')+'</button></div>';
     }).join('')+'</div><form class="row" id="addForm"><input class="btn" style="flex:1;text-align:left;font-weight:600;font-size:16px" id="addName" type="text" placeholder="Add an athlete" autocomplete="off" aria-label="New athlete name"><button class="btn dark" type="submit">Add</button></form>'+msgHTML()+'</div>';
     return h;
   }
   if(sub==='session'){
-    h+=settingsHead('Session',1);
+    h+=stitle('Testing day');
     h+='<div class="card"><label class="field" for="fDate">Date<input id="fDate" type="date" value="'+esc(S.date)+'"></label><label class="field" for="fLoc">Location<input id="fLoc" type="text" value="'+esc(S.location)+'" placeholder="USF track"></label><div class="hint">The date and place go on the report.</div></div>';
     return h;
   }
   if(sub==='units'){
-    h+=settingsHead('Units',1);
-    h+='<div class="card" style="gap:16px">'+segGroup('Distance wheel','pEntry',[['cm','cm'],['fi','ft · in']],P.entry)
-      +segGroup('Show distances in','pDist',[['metric','Meters'],['imperial','Feet & inches']],P.dist)
-      +segGroup('Show speed in','pSpeed',[['mph','mph'],['kmh','km/h'],['ms','m/s']],P.speed)
-      +'<div class="hint">Every result is saved exactly, so switching units never changes a mark. The report and the record screen show the other units in small print. Fly times are always in seconds.</div></div>';
+    h+=stitle('Look and units');
+    h+='<div class="slist">'
+      +segRow('Look','','theme',[['auto','Auto'],['dark','Dark'],['light','Light']],th)
+      +segRow('Distance wheel','How you spin in jumps','pEntry',[['cm','cm'],['fi','ft · in']],P.entry)
+      +segRow('Show distances in','','pDist',[['metric','m'],['imperial','ft · in']],P.dist)
+      +segRow('Show speed in','Fly speeds','pSpeed',[['mph','mph'],['kmh','km/h'],['ms','m/s']],P.speed)
+      +'</div><div class="hint">Every result is saved exactly, so switching units never changes a mark. The report and the record screen show the other units in small print. Fly times are always in seconds.</div>';
     return h;
   }
   if(sub==='data'){
-    h+=settingsHead('Backup and data',1);
-    h+='<div class="card"><div class="hint">'+(STANDALONE?'Results save on this device right away and the app works with no wifi. They live only in this browser, so '+(HOMEAPP?'share a backup to Files or to yourself':'download a backup')+' after practice. Athlete names are never stored on the website.':'Every result saves on this device right away, even with no wifi. Back up to the page when you have a connection.')+'</div><div class="row">'
-      +(STANDALONE?'<label class="btn" for="bkFile">Restore a backup</label><input id="bkFile" class="hidefile" type="file" accept=".json,.txt,application/json,text/plain">':'')
-      +'<button class="btn" data-act="dlCsv">'+(HOMEAPP?'Share CSV':'Download CSV')+'</button>'
-      +'<button class="btn danger" data-act="reset">'+(ui.confirm==='reset'?'Tap again to erase all results':'Erase all results')+'</button></div>'+msgHTML()+'</div>';
+    h+=stitle('Your data');
+    h+=fold('backup','Backup',STANDALONE?'Save a copy after practice':'Back up to this page',
+      '<div class="hint">'+(STANDALONE?'Results save on this device right away and the app works with no wifi. They live only in this browser, so '+(HOMEAPP?'share a backup to Files or to yourself':'download a backup')+' after practice. Athlete names are never stored on the website.':'Every result saves on this device right away, even with no wifi. Back up to the page when you have a connection.')+'</div><div class="row">'
+      +(STANDALONE?'<button class="btn dark" data-act="dlBackup">'+(HOMEAPP?'Share backup file':'Download backup')+'</button><label class="btn" for="bkFile">Restore a backup</label><input id="bkFile" class="hidefile" type="file" accept=".json,.txt,application/json,text/plain">':'')
+      +'<button class="btn" data-act="dlCsv">'+(HOMEAPP?'Share CSV':'Download CSV')+'</button></div>');
+    h+=fold('demo','Demo data and deleting',P.demo?'Demo is on':'Try the app, or start fresh',
+      swRow('Demo','A made-up squad with a full testing day. Your real results stay safe.','demo',P.demo)
+      +'<div class="row"><button class="btn danger" data-act="reset">'+(ui.confirm==='reset'?'Tap again to erase all results':'Erase all results')+'</button></div>');
+    h+=msgHTML();
     return h;
   }
-  h+=settingsHead('Baseline Testing',0);
-  h+='<div class="menu">'
-    +mrow({href:'#settings/athletes',icon:'athletes',c:'ic-pink',label:'Athletes',sub:S.roster.length?S.roster.length+' athletes · '+S.roster.slice(0,2).map(function(a){return esc(a.name.split(' ')[0]);}).join(', ')+(S.roster.length>2?'…':''):'Add your squad'})
-    +mrow({href:'#settings/session',icon:'session',c:'ic-purple',label:'Session',sub:esc(niceDate(S.date))+(S.location?' · '+esc(S.location):'')})
-    +mrow({href:'#settings/units',icon:'units',c:'ic-blue',label:'Units',sub:(P.dist==='imperial'?'Feet and inches':'Meters')+' · '+(P.speed==='kmh'?'km/h':P.speed==='ms'?'m/s':'mph')+' · wheel in '+(P.entry==='fi'?'ft and in':'cm')})
-    +mrow({href:'#import',icon:'gate',c:'ic-blue',label:'GateCamLive import',sub:'Fly runs and gate splits from a CSV'})
-    +mrow({href:'#settings/data',icon:'data',c:'ic-purple',label:'Backup and data',sub:'Back up, restore, CSV, erase'})
-    +'</div>';
-  h+='<div class="srow"><span>Appearance</span><div class="seg" role="group" aria-label="Appearance">'+[['auto','Auto'],['dark','Dark'],['light','Light']].map(function(o){ return '<button data-act="theme" data-id="'+o[0]+'" class="'+(th===o[0]?'on':'')+'" aria-pressed="'+(th===o[0])+'">'+o[1]+'</button>'; }).join('')+'</div></div>';
-  h+='<button type="button" class="mrow dash" role="switch" aria-checked="'+P.demo+'" data-act="demo"><span class="mt"><b style="font-size:14px">Demo</b><span>A made-up squad with a full testing day. Your real results stay safe.</span></span><span class="switch'+(P.demo?' on':'')+'" aria-hidden="true"><i></i></span></button>';
+  var n=0; S.roster.forEach(function(a){ TESTS.forEach(function(t){ n+=trials(a.id,t.id).length; }); });
+  var MENU=[
+    ['athletes','Athletes',S.roster.length?S.roster.length+' on the roster':'Add your squad'],
+    ['session','Testing day',esc(niceDate(S.date))+(S.location?' · '+esc(S.location):'')],
+    ['units','Look and units',(th==='auto'?'Auto':th==='dark'?'Dark':'Light')+' · '+(P.dist==='imperial'?'ft and in':'meters')+' · '+(P.speed==='kmh'?'km/h':P.speed==='ms'?'m/s':'mph')],
+    ['gate','GateCamLive','Import fly runs and gate splits'],
+    ['data','Your data',n+' trial'+(n===1?'':'s')+' saved · backup, demo data']
+  ];
+  h+='<div class="stop"><button type="button" class="btn sm" data-act="sclose">‹ Back</button><h1>Settings</h1></div>';
+  if(P.demo) h+='<div class="demo">Demo is on. Turn it off in Your data.</div>';
+  h+='<div class="smenu">'+MENU.map(function(m){
+    return '<button type="button" class="stile" data-act="set-open" data-id="'+m[0]+'"><svg class="sico" viewBox="0 0 24 24" aria-hidden="true">'+ICONS[m[0]==='units'?'look':m[0]]+'</svg><b>'+m[1]+'</b><span>'+m[2]+'</span></button>';
+  }).join('')+'</div>';
   h+=msgHTML()+'<div class="foot">Baseline Testing · DAR Sports Lab · Developed by Payton Pitts</div>';
   return h;
 }
@@ -1010,8 +1055,7 @@ function dock(){
     if(STANDALONE) b=HOMEAPP&&CAN_SHARE?'<button class="btn pri" data-act="shareReport">Share report to print</button>':'<button class="btn pri" data-act="print">Print report</button>';
     else if(ui.downloads) b='<button class="btn pri" data-act="dlReport">Download printable report</button>';
   } else if(ui.view==='settings'&&ui.sub==='data'){
-    if(STANDALONE) b='<button class="btn pri" data-act="dlBackup">'+(HOMEAPP?'Share backup file':'Download backup')+'</button>';
-    else if(ui.artifact) b='<button class="btn pri" data-act="publish"'+(ui.busy?' disabled':'')+'>'+(ui.busy?'Backing up…':'Back up to this page')+'</button>';
+    if(!STANDALONE&&ui.artifact) b='<button class="btn pri" data-act="publish"'+(ui.busy?' disabled':'')+'>'+(ui.busy?'Backing up…':'Back up to this page')+'</button>';
   }
   return b?'<div class="dock noprint"><div class="in">'+b+'</div></div>':'';
 }
@@ -1101,6 +1145,10 @@ function onClick(e){
   else if(act==='mySheet'){ ui.repAth=P.me; location.hash='#report'; }
   else if(act==='demo'){ P.demo=!P.demo; savePrefs(); ui.wv={}; ui.repAth=null; load(); setMsg('ok',P.demo?'Demo is on. Your real results are put aside until you turn it off.':'Demo is off. Your own results are back.'); render(); }
   else if(act==='theme'){ setTheme(id); render(); }
+  else if(act==='set-open'){ location.hash=id==='gate'?'#import':'#settings/'+id; }
+  else if(act==='sback'){ location.hash='#settings'; }
+  else if(act==='sclose'){ location.hash='#'+(ui.setFrom||'home'); }
+  else if(act==='sfold'){ ui.fold=ui.fold===id?null:id; render(); }
   else if(act==='repAth'){ ui.repAth=id; render(); }
   else if(act==='undo'){ var u=ui.msg&&ui.msg.undo; if(u){ var arr=trials(u.ath,u.test); arr.pop(); S.cur.ath=u.ath; S.cur.test=u.test; ui.wv.entry=null; setMsg('ok','Removed the last result.'); persist(); render(); } }
   else if(act==='edit'){ ui.edit={ath:el.getAttribute('data-ath'),i:+el.getAttribute('data-i')}; ui.wv.edit=null; render(); }
@@ -1170,6 +1218,7 @@ function onChange(e){
 function route(){
   var hsh=(location.hash||'').replace('#',''), parts=hsh.split('/');
   if(ui.view&&ui.view!=='import') ui.from=ui.view==='settings'?'settings':ui.view;
+  if(ui.view&&ui.view!=='settings'&&ui.view!=='import'&&(location.hash||'').indexOf('#settings')===0) ui.setFrom=ui.view;
   if(parts[0]==='setup') parts=['settings'];
   ui.view=(['home','record','report','settings','import','tests'].indexOf(parts[0])>=0)?parts[0]:'home'; ui.sub=ui.view==='settings'?(parts[1]||null):null; ui.msg=null; ui.confirm=null; ui.edit=null;
   render(); window.scrollTo(0,0);
