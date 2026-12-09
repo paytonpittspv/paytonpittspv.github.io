@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Baseline Testing</title><meta name="description" content="Record broad jump and 10 m fly baselines for the vault squad, import GateCamLive runs, and print a report."><meta name="theme-color" content="#0e0e1a"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Baseline"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-180.png"><link rel="preload" href="fonts/BarlowCondensed-ExtraBold.woff" as="font" type="font/woff" crossorigin>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Baseline Testing</title><meta name="description" content="Baseline testing for every track and field event group: record jumps, sprints, throws and time trials, import GateCamLive runs, and print a report."><meta name="theme-color" content="#0e0e1a"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Baseline"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-180.png"><link rel="preload" href="fonts/BarlowCondensed-ExtraBold.woff" as="font" type="font/woff" crossorigin>
 <style id="nozoom">html{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 @supports (-webkit-touch-callout:none){input,select,textarea{font-size:16px!important}}</style>
 <script>/* no zooming anywhere: pinch, double-tap or text boxes */
@@ -297,10 +297,17 @@ th,td{padding:6px 8px;text-align:left;border-bottom:1px solid var(--line)}
 .fold.open .foldh i{transform:rotate(90deg)}
 .foldb{padding:0 12px 12px;display:flex;flex-direction:column;gap:10px}
 @media (min-width:700px){ .smenu{grid-template-columns:1fr 1fr 1fr} }
+.printbar{display:flex}
+.printbar .btn{flex:1}
+.printbar svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.share2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.share2 .btn{min-height:56px}
+.shp{display:inline-block;border:2px solid currentColor;border-radius:4px;margin-right:4px}
+.shp.post{width:18px;height:18px}.shp.story{width:13px;height:22px}
 </style></head><body>
 <div id="app"></div><script id="seed" type="application/json">{"v":1,"updatedAt":0,"date":"","location":"","roster":[],"results":{},"cur":{"test":"bj","ath":null}}</script><script id="appjs">
 "use strict";
-var HEAD = '<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Vault Squad Baseline Testing</title>';
+var HEAD = '<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Baseline Testing</title>';
 var LS_KEY = 'vault-baseline-v1', THEME_KEY = 'vault-baseline-theme', PREF_KEY = 'vault-baseline-prefs', DEMO_KEY = 'vault-baseline-demo';
 /* this phone's own settings (not part of the testing data or backups) */
 var P = {entry:'cm', dist:'metric', speed:'mph', role:'coach', me:null, demo:false, unitsSet:false};
@@ -318,28 +325,38 @@ var LIB = {
   s5b:  {name:'Standing 5 bounds',            short:'5 bounds',  cat:'Jumps',    kind:'jump',  color:'bj',   min:600, max:2000, ft:[20,65], def:492.13, note:'Two-foot start, five alternate-leg bounds.'},
   acc10:{name:'10 m acceleration',            short:'10 m acc',  cat:'Sprints',  kind:'time',  color:'fly',  seg:10,  maxS:4,   def:1.85,   note:'Three-point or standing start, time 0 to 10 m.'},
   acc30:{name:'30 m from standing',           short:'30 m',      cat:'Sprints',  kind:'time',  color:'fly',  seg:30,  maxS:7,   def:4.30,   note:'Standing start, time 0 to 30 m.'},
-  fly:  {name:'10 m fly, no pole',            short:'Fly',       cat:'Sprints',  kind:'time',  color:'fly',  seg:10,  maxS:3,   def:1.15,   note:'Build up over 20 to 30 m, time the next 10 m. GateCamLive runs come in here.'},
-  flyp: {name:'10 m fly, with pole',          short:'Fly + pole',cat:'Sprints',  kind:'time',  color:'pole', seg:10,  maxS:3,   def:1.20,   note:'Same as the fly, carrying the pole. GateCamLive pole runs come in here.'},
+  fly:  {name:'10 m fly',                     short:'Fly',       cat:'Sprints',  kind:'time',  color:'fly',  seg:10,  maxS:3,   def:1.15,   note:'Build up over 20 to 30 m, time the next 10 m. GateCamLive runs come in here.'},
+  flyp: {name:'10 m fly, with pole',          short:'Fly + pole',cat:'Pole vault',  kind:'time',  color:'pole', seg:10,  maxS:3,   def:1.20,   note:'Same as the fly, carrying the pole. GateCamLive pole runs come in here.'},
+  s60:  {name:'60 m sprint',                  short:'60 m',      cat:'Sprints',  kind:'time',  color:'fly',  seg:60,  maxS:12,  def:7.60,   note:'Blocks or standing start, time 0 to 60 m.'},
   fly20:{name:'20 m fly',                     short:'20 m fly',  cat:'Sprints',  kind:'time',  color:'fly',  seg:20,  maxS:5,   def:2.30,   note:'Build up over 20 m, time the next 20 m.'},
+  s150: {name:'150 m',                        short:'150 m',     cat:'Speed endurance', kind:'time', color:'fly', seg:150, maxS:35, def:18.50, note:'Standing start. Speed held over a long sprint.'},
+  s300: {name:'300 m',                        short:'300 m',     cat:'Speed endurance', kind:'time', color:'fly', seg:300, maxS:75, def:42.00, note:'Standing start. For 200, 400 and hurdle groups.'},
+  r600: {name:'600 m',                        short:'600 m',     cat:'Endurance', kind:'time', color:'pole', seg:600, mm:1, maxM:4, def:100,  note:'Time trial. For 400 and 800 groups.'},
+  r1600:{name:'1600 m time trial',            short:'1600 m',    cat:'Endurance', kind:'time', color:'pole', seg:1600, mm:1, maxM:12, def:330, note:'Four laps, even pace. For middle and distance groups.'},
   obt:  {name:'Overhead back throw (4 kg)',   short:'OH throw',  cat:'Throws',   kind:'jump',  color:'pole', min:300, max:2500, ft:[10,80], def:472.44, note:'Shot or med ball, back to the field, throw over the head.'},
   uft:  {name:'Underhand forward throw (4 kg)',short:'UH throw', cat:'Throws',   kind:'jump',  color:'pole', min:300, max:2500, ft:[10,80], def:433.07, note:'Shot or med ball, swing between the legs and throw forward.'},
   pu:   {name:'Pull-ups',                     short:'Pull-ups',  cat:'Strength', kind:'count', color:'fly',  maxN:50,  def:8,      note:'Dead hang, chin over the bar, full lockout.'},
   ttb:  {name:'Toes to bar',                  short:'Toes to bar',cat:'Strength',kind:'count', color:'fly',  maxN:50,  def:10,     note:'Strict, no kip. Both feet touch the bar.'}
 };
-var LIB_ORDER = ['bj','vj','stj','s5b','acc10','acc30','fly','flyp','fly20','obt','uft','pu','ttb'];
+var LIB_ORDER = ['bj','vj','stj','s5b','acc10','acc30','s60','fly','fly20','s150','s300','r600','r1600','obt','uft','pu','ttb','flyp'];
 Object.keys(LIB).forEach(function(k){ LIB[k].id=k; });
 /* ready-made testing days. Tests are listed in the order to run them: jumps while fresh, then sprints, then throws and strength. */
 var PROGRAMS = [
-  {id:'vault',     name:'Vault baseline',      time:'About 45 min', planned:2, tests:['bj','fly','flyp'],                         desc:'The squad\'s standard day: takeoff power, then runway speed with and without the pole.'},
+  {id:'general',   name:'All-around baseline', time:'About 60 min', planned:2, tests:['vj','bj','acc10','fly','obt'],               desc:'One test from each area. Works for any event group.'},
   {id:'quick',     name:'Quick check-in',      time:'About 20 min', planned:2, tests:['bj','fly'],                                desc:'Two tests for an in-season check, or the day after a hard session.'},
-  {id:'speed',     name:'Speed day',           time:'About 60 min', planned:2, tests:['acc10','acc30','fly','flyp'],             desc:'Start, acceleration and top speed, plus what carrying the pole costs.'},
+  {id:'sprints',   name:'Sprints and hurdles', time:'About 60 min', planned:2, tests:['bj','acc10','acc30','fly','s150'],          desc:'Start, acceleration, top speed and speed held over 150 m.'},
+  {id:'jumps',     name:'Jumps',               time:'About 60 min', planned:2, tests:['vj','bj','stj','s5b','fly'],                desc:'Elastic power off the ground, then approach speed.'},
+  {id:'throws',    name:'Throws',              time:'About 50 min', planned:3, tests:['vj','bj','obt','uft','acc10'],              desc:'Whole-body power and throwing power. Best of three.'},
+  {id:'distance',  name:'Middle and distance', time:'About 45 min', planned:1, tests:['bj','acc30','r1600'],                       desc:'A little power and speed, then a 1600 m time trial. One trial each.'},
+  {id:'vault',     name:'Pole vault',          time:'About 45 min', planned:2, tests:['bj','fly','flyp'],                         desc:'Takeoff power, then runway speed with and without the pole.'},
+  {id:'speed',     name:'Speed day',           time:'About 60 min', planned:2, tests:['acc10','acc30','fly'],                     desc:'Start, acceleration and top speed.'},
   {id:'power',     name:'Power day',           time:'About 60 min', planned:3, tests:['vj','bj','stj','obt'],                     desc:'Jumps and a throw for elastic and whole-body power. Best of three.'},
-  {id:'combine',   name:'Pre-season combine',  time:'About 90 min', planned:2, tests:['vj','bj','stj','acc30','fly','flyp','obt','pu'], desc:'Everything once at the start of the season, to set each athlete\'s baseline.'}
+  {id:'combine',   name:'Pre-season combine',  time:'About 90 min', planned:2, tests:['vj','bj','stj','acc30','fly','obt','pu'],  desc:'Everything once at the start of the season, to set each athlete\'s baseline.'}
 ];
 var TESTS = [];
 function PL(){ return S&&S.planned>0?S.planned:2; }
 function syncTests(){
-  if(!Array.isArray(S.tests)) S.tests=['bj','fly','flyp'];
+  if(!Array.isArray(S.tests)){ var had=LIB_ORDER.filter(function(id){ return (S.roster||[]).some(function(x){ return S.results&&S.results[x.id]&&(S.results[x.id][id]||[]).length; }); }); S.tests=had.length?had:['bj','acc10','fly']; }
   S.tests=S.tests.filter(function(id,i,arr){ return LIB[id]&&arr.indexOf(id)===i; });
   TESTS=S.tests.map(function(id){ return LIB[id]; });
   if(!S.cur) S.cur={test:null,ath:null};
@@ -370,9 +387,12 @@ function bestTrial(aid,tid){
   return b;
 }
 function ftIn(inches){ var h=Math.round(inches*2)/2, f=Math.floor(h/12), r=h-f*12; return f+"' "+(r%1?Math.floor(r)+'½':r)+'"'; }
+function mmss(v){ var r=Math.round(v), m=Math.floor(r/60), sc=r-m*60; return m+':'+(sc<10?'0':'')+sc; }
+function tTxt(t,v){ return t.mm?mmss(v):v.toFixed(2)+' s'; }
+function tBig(t,v){ return t.mm?mmss(v)+'<small>min</small>':v.toFixed(2)+'<small>s</small>'; }
 function fmtVal(tid,v){
   var t=testById(tid);
-  if(t.kind==='time') return v.toFixed(2)+' s';
+  if(t.kind==='time') return tTxt(t,v);
   if(t.kind==='count') return Math.round(v)+' reps';
   return distTxt(v,t);
 }
@@ -434,6 +454,7 @@ function spdAll(ms){ return [P.speed].concat(['ms','mph','kmh'].filter(function(
 function wRange(a,b,st,lab){ var out=[]; for(var i=0;a+i*st<=b+1e-9;i++){ var v=+(a+i*st).toFixed(2); out.push({v:v,l:lab(v)}); } return out; }
 function wheelCols(tid,unit){
   var t=testById(tid), two=function(x){return (x<10?'0':'')+x;};
+  if(t.kind==='time'&&t.mm) return [wRange(0,t.maxM||10,1,String), wRange(0,59,1,two)];
   if(t.kind==='time') return [wRange(0,t.maxS||3,1,String), wRange(0,99,1,two)];
   if(t.kind==='count') return [wRange(0,t.maxN||50,1,String)];
   if(unit==='fi') return [wRange(t.ft[0],t.ft[1],1,function(x){return x+' ft';}), wRange(0,11.5,0.5,function(x){return (x%1?Math.floor(x)+'½':x)+' in';})];
@@ -443,6 +464,7 @@ function wheelCols(tid,unit){
 function clampI(i,n){ return Math.max(0,Math.min(n-1,i)); }
 function toIdx(tid,unit,val){
   var t=testById(tid);
+  if(t.kind==='time'&&t.mm){ var r=Math.round(val), mn=Math.floor(r/60); return [clampI(mn,(t.maxM||10)+1), r-mn*60]; }
   if(t.kind==='time'){ var c=Math.round(val*100), s=Math.floor(c/100); return [clampI(s,(t.maxS||3)+1), c-s*100]; }
   if(t.kind==='count') return [clampI(Math.round(val),(t.maxN||50)+1)];
   if(unit==='fi'){ var h=Math.round(val*2)/2, ft=Math.floor(h/12); return [clampI(ft-t.ft[0],t.ft[1]-t.ft[0]+1), clampI(Math.round((h-ft*12)*2),24)]; }
@@ -452,6 +474,7 @@ function toIdx(tid,unit,val){
 }
 function fromIdx(tid,unit,ix){
   var t=testById(tid);
+  if(t.kind==='time'&&t.mm) return ix[0]*60+ix[1];
   if(t.kind==='time') return ix[0]+ix[1]/100;
   if(t.kind==='count') return ix[0];
   if(unit==='fi') return (t.ft[0]+ix[0])*12+ix[1]*0.5;
@@ -459,22 +482,22 @@ function fromIdx(tid,unit,ix){
   return (t.min+ix[0])/2.54;
 }
 function wheelHTML(p,tid,unit,val){
-  var cols=wheelCols(tid,unit), ix=toIdx(tid,unit,val), t=testById(tid), names=t.kind==='time'?['Seconds','Hundredths']:t.kind==='count'?['Reps']:unit==='fi'?['Feet','Inches']:t.max>500?['Meters','Centimeters']:['Centimeters'];
+  var cols=wheelCols(tid,unit), ix=toIdx(tid,unit,val), t=testById(tid), names=t.kind==='time'?(t.mm?['Minutes','Seconds']:['Seconds','Hundredths']):t.kind==='count'?['Reps']:unit==='fi'?['Feet','Inches']:t.max>500?['Meters','Centimeters']:['Centimeters'];
   var h='<div class="wheels" id="'+p+'W">';
   cols.forEach(function(c,ci){
-    if(ci===1&&t.kind==='time') h+='<span class="wsep">.</span>';
+    if(ci===1&&t.kind==='time') h+='<span class="wsep">'+(t.mm?':':'.')+'</span>';
     if(ci===1&&t.kind==='jump'&&unit==='cm') h+='<span class="wsep">m</span>';
     h+='<div class="wheel" id="'+p+'w'+ci+'" tabindex="0" role="listbox" aria-label="'+names[ci]+'" data-ix="'+ix[ci]+'">'+c.map(function(it,i){ return '<div class="wi'+(i===ix[ci]?' on':'')+'">'+esc(it.l)+'</div>'; }).join('')+'</div>';
   });
-  h+='<span class="wsep">'+(t.kind==='time'?'s':t.kind==='count'?'reps':unit==='fi'?'':'cm')+'</span></div>';
+  h+='<span class="wsep">'+(t.kind==='time'?(t.mm?'':'s'):t.kind==='count'?'reps':unit==='fi'?'':'cm')+'</span></div>';
   return h;
 }
 function readHTML(tid,v){
   var t=testById(tid);
   if(t.kind==='count') return '<b>'+Math.round(v)+'<small>reps</small></b><span>'+esc(t.name)+'</span>';
   if(t.kind==='time'){
-    if(!(v>0)) return '<b>0.00<small>s</small></b><span>Pick the time</span>';
-    var sp=(t.seg||10)/v; return '<b>'+v.toFixed(2)+'<small>s</small></b><span>'+spdAll(sp)+'</span>';
+    if(!(v>0)) return '<b>'+tBig(t,0)+'</b><span>Pick the time</span>';
+    var sp=(t.seg||10)/v; return '<b>'+tBig(t,v)+'</b><span>'+spdAll(sp)+'</span>';
   }
   return '<b>'+distBig(v,t)+'</b><span>'+distAlt(v,t)+'</span>';
 }
@@ -725,12 +748,12 @@ function athleteCard(a){
       h+='<div class="bigv">'+distBig(b.v,t)+'</div><div class="alt">'+distAlt(b.v,t)+'</div>';
     } else {
       var v=speedOf(b);
-      h+='<div class="bigv">'+b.v.toFixed(2)+'<small>s</small></div><div class="alt">'+spdAll(v)+(segOf(b)!==(t.seg||10)?' · timed over '+trim(segOf(b),1)+' m':'')+'</div>';
+      h+='<div class="bigv">'+tBig(t,b.v)+'</div><div class="alt">'+spdAll(v)+(segOf(b)!==(t.seg||10)?' · timed over '+trim(segOf(b),1)+' m':'')+'</div>';
     }
     h+=barChart(tr.map(function(x,i){ return {label:'Trial '+(i+1), value:t.kind==='time'?speedOf(x):x.v, text:fmtVal(t.id,x.v), best:x===b}; }),t.color);
     if(tr.length>1){
       var vals=tr.map(function(x){return x.v;}), spread=Math.max.apply(null,vals)-Math.min.apply(null,vals);
-      h+='<div class="alt">Average '+(t.kind==='time'?avg(vals).toFixed(2)+' s':t.kind==='count'?avg(vals).toFixed(1)+' reps':distTxt(avg(vals),t))+' · trials within '+(t.kind==='time'?spread.toFixed(2)+' s':t.kind==='count'?Math.round(spread)+' reps':P.dist==='imperial'?trim(spread,1)+' in':(spread*2.54).toFixed(0)+' cm')+'</div>';
+      h+='<div class="alt">Average '+(t.kind==='time'?tTxt(t,avg(vals)):t.kind==='count'?avg(vals).toFixed(1)+' reps':distTxt(avg(vals),t))+' · trials within '+(t.kind==='time'?(t.mm?Math.round(spread)+' s':spread.toFixed(2)+' s'):t.kind==='count'?Math.round(spread)+' reps':P.dist==='imperial'?trim(spread,1)+' in':(spread*2.54).toFixed(0)+' cm')+'</div>';
     }
     h+='</div>';
   });
@@ -746,9 +769,10 @@ function athleteCard(a){
     var bjt=trials(a.id,'bj'); if(bjt.length>1) tile((avg(bjt.map(function(x){return x.v;}))/bj.v*100).toFixed(1)+'%','Jump consistency','Average trial as a share of best');
   }
   if(vj) tile(Math.sqrt(2*G*vj.v*0.0254).toFixed(2)+' m/s','Vertical takeoff speed','√(2gh) from best jump');
-  sprints.forEach(function(t){ if(t.id==='fly'||t.id==='flyp') return; var v=speedOf(bestTrial(a.id,t.id)); tile(spdTxt(v),esc(t.short)+' average speed','Over '+(t.seg||10)+' m'); });
-  if(f||fp){ var fb=fp||f, vb=speedOf(fb); tile(spdTxt(vb),fp?'Runway speed with pole':'Runway speed',spdAll(vb).split(' · ').slice(1).join(' · ')); }
-  if(f) tile((speedOf(f)*speedOf(f)/(2*G)).toFixed(2)+' m','Energy height, no pole','v² ÷ 2g from best fly');
+  var vault=S.tests.indexOf('flyp')>=0||!!fp;
+  sprints.forEach(function(t){ if(vault&&(t.id==='fly'||t.id==='flyp')) return; if(!vault&&t.id==='fly') return; var v=speedOf(bestTrial(a.id,t.id)); tile(spdTxt(v),esc(t.short)+' average speed','Over '+(t.seg||10)+' m'); });
+  if(f||fp){ var fb=fp||f, vb=speedOf(fb); tile(spdTxt(vb),fp?'Runway speed with pole':vault?'Runway speed':'Top speed (10 m fly)',spdAll(vb).split(' · ').slice(1).join(' · ')); }
+  if(f&&vault) tile((speedOf(f)*speedOf(f)/(2*G)).toFixed(2)+' m','Energy height, no pole','v² ÷ 2g from best fly');
   if(f&&fp){ var a1=speedOf(f), a2=speedOf(fp);
     tile((a2/a1*100).toFixed(1)+'%','Pole carryover','Speed kept while carrying');
     tile((Math.abs(a1-a2)<0.005?'':(a1-a2>=0?'−':'+'))+Math.abs(a1-a2).toFixed(2)+' m/s','Speed change with pole',(fp.v-f.v>=0?'+':'−')+Math.abs(fp.v-f.v).toFixed(2)+' s over 10 m');
@@ -759,14 +783,14 @@ function athleteCard(a){
 
   var viz='';
   if(bj) viz+='<div class="vz"><div class="eyebrow">Broad jump on the tape</div>'+jumpRuler(bj.v)+'<div class="leg"><span>Best jump, meters on top and feet below</span></div></div>';
-  if(f||fp) viz+='<div class="vz"><div class="eyebrow">Fly speed</div>'+speedBars(f?speedOf(f):0,fp?speedOf(fp):0)+'<div class="leg"><span><i class="key k-fly"></i>No pole</span><span><i class="key k-pole"></i>With pole</span><span>Best run, average through 10 m</span></div></div>';
+  if(vault&&(f||fp)) viz+='<div class="vz"><div class="eyebrow">Fly speed</div>'+speedBars(f?speedOf(f):0,fp?speedOf(fp):0)+'<div class="leg"><span><i class="key k-fly"></i>No pole</span><span><i class="key k-pole"></i>With pole</span><span>Best run, average through 10 m</span></div></div>';
   if(f&&fp) viz+='<div class="vz"><div class="eyebrow">Pole carryover</div>'+ring(speedOf(fp)/speedOf(f)*100)+'<div class="leg"><span>Share of no-pole speed kept with the pole</span></div></div>';
-  if(f||fp) viz+='<div class="vz"><div class="eyebrow">Energy height</div>'+energyBars(f?speedOf(f):0,fp?speedOf(fp):0)+'<div class="leg"><span><i class="key k-fly"></i>No pole</span><span><i class="key k-pole"></i>With pole</span><span>How high that speed could lift the body (v² ÷ 2g)</span></div></div>';
+  if(vault&&(f||fp)) viz+='<div class="vz"><div class="eyebrow">Energy height</div>'+energyBars(f?speedOf(f):0,fp?speedOf(fp):0)+'<div class="leg"><span><i class="key k-fly"></i>No pole</span><span><i class="key k-pole"></i>With pole</span><span>How high that speed could lift the body (v² ÷ 2g)</span></div></div>';
   if(sprints.length>=2) viz+='<div class="vz"><div class="eyebrow">Speed by sprint</div>'+sprintBars(sprints.map(function(t){ return {t:t,v:speedOf(bestTrial(a.id,t.id))}; }))+'<div class="leg"><span>Average speed of the best run in each sprint test</span></div></div>';
   var cc=consistencyChart(a);
   if(cc) viz+='<div class="vz"><div class="eyebrow">Trial consistency</div>'+cc+'<div class="leg">'+TESTS.filter(function(t){return trials(a.id,t.id).length>1;}).map(function(t){return '<span><i class="key k-'+t.color+'"></i>'+esc(t.short)+'</span>';}).join('')+'<span>Each trial as a share of this athlete\'s best</span></div></div>';
   var series=[];
-  [['fly','fly','No pole'],['flyp','pole','With pole']].forEach(function(x){ var b=bestTrial(a.id,x[0]); if(b&&b.gates){ var p=gateSplits(b.gates); if(p.length>=2) series.push({pts:p,color:x[1],name:x[2]}); } });
+  [['fly','fly',vault?'No pole':'Fly'],['flyp','pole','With pole']].forEach(function(x){ var b=bestTrial(a.id,x[0]); if(b&&b.gates){ var p=gateSplits(b.gates); if(p.length>=2) series.push({pts:p,color:x[1],name:x[2]}); } });
   if(series.length) viz+='<div class="vz"><div class="eyebrow">GateCamLive splits, best run</div>'+splitChart(series)+'<div class="leg">'+series.map(function(sr){return '<span><i class="key k-'+sr.color+'"></i>'+sr.name+'</span>';}).join('')+'</div></div>';
   if(viz) h+='<div class="viz">'+viz+'</div>';
   return h+'</section>';
@@ -779,7 +803,7 @@ function daySummary(){
 }
 function reportHTML(){
   var pg=PROGRAMS.filter(function(p){return p.id===S.program;})[0];
-  var h='<div class="rhead"><div class="stripe"></div><h1>Baseline Testing Report</h1><div class="sub">'+esc(niceDate(S.date))+(S.location?' · '+esc(S.location):'')+' · USF pole vault'+(pg?' · '+esc(pg.name):'')+'</div></div>';
+  var h='<div class="rhead"><div class="stripe"></div><h1>Baseline Testing Report</h1><div class="sub">'+esc(niceDate(S.date))+(S.location?' · '+esc(S.location):'')+(pg?' · '+esc(pg.name):'')+'</div></div>';
   h+=daySummary();
   h+='<div class="hint">One page per athlete. Every number is compared only with that athlete\'s own trials. Broad jumps are in meters, fly times are for the 10 m timed zone.</div>';
   S.roster.forEach(function(a){ h+=athleteCard(a); });
@@ -905,8 +929,11 @@ function importedSummary(){
   var n=0, p=0; S.roster.forEach(function(a){ trials(a.id,'fly').forEach(function(x){ if(x.src==='gatecam') n++; }); trials(a.id,'flyp').forEach(function(x){ if(x.src==='gatecam') p++; }); });
   return '<div class="tiles"><div class="tile"><span><i class="key k-fly"></i>Fly runs from GateCamLive</span><b>'+n+'</b></div><div class="tile"><span><i class="key k-pole"></i>Pole runs from GateCamLive</span><b>'+p+'</b></div></div>';
 }
+var PRINT_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z"/></svg>';
 function reportView(){
   var h='<div class="screenonly report">';
+  var pb=STANDALONE?(HOMEAPP&&CAN_SHARE?'<button class="btn pri" data-act="shareReport">'+PRINT_SVG+'Print report</button>':'<button class="btn pri" data-act="print">'+PRINT_SVG+'Print report</button>'):(ui.downloads?'<button class="btn pri" data-act="dlReport">'+PRINT_SVG+'Print report</button>':'');
+  if(pb) h+='<div class="printbar noprint">'+pb+'</div>';
   h+=daySummary();
   if(!anyTrials()){
     h+='<div class="banner">Example only. This is what each athlete sheet looks like once trials are in. It goes away when you record the first result.</div>'+exampleCard();
@@ -915,11 +942,12 @@ function reportView(){
     h+='<div><div class="eyebrow" style="margin-bottom:6px">Athlete sheet</div><div class="chips">'+S.roster.map(function(x){ return '<button class="chip'+(x.id===sel.id?' on':'')+'" data-act="repAth" data-id="'+x.id+'"><span class="nm">'+esc(x.name)+'</span></button>'; }).join('')+'</div></div>';
     h+=athleteCard(sel);
   }
-  h+='<div class="card noprint"><div class="eyebrow">More ways to share</div><div class="row">'
-    +(STANDALONE?(CAN_SHARE&&!HOMEAPP?'<button class="btn" data-act="shareReport">Share report file</button>':'')+'<button class="btn" data-act="dlCsv">'+(HOMEAPP?'Share CSV':'Download CSV')+'</button>':(ui.downloads?'<button class="btn" data-act="dlCsv">Download CSV</button>':''))
-    +'<button class="btn" data-act="copy">Copy results as text</button></div>'
-    +'<div class="hint">'+(STANDALONE?(HOMEAPP?'Share report file sends a printable copy. In the share sheet choose Print, or save it to Files and print from there.':'The printout has a summary page, then one page per athlete.'):ui.downloads?'The downloaded report opens in any browser and prints one athlete per page.':'To print, open this page in a browser and use its Print command.')+'</div>'
-    +msgHTML()+'</div>';
+  if(anyTrials()&&S.roster.length){ var sa=athById(ui.repAth)||S.roster[0];
+    h+='<div class="card noprint"><div class="eyebrow">More ways to share</div><div class="row share2">'
+      +'<button class="btn" data-act="shareImg" data-id="post"><span class="shp post"></span>Post</button>'
+      +'<button class="btn" data-act="shareImg" data-id="story"><span class="shp story"></span>Story</button></div>'
+      +'<div class="hint">Makes a picture of '+esc(sa.name)+'\'s best marks, sized for an Instagram post (square) or story (tall).</div>'+msgHTML()+'</div>';
+  }
   h+='</div><div class="printonly report">'+reportHTML()+'</div>';
   return h;
 }
@@ -929,7 +957,7 @@ function mrow(o){
 function homeView(){
   var pg=PROGRAMS.filter(function(p){return p.id===S.program;})[0];
   var h='<div class="hero"><div class="herotop"><img class="logo d" src="dar-logo-dark.svg" alt="DAR Sports Lab"><img class="logo l" src="dar-logo-light.svg" alt="DAR Sports Lab" aria-hidden="true">'+cog()+'</div>'
-    +'<h1 style="margin-top:10px">Baseline Testing</h1><p class="lede">Set up a testing day, record every trial on a wheel, and print a sheet for each athlete.</p></div>';
+    +'<h1 style="margin-top:10px">Baseline Testing</h1><p class="lede">Baseline tests for every event group: sprints, hurdles, jumps, throws, distance and vault. Record each trial on a wheel and print a sheet for each athlete.</p></div>';
   h+='<div class="seg full" role="group" aria-label="Who is using the app"><button data-act="role" data-id="coach" class="'+(P.role!=='athlete'?'on':'')+'">I\'m a coach</button><button data-act="role" data-id="athlete" class="'+(P.role==='athlete'?'on':'')+'">I\'m an athlete</button></div>';
   if(P.role==='athlete') return h+athleteHome();
   var planned=S.roster.length*TESTS.length*PL(), rec=totalRecorded(), pct=planned?Math.round(rec/planned*100):0;
@@ -939,7 +967,7 @@ function homeView(){
   var steps=[
     {href:'#settings/athletes',icon:'athletes',c:'ic-pink',done:S.roster.length>0,label:'Add your athletes',sub:S.roster.length?S.roster.length+' on the roster':'Names in the order they will test'},
     {href:'#tests',icon:'tests',c:'ic-purple',done:TESTS.length>0,label:'Pick today\'s tests',sub:TESTS.length?(pg?pg.name+' · ':'')+TESTS.map(function(t){return t.short;}).join(', '):'Or start from a ready-made program'},
-    {href:'#settings/units',icon:'units',c:'ic-blue',done:!!P.unitsSet,label:'Choose your units',sub:(P.dist==='imperial'?'Feet and inches':'Meters')+' · '+(P.speed==='kmh'?'km/h':P.speed==='ms'?'m/s':'mph')+' · wheel in '+(P.entry==='fi'?'ft and in':'cm')},
+    {href:'#settings/units',icon:'units',c:'ic-blue',done:!!P.unitsSet,label:'Choose your units',sub:(P.dist==='imperial'?'Feet and inches':'Meters')+' · '+(P.speed==='kmh'?'km/h':P.speed==='ms'?'m/s':'mph')+' · enter in '+(P.entry==='fi'?'ft and in':'cm')},
     {href:'#record',icon:'play',c:'ic-pink',done:rec>0,label:'Record the first trial',sub:rec?rec+' trials in so far':'Spin the wheel, tap Save'}
   ];
   var left=steps.filter(function(s){return !s.done;}).length;
@@ -950,14 +978,14 @@ function homeView(){
   return h;
 }
 function athleteHome(){
-  if(!S.roster.length) return '<div class="card"><div class="eyebrow">No athletes yet</div><div>Your coach adds the squad in Settings (the cog, top right). Once your name is there, pick it here to see your marks.</div></div>';
+  if(!S.roster.length) return '<div class="card"><div class="eyebrow">No athletes yet</div><div>Your coach adds the team in Settings (the cog, top right). Once your name is there, pick it here to see your marks.</div></div>';
   var me=athById(P.me);
   var h='<div><div class="eyebrow" style="margin-bottom:6px">'+(me?'Not you? Pick your name':'Who are you?')+'</div><div class="chips">'+S.roster.map(function(x){ return '<button class="chip'+(me&&x.id===me.id?' on':'')+'" data-act="me" data-id="'+x.id+'"><span class="nm">'+esc(x.name)+'</span></button>'; }).join('')+'</div></div>';
   if(!me) return h;
   var done=0; TESTS.forEach(function(t){ done+=Math.min(trials(me.id,t.id).length,PL()); });
   h+='<div class="card"><div class="eyebrow">'+esc(niceDate(S.date))+'</div><h2>'+esc(me.name)+'</h2><div class="bign">'+done+'<small>of '+(TESTS.length*PL())+' trials done</small></div></div>';
   h+='<div class="tiles">'+TESTS.map(function(t){ var b=bestTrial(me.id,t.id);
-    return '<div class="tile"><span><i class="key k-'+t.color+'"></i>'+esc(t.short)+'</span><b>'+(b?(t.kind==='jump'?distBig(b.v,t):t.kind==='count'?Math.round(b.v)+'<small style="font-size:14px;color:var(--muted)"> reps</small>':b.v.toFixed(2)+'<small style="font-size:14px;color:var(--muted)"> s</small>'):'–')+'</b><em>'+(b?(t.kind==='time'?spdTxt(speedOf(b)):'Best of '+trials(me.id,t.id).length):'Not tested yet')+'</em></div>'; }).join('')+'</div>';
+    return '<div class="tile"><span><i class="key k-'+t.color+'"></i>'+esc(t.short)+'</span><b>'+(b?(t.kind==='jump'?distBig(b.v,t):t.kind==='count'?Math.round(b.v)+'<small style="font-size:14px;color:var(--muted)"> reps</small>':(t.mm?mmss(b.v):b.v.toFixed(2)+'<small style="font-size:14px;color:var(--muted)"> s</small>')):'–')+'</b><em>'+(b?(t.kind==='time'?spdTxt(speedOf(b)):'Best of '+trials(me.id,t.id).length):'Not tested yet')+'</em></div>'; }).join('')+'</div>';
   return h;
 }
 function settingsHead(title,sub){
@@ -982,7 +1010,7 @@ function settingsView(){
   }
   if(sub==='units'){
     h+=settingsHead('Units',1);
-    h+='<div class="card" style="gap:16px">'+segGroup('Distance wheel','pEntry',[['cm','cm'],['fi','ft · in']],P.entry)
+    h+='<div class="card" style="gap:16px">'+segGroup('Distance','pEntry',[['cm','cm'],['fi','ft · in']],P.entry)
       +segGroup('Show distances in','pDist',[['metric','Meters'],['imperial','Feet & inches']],P.dist)
       +segGroup('Show speed in','pSpeed',[['mph','mph'],['kmh','km/h'],['ms','m/s']],P.speed)
       +'<div class="hint">Every result is saved exactly, so switching units never changes a mark. The report and the record screen show the other units in small print. Fly times are always in seconds.</div></div>';
@@ -1000,9 +1028,9 @@ function settingsView(){
   var dk=isDark();
   h+='<button type="button" class="mrow" role="switch" aria-checked="'+dk+'" data-act="dark"><span class="ib ic-purple"><svg viewBox="0 0 24 24" aria-hidden="true">'+ICONS.look+'</svg></span><span class="mt"><b>Dark mode</b><span>'+(th==='auto'?'Following your phone for now':dk?'On':'Off')+'</span></span><span class="switch'+(dk?' on':'')+'" aria-hidden="true"><i></i></span></button>';
   h+='<div class="menu">'
-    +mrow({href:'#settings/athletes',icon:'athletes',c:'ic-pink',label:'Athletes',sub:S.roster.length?S.roster.length+' athletes · '+S.roster.slice(0,2).map(function(a){return esc(a.name.split(' ')[0]);}).join(', ')+(S.roster.length>2?'…':''):'Add your squad'})
+    +mrow({href:'#settings/athletes',icon:'athletes',c:'ic-pink',label:'Athletes',sub:S.roster.length?S.roster.length+' athletes · '+S.roster.slice(0,2).map(function(a){return esc(a.name.split(' ')[0]);}).join(', ')+(S.roster.length>2?'…':''):'Add your team'})
     +mrow({href:'#settings/session',icon:'session',c:'ic-purple',label:'Session',sub:esc(niceDate(S.date))+(S.location?' · '+esc(S.location):'')})
-    +mrow({href:'#settings/units',icon:'units',c:'ic-blue',label:'Units',sub:(P.dist==='imperial'?'Feet and inches':'Meters')+' · '+(P.speed==='kmh'?'km/h':P.speed==='ms'?'m/s':'mph')+' · wheel in '+(P.entry==='fi'?'ft and in':'cm')})
+    +mrow({href:'#settings/units',icon:'units',c:'ic-blue',label:'Units',sub:(P.dist==='imperial'?'Feet and inches':'Meters')+' · '+(P.speed==='kmh'?'km/h':P.speed==='ms'?'m/s':'mph')+' · enter in '+(P.entry==='fi'?'ft and in':'cm')})
     +mrow({href:'#import',icon:'gate',c:'ic-blue',label:'GateCamLive import',sub:'Fly runs and gate splits from a CSV'})
     +mrow({href:'#settings/data',icon:'data',c:'ic-purple',label:'Backup and data',sub:'Back up, restore, CSV, erase'})
     +'</div>';
@@ -1024,8 +1052,6 @@ function dock(){
     if(ui.imp){ var on=ui.imp.rows.filter(function(r){return r.on&&r.target!=='skip';}).length; b='<button class="btn" data-act="impCancel">Cancel</button><button class="btn pri" data-act="impGo"'+(on?'':' disabled')+'>Add '+on+' run'+(on===1?'':'s')+'</button>'; }
     else b='<label class="btn pri" for="gcFile">Choose GateCamLive CSV</label><input id="gcFile" class="hidefile" type="file" accept=".csv,text/csv,text/plain">';
   } else if(ui.view==='report'){
-    if(STANDALONE) b=HOMEAPP&&CAN_SHARE?'<button class="btn pri" data-act="shareReport">Share report to print</button>':'<button class="btn pri" data-act="print">Print report</button>';
-    else if(ui.downloads) b='<button class="btn pri" data-act="dlReport">Download printable report</button>';
   } else if(ui.view==='settings'&&ui.sub==='data'){
     if(STANDALONE) b='<button class="btn pri" data-act="dlBackup">'+(HOMEAPP?'Share backup file':'Download backup')+'</button>';
     else if(ui.artifact) b='<button class="btn pri" data-act="publish"'+(ui.busy?' disabled':'')+'>'+(ui.busy?'Backing up…':'Back up to this page')+'</button>';
@@ -1143,12 +1169,72 @@ function onClick(e){
     try{ window.print(); }catch(err){}
     setTimeout(function(){ window.removeEventListener('beforeprint',bp); if(!fired&&CAN_SHARE){ setMsg('warn','If the print window did not open, tap Share report file and print it from there.'); render(); } },1200);
   }
+  else if(act==='shareImg'){ shareImg(id); }
   else if(act==='shareReport'){ shareFile('baseline-report-'+S.date+'.html',reportDoc(),'text/html'); }
   else if(act==='dlBackup'){ saveFile('baseline-backup-'+S.date+'.json',JSON.stringify(S)); }
   else if(act==='dlCsv'){ saveFile('baseline-results-'+S.date+'.csv',resultsCSV()); }
 }
 function reportDoc(){
-  return '<!DOCTYPE html>\n<html lang="en" data-theme="light"><head>'+HEAD.replace('Vault Squad Baseline Testing','Baseline Testing Report '+S.date)+'<style>'+document.getElementById('css').textContent+'</style></head><body class="standalone"><main class="report">'+reportHTML()+'</main></body></html>';
+  return '<!DOCTYPE html>\n<html lang="en" data-theme="light"><head>'+HEAD.replace('Baseline Testing','Baseline Testing Report '+S.date)+'<style>'+document.getElementById('css').textContent+'</style></head><body class="standalone"><main class="report">'+reportHTML()+'</main></body></html>';
+}
+function shareImg(kind){
+  var a=athById(ui.repAth)||S.roster[0]; if(!a) return;
+  var rows=TESTS.map(function(t){ var b=bestTrial(a.id,t.id); if(!b) return null;
+    var big=t.kind==='time'?tTxt(t,b.v):t.kind==='count'?Math.round(b.v)+' reps':distTxt(b.v,t);
+    var sub=t.kind==='time'?spdTxt(speedOf(b)):t.kind==='jump'?distAlt(b.v,t).replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,'&'):'Best of '+trials(a.id,t.id).length;
+    return {t:t,big:big,sub:sub}; }).filter(Boolean);
+  if(!rows.length){ setMsg('warn','No marks for '+a.name+' yet.'); render(); return; }
+  var W=1080, H=kind==='story'?1920:1080, max=kind==='story'?7:4; rows=rows.slice(0,max);
+  var cv=document.createElement('canvas'); cv.width=W; cv.height=H; var c=cv.getContext('2d');
+  var css=getComputedStyle(document.documentElement), col={bj:'#1ba6ee',fly:'#8b5cf6',pole:'#ff2d8a'};
+  var D='"Barlow Condensed","Arial Narrow",sans-serif', B='Figtree,system-ui,sans-serif';
+  function draw(mark){
+    c.fillStyle='#0e0e1a'; c.fillRect(0,0,W,H);
+    var g=c.createLinearGradient(0,0,W,0); g.addColorStop(0,'#ff2d8a'); g.addColorStop(.55,'#8b5cf6'); g.addColorStop(1,'#22b8ff');
+    c.fillStyle=g; c.fillRect(0,0,W,14);
+    var top=kind==='story'?150:80, x=80;
+    if(mark) c.drawImage(mark,x,top,96,96);
+    c.fillStyle='#f5f5fa'; c.font='800 52px '+D; c.textBaseline='alphabetic'; c.fillText('Baseline Testing',x+120,top+50);
+    c.fillStyle='#9a9ab3'; c.font='500 32px '+B; c.fillText(niceDate(S.date)+(S.location?' · '+S.location:''),x+120,top+92);
+    var y=top+(kind==='story'?260:210);
+    c.fillStyle='#f5f5fa'; var fs=kind==='story'?118:96; c.font='800 '+fs+'px '+D;
+    while(c.measureText(a.name).width>W-160&&fs>56){ fs-=4; c.font='800 '+fs+'px '+D; }
+    c.fillText(a.name,x,y);
+    c.fillStyle=g; c.fillRect(x,y+28,W-160,8);
+    var y0=y+80, foot=kind==='story'?180:110, avail=H-y0-foot;
+    if(kind==='post'&&rows.length>2){
+      var cw=(W-160-24)/2, ch=(avail-24)/2;
+      rows.forEach(function(r,i){ box(r,x+(i%2)*(cw+24),y0+Math.floor(i/2)*(ch+24),cw,ch); });
+    } else {
+      var gap=24, bh=Math.min(kind==='story'?260:300,(avail-gap*(rows.length-1))/rows.length), tot=rows.length*bh+(rows.length-1)*gap, yy=y0+Math.max(0,(avail-tot)/2);
+      rows.forEach(function(r,i){ box(r,x,yy+i*(bh+gap),W-160,bh); });
+    }
+    c.fillStyle='#9a9ab3'; c.font='600 30px '+B; c.textAlign='center'; c.fillText('DAR Sports Lab · Baseline Testing',W/2,H-(kind==='story'?110:56)); c.textAlign='left';
+  }
+  function rr(x,y,w,h,r){ c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); }
+  function box(r,x,y,w,h){
+    c.fillStyle='#191927'; rr(x,y,w,h,28); c.fill(); c.strokeStyle='#2a2a3d'; c.lineWidth=2; c.stroke();
+    c.fillStyle=col[r.t.color]||'#8b5cf6'; rr(x+28,y+30,22,22,6); c.fill();
+    var lab=Math.min(34,h*.16); c.fillStyle='#9a9ab3'; c.font='600 '+lab+'px '+B; c.fillText(r.t.short,x+64,y+30+lab*.8);
+    var bf=Math.min(130,h*.46); c.fillStyle='#f5f5fa'; c.font='800 '+bf+'px '+D;
+    while(c.measureText(r.big).width>w-56&&bf>40){ bf-=4; c.font='800 '+bf+'px '+D; }
+    c.fillText(r.big,x+28,y+h*.42+bf*.55);
+    var sf=Math.min(30,h*.13); c.fillStyle='#9a9ab3'; c.font='500 '+sf+'px '+B;
+    var sub=r.sub; while(c.measureText(sub).width>w-56&&sub.indexOf(' · ')>0) sub=sub.slice(0,sub.lastIndexOf(' · '));
+    c.fillText(sub,x+28,y+h-26);
+  }
+  function out(){
+    cv.toBlob(function(blob){
+      var name='baseline-'+a.name.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'-'+kind+'.png';
+      var f=null; try{ f=new File([blob],name,{type:'image/png'}); }catch(e){}
+      if(f&&CAN_SHARE&&navigator.canShare&&navigator.canShare({files:[f]})){ navigator.share({files:[f]}).catch(function(){}); return; }
+      try{ var url=URL.createObjectURL(blob), l=document.createElement('a'); l.href=url; l.download=name; document.body.appendChild(l); l.click(); l.remove(); setTimeout(function(){ URL.revokeObjectURL(url); },4000); setMsg('ok','Saved '+name+'. Post it from your photos.'); }
+      catch(e){ setMsg('warn','Could not make the picture here.'); }
+      render();
+    },'image/png');
+  }
+  var fonts=document.fonts&&document.fonts.load?Promise.all(['800 100px "Barlow Condensed"','500 30px Figtree','600 30px Figtree'].map(function(f){ return document.fonts.load(f); })):Promise.resolve();
+  fonts.catch(function(){}).then(function(){ var im=new Image(); im.onload=function(){ draw(im); out(); }; im.onerror=function(){ draw(null); out(); }; im.src='dar-mark.svg'; });
 }
 function shareFile(name,data,type){
   function fail(){ setMsg('warn','Sharing did not work on this device. Copy results as text still works.'); render(); }
