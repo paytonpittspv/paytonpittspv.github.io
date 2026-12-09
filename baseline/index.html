@@ -173,7 +173,6 @@ h2{font-family:var(--display);font-stretch:88%;font-weight:800;font-size:20px;ma
 .switch.on{background:var(--purple)} .switch.on i{left:21px}
 .foot{color:var(--muted);font-size:12px;text-align:center;margin-top:4px}
 .back{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-weight:700;font-size:14px;text-decoration:none;align-self:flex-start;min-height:36px}
-.demo{border:1.5px dashed var(--purple);color:var(--accent-ink);border-radius:12px;padding:8px 12px;font-size:13px;font-weight:700}
 /* tests and programs */
 .tlist{display:flex;flex-direction:column;gap:6px}
 .trow{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 8px 8px 12px}
@@ -305,9 +304,10 @@ var HEAD = '<meta charset="utf-8"><meta name="viewport" content="width=device-wi
 var LS_KEY = 'vault-baseline-v1', THEME_KEY = 'vault-baseline-theme', PREF_KEY = 'vault-baseline-prefs', DEMO_KEY = 'vault-baseline-demo';
 /* this phone's own settings (not part of the testing data or backups) */
 var P = {entry:'cm', dist:'metric', speed:'mph', role:'coach', me:null, demo:false, unitsSet:false};
-function loadPrefs(){ try{ var p=JSON.parse(localStorage.getItem(PREF_KEY)||'null'); if(p) for(var k in p) P[k]=p[k]; }catch(e){} }
+function loadPrefs(){ try{ var p=JSON.parse(localStorage.getItem(PREF_KEY)||'null'); if(p) for(var k in p) P[k]=p[k]; }catch(e){}
+  if(P.demo){ P.demo=false; savePrefs(); } try{ localStorage.removeItem(DEMO_KEY); }catch(e){} }
 function savePrefs(){ try{ localStorage.setItem(PREF_KEY,JSON.stringify(P)); }catch(e){} }
-function lsKey(){ return P.demo?DEMO_KEY:LS_KEY; }
+function lsKey(){ return LS_KEY; }
 /* every test the app knows. kind: jump = a distance (saved in inches, wheel in cm or ft + in), time = seconds
    (seg = meters timed, for speed), count = reps. min/max are cm for the cm wheel, ft is the feet wheel's range,
    def is where the wheel starts for an athlete with no trials yet (inches, seconds or reps). */
@@ -571,28 +571,15 @@ function load(){
   var seed={}; try{ seed=JSON.parse(document.getElementById('seed').textContent); }catch(e){}
   SEED_AT=seed.updatedAt||0;
   var local=null; try{ local=JSON.parse(localStorage.getItem(lsKey())||'null'); }catch(e){}
-  if(P.demo&&!(local&&local.roster)){ local=demoState(); }
   if(local&&local.jumpUnit==='fi'&&!P.unitsSet){ P.entry='fi'; }
   S=(local&&local.roster&&(local.updatedAt||0)>=SEED_AT)?local:seed;
   if(!S.roster) S.roster=[];
   if(!S.date){ var d=new Date(); S.date=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
   if(!S.results) S.results={}; if(!S.cur) S.cur={test:'bj',ath:null};
   syncTests();
-  if(!P.demo) applyPreloads(seed.preload);
+  applyPreloads(seed.preload);
   delete S.preload;
   if(!athById(S.cur.ath)) S.cur.ath=S.roster.length?S.roster[0].id:null;
-}
-/* Demo: a made-up squad with a full Vault baseline day, kept apart from real results */
-function demoState(){
-  var names=['Alex Rivera','Jordan Lee','Sam Carter','Riley Brooks','Casey Morgan','Taylor Reed'], seed=7;
-  function rnd(){ seed=(seed*9301+49297)%233280; return seed/233280; }
-  var d=new Date(), iso=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);
-  var st={v:1,demo:true,updatedAt:Date.now(),date:iso,location:'Demo track',roster:[],results:{},tests:['bj','fly','flyp'],planned:2,program:'vault',cur:{test:'bj',ath:'d0'}};
-  names.forEach(function(n,i){ var id='d'+i, bj=96+rnd()*22, fl=1.02+rnd()*0.22; st.roster.push({id:id,name:n});
-    st.results[id]={bj:[{v:bj-rnd()*4,src:'manual'},{v:bj,src:'manual'}],fly:[{v:+(fl+rnd()*0.05).toFixed(2),seg:10,src:'manual'},{v:+fl.toFixed(2),seg:10,src:'manual'}],
-      flyp:[{v:+(fl+0.06+rnd()*0.06).toFixed(2),seg:10,src:'manual'}]};
-    if(i<3){ var b=st.results[id].fly[1]; b.gates='20: 0 | 25: '+(b.v*0.52).toFixed(2)+' | 30: '+b.v.toFixed(2); b.src='gatecam'; } });
-  return st;
 }
 /* results typed in for the user ahead of time: added once, on top of whatever is already on the device */
 function applyPreloads(list){
@@ -616,6 +603,7 @@ function buildDoc(){
   var json=JSON.stringify(S).replace(/</g,'\\u003c');
   return '<!DOCTYPE html>\n<html lang="en"><head>'+HEAD.replace('initial-scale=1','initial-scale=1, maximum-scale=1, user-scalable=no')+'<style id="nozoom">'+document.getElementById('nozoom').textContent+'</style><style id="css">'+document.getElementById('css').textContent+'</style></head><body><div id="app"></div><script id="seed" type="application/json">'+json+'</scr'+'ipt><script id="appjs">'+document.getElementById('appjs').textContent+'</scr'+'ipt></body></html>';
 }
+function isDark(){ var t=theme(); return t==='dark'||(t==='auto'&&!!(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)); }
 function theme(){ try{ var t=localStorage.getItem(THEME_KEY); return t==='light'||t==='dark'?t:'auto'; }catch(e){ return 'auto'; } }
 function setTheme(t){
   try{ if(t==='auto') localStorage.removeItem(THEME_KEY); else localStorage.setItem(THEME_KEY,t); }catch(e){}
@@ -841,7 +829,7 @@ function syncPill(){
 }
 function cog(){ return '<a class="cog noprint" href="#settings" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true">'+ICONS.settings+'</svg></a>'; }
 function header(){
-  return '<header class="top noprint"><img class="mk" src="dar-mark.svg" alt="DAR Sports Lab"><div class="tt"><h1>Baseline Testing</h1><div class="sub"><span>'+esc(niceDate(S.date))+'</span><span>'+totalRecorded()+' of '+(S.roster.length*TESTS.length*PL())+' trials</span>'+syncPill()+(P.demo?'<span class="pill warn">Demo</span>':'')+'</div></div>'+cog()+'</header>';
+  return '<header class="top noprint"><img class="mk" src="dar-mark.svg" alt="DAR Sports Lab"><div class="tt"><h1>Baseline Testing</h1><div class="sub"><span>'+esc(niceDate(S.date))+'</span><span>'+totalRecorded()+' of '+(S.roster.length*TESTS.length*PL())+' trials</span>'+syncPill()+'</div></div>'+cog()+'</header>';
 }
 function tabbar(){
   var tabs=[['home','Home'],['record','Record'],['tests','Tests'],['report','Report']];
@@ -942,7 +930,6 @@ function homeView(){
   var pg=PROGRAMS.filter(function(p){return p.id===S.program;})[0];
   var h='<div class="hero"><div class="herotop"><img class="logo d" src="dar-logo-dark.svg" alt="DAR Sports Lab"><img class="logo l" src="dar-logo-light.svg" alt="DAR Sports Lab" aria-hidden="true">'+cog()+'</div>'
     +'<h1 style="margin-top:10px">Baseline Testing</h1><p class="lede">Set up a testing day, record every trial on a wheel, and print a sheet for each athlete.</p></div>';
-  if(P.demo) h+='<div class="demo">Demo is on: a made-up squad so you can look around. Turn it off in Settings (the cog, top right).</div>';
   h+='<div class="seg full" role="group" aria-label="Who is using the app"><button data-act="role" data-id="coach" class="'+(P.role!=='athlete'?'on':'')+'">I\'m a coach</button><button data-act="role" data-id="athlete" class="'+(P.role==='athlete'?'on':'')+'">I\'m an athlete</button></div>';
   if(P.role==='athlete') return h+athleteHome();
   var planned=S.roster.length*TESTS.length*PL(), rec=totalRecorded(), pct=planned?Math.round(rec/planned*100):0;
@@ -1010,6 +997,8 @@ function settingsView(){
     return h;
   }
   h+=settingsHead('Baseline Testing',0);
+  var dk=isDark();
+  h+='<button type="button" class="mrow" role="switch" aria-checked="'+dk+'" data-act="dark"><span class="ib ic-purple"><svg viewBox="0 0 24 24" aria-hidden="true">'+ICONS.look+'</svg></span><span class="mt"><b>Dark mode</b><span>'+(th==='auto'?'Following your phone for now':dk?'On':'Off')+'</span></span><span class="switch'+(dk?' on':'')+'" aria-hidden="true"><i></i></span></button>';
   h+='<div class="menu">'
     +mrow({href:'#settings/athletes',icon:'athletes',c:'ic-pink',label:'Athletes',sub:S.roster.length?S.roster.length+' athletes · '+S.roster.slice(0,2).map(function(a){return esc(a.name.split(' ')[0]);}).join(', ')+(S.roster.length>2?'…':''):'Add your squad'})
     +mrow({href:'#settings/session',icon:'session',c:'ic-purple',label:'Session',sub:esc(niceDate(S.date))+(S.location?' · '+esc(S.location):'')})
@@ -1017,8 +1006,6 @@ function settingsView(){
     +mrow({href:'#import',icon:'gate',c:'ic-blue',label:'GateCamLive import',sub:'Fly runs and gate splits from a CSV'})
     +mrow({href:'#settings/data',icon:'data',c:'ic-purple',label:'Backup and data',sub:'Back up, restore, CSV, erase'})
     +'</div>';
-  h+='<div class="srow"><span>Appearance</span><div class="seg" role="group" aria-label="Appearance">'+[['auto','Auto'],['dark','Dark'],['light','Light']].map(function(o){ return '<button data-act="theme" data-id="'+o[0]+'" class="'+(th===o[0]?'on':'')+'" aria-pressed="'+(th===o[0])+'">'+o[1]+'</button>'; }).join('')+'</div></div>';
-  h+='<button type="button" class="mrow dash" role="switch" aria-checked="'+P.demo+'" data-act="demo"><span class="mt"><b style="font-size:14px">Demo</b><span>A made-up squad with a full testing day. Your real results stay safe.</span></span><span class="switch'+(P.demo?' on':'')+'" aria-hidden="true"><i></i></span></button>';
   h+=msgHTML()+'<div class="foot">Baseline Testing · DAR Sports Lab · Developed by Payton Pitts</div>';
   return h;
 }
@@ -1129,7 +1116,7 @@ function onClick(e){
   else if(act==='role'){ P.role=id; savePrefs(); render(); }
   else if(act==='me'){ P.me=id; savePrefs(); render(); }
   else if(act==='mySheet'){ ui.repAth=P.me; location.hash='#report'; }
-  else if(act==='demo'){ P.demo=!P.demo; savePrefs(); ui.wv={}; ui.repAth=null; load(); setMsg('ok',P.demo?'Demo is on. Your real results are put aside until you turn it off.':'Demo is off. Your own results are back.'); render(); }
+  else if(act==='dark'){ setTheme(isDark()?'light':'dark'); render(); }
   else if(act==='theme'){ setTheme(id); render(); }
   else if(act==='set-open'){ location.hash=id==='gate'?'#import':'#settings/'+id; }
   else if(act==='sback'){ location.hash='#settings'; }
