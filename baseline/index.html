@@ -973,67 +973,52 @@ function athleteHome(){
     return '<div class="tile"><span><i class="key k-'+t.color+'"></i>'+esc(t.short)+'</span><b>'+(b?(t.kind==='jump'?distBig(b.v,t):t.kind==='count'?Math.round(b.v)+'<small style="font-size:14px;color:var(--muted)"> reps</small>':b.v.toFixed(2)+'<small style="font-size:14px;color:var(--muted)"> s</small>'):'–')+'</b><em>'+(b?(t.kind==='time'?spdTxt(speedOf(b)):'Best of '+trials(me.id,t.id).length):'Not tested yet')+'</em></div>'; }).join('')+'</div>';
   return h;
 }
-function sback(){ return '<button type="button" class="btn sm" data-act="sback">‹ Settings</button>'; }
-function stitle(t){ return '<div class="stop">'+sback()+'<h1>'+t+'</h1></div>'; }
-function swRow(label,desc,act,on){
-  return '<button type="button" class="card between srow2" role="switch" aria-checked="'+on+'" data-act="'+act+'"><span class="sl"><b>'+label+'</b>'+(desc?'<span class="small muted">'+desc+'</span>':'')+'</span><span class="switch'+(on?' on':'')+'" aria-hidden="true"><i></i></span></button>';
+function settingsHead(title,sub){
+  return '<div class="shead">'+(sub?'<a class="x" href="#settings" aria-label="Back to settings"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></a>':'<button type="button" class="x" data-act="sclose" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>')+'<div class="tt"><span class="epill">Settings</span><h2>'+title+'</h2></div></div>';
 }
-function segRow(label,desc,act,opts,cur){
-  return '<div class="card between"><div class="sl"><b>'+label+'</b>'+(desc?'<span class="small muted">'+desc+'</span>':'')+'</div><div class="seg" role="group" aria-label="'+label+'">'+opts.map(function(o){ return '<button data-act="'+act+'" data-id="'+o[0]+'" class="'+(cur===o[0]?'on':'')+'" aria-pressed="'+(cur===o[0])+'">'+o[1]+'</button>'; }).join('')+'</div></div>';
-}
-function fold(k,t,d,body){
-  var open=ui.fold===undefined?k==='backup':ui.fold===k;
-  return '<div class="fold'+(open?' open':'')+'"><button type="button" class="foldh" data-act="sfold" data-id="'+k+'" aria-expanded="'+open+'"><span><b>'+t+'</b><span class="small muted">'+d+'</span></span><i aria-hidden="true">›</i></button>'+(open?'<div class="foldb">'+body+'</div>':'')+'</div>';
+function segGroup(label,act,opts,cur){
+  return '<div class="segs"><span>'+label+'</span><div class="seg full" role="group" aria-label="'+label+'">'+opts.map(function(o){ return '<button data-act="'+act+'" data-id="'+o[0]+'" class="'+(cur===o[0]?'on':'')+'" aria-pressed="'+(cur===o[0])+'">'+o[1]+'</button>'; }).join('')+'</div></div>';
 }
 function settingsView(){
   var sub=ui.sub, th=theme(), h='';
   if(sub==='athletes'){
-    h+=stitle('Athletes');
+    h+=settingsHead('Athletes',1);
     h+='<div class="card"><div class="hint">In testing order. The app suggests who is up next in this order.</div><div class="rost">'+S.roster.map(function(a,i){
       return '<div class="r"><input type="text" id="nm_'+a.id+'" data-name="'+a.id+'" value="'+esc(a.name)+'" aria-label="Athlete name"><button class="btn sm" data-act="up" data-id="'+a.id+'" aria-label="Move up"'+(i===0?' disabled':'')+'>↑</button><button class="btn sm" data-act="down" data-id="'+a.id+'" aria-label="Move down"'+(i===S.roster.length-1?' disabled':'')+'>↓</button><button class="btn sm danger" data-act="rm" data-id="'+a.id+'">'+(ui.confirm==='rm'+a.id?'Sure?':'Remove')+'</button></div>';
     }).join('')+'</div><form class="row" id="addForm"><input class="btn" style="flex:1;text-align:left;font-weight:600;font-size:16px" id="addName" type="text" placeholder="Add an athlete" autocomplete="off" aria-label="New athlete name"><button class="btn dark" type="submit">Add</button></form>'+msgHTML()+'</div>';
     return h;
   }
   if(sub==='session'){
-    h+=stitle('Testing day');
+    h+=settingsHead('Session',1);
     h+='<div class="card"><label class="field" for="fDate">Date<input id="fDate" type="date" value="'+esc(S.date)+'"></label><label class="field" for="fLoc">Location<input id="fLoc" type="text" value="'+esc(S.location)+'" placeholder="USF track"></label><div class="hint">The date and place go on the report.</div></div>';
     return h;
   }
   if(sub==='units'){
-    h+=stitle('Look and units');
-    h+='<div class="slist">'
-      +segRow('Look','','theme',[['auto','Auto'],['dark','Dark'],['light','Light']],th)
-      +segRow('Distance wheel','How you spin in jumps','pEntry',[['cm','cm'],['fi','ft · in']],P.entry)
-      +segRow('Show distances in','','pDist',[['metric','m'],['imperial','ft · in']],P.dist)
-      +segRow('Show speed in','Fly speeds','pSpeed',[['mph','mph'],['kmh','km/h'],['ms','m/s']],P.speed)
-      +'</div><div class="hint">Every result is saved exactly, so switching units never changes a mark. The report and the record screen show the other units in small print. Fly times are always in seconds.</div>';
+    h+=settingsHead('Units',1);
+    h+='<div class="card" style="gap:16px">'+segGroup('Distance wheel','pEntry',[['cm','cm'],['fi','ft · in']],P.entry)
+      +segGroup('Show distances in','pDist',[['metric','Meters'],['imperial','Feet & inches']],P.dist)
+      +segGroup('Show speed in','pSpeed',[['mph','mph'],['kmh','km/h'],['ms','m/s']],P.speed)
+      +'<div class="hint">Every result is saved exactly, so switching units never changes a mark. The report and the record screen show the other units in small print. Fly times are always in seconds.</div></div>';
     return h;
   }
   if(sub==='data'){
-    h+=stitle('Your data');
-    h+=fold('backup','Backup',STANDALONE?'Save a copy after practice':'Back up to this page',
-      '<div class="hint">'+(STANDALONE?'Results save on this device right away and the app works with no wifi. They live only in this browser, so '+(HOMEAPP?'share a backup to Files or to yourself':'download a backup')+' after practice. Athlete names are never stored on the website.':'Every result saves on this device right away, even with no wifi. Back up to the page when you have a connection.')+'</div><div class="row">'
-      +(STANDALONE?'<button class="btn dark" data-act="dlBackup">'+(HOMEAPP?'Share backup file':'Download backup')+'</button><label class="btn" for="bkFile">Restore a backup</label><input id="bkFile" class="hidefile" type="file" accept=".json,.txt,application/json,text/plain">':'')
-      +'<button class="btn" data-act="dlCsv">'+(HOMEAPP?'Share CSV':'Download CSV')+'</button></div>');
-    h+=fold('demo','Demo data and deleting',P.demo?'Demo is on':'Try the app, or start fresh',
-      swRow('Demo','A made-up squad with a full testing day. Your real results stay safe.','demo',P.demo)
-      +'<div class="row"><button class="btn danger" data-act="reset">'+(ui.confirm==='reset'?'Tap again to erase all results':'Erase all results')+'</button></div>');
-    h+=msgHTML();
+    h+=settingsHead('Backup and data',1);
+    h+='<div class="card"><div class="hint">'+(STANDALONE?'Results save on this device right away and the app works with no wifi. They live only in this browser, so '+(HOMEAPP?'share a backup to Files or to yourself':'download a backup')+' after practice. Athlete names are never stored on the website.':'Every result saves on this device right away, even with no wifi. Back up to the page when you have a connection.')+'</div><div class="row">'
+      +(STANDALONE?'<label class="btn" for="bkFile">Restore a backup</label><input id="bkFile" class="hidefile" type="file" accept=".json,.txt,application/json,text/plain">':'')
+      +'<button class="btn" data-act="dlCsv">'+(HOMEAPP?'Share CSV':'Download CSV')+'</button>'
+      +'<button class="btn danger" data-act="reset">'+(ui.confirm==='reset'?'Tap again to erase all results':'Erase all results')+'</button></div>'+msgHTML()+'</div>';
     return h;
   }
-  var n=0; S.roster.forEach(function(a){ TESTS.forEach(function(t){ n+=trials(a.id,t.id).length; }); });
-  var MENU=[
-    ['athletes','Athletes',S.roster.length?S.roster.length+' on the roster':'Add your squad'],
-    ['session','Testing day',esc(niceDate(S.date))+(S.location?' · '+esc(S.location):'')],
-    ['units','Look and units',(th==='auto'?'Auto':th==='dark'?'Dark':'Light')+' · '+(P.dist==='imperial'?'ft and in':'meters')+' · '+(P.speed==='kmh'?'km/h':P.speed==='ms'?'m/s':'mph')],
-    ['gate','GateCamLive','Import fly runs and gate splits'],
-    ['data','Your data',n+' trial'+(n===1?'':'s')+' saved · backup, demo data']
-  ];
-  h+='<div class="stop"><button type="button" class="btn sm" data-act="sclose">‹ Back</button><h1>Settings</h1></div>';
-  if(P.demo) h+='<div class="demo">Demo is on. Turn it off in Your data.</div>';
-  h+='<div class="smenu">'+MENU.map(function(m){
-    return '<button type="button" class="stile" data-act="set-open" data-id="'+m[0]+'"><svg class="sico" viewBox="0 0 24 24" aria-hidden="true">'+ICONS[m[0]==='units'?'look':m[0]]+'</svg><b>'+m[1]+'</b><span>'+m[2]+'</span></button>';
-  }).join('')+'</div>';
+  h+=settingsHead('Baseline Testing',0);
+  h+='<div class="menu">'
+    +mrow({href:'#settings/athletes',icon:'athletes',c:'ic-pink',label:'Athletes',sub:S.roster.length?S.roster.length+' athletes · '+S.roster.slice(0,2).map(function(a){return esc(a.name.split(' ')[0]);}).join(', ')+(S.roster.length>2?'…':''):'Add your squad'})
+    +mrow({href:'#settings/session',icon:'session',c:'ic-purple',label:'Session',sub:esc(niceDate(S.date))+(S.location?' · '+esc(S.location):'')})
+    +mrow({href:'#settings/units',icon:'units',c:'ic-blue',label:'Units',sub:(P.dist==='imperial'?'Feet and inches':'Meters')+' · '+(P.speed==='kmh'?'km/h':P.speed==='ms'?'m/s':'mph')+' · wheel in '+(P.entry==='fi'?'ft and in':'cm')})
+    +mrow({href:'#import',icon:'gate',c:'ic-blue',label:'GateCamLive import',sub:'Fly runs and gate splits from a CSV'})
+    +mrow({href:'#settings/data',icon:'data',c:'ic-purple',label:'Backup and data',sub:'Back up, restore, CSV, erase'})
+    +'</div>';
+  h+='<div class="srow"><span>Appearance</span><div class="seg" role="group" aria-label="Appearance">'+[['auto','Auto'],['dark','Dark'],['light','Light']].map(function(o){ return '<button data-act="theme" data-id="'+o[0]+'" class="'+(th===o[0]?'on':'')+'" aria-pressed="'+(th===o[0])+'">'+o[1]+'</button>'; }).join('')+'</div></div>';
+  h+='<button type="button" class="mrow dash" role="switch" aria-checked="'+P.demo+'" data-act="demo"><span class="mt"><b style="font-size:14px">Demo</b><span>A made-up squad with a full testing day. Your real results stay safe.</span></span><span class="switch'+(P.demo?' on':'')+'" aria-hidden="true"><i></i></span></button>';
   h+=msgHTML()+'<div class="foot">Baseline Testing · DAR Sports Lab · Developed by Payton Pitts</div>';
   return h;
 }
@@ -1055,7 +1040,8 @@ function dock(){
     if(STANDALONE) b=HOMEAPP&&CAN_SHARE?'<button class="btn pri" data-act="shareReport">Share report to print</button>':'<button class="btn pri" data-act="print">Print report</button>';
     else if(ui.downloads) b='<button class="btn pri" data-act="dlReport">Download printable report</button>';
   } else if(ui.view==='settings'&&ui.sub==='data'){
-    if(!STANDALONE&&ui.artifact) b='<button class="btn pri" data-act="publish"'+(ui.busy?' disabled':'')+'>'+(ui.busy?'Backing up…':'Back up to this page')+'</button>';
+    if(STANDALONE) b='<button class="btn pri" data-act="dlBackup">'+(HOMEAPP?'Share backup file':'Download backup')+'</button>';
+    else if(ui.artifact) b='<button class="btn pri" data-act="publish"'+(ui.busy?' disabled':'')+'>'+(ui.busy?'Backing up…':'Back up to this page')+'</button>';
   }
   return b?'<div class="dock noprint"><div class="in">'+b+'</div></div>':'';
 }
