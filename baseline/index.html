@@ -65,7 +65,7 @@ h2{font-family:var(--display);font-stretch:88%;font-weight:800;font-size:20px;ma
 
 /* bottom tab bar and the pinned main button */
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--bar);border-top:1px solid var(--line);padding:0 env(safe-area-inset-right,0px) var(--safe-b) env(safe-area-inset-left,0px)}
-.tabbar .in{max-width:860px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
+.tabbar .in{max-width:860px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
 .tabbar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:58px;color:var(--muted);text-decoration:none;font:700 12px/1 var(--body)}
 .tabbar svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tabbar a.on{color:var(--ink)} .tabbar a.on svg{stroke:var(--accent-ink)}
@@ -304,6 +304,22 @@ th,td{padding:6px 8px;text-align:left;border-bottom:1px solid var(--line)}
 .share2 .btn{min-height:56px}
 .shp{display:inline-block;border:2px solid currentColor;border-radius:4px;margin-right:4px}
 .shp.post{width:18px;height:18px}.shp.story{width:13px;height:22px}
+.cal{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
+.calh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.calh b{font-family:var(--display);font-weight:800;font-size:22px}
+.calg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.calg .dow{text-align:center;font-size:12px;font-weight:700;color:var(--muted);padding:2px 0}
+.day{min-height:44px;border-radius:10px;border:1px solid transparent;background:none;font-weight:700;font-size:15px;font-variant-numeric:tabular-nums;padding:0}
+.day.past{color:var(--muted)}
+.day.today{border-color:var(--accent-ink)}
+.day.on{background:var(--grad);color:#fff}
+.day.on.past{opacity:.5}
+.srow3{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.srow3 .sl{display:flex;flex-direction:column;gap:2px;min-width:0}
+.dchip{flex:none;width:52px;height:52px;border-radius:12px;background:var(--card2);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.dchip b{font-family:var(--display);font-weight:800;font-size:24px}
+.dchip span{font-size:11px;font-weight:700;color:var(--muted)}
+.mrow.next.soon{border-color:var(--accent-ink)}
 </style></head><body>
 <div id="app"></div><script id="seed" type="application/json">{"v":1,"updatedAt":0,"date":"","location":"","roster":[],"results":{},"cur":{"test":"bj","ath":null}}</script><script id="appjs">
 "use strict";
@@ -827,12 +843,84 @@ function resultsText(){
   return out;
 }
 
+
+/* ---------- schedule: testing days through the year. Presets follow each level's usual season ---------- */
+/* each entry: month (1-12), day, program, label. Dates repeat every year; the next 12 months are shown. */
+var PRESETS = {
+  hs:{name:'High school', desc:'Indoor in winter, outdoor in spring, summer off-season.', days:[
+    [8,15,'general','Back to school'],[10,15,'power','Fall off-season check'],[1,10,'combine','Pre-season'],[3,20,'quick','Mid-season check'],[5,25,'general','End of season']]},
+  club:{name:'Club / AAU', desc:'Summer season in May to July, winter training block.', days:[
+    [1,15,'general','Winter block starts'],[4,1,'combine','Pre-season'],[6,10,'quick','Mid-season check'],[8,15,'general','End of season'],[10,20,'power','Fall base']]},
+  college:{name:'College', desc:'Fall training, indoor January to March, outdoor March to June.', days:[
+    [9,5,'combine','Return to campus'],[11,10,'general','End of fall training'],[1,8,'quick','Pre-indoor'],[3,15,'quick','Pre-outdoor'],[6,15,'general','End of season']]},
+  pro:{name:'Pro', desc:'Indoor in winter, outdoor April to September.', days:[
+    [10,20,'combine','General prep starts'],[1,5,'quick','Pre-indoor'],[3,25,'quick','Pre-outdoor'],[6,20,'quick','Mid-season check'],[9,20,'general','End of season']]}
+};
+function isoOf(d){ return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
+function todayIso(){ return isoOf(new Date()); }
+function dOf(iso){ var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(iso||''); return m?new Date(+m[1],+m[2]-1,+m[3]):null; }
+function daysTo(iso){ var a=dOf(todayIso()), b=dOf(iso); return Math.round((b-a)/864e5); }
+function presetDays(k){
+  var p=PRESETS[k], t=dOf(todayIso()), out=[];
+  p.days.forEach(function(d){ var dt=new Date(t.getFullYear(),d[0]-1,d[1]); if(dt<t) dt=new Date(t.getFullYear()+1,d[0]-1,d[1]); out.push({date:isoOf(dt),program:d[2],label:d[3]}); });
+  return out.sort(function(a,b){ return a.date<b.date?-1:1; });
+}
+function sched(){ if(!Array.isArray(S.schedule)) S.schedule=[]; return S.schedule; }
+function upcoming(){ var t=todayIso(); return sched().filter(function(e){ return e.date>=t; }).sort(function(a,b){ return a.date<b.date?-1:1; }); }
+function progName(id){ var p=PROGRAMS.filter(function(x){return x.id===id;})[0]; return p?p.name:'Custom'; }
+function calMonth(y,m){
+  var first=new Date(y,m,1), n=new Date(y,m+1,0).getDate(), lead=first.getDay(), t=todayIso(), map={};
+  sched().forEach(function(e){ map[e.date]=e; });
+  var h='<div class="cal"><div class="calh"><button class="btn sm" data-act="calMove" data-id="-1" aria-label="Previous month">‹</button><b>'+['January','February','March','April','May','June','July','August','September','October','November','December'][m]+' '+y+'</b><button class="btn sm" data-act="calMove" data-id="1" aria-label="Next month">›</button></div><div class="calg">';
+  ['S','M','T','W','T','F','S'].forEach(function(d){ h+='<span class="dow">'+d+'</span>'; });
+  for(var i=0;i<lead;i++) h+='<span></span>';
+  for(var d=1;d<=n;d++){ var iso=isoOf(new Date(y,m,d)), e=map[iso];
+    h+='<button type="button" class="day'+(e?' on':'')+(iso===t?' today':'')+(iso<t?' past':'')+'" data-act="calDay" data-id="'+iso+'" aria-label="'+esc(niceDate(iso))+(e?', testing: '+esc(e.label||progName(e.program)):'')+'">'+d+'</button>'; }
+  return h+'</div></div>';
+}
+function scheduleView(){
+  var up=upcoming(), nx=up[0], h='';
+  h+='<div class="card"><div class="eyebrow">Next testing day</div>';
+  if(nx){ var dd=daysTo(nx.date);
+    h+='<div class="bign">'+(dd===0?'Today':dd)+(dd===0?'':'<small>day'+(dd===1?'':'s')+' to go</small>')+'</div><div><b>'+esc(niceDate(nx.date))+'</b> · '+esc(nx.label||'Testing day')+' · '+esc(progName(nx.program))+'</div>'
+      +(dd===0?'<button class="btn dark" data-act="schedStart" data-id="'+nx.date+'">Set up today with '+esc(progName(nx.program))+'</button>':'');
+  } else h+='<div class="hint">No testing days planned yet. Pick a preset below or tap a day on the calendar.</div>';
+  h+='</div>';
+  var y=ui.calY, m=ui.calM; if(y==null){ var t=dOf((nx&&nx.date)||todayIso()); y=ui.calY=t.getFullYear(); m=ui.calM=t.getMonth(); }
+  h+=calMonth(y,m);
+  if(ui.calPick){ var ex=sched().filter(function(e){return e.date===ui.calPick;})[0];
+    h+='<div class="card"><div class="eyebrow">'+esc(niceDate(ui.calPick))+'</div>'
+      +(ex?'<div><b>'+esc(ex.label||'Testing day')+'</b> · '+esc(progName(ex.program))+'</div><div class="row"><button class="btn danger" data-act="schedDel" data-id="'+ui.calPick+'">Remove this day</button></div>'
+          :'<label class="field" for="schedProg">Program<select id="schedProg">'+PROGRAMS.map(function(p){ return '<option value="'+p.id+'">'+esc(p.name)+'</option>'; }).join('')+'</select></label><div class="row"><button class="btn dark" data-act="schedAdd" data-id="'+ui.calPick+'">Add testing day</button></div>')
+      +'</div>';
+  }
+  if(up.length) h+='<div><div class="eyebrow" style="margin-bottom:6px">Coming up</div><div class="slist">'+up.map(function(e){ var dd=daysTo(e.date);
+    return '<div class="srow3"><div class="dchip"><b>'+dOf(e.date).getDate()+'</b><span>'+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][dOf(e.date).getMonth()]+'</span></div><div class="sl"><b>'+esc(e.label||'Testing day')+'</b><span class="small muted">'+esc(progName(e.program))+' · '+(dd===0?'today':dd===1?'tomorrow':'in '+dd+' days')+'</span></div></div>'; }).join('')+'</div></div>';
+  h+='<div class="card"><div class="eyebrow">Reminders</div><div class="hint">Add to my calendar puts every testing day in your phone\'s calendar, with an alert the evening before and on the morning of each test.</div>'+msgHTML()+'</div>';
+  h+='<div><div class="eyebrow" style="margin-bottom:6px">Season presets</div><div class="progs">'+Object.keys(PRESETS).map(function(k){ var p=PRESETS[k], on=S.preset===k;
+    return '<div class="prog'+(on?' on':'')+'"><div class="ph"><b>'+esc(p.name)+'</b><span class="pill">'+p.days.length+' days a year</span></div><div class="hint">'+esc(p.desc)+'</div>'
+      +'<div class="pt">'+presetDays(k).map(function(e){ return '<span>'+esc(niceDate(e.date).replace(/, \d{4}$/,'').replace(/^\w+, /,''))+'</span>'; }).join('')+'</div>'
+      +(on?'<div class="msg ok">In use</div>':'<button class="btn dark" data-act="preset" data-id="'+k+'">Use this schedule</button>')+'</div>'; }).join('')+'</div></div>';
+  return h;
+}
+function icsText(){
+  function d8(iso){ return iso.replace(/-/g,''); }
+  var stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,''), L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//DAR Sports Lab//Baseline Testing//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH'];
+  upcoming().forEach(function(e){ var nd=new Date(dOf(e.date).getTime()+864e5);
+    L.push('BEGIN:VEVENT','UID:baseline-'+d8(e.date)+'-'+e.program+'@darsportslab.com','DTSTAMP:'+stamp,'DTSTART;VALUE=DATE:'+d8(e.date),'DTEND;VALUE=DATE:'+d8(isoOf(nd)),
+      'SUMMARY:Baseline testing: '+(e.label||progName(e.program)).replace(/[,;]/g,' '),'DESCRIPTION:'+progName(e.program).replace(/[,;]/g,' ')+'. Open Baseline Testing to record results.',
+      'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Baseline testing tomorrow','TRIGGER:-PT5H','END:VALARM',
+      'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Baseline testing today','TRIGGER:PT7H','END:VALARM','END:VEVENT'); });
+  L.push('END:VCALENDAR'); return L.join('\r\n')+'\r\n';
+}
+
 /* ---------- views ---------- */
 var ICONS = {
   home:'<path d="M4 11l8-7 8 7M6 9.5V20h12V9.5M10 20v-5h4v5"/>',
   settings:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
   look:'<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/>',
   athletes:'<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.2c2.4-.3 4.4 1.2 5 4.3"/>',
+  schedule:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.6" fill="currentColor"/>',
   session:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>',
   units:'<path d="M3 16l13-13 5 5L8 21zM7 12l2 2M10 9l2 2M13 6l2 2"/>',
   data:'<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/>',
@@ -856,7 +944,7 @@ function header(){
   return '<header class="top noprint"><img class="mk" src="dar-mark.svg" alt="DAR Sports Lab"><div class="tt"><h1>Baseline Testing</h1><div class="sub"><span>'+esc(niceDate(S.date))+'</span><span>'+totalRecorded()+' of '+(S.roster.length*TESTS.length*PL())+' trials</span>'+syncPill()+'</div></div>'+cog()+'</header>';
 }
 function tabbar(){
-  var tabs=[['home','Home'],['record','Record'],['tests','Tests'],['report','Report']];
+  var tabs=[['home','Home'],['record','Record'],['tests','Tests'],['schedule','Schedule'],['report','Report']];
   return '<nav class="tabbar noprint" aria-label="Pages"><div class="in">'+tabs.map(function(t){ return '<a href="#'+t[0]+'" class="'+(ui.view===t[0]?'on':'')+'"'+(ui.view===t[0]?' aria-current="page"':'')+'><svg viewBox="0 0 24 24" aria-hidden="true">'+ICONS[t[0]]+'</svg>'+t[1]+'</a>'; }).join('')+'</div></nav>';
 }
 function msgHTML(){ return ui.msg?'<div class="msg '+ui.msg.kind+'" role="status">'+esc(ui.msg.text)+(ui.msg.undo?'<button type="button" class="btn sm" data-act="undo">Undo</button>':'')+'</div>':''; }
@@ -954,6 +1042,12 @@ function reportView(){
 function mrow(o){
   return '<'+(o.href?'a href="'+o.href+'"':'button type="button"'+(o.act?' data-act="'+o.act+'"':'')+(o.id?' data-id="'+o.id+'"':''))+' class="mrow'+(o.done?' done':'')+(o.cls?' '+o.cls:'')+'"><span class="ib '+(o.done?'':(o.c||'ic-purple'))+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+(o.done?'<path d="M5 12.5l4.5 4.5L19 7"/>':ICONS[o.icon])+'</svg></span><span class="mt"><b>'+o.label+'</b><span>'+o.sub+'</span></span>'+(o.tail||'<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>')+'</'+(o.href?'a':'button')+'>';
 }
+function nextCard(){
+  var nx=upcoming()[0];
+  if(!nx) return mrow({href:'#schedule',icon:'schedule',c:'ic-blue',label:'Plan your testing days',sub:'Presets for high school, club, college and pro'});
+  var dd=daysTo(nx.date);
+  return '<a class="mrow next'+(dd<=1?' soon':'')+'" href="#schedule"><span class="ib ic-blue"><svg viewBox="0 0 24 24" aria-hidden="true">'+ICONS.schedule+'</svg></span><span class="mt"><b>'+(dd===0?'Testing today':dd===1?'Testing tomorrow':'Next test in '+dd+' days')+'</b><span>'+esc(niceDate(nx.date))+' · '+esc(progName(nx.program))+'</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>';
+}
 function homeView(){
   var pg=PROGRAMS.filter(function(p){return p.id===S.program;})[0];
   var h='<div class="hero"><div class="herotop"><img class="logo d" src="dar-logo-dark.svg" alt="DAR Sports Lab"><img class="logo l" src="dar-logo-light.svg" alt="DAR Sports Lab" aria-hidden="true">'+cog()+'</div>'
@@ -964,6 +1058,7 @@ function homeView(){
   h+='<div class="card"><div class="eyebrow">Today · '+esc(niceDate(S.date))+'</div><div class="bign">'+rec+'<small>of '+planned+' trials</small></div><div class="meter" role="img" aria-label="'+pct+' percent done"><i style="width:'+pct+'%"></i></div>'
     +'<div class="hint">'+(pg?esc(pg.name)+' · ':'')+S.roster.length+' athlete'+(S.roster.length===1?'':'s')+' · '+PL()+' trial'+(PL()===1?'':'s')+' per test</div>'
     +(TESTS.length?'<div class="tchips">'+TESTS.map(function(t){ return '<span><i class="key k-'+t.color+'"></i>'+esc(t.short)+' '+countDone(t.id)+'/'+(S.roster.length*PL())+'</span>'; }).join('')+'</div>':'')+'</div>';
+  h+=nextCard();
   var steps=[
     {href:'#settings/athletes',icon:'athletes',c:'ic-pink',done:S.roster.length>0,label:'Add your athletes',sub:S.roster.length?S.roster.length+' on the roster':'Names in the order they will test'},
     {href:'#tests',icon:'tests',c:'ic-purple',done:TESTS.length>0,label:'Pick today\'s tests',sub:TESTS.length?(pg?pg.name+' · ':'')+TESTS.map(function(t){return t.short;}).join(', '):'Or start from a ready-made program'},
@@ -980,12 +1075,14 @@ function homeView(){
 function athleteHome(){
   if(!S.roster.length) return '<div class="card"><div class="eyebrow">No athletes yet</div><div>Your coach adds the team in Settings (the cog, top right). Once your name is there, pick it here to see your marks.</div></div>';
   var me=athById(P.me);
+  var nc=nextCard();
   var h='<div><div class="eyebrow" style="margin-bottom:6px">'+(me?'Not you? Pick your name':'Who are you?')+'</div><div class="chips">'+S.roster.map(function(x){ return '<button class="chip'+(me&&x.id===me.id?' on':'')+'" data-act="me" data-id="'+x.id+'"><span class="nm">'+esc(x.name)+'</span></button>'; }).join('')+'</div></div>';
-  if(!me) return h;
+  if(!me) return h+nc;
   var done=0; TESTS.forEach(function(t){ done+=Math.min(trials(me.id,t.id).length,PL()); });
   h+='<div class="card"><div class="eyebrow">'+esc(niceDate(S.date))+'</div><h2>'+esc(me.name)+'</h2><div class="bign">'+done+'<small>of '+(TESTS.length*PL())+' trials done</small></div></div>';
   h+='<div class="tiles">'+TESTS.map(function(t){ var b=bestTrial(me.id,t.id);
     return '<div class="tile"><span><i class="key k-'+t.color+'"></i>'+esc(t.short)+'</span><b>'+(b?(t.kind==='jump'?distBig(b.v,t):t.kind==='count'?Math.round(b.v)+'<small style="font-size:14px;color:var(--muted)"> reps</small>':(t.mm?mmss(b.v):b.v.toFixed(2)+'<small style="font-size:14px;color:var(--muted)"> s</small>')):'–')+'</b><em>'+(b?(t.kind==='time'?spdTxt(speedOf(b)):'Best of '+trials(me.id,t.id).length):'Not tested yet')+'</em></div>'; }).join('')+'</div>';
+  h+=nc;
   return h;
 }
 function settingsHead(title,sub){
@@ -1051,6 +1148,8 @@ function dock(){
   } else if(ui.view==='import'){
     if(ui.imp){ var on=ui.imp.rows.filter(function(r){return r.on&&r.target!=='skip';}).length; b='<button class="btn" data-act="impCancel">Cancel</button><button class="btn pri" data-act="impGo"'+(on?'':' disabled')+'>Add '+on+' run'+(on===1?'':'s')+'</button>'; }
     else b='<label class="btn pri" for="gcFile">Choose GateCamLive CSV</label><input id="gcFile" class="hidefile" type="file" accept=".csv,text/csv,text/plain">';
+  } else if(ui.view==='schedule'){
+    if(upcoming().length) b='<button class="btn pri" data-act="schedIcs">Add to my calendar</button>';
   } else if(ui.view==='report'){
   } else if(ui.view==='settings'&&ui.sub==='data'){
     if(STANDALONE) b='<button class="btn pri" data-act="dlBackup">'+(HOMEAPP?'Share backup file':'Download backup')+'</button>';
@@ -1070,7 +1169,7 @@ function modal(){
 function render(){
   var app=document.getElementById('app');
   var chipScroll=(document.getElementById('chips')||{}).scrollLeft||0;
-  var main=ui.view==='tests'?testsView():ui.view==='report'?reportView():ui.view==='settings'?settingsView():ui.view==='home'?homeView():ui.view==='import'?importView():recordView();
+  var main=ui.view==='schedule'?scheduleView():ui.view==='tests'?testsView():ui.view==='report'?reportView():ui.view==='settings'?settingsView():ui.view==='home'?homeView():ui.view==='import'?importView():recordView();
   var md=modal(), d=dock();
   document.body.classList.toggle('nodock',!d);
   app.innerHTML='<div class="wrap">'+(ui.view==='home'||ui.view==='settings'?'':header())+main+'</div>'+d+tabbar()+md;
@@ -1134,6 +1233,13 @@ function onClick(e){
   else if(act==='trm'){ S.tests=S.tests.filter(function(x){return x!==id;}); S.program=null; syncTests(); ui.wv.entry=null; setMsg('ok',LIB[id].short+' removed from today.'); persist(); render(); }
   else if(act==='tup'||act==='tdown'){ var ti=S.tests.indexOf(id), tj=ti+(act==='tup'?-1:1); if(ti>=0&&tj>=0&&tj<S.tests.length){ S.tests[ti]=S.tests[tj]; S.tests[tj]=id; syncTests(); persist(); render(); } }
   else if(act==='planned'){ S.planned=Math.max(1,Math.min(6,PL()+(+id))); ui.msg=null; persist(); render(); }
+  else if(act==='calMove'){ var nm=ui.calM+(+id); ui.calY+=Math.floor(nm/12); ui.calM=((nm%12)+12)%12; render(); }
+  else if(act==='calDay'){ ui.calPick=ui.calPick===id?null:id; render(); }
+  else if(act==='schedAdd'){ var sp=document.getElementById('schedProg'); sched().push({date:id,program:sp?sp.value:'general',label:'Testing day'}); S.preset=null; ui.calPick=null; setMsg('ok','Added '+niceDate(id)+'.'); persist(); render(); }
+  else if(act==='schedDel'){ S.schedule=sched().filter(function(e){return e.date!==id;}); S.preset=null; ui.calPick=null; persist(); render(); }
+  else if(act==='preset'){ var past=sched().filter(function(e){return e.date<todayIso();}); S.schedule=past.concat(presetDays(id)); S.preset=id; ui.calY=null; setMsg('ok',PRESETS[id].name+' schedule is set. Tap Add to my calendar to get reminders.'); persist(); render(); }
+  else if(act==='schedIcs'){ saveFile('baseline-testing-days.ics',icsText()); }
+  else if(act==='schedStart'){ var e0=sched().filter(function(e){return e.date===id;})[0], pg=e0&&PROGRAMS.filter(function(p){return p.id===e0.program;})[0]; S.date=id; if(pg){ S.tests=pg.tests.slice(); S.planned=pg.planned; S.program=pg.id; syncTests(); S.cur.test=S.tests[0]; } ui.wv.entry=null; persist(); location.hash='#record'; }
   else if(act==='prog'){ var pg=PROGRAMS.filter(function(p){return p.id===id;})[0]; if(pg){ S.tests=pg.tests.slice(); S.planned=pg.planned; S.program=pg.id; syncTests(); S.cur.test=S.tests[0]; ui.wv.entry=null; setMsg('ok',pg.name+' is set for today.'); persist(); render(); } }
   else if(act==='saveEdit'){ saveEdit(); }
   else if(act==='unit'||act==='pEntry'){ P.entry=id; if(act==='pEntry') P.unitsSet=true; savePrefs(); render(); }
@@ -1245,7 +1351,7 @@ function shareFile(name,data,type){
   }catch(err){ fail(); }
 }
 function saveFile(name,data){
-  var type=/\.csv$/.test(name)?'text/csv':/\.html$/.test(name)?'text/html':'application/json';
+  var type=/\.ics$/.test(name)?'text/calendar':/\.csv$/.test(name)?'text/csv':/\.html$/.test(name)?'text/html':'application/json';
   if(STANDALONE&&HOMEAPP&&CAN_SHARE){ shareFile(name,data,type); return; }
   if(STANDALONE){
     try{ var url=URL.createObjectURL(new Blob([data],{type:type})), a=document.createElement('a'); a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(url); },4000); setMsg('ok','Saved '+name+'.'); }
@@ -1279,7 +1385,7 @@ function route(){
   if(ui.view&&ui.view!=='import') ui.from=ui.view==='settings'?'settings':ui.view;
   if(ui.view&&ui.view!=='settings'&&ui.view!=='import'&&(location.hash||'').indexOf('#settings')===0) ui.setFrom=ui.view;
   if(parts[0]==='setup') parts=['settings'];
-  ui.view=(['home','record','report','settings','import','tests'].indexOf(parts[0])>=0)?parts[0]:'home'; ui.sub=ui.view==='settings'?(parts[1]||null):null; ui.msg=null; ui.confirm=null; ui.edit=null;
+  ui.view=(['home','record','report','settings','import','tests','schedule'].indexOf(parts[0])>=0)?parts[0]:'home'; ui.sub=ui.view==='settings'?(parts[1]||null):null; ui.msg=null; ui.confirm=null; ui.edit=null;
   render(); window.scrollTo(0,0);
 }
 function init(){
