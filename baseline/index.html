@@ -320,6 +320,9 @@ th,td{padding:6px 8px;text-align:left;border-bottom:1px solid var(--line)}
 .dchip b{font-family:var(--display);font-weight:800;font-size:24px}
 .dchip span{font-size:11px;font-weight:700;color:var(--muted)}
 .mrow.next.soon{border-color:var(--accent-ink)}
+.slc .eyebrow .pill{margin-left:6px;vertical-align:1px}
+.slad{border-top:1px solid var(--line);padding-top:10px;font-size:13px;color:var(--muted)}
+.slad b{color:var(--ink)} .slad a{color:var(--accent-ink);font-weight:700;text-decoration:none;white-space:nowrap}
 </style></head><body>
 <div id="app"></div><script id="seed" type="application/json">{"v":1,"updatedAt":0,"date":"","location":"","roster":[],"results":{},"cur":{"test":"bj","ath":null}}</script><script id="appjs">
 "use strict";
@@ -328,6 +331,7 @@ var LS_KEY = 'vault-baseline-v1', THEME_KEY = 'vault-baseline-theme', PREF_KEY =
 /* this phone's own settings (not part of the testing data or backups) */
 var P = {entry:'cm', dist:'metric', speed:'mph', role:'coach', me:null, demo:false, unitsSet:false};
 function loadPrefs(){ try{ var p=JSON.parse(localStorage.getItem(PREF_KEY)||'null'); if(p) for(var k in p) P[k]=p[k]; }catch(e){}
+  try{ var lab=/[?&]lab=([01])/.exec(location.search); if(lab){ P.lab=lab[1]==='1'; savePrefs(); } }catch(e){}
   if(P.demo){ P.demo=false; savePrefs(); } try{ localStorage.removeItem(DEMO_KEY); }catch(e){} }
 function savePrefs(){ try{ localStorage.setItem(PREF_KEY,JSON.stringify(P)); }catch(e){} }
 function lsKey(){ return LS_KEY; }
@@ -914,6 +918,59 @@ function icsText(){
   L.push('END:VCALENDAR'); return L.join('\r\n')+'\r\n';
 }
 
+
+/* ---------- DAR sensor link. Hidden until Payton says the patent is filed: SL_PUBLIC stays false,
+   and it only shows on a phone that opened the app once with ?lab=1 (?lab=0 turns it off).
+   Read only: GET /screen at most once a second, only while Record is open. Never POST, never /live, never /data. */
+var SL_PUBLIC=false, SL_HOST='https://sensor.paytonpittsdesigns.com', SL_STORE='https://darsportslab.com';
+function slOn(){ return SL_PUBLIC||P.lab===true; }
+var sl={on:false,state:'idle',last:0,res:null,timer:null,busy:false};
+function slStart(){ sl.on=true; sl.state='looking'; sl.fails=0; if(!sl.timer) sl.timer=setInterval(slTick,1000); slTick(); }
+function slStop(){ sl.on=false; sl.state='idle'; if(sl.timer){ clearInterval(sl.timer); sl.timer=null; } }
+function slTick(){
+  if(!sl.on||ui.view!=='record'||document.hidden){ if(ui.view!=='record') slStop(); return; }
+  if(sl.busy) return; sl.busy=true;
+  var ctl=window.AbortController?new AbortController():null, to=setTimeout(function(){ if(ctl) ctl.abort(); },2500);
+  fetch(SL_HOST+'/screen',{cache:'no-store',mode:'cors',signal:ctl?ctl.signal:undefined}).then(function(r){ return r.json(); }).then(function(j){
+    clearTimeout(to); sl.busy=false; sl.fails=0;
+    var was=sl.state; sl.state='ok';
+    if(j&&j.s==='result'&&j.shown&&j.shown!==sl.last){ var first=!sl.last&&was!=='ok'; sl.last=j.shown; if(!first||!sl.res){ slResult(j); return; } }
+    if(was!=='ok') render();
+  }).catch(function(){ clearTimeout(to); sl.busy=false; sl.fails=(sl.fails||0)+1; if(sl.fails>=3&&sl.state!=='lost'){ sl.state='lost'; render(); } });
+}
+function slNum(x){ var v=parseFloat(String(x||'').replace(',','.')); return isFinite(v)?v:null; }
+function slSegOf(label){ var m=/(\d+(?:\.\d+)?)\s*M\b/i.exec(label||''); return m?+m[1]:null; }
+function slResult(j){
+  var opts=[]; if(j.hv&&j.hu==='s') opts.push({label:j.head||'Run',v:slNum(j.hv),seg:slSegOf(j.head)});
+  (j.cells||[]).forEach(function(c){ if(c&&c[2]==='s'){ var lab=String(c[0]||''); opts.push({label:lab,v:slNum(c[1]),seg:/fly/i.test(lab)?slSegOf(lab.replace(/fly\s*/i,'')+' M'):slSegOf(lab.replace(/^0\s*-\s*/,''))}); } });
+  opts=opts.filter(function(o){ return o.v>0; });
+  var who=String(j.fl||'').split(' · ')[0].trim();
+  sl.res={opts:opts,who:who,id:j.shown};
+  var aid=who&&matchAthlete(who); if(aid&&aid!==S.cur.ath){ S.cur.ath=aid; ui.wv.entry=null; }
+  slPick(); render();
+}
+function slPick(){
+  var t=testById(S.cur.test); if(!sl.res||!t||t.kind!=='time') return null;
+  var fly=/fly/i.test(t.id)||t.id==='fly', best=null;
+  sl.res.opts.forEach(function(o){ if(o.seg===t.seg&&(/fly/i.test(o.label)===fly)&&!best) best=o; });
+  if(!best) sl.res.opts.forEach(function(o){ if(o.seg===t.seg&&!best) best=o; });
+  if(best){ var st=entryState(); st.v=best.v; sl.res.used=best.label; }
+  return best;
+}
+function slCard(){
+  var t=testById(S.cur.test); if(!slOn()||!t||t.kind!=='time') return '';
+  if(!sl.on) return '<div class="card slc"><div class="ehead"><div><div class="eyebrow">SpeedLiDAR</div><div class="hint">Time this test automatically. Join the SpeedLiDAR Wi-Fi, then connect. Each run lands on the wheel for you to save.</div></div></div><div class="row"><button class="btn dark" data-act="slGo">Connect SpeedLiDAR</button></div>'
+    +'<div class="slad"><b>No SpeedLiDAR yet?</b> It times every sprint and fly for you, no gates or stopwatch. <a href="'+SL_STORE+'" target="_blank" rel="noopener">See it at DAR Sports Lab ›</a></div></div>';
+  var h='<div class="card slc"><div class="ehead"><div><div class="eyebrow">SpeedLiDAR <span class="pill '+(sl.state==='ok'?'ok':'warn')+'">'+(sl.state==='ok'?'Connected':sl.state==='lost'?'Not found':'Looking…')+'</span></div>';
+  if(sl.state==='lost') h+='<div class="hint">Can\'t reach the sensor. Check the phone is on the SpeedLiDAR Wi-Fi and the sensor is on.</div>';
+  else if(!sl.res) h+='<div class="hint">Waiting for the next run. It fills the wheel as soon as it\'s timed.</div>';
+  else { var pk=sl.res.used;
+    h+='<div class="hint">'+(sl.res.who?'Last run: '+esc(sl.res.who)+'. ':'')+(pk?'Put '+esc(pk)+' on the wheel. Check it and tap Save.':'This run doesn\'t match '+esc(t.short)+'. Tap a time to use it.')+'</div>'
+      +'<div class="row">'+sl.res.opts.map(function(o,i){ return '<button class="val'+(o.label===pk?' best':'')+'" data-act="slUse" data-id="'+i+'">'+esc(o.label)+' '+o.v.toFixed(2)+' s</button>'; }).join('')+'</div>';
+  }
+  return h+'</div><button class="btn sm" data-act="slEnd">Disconnect</button></div></div>';
+}
+
 /* ---------- views ---------- */
 var ICONS = {
   home:'<path d="M4 11l8-7 8 7M6 9.5V20h12V9.5M10 20v-5h4v5"/>',
@@ -970,7 +1027,7 @@ function recordView(){
   var tr=trials(a.id,t.id), b=bestTrial(a.id,t.id);
   if(tr.length) h+='<div class="tr-list"><span class="hint">Tap to fix:</span>'+tr.map(function(v,i){return '<button class="val'+(v===b&&tr.length>1?' best':'')+'" data-act="edit" data-ath="'+a.id+'" data-i="'+i+'">'+esc(fmtVal(t.id,v.v))+(v.src==='gatecam'?' ⦿':'')+'</button>';}).join('')+'</div>';
   else h+='<div class="hint">'+esc(t.note||'')+'</div>';
-  h+='</div></div>';
+  h+='</div>'+slCard()+'</div>';
   return h;
 }
 function testsView(){
@@ -1192,7 +1249,7 @@ function saveEntry(){
   var rec={v:v,ts:Date.now(),src:'manual'}; if(t.kind==='time'&&t.seg) rec.seg=t.seg;
   S.results[a.id][t.id].push(rec);
   setMsg('ok','Saved '+fmtVal(t.id,v)+' for '+a.name+'.',{ath:a.id,test:t.id});
-  S.cur.ath=nextAthlete(t.id,a.id); ui.wv.entry=null;
+  S.cur.ath=nextAthlete(t.id,a.id); ui.wv.entry=null; if(sl.res&&sl.res.used) sl.res=null;
   persist(); render();
 }
 function saveEdit(){
@@ -1226,7 +1283,7 @@ function onClick(e){
   var act=el.getAttribute('data-act'), id=el.getAttribute('data-id');
   if(act==='closeEdit'){ if(!el.getAttribute('data-force')&&e.target.closest('[data-stop]')) return; ui.edit=null; ui.wv.edit=null; render(); return; }
   if(act!=='rm'&&act!=='reset') ui.confirm=null;
-  if(act==='test'){ S.cur.test=id; S.cur.ath=nextAthlete(id,null); ui.msg=null; persist(); render(); }
+  if(act==='test'){ S.cur.test=id; S.cur.ath=nextAthlete(id,null); ui.msg=null; if(sl.res){ var sw=sl.res.who&&matchAthlete(sl.res.who); if(sw) S.cur.ath=sw; sl.res.used=null; ui.wv.entry=null; slPick(); } persist(); render(); }
   else if(act==='ath'){ S.cur.ath=id; ui.msg=null; persist(); render(); }
   else if(act==='save'){ saveEntry(); }
   else if(act==='tadd'){ S.tests.push(id); S.program=null; syncTests(); setMsg('ok',LIB[id].short+' added.'); persist(); render(); }
@@ -1240,6 +1297,9 @@ function onClick(e){
   else if(act==='preset'){ var past=sched().filter(function(e){return e.date<todayIso();}); S.schedule=past.concat(presetDays(id)); S.preset=id; ui.calY=null; setMsg('ok',PRESETS[id].name+' schedule is set. Tap Add to my calendar to get reminders.'); persist(); render(); }
   else if(act==='schedIcs'){ saveFile('baseline-testing-days.ics',icsText()); }
   else if(act==='schedStart'){ var e0=sched().filter(function(e){return e.date===id;})[0], pg=e0&&PROGRAMS.filter(function(p){return p.id===e0.program;})[0]; S.date=id; if(pg){ S.tests=pg.tests.slice(); S.planned=pg.planned; S.program=pg.id; syncTests(); S.cur.test=S.tests[0]; } ui.wv.entry=null; persist(); location.hash='#record'; }
+  else if(act==='slGo'){ slStart(); render(); }
+  else if(act==='slEnd'){ slStop(); sl.res=null; render(); }
+  else if(act==='slUse'){ var o=sl.res&&sl.res.opts[+id]; if(o){ entryState().v=o.v; sl.res.used=o.label; render(); } }
   else if(act==='prog'){ var pg=PROGRAMS.filter(function(p){return p.id===id;})[0]; if(pg){ S.tests=pg.tests.slice(); S.planned=pg.planned; S.program=pg.id; syncTests(); S.cur.test=S.tests[0]; ui.wv.entry=null; setMsg('ok',pg.name+' is set for today.'); persist(); render(); } }
   else if(act==='saveEdit'){ saveEdit(); }
   else if(act==='unit'||act==='pEntry'){ P.entry=id; if(act==='pEntry') P.unitsSet=true; savePrefs(); render(); }
