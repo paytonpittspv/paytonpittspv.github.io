@@ -300,7 +300,7 @@ th,td{padding:6px 8px;text-align:left;border-bottom:1px solid var(--line)}
 .printbar{display:flex}
 .printbar .btn{flex:1}
 .printbar svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.share2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.share2{display:grid;grid-template-columns:1fr;gap:8px}
 .share2 .btn{min-height:56px}
 .shp{display:inline-block;border:2px solid currentColor;border-radius:4px;margin-right:4px}
 .shp.post{width:18px;height:18px}.shp.story{width:13px;height:22px}
@@ -340,6 +340,27 @@ th,td{padding:6px 8px;text-align:left;border-bottom:1px solid var(--line)}
 .sugi span{flex:1;min-width:0;display:flex;flex-direction:column}
 .sugi b{font-size:15px} .sugi small{font-size:12px;color:var(--muted)}
 .sugi em{font-style:normal;font-weight:800;color:var(--accent-ink);font-size:14px}
+.shi,.shm .btn.pri svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.modal .card.shm{max-width:760px;max-height:calc(100vh - 24px);overflow:auto}
+.shbody{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.shprev{display:flex;justify-content:center}
+.shprev img{display:block;width:100%;max-width:340px;height:auto;border-radius:16px;border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.shprev.story img{max-width:240px}
+.shside{display:flex;flex-direction:column;gap:12px;min-width:0}
+.shside .seg{align-self:flex-start}
+.shside .btn.pri{min-height:54px;font-size:18px}
+.shrow .btn{flex:1}
+@media (min-width:700px){ .shbody{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start} .shprev.story img{max-width:280px} }
+.shwhat{display:flex;flex-wrap:wrap;gap:6px}
+.chipb{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:8px 14px;font-weight:700;font-size:14px;min-height:40px;color:var(--ink)}
+.chipb.on{background:var(--purple);border-color:var(--purple);color:#fff}
+.shpair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.shsel{padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:600;font-size:16px;width:100%;min-width:0}
+.shprev img{max-height:38vh;width:auto;max-width:100%}
+.shprev.story img{max-height:42vh}
+.shacts{position:sticky;bottom:-14px;background:var(--card);margin:0 -14px -14px;padding:10px 14px 14px;display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line)}
+@media (min-width:700px){ .shprev img,.shprev.story img{max-height:70vh} .shacts{position:static;border-top:0;margin:0;padding:0} }
+.shside .field{flex:none}
 </style></head><body>
 <div id="app"></div><script id="seed" type="application/json">{"v":1,"updatedAt":0,"date":"","location":"","roster":[],"results":{},"cur":{"test":"bj","ath":null}}</script><script id="appjs">
 "use strict";
@@ -1123,9 +1144,8 @@ function reportView(){
   }
   if(anyTrials()&&S.roster.length){ var sa=athById(ui.repAth)||S.roster[0];
     h+='<div class="card noprint"><div class="eyebrow">More ways to share</div><div class="row share2">'
-      +'<button class="btn" data-act="shareImg" data-id="post"><span class="shp post"></span>Post</button>'
-      +'<button class="btn" data-act="shareImg" data-id="story"><span class="shp story"></span>Story</button></div>'
-      +'<div class="hint">Makes a picture of '+esc(sa.name)+'\'s best marks, sized for an Instagram post (square) or story (tall).</div>'+msgHTML()+'</div>';
+      +'<button class="btn dark" data-act="shareImg"><svg class="shi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 13v7h14v-7"/></svg>Share snapshot</button></div>'
+      +'<div class="hint">Make a post or story picture of the whole team, one athlete, a head to head or a ranking.</div></div>';
   }
   h+='</div><div class="printonly report">'+reportHTML()+'</div>';
   return h;
@@ -1247,7 +1267,24 @@ function dock(){
   }
   return b?'<div class="dock noprint"><div class="in">'+b+'</div></div>':'';
 }
+function shareModal(){
+  var sh=ui.share; if(!sh) return '';
+  function sel(id,cur,opts){ return '<select id="'+id+'" class="shsel">'+opts.map(function(o){ return '<option value="'+o[0]+'"'+(o[0]===cur?' selected':'')+'>'+esc(o[1])+'</option>'; }).join('')+'</select>'; }
+  var aths=S.roster.map(function(x){ return [x.id,x.name]; }), tests=shareTests().map(function(t){ return [t.id,t.name]; });
+  var pick='';
+  if(sh.what==='athlete'||sh.what==='profile') pick='<label class="field">Athlete'+sel('shA',sh.a,aths)+'</label>';
+  else if(sh.what==='compare') pick='<div class="shpair"><label class="field">Athlete'+sel('shA',sh.a,aths)+'</label><label class="field">Against'+sel('shB',sh.b,aths)+'</label></div>';
+  else if(sh.what==='rank') pick='<label class="field">Test'+sel('shT',sh.t,tests)+'</label>';
+  return '<div class="modal" data-act="shClose" role="dialog" aria-modal="true" aria-label="Share snapshot"><div class="card shm" data-stop="1"><div class="ehead"><h2>Share snapshot</h2><button class="btn sm" data-act="shClose" data-force="1">Close</button></div>'
+    +'<div class="shbody"><div class="shprev '+sh.kind+'">'+(sh.url?'<img src="'+sh.url+'" alt="Preview of the share card">':sh.empty?'<div class="hint">Nothing to show for this yet. Record some trials first.</div>':'<div class="hint">Making the picture…</div>')+'</div>'
+    +'<div class="shside"><div class="eyebrow">What to share</div><div class="shwhat">'+SHARE_WHAT.map(function(w){ return '<button class="chipb'+(sh.what===w[0]?' on':'')+'" data-act="shWhat" data-id="'+w[0]+'" aria-pressed="'+(sh.what===w[0])+'">'+w[1]+'</button>'; }).join('')+'</div>'+pick
+    +'<div class="eyebrow">Size</div><div class="seg" role="group" aria-label="Size"><button data-act="shKind" data-id="post" class="'+(sh.kind==='post'?'on':'')+'">Post 4:5</button><button data-act="shKind" data-id="story" class="'+(sh.kind==='story'?'on':'')+'">Story 9:16</button></div>'
+    +'<div class="shacts"><button class="btn pri" data-act="shDo" data-id="share"'+(sh.url?'':' disabled')+'><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 13v7h14v-7"/></svg>Share card</button>'
+    +'<div class="row shrow"><button class="btn" data-act="shDo" data-id="download"'+(sh.url?'':' disabled')+'>Download PNG</button>'+(navigator.clipboard&&window.ClipboardItem?'<button class="btn" data-act="shDo" data-id="copy"'+(sh.url?'':' disabled')+'>Copy image</button>':'')+'</div>'+msgHTML()+'</div></div></div></div></div>';
+}
+function shRefresh(){ ui.share.url=''; ui.msg=null; render(); shareImg(ui.share.kind,'preview'); }
 function modal(){
+  if(ui.share) return shareModal();
   if(!ui.edit) return '';
   var a=athById(ui.edit.ath), t=testById(S.cur.test), tr=trials(ui.edit.ath,t.id)[ui.edit.i]; if(!a||!tr) return '';
   var st=ui.wv.edit; if(!st||st.key!==ui.edit.ath+t.id+ui.edit.i) st=ui.wv.edit={key:ui.edit.ath+t.id+ui.edit.i,tid:t.id,unit:jumpUnit(),v:tr.v}; st.unit=jumpUnit();
@@ -1368,7 +1405,11 @@ function onClick(e){
     try{ window.print(); }catch(err){}
     setTimeout(function(){ window.removeEventListener('beforeprint',bp); if(!fired&&CAN_SHARE){ setMsg('warn','If the print window did not open, tap Share report file and print it from there.'); render(); } },1200);
   }
-  else if(act==='shareImg'){ shareImg(id); }
+  else if(act==='shareImg'){ var a0=(athById(ui.repAth)||S.roster[0]||{}).id, b0=(S.roster.filter(function(x){return x.id!==a0;})[0]||{}).id; ui.share={kind:'post',what:'athlete',a:a0,b:b0,t:(shareTests()[0]||{}).id,url:''}; shRefresh(); }
+  else if(act==='shWhat'){ if(ui.share&&ui.share.what!==id){ ui.share.what=id; shRefresh(); } }
+  else if(act==='shKind'){ if(ui.share&&ui.share.kind!==id){ ui.share.kind=id; shRefresh(); } }
+  else if(act==='shDo'){ if(ui.share) shareImg(ui.share.kind,id); }
+  else if(act==='shClose'){ if(!el.getAttribute('data-force')&&e.target.closest('[data-stop]')) return; ui.share=null; ui.msg=null; render(); }
   else if(act==='shareReport'){ shareFile('baseline-report-'+S.date+'.html',reportDoc(),'text/html'); }
   else if(act==='dlBackup'){ saveFile('baseline-backup-'+S.date+'.json',JSON.stringify(S)); }
   else if(act==='dlCsv'){ saveFile('baseline-results-'+S.date+'.csv',resultsCSV()); }
@@ -1376,63 +1417,124 @@ function onClick(e){
 function reportDoc(){
   return '<!DOCTYPE html>\n<html lang="en" data-theme="light"><head>'+HEAD.replace('Baseline Testing','Baseline Testing Report '+S.date)+'<style>'+document.getElementById('css').textContent+'</style></head><body class="standalone"><main class="report">'+reportHTML()+'</main></body></html>';
 }
-function shareImg(kind){
-  var a=athById(ui.repAth)||S.roster[0]; if(!a) return;
-  var rows=TESTS.map(function(t){ var b=bestTrial(a.id,t.id); if(!b) return null;
-    var big=t.kind==='time'?tTxt(t,b.v):t.kind==='count'?Math.round(b.v)+' reps':distTxt(b.v,t);
-    var sub=t.kind==='time'?spdTxt(speedOf(b)):t.kind==='jump'?distAlt(b.v,t).replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,'&'):'Best of '+trials(a.id,t.id).length;
-    return {t:t,big:big,sub:sub}; }).filter(Boolean);
-  if(!rows.length){ setMsg('warn','No marks for '+a.name+' yet.'); render(); return; }
-  var W=1080, H=kind==='story'?1920:1080, max=kind==='story'?7:4; rows=rows.slice(0,max);
-  var cv=document.createElement('canvas'); cv.width=W; cv.height=H; var c=cv.getContext('2d');
-  var css=getComputedStyle(document.documentElement), col={bj:'#1ba6ee',fly:'#8b5cf6',pole:'#ff2d8a'};
-  var D='"Barlow Condensed","Arial Narrow",sans-serif', B='Figtree,system-ui,sans-serif';
-  function draw(mark){
-    c.fillStyle='#0e0e1a'; c.fillRect(0,0,W,H);
-    var g=c.createLinearGradient(0,0,W,0); g.addColorStop(0,'#ff2d8a'); g.addColorStop(.55,'#8b5cf6'); g.addColorStop(1,'#22b8ff');
-    c.fillStyle=g; c.fillRect(0,0,W,14);
-    var top=kind==='story'?150:80, x=80;
-    if(mark) c.drawImage(mark,x,top,96,96);
-    c.fillStyle='#f5f5fa'; c.font='800 52px '+D; c.textBaseline='alphabetic'; c.fillText('Baseline Testing',x+120,top+50);
-    c.fillStyle='#9a9ab3'; c.font='500 32px '+B; c.fillText(niceDate(S.date)+(S.location?' · '+S.location:''),x+120,top+92);
-    var y=top+(kind==='story'?260:210);
-    c.fillStyle='#f5f5fa'; var fs=kind==='story'?118:96; c.font='800 '+fs+'px '+D;
-    while(c.measureText(a.name).width>W-160&&fs>56){ fs-=4; c.font='800 '+fs+'px '+D; }
-    c.fillText(a.name,x,y);
-    c.fillStyle=g; c.fillRect(x,y+28,W-160,8);
-    var y0=y+80, foot=kind==='story'?180:110, avail=H-y0-foot;
-    if(kind==='post'&&rows.length>2){
-      var cw=(W-160-24)/2, ch=(avail-24)/2;
-      rows.forEach(function(r,i){ box(r,x+(i%2)*(cw+24),y0+Math.floor(i/2)*(ch+24),cw,ch); });
-    } else {
-      var gap=24, bh=Math.min(kind==='story'?260:300,(avail-gap*(rows.length-1))/rows.length), tot=rows.length*bh+(rows.length-1)*gap, yy=y0+Math.max(0,(avail-tot)/2);
-      rows.forEach(function(r,i){ box(r,x,yy+i*(bh+gap),W-160,bh); });
-    }
-    c.fillStyle='#9a9ab3'; c.font='600 30px '+B; c.textAlign='center'; c.fillText('DAR Sports Lab · Baseline Testing',W/2,H-(kind==='story'?110:56)); c.textAlign='left';
+/* ---------- share cards: picture made on the phone, handed to the share sheet ---------- */
+var SHARE_WHAT=[['team','Whole team'],['athlete','One athlete'],['profile','Athlete profile'],['compare','Compare two'],['rank','Rankings']];
+function betterT(t,x,y){ return t.kind==='time'?speedOf(x)>speedOf(y):x.v>y.v; }
+function plainVal(t,v){ return fmtVal(t.id,v).replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,'&'); }
+function plainAlt(t,b){ return t.kind==='time'?spdTxt(speedOf(b)):t.kind==='jump'?distAlt(b.v,t).replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,'&'):''; }
+function teamBest(t){ var best=null, who=null; S.roster.forEach(function(x){ var b=bestTrial(x.id,t.id); if(b&&(!best||betterT(t,b,best))){ best=b; who=x; } }); return best?{b:best,a:who}:null; }
+function ranking(t){ return S.roster.map(function(x){ return {a:x,b:bestTrial(x.id,t.id)}; }).filter(function(r){ return r.b; }).sort(function(p,q){ return betterT(t,p.b,q.b)?-1:1; }); }
+function shareTests(){ return TESTS.filter(function(t){ return S.roster.some(function(x){ return trials(x.id,t.id).length; }); }); }
+function shareContent(sh,big){
+  var A=athById(sh.a)||S.roster[0], B=athById(sh.b), T=testById(sh.t)||shareTests()[0], c={eyebrow:'',title:'',sub:niceDate(S.date)+(S.location?' · '+S.location:'')};
+  if(sh.what==='team'){
+    c.eyebrow='All athletes'; c.title='Testing day'; c.type='tiles';
+    var n=0; S.roster.forEach(function(x){ TESTS.forEach(function(t){ n+=trials(x.id,t.id).length; }); });
+    c.items=[{label:'Athletes tested',big:String(S.roster.filter(function(x){ return TESTS.some(function(t){ return trials(x.id,t.id).length; }); }).length),sub:'',color:'fly'},{label:'Trials recorded',big:String(n),sub:'',color:'bj'}]
+      .concat(shareTests().map(function(t){ var tb=teamBest(t); return {label:'Best '+t.short,big:plainVal(t,tb.b.v),sub:tb.a.name,color:t.color}; }));
+  } else if(sh.what==='athlete'){
+    c.eyebrow='Baseline results'; c.title=A.name; c.type='tiles';
+    c.items=shareTests().map(function(t){ var b=bestTrial(A.id,t.id); return b?{label:t.short,big:plainVal(t,b.v),sub:plainAlt(t,b),color:t.color}:null; }).filter(Boolean);
+  } else if(sh.what==='profile'){
+    c.eyebrow='Athlete profile'; c.title=A.name; c.type='bars'; c.note='Each bar is this athlete\'s best as a share of the team\'s best';
+    c.items=shareTests().map(function(t){ var b=bestTrial(A.id,t.id), tb=teamBest(t); if(!b||!tb) return null; var pct=t.kind==='time'?speedOf(b)/speedOf(tb.b)*100:b.v/tb.b.v*100; return {label:t.short,pct:pct,val:plainVal(t,b.v),color:t.color}; }).filter(Boolean);
+  } else if(sh.what==='compare'){
+    if(!B||B.id===A.id) B=S.roster.filter(function(x){ return x.id!==A.id; })[0]||A;
+    c.eyebrow='Head to head'; c.title=A.name.split(' ')[0]+' vs '+B.name.split(' ')[0]; c.type='compare'; c.na=A.name; c.nb=B.name;
+    c.items=shareTests().map(function(t){ var x=bestTrial(A.id,t.id), y=bestTrial(B.id,t.id); if(!x&&!y) return null; return {label:t.short,a:x?plainVal(t,x.v):'–',b:y?plainVal(t,y.v):'–',win:x&&y?(betterT(t,x,y)?'a':betterT(t,y,x)?'b':''):(x?'a':'b'),color:t.color}; }).filter(Boolean);
+  } else {
+    c.eyebrow='Rankings'; c.title=T?T.name:'Rankings'; c.type='rank';
+    c.items=T?ranking(T).map(function(r,i){ return {rank:i+1,name:r.a.name,val:plainVal(T,r.b.v),sub:plainAlt(T,r.b)}; }):[];
   }
-  function rr(x,y,w,h,r){ c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); }
-  function box(r,x,y,w,h){
-    c.fillStyle='#191927'; rr(x,y,w,h,28); c.fill(); c.strokeStyle='#2a2a3d'; c.lineWidth=2; c.stroke();
-    c.fillStyle=col[r.t.color]||'#8b5cf6'; rr(x+28,y+30,22,22,6); c.fill();
-    var lab=Math.min(34,h*.16); c.fillStyle='#9a9ab3'; c.font='600 '+lab+'px '+B; c.fillText(r.t.short,x+64,y+30+lab*.8);
-    var bf=Math.min(130,h*.46); c.fillStyle='#f5f5fa'; c.font='800 '+bf+'px '+D;
-    while(c.measureText(r.big).width>w-56&&bf>40){ bf-=4; c.font='800 '+bf+'px '+D; }
-    c.fillText(r.big,x+28,y+h*.42+bf*.55);
-    var sf=Math.min(30,h*.13); c.fillStyle='#9a9ab3'; c.font='500 '+sf+'px '+B;
-    var sub=r.sub; while(c.measureText(sub).width>w-56&&sub.indexOf(' · ')>0) sub=sub.slice(0,sub.lastIndexOf(' · '));
-    c.fillText(sub,x+28,y+h-26);
+  var max={tiles:big?10:8,bars:big?10:8,compare:big?10:7,rank:big?12:8}[c.type]; c.more=Math.max(0,c.items.length-max); c.items=c.items.slice(0,max); if(c.more) c.sub+=' · +'+c.more+' more in the app';
+  return c;
+}
+function shareImg(kind,mode){
+  var sh=ui.share||{what:'athlete'}, story=kind==='story', c=shareContent(sh,story);
+  if(!c.items.length){ if(mode==='preview'){ ui.share.url=''; ui.share.empty=true; render(); } return; }
+  ui.share.empty=false;
+  var W=1080, H=story?1920:1350, X=80, IW=W-160;
+  var cv=document.createElement('canvas'); cv.width=W; cv.height=H; var g2=cv.getContext('2d');
+  var col={bj:'#1ba6ee',fly:'#8b5cf6',pole:'#ff2d8a'}, INK='#f5f5fa', MUT='#9a9ab3', CARD='#191927', LINE='#2a2a3d';
+  var D='"Barlow Condensed","Arial Narrow",sans-serif', B='Figtree,system-ui,sans-serif';
+  function font(w,sz,f){ g2.font=w+' '+sz+'px '+f; }
+  function fit(txt,w,sz,max,f,min){ font(w,sz,f); while(g2.measureText(txt).width>max&&sz>(min||24)){ sz-=2; font(w,sz,f); } return sz; }
+  function rr(x,y,w,h,r){ g2.beginPath(); g2.moveTo(x+r,y); g2.arcTo(x+w,y,x+w,y+h,r); g2.arcTo(x+w,y+h,x,y+h,r); g2.arcTo(x,y+h,x,y,r); g2.arcTo(x,y,x+w,y,r); g2.closePath(); }
+  function card(x,y,w,h){ g2.fillStyle=CARD; rr(x,y,w,h,26); g2.fill(); g2.strokeStyle=LINE; g2.lineWidth=2; g2.stroke(); }
+  function key(x,y,c){ g2.fillStyle=col[c]||'#8b5cf6'; rr(x,y,20,20,5); g2.fill(); }
+  function grad(){ var g=g2.createLinearGradient(0,0,W,0); g.addColorStop(0,'#ff2d8a'); g.addColorStop(.55,'#8b5cf6'); g.addColorStop(1,'#22b8ff'); return g; }
+  function draw(mark){
+    g2.fillStyle='#0e0e1a'; g2.fillRect(0,0,W,H);
+    var glow=g2.createRadialGradient(W*0.85,H*0.1,10,W*0.85,H*0.1,W*0.9); glow.addColorStop(0,'rgba(139,92,246,0.22)'); glow.addColorStop(1,'rgba(139,92,246,0)'); g2.fillStyle=glow; g2.fillRect(0,0,W,H);
+    g2.fillStyle=grad(); g2.fillRect(0,0,W,12);
+    var top=story?140:84;
+    g2.textBaseline='alphabetic'; g2.textAlign='left';
+    g2.fillStyle='#a78bfa'; font('800',30,D); g2.fillText(c.eyebrow.toUpperCase(),X,top+26);
+    var ts=fit(c.title,'800',story?112:96,IW,D,56); g2.fillStyle=INK; g2.fillText(c.title,X,top+26+ts*0.95);
+    g2.fillStyle=MUT; font('500',30,B); g2.fillText(c.sub,X,top+26+ts*0.95+52);
+    var y0=top+26+ts*0.95+100, foot=story?250:170, avail=H-y0-foot;
+    body(y0,avail);
+    // footer: the brand line
+    var fy=H-(story?150:86);
+    g2.fillStyle=grad(); g2.fillRect(X,fy-58,IW,4);
+    g2.fillStyle=INK; font('800',34,D); var label='BASELINE · DAR SPORTS LAB';
+    if('letterSpacing' in g2) g2.letterSpacing='4px';
+    var lw=g2.measureText(label).width, lx=W/2-(lw+56)/2;
+    if(mark){ g2.drawImage(mark,lx,fy-35,44,44); } g2.fillText(label,lx+56,fy);
+    if('letterSpacing' in g2) g2.letterSpacing='0px';
+  }
+  function body(y0,avail){
+    var n=c.items.length, gap=22;
+    if(c.type==='tiles'){
+      var cols=n<=2&&!story?1:2, rows=Math.ceil(n/cols), cw=(IW-gap*(cols-1))/cols, ch=Math.min(story?300:280,(avail-gap*(rows-1))/rows), tot=rows*ch+(rows-1)*gap, yy=y0+Math.max(0,(avail-tot)/2);
+      c.items.forEach(function(it,i){ var x=X+(i%cols)*(cw+gap), y=yy+Math.floor(i/cols)*(ch+gap); card(x,y,cw,ch);
+        key(x+26,y+28,it.color); g2.fillStyle=MUT; var ls=fit(it.label,'600',Math.min(30,ch*.14),cw-90,B,18); g2.fillText(it.label,x+58,y+28+ls*.75);
+        var bs=fit(it.big,'800',Math.min(120,ch*.42),cw-52,D,36); g2.fillStyle=INK; g2.fillText(it.big,x+26,y+ch*.40+bs*.5);
+        if(it.sub){ g2.fillStyle=MUT; fit(it.sub,'500',Math.min(28,ch*.12),cw-52,B,16); g2.fillText(it.sub,x+26,y+ch-24); } });
+    } else if(c.type==='bars'){
+      var rh=Math.min(story?150:130,(avail-80)/n), yy=y0+Math.max(0,(avail-40-rh*n)/2);
+      card(X,yy-20,IW,rh*n+80);
+      c.items.forEach(function(it,i){ var y=yy+i*rh+10, bw=IW-300;
+        g2.fillStyle=INK; fit(it.label,'700',30,190,B,18); g2.fillText(it.label,X+28,y+rh*.5);
+        g2.fillStyle='#26263a'; rr(X+230,y+rh*.5-24,bw,30,8); g2.fill();
+        g2.fillStyle=col[it.color]||'#8b5cf6'; rr(X+230,y+rh*.5-24,Math.max(12,bw*Math.min(1,it.pct/100)),30,8); g2.fill();
+        g2.fillStyle=MUT; font('600',24,B); g2.fillText(it.val+' · '+Math.round(it.pct)+'%',X+230,y+rh*.5+34); });
+      g2.fillStyle=MUT; font('500',24,B); g2.fillText(c.note,X+28,yy+rh*n+44);
+    } else if(c.type==='compare'){
+      var rh=Math.min(story?150:130,(avail-110)/n), yy=y0+Math.max(0,(avail-110-rh*n)/2), cx1=X+IW*0.42, cx2=X+IW*0.74;
+      card(X,yy,IW,rh*n+110);
+      g2.fillStyle='#ff5aa8'; fit(c.na,'800',30,IW*0.28,D,18); g2.textAlign='center'; g2.fillText(c.na,cx1+IW*0.08,yy+60);
+      g2.fillStyle='#60a5fa'; fit(c.nb,'800',30,IW*0.28,D,18); g2.fillText(c.nb,cx2+IW*0.1,yy+60); g2.textAlign='left';
+      c.items.forEach(function(it,i){ var y=yy+90+i*rh;
+        g2.strokeStyle=LINE; g2.lineWidth=2; g2.beginPath(); g2.moveTo(X+24,y); g2.lineTo(X+IW-24,y); g2.stroke();
+        key(X+28,y+rh*.5-12,it.color); g2.fillStyle=INK; fit(it.label,'700',30,IW*0.3,B,18); g2.fillText(it.label,X+62,y+rh*.5+10);
+        [['a',cx1+IW*0.08],['b',cx2+IW*0.1]].forEach(function(s2){ var v=it[s2[0]], w=it.win===s2[0]; g2.textAlign='center'; g2.fillStyle=w?INK:MUT; fit(v,'800',w?Math.min(64,rh*.5):Math.min(52,rh*.42),IW*0.28,D,22); g2.fillText(v,s2[1],y+rh*.5+18); g2.textAlign='left'; }); });
+    } else {
+      var rh=Math.min(story?150:140,avail/n), yy=y0+Math.max(0,(avail-rh*n)/2);
+      c.items.forEach(function(it,i){ var y=yy+i*rh; if(i<3){ card(X,y+6,IW,rh-12); }
+        g2.fillStyle=i===0?'#ff5aa8':i===1?'#a78bfa':i===2?'#60a5fa':MUT; font('800',Math.min(64,rh*.55),D); g2.fillText(String(it.rank),X+28,y+rh*.5+rh*.2);
+        g2.fillStyle=INK; fit(it.name,'700',Math.min(36,rh*.32),IW*0.5,B,18); g2.fillText(it.name,X+120,y+rh*.5+12);
+        g2.textAlign='right'; g2.fillStyle=INK; fit(it.val,'800',Math.min(58,rh*.4),IW*0.32,D,24); g2.fillText(it.val,X+IW-28,y+rh*.5+(it.sub?0:16));
+        if(it.sub){ g2.fillStyle=MUT; font('500',Math.min(24,rh*.18),B); g2.fillText(it.sub,X+IW-28,y+rh*.5+rh*.3); } g2.textAlign='left'; });
+    }
   }
   function out(){
+    var who=(c.title||'baseline').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''), name='baseline-'+who+'-'+kind+'.png';
+    if(mode==='preview'){ try{ ui.share.url=cv.toDataURL('image/png'); }catch(e){ ui.share.url=''; } render(); return; }
     cv.toBlob(function(blob){
-      var name='baseline-'+a.name.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'-'+kind+'.png';
+      if(mode==='copy'){
+        try{ navigator.clipboard.write([new ClipboardItem({'image/png':blob})]).then(function(){ setMsg('ok','Picture copied. Paste it into a post or message.'); render(); },function(){ setMsg('warn','Copy is blocked here. Use Download PNG.'); render(); }); }
+        catch(e){ setMsg('warn','Copy is blocked here. Use Download PNG.'); render(); }
+        return;
+      }
       var f=null; try{ f=new File([blob],name,{type:'image/png'}); }catch(e){}
-      if(f&&CAN_SHARE&&navigator.canShare&&navigator.canShare({files:[f]})){ navigator.share({files:[f]}).catch(function(){}); return; }
+      if(mode==='share'&&f&&CAN_SHARE&&navigator.canShare&&navigator.canShare({files:[f]})){ navigator.share({files:[f]}).catch(function(){}); return; }
       try{ var url=URL.createObjectURL(blob), l=document.createElement('a'); l.href=url; l.download=name; document.body.appendChild(l); l.click(); l.remove(); setTimeout(function(){ URL.revokeObjectURL(url); },4000); setMsg('ok','Saved '+name+'. Post it from your photos.'); }
       catch(e){ setMsg('warn','Could not make the picture here.'); }
       render();
     },'image/png');
   }
-  var fonts=document.fonts&&document.fonts.load?Promise.all(['800 100px "Barlow Condensed"','500 30px Figtree','600 30px Figtree'].map(function(f){ return document.fonts.load(f); })):Promise.resolve();
+  var fonts=document.fonts&&document.fonts.load?Promise.all(['800 100px "Barlow Condensed"','500 30px Figtree','600 30px Figtree','700 30px Figtree'].map(function(f){ return document.fonts.load(f); })):Promise.resolve();
   fonts.catch(function(){}).then(function(){ var im=new Image(); im.onload=function(){ draw(im); out(); }; im.onerror=function(){ draw(null); out(); }; im.src='dar-mark.svg'; });
 }
 function shareFile(name,data,type){
@@ -1471,6 +1573,7 @@ function onKey(e){
 }
 function onChange(e){
   var el=e.target;
+  if(ui.share&&(el.id==='shA'||el.id==='shB'||el.id==='shT')){ ui.share[el.id==='shA'?'a':el.id==='shB'?'b':'t']=el.value; shRefresh(); return; }
   if(el.id==='gcFile'&&el.files&&el.files[0]){ var fr=new FileReader(); fr.onload=function(){ readImport(String(fr.result||'')); }; fr.onerror=function(){ ui.impErr='Could not read that file.'; render(); }; fr.readAsText(el.files[0]); }
   else if(el.id==='bkFile'&&el.files&&el.files[0]){ var br=new FileReader(); br.onload=function(){ try{ var d=JSON.parse(String(br.result||'')); if(!d||!Array.isArray(d.roster)||typeof d.results!=='object') throw 0; var ap=(S.applied||[]).concat(d.applied||[]); S=d; S.applied=ap; if(!S.cur) S.cur={test:'bj',ath:null}; syncTests(); if(!athById(S.cur.ath)) S.cur.ath=S.roster.length?S.roster[0].id:null; ui.wv.entry=null; persist(); setMsg('ok','Backup restored.'); }catch(err){ setMsg('warn','That file is not a baseline backup.'); } render(); }; br.readAsText(el.files[0]); }
   else if(el.hasAttribute('data-imp')){ ui.imp.rows[+el.getAttribute('data-imp')].on=el.checked; render(); }
