@@ -4334,7 +4334,7 @@ const SET_ICON={
   help:SICO('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.3a2.6 2.6 0 0 1 5 .9c0 1.8-2.5 2.3-2.5 3.8"/><path d="M12 17.3v.2"/>')};
 function setMenu(){
   return [
-    ['pro', isPro()?'GateCamLive Pro':'Get Pro', isPro()?'Your plan • Restore purchases':'Steps • PRs • 240 fps • Every session'],
+    ['pro', isPro()?'GateCamLive Pro':'Get Pro', isPro()?'Your plan • Restore purchases':(HS240()?'Steps • PRs • 240 fps • Every session':'Steps • PRs • Line snapping • Every session')],
     ['athletes','Athletes', S.roster.length?`${plural(S.roster.length,'athlete')} • Run-ups for vault, long and triple`:'Add the people you time'],
     ['data','Your data', `${plural(realRuns().length,'run')} saved • Backup and restore`],
     ['help','Help', 'Intro • How accurate it is']];
@@ -5029,12 +5029,14 @@ const PRO_WHY={
   trends:'Athlete trends over time are part of Pro.',
   settings:''
 };
+// 240 fps only exists in the iPhone/iPad app (plugins/gcl-camera is iOS only), so Android and the web don't promise it
+const HS240 = () => { try{ return window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform()==='ios'; }catch(e){ return false; } };
 const PRO_FEATS=[
   ['Steps in every event','Step length, rate and contact; takeoff and board in the jumps.'],
   ['Your whole team','Unlimited athletes and an automatic running order.'],
   ['PRs and compare','A New PR moment, and any two runs side by side.'],
   ['Pro clips','Square and landscape, with a live speed curve.'],
-  ['Pro camera','240 fps reps, and perspective taps that click onto the lines.'],
+  ['Pro camera', HS240() ? '240 fps reps, and perspective taps that click onto the lines.' : 'Perspective taps that click onto the lines, and 240 fps reps in the iPhone and iPad app.'],
   ['Reports and full history','Practice reports, CSV export and every session.']];
 let proPlan='annual', proWhy='settings', proBusy=false, proMsg='';
 function openPaywall(why){ proWhy=why||'settings'; proMsg=''; renderPaywall(); openSheet('proSheet'); }
