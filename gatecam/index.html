@@ -1387,8 +1387,8 @@ b.addEventListener('click',go);b.addEventListener('keydown',function(e){if(e.key
     </section>
     <section class="card" data-ss="help">
       <h2 class="card-t">New here?</h2>
-      <p class="help">The short intro: what GateCamLive does and how a session works.</p>
-      <div class="row"><button class="btn" id="introAgain">Show the intro</button></div>
+      <p class="help">The walkthrough: what GateCamLive does and how a session works.</p>
+      <div class="row"><button class="btn" id="introAgain">Watch the walkthrough</button></div>
     </section>
     <section class="card" data-ss="help">
       <h2 class="card-t">How accurate is it?</h2>
@@ -4340,7 +4340,7 @@ function setMenu(){
     ['pro', isPro()?'GateCamLive Pro':'Get Pro', isPro()?'Your plan • Restore purchases':(HS240()?'Steps • PRs • 240 fps • Every session':'Steps • PRs • Line snapping • Every session')],
     ['athletes','Athletes', S.roster.length?`${plural(S.roster.length,'athlete')} • Run-ups for vault, long and triple`:'Add the people you time'],
     ['data','Your data', `${plural(realRuns().length,'run')} saved • Backup and restore`],
-    ['help','Help', 'Intro • How accurate it is']];
+    ['help','Help', 'Walkthrough • How accurate it is']];
 }
 function renderSettings(){
   const M=setMenu(), sec=M.some(m=>m[0]===S.setSec)?S.setSec:null;
@@ -4350,7 +4350,8 @@ function renderSettings(){
     // quick switches on top (tap to flip), then one row per page
     const Q=[['dark',SET_ICON.look,'Dark mode',dk],['snd',SET_ICON.run,'Gate beeps',!!S.sound],['auto',SICO('<path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4"/><rect x="8" y="13" width="8" height="5" rx="1"/>'),'Auto-save',!!S.autoSave]];
     $('setMenu').innerHTML=`<div class="squick">${Q.map(([k,ic,t,on])=>`<button class="sq${on?' on':''}" data-sq="${k}" aria-pressed="${on}">${ic}<b>${t}</b><span>${on?'On':'Off'}</span></button>`).join('')}</div>
-      <div class="slist">${M.map(([k,t,d])=>`<button class="srow" data-ss-open="${k}">${SET_ICON[k]}<span class="srt"><b>${t}</b><span>${d}</span></span><span class="chev">›</span></button>`).join('')}</div>`; }
+      <div class="slist">${M.map(([k,t,d])=>`<button class="srow" data-ss-open="${k}">${SET_ICON[k]}<span class="srt"><b>${t}</b><span>${d}</span></span><span class="chev">›</span></button>`).join('')}
+      <button class="srow" data-intro-open>${SICO('<circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l5.5-3.5z" fill="currentColor"/>')}<span class="srt"><b>Watch the walkthrough</b><span>How GateCamLive works, in five quick steps</span></span><span class="chev">›</span></button></div>`; }
   qa('#setPages [data-ss]').forEach(c=>c.hidden=c.dataset.ss!==sec);
   if(sec==='athletes') renderAthletes();
   renderPlan();
@@ -4365,7 +4366,7 @@ $('v-settings').addEventListener('click',e=>{ const q=e.target.closest('[data-sq
   else if(k==='snd'){ S.sound=!S.sound; if(S.sound){ audioInit(); beep(988,.08); } }
   else if(k==='auto'){ S.autoSave=!S.autoSave; toast(S.autoSave?'Runs save on their own, with a few seconds to undo':'You\'ll be asked before each run saves',3000); }
   save(); renderSettings(); });
-$('v-settings').addEventListener('click',e=>{ const o=e.target.closest('[data-ss-open]'); if(o){ S.setSec=o.dataset.ssOpen; save(); renderSettings(); window.scrollTo(0,0); return; }
+$('v-settings').addEventListener('click',e=>{ if(e.target.closest('[data-intro-open]')){ $('introAgain').click(); return; } const o=e.target.closest('[data-ss-open]'); if(o){ S.setSec=o.dataset.ssOpen; save(); renderSettings(); window.scrollTo(0,0); return; }
   if(e.target.closest('#setBack')){ S.setSec=null; save(); renderSettings(); window.scrollTo(0,0); } });
 $('thSeg').onclick=e=>{ const b=e.target.closest('[data-th]'); if(!b) return; S.theme=b.dataset.th; save(); applyTheme(); renderSettings(); };
 $('autoSeg').onclick=e=>{ const b=e.target.closest('[data-auto]'); if(!b) return; S.autoSave=b.dataset.auto==='1'; save(); renderSettings(); };
@@ -5755,7 +5756,8 @@ function closeIntro(to){
   if(to==='setup'){ S.wiz=1; showTab('timer'); } else showTab('home');
 }
 $('introAgain').onclick=()=>openIntro();
-if(FIRST_RUN) openIntro();
+// first launch, or a link ending in ?intro (handy for showing someone the walkthrough)
+if(FIRST_RUN || /[?&]intro\b/.test(location.search)) openIntro();
 })();
 </script>
 <script>
