@@ -769,40 +769,43 @@ details[open].more>summary::before,.chartdet[open]>summary::before{transform:rot
 }
 @media (prefers-reduced-motion: reduce){.status.rec i,.runcard.rec .rc-k i{animation:none}}
 /* first launch intro */
-.intro{position:fixed;inset:0;z-index:9000;background:var(--bg);display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 10px) 20px calc(env(safe-area-inset-bottom,0px) + 16px);transition:opacity .3s ease}
+/* a card floating over the app (the app stays visible around it), not a full-screen takeover */
+.intro{position:fixed;inset:0;z-index:9000;background:rgba(8,6,14,.42);display:grid;place-items:center;padding:calc(env(safe-area-inset-top,0px) + 16px) 16px calc(env(safe-area-inset-bottom,0px) + 16px);transition:opacity .3s ease}
 .intro.out{opacity:0;pointer-events:none}
 body.intro-on{overflow:hidden}
-.in-top,.in-stage,.in-nav{width:100%;max-width:540px;margin-inline:auto}
+.in-card{width:100%;max-width:440px;height:min(510px,calc(100dvh - 160px));min-height:min(440px,calc(100dvh - 40px));display:flex;flex-direction:column;background:var(--bg);border:1px solid var(--line);border-radius:26px;box-shadow:0 24px 70px rgba(0,0,0,.45);padding:8px 20px 14px;overflow:hidden;animation:inCard .35s cubic-bezier(.2,.9,.25,1.1) both}
+@keyframes inCard{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
+.in-top,.in-stage,.in-nav{width:100%}
 .in-top{display:flex;align-items:center;justify-content:space-between;min-height:46px}
 .in-dots{display:flex;gap:6px}.in-dots i{display:block;width:8px;height:8px;border-radius:99px;background:var(--line-2);transition:width .25s,background .25s}.in-dots i.on{width:24px;background:var(--grad)}
 .in-skip{background:none;border:0;color:var(--muted);font:600 16px var(--f-body);padding:10px 2px;min-height:44px}
 .in-stage{flex:1;min-height:0;overflow:hidden;touch-action:pan-y}
 .in-slides{display:flex;height:100%;transition:transform .38s cubic-bezier(.2,.8,.2,1)}
-.in-slide{flex:0 0 100%;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:clamp(14px,3vh,26px);padding:6px 2px}
+.in-slide{flex:0 0 100%;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:clamp(10px,2.2vh,20px);padding:6px 2px}
 .in-art{display:grid;place-items:center;min-height:0}
-.in-art>svg{width:100%;height:auto;max-height:min(34vh,300px)}
-.in-hero{display:grid;place-items:center;padding:clamp(6px,3vh,28px) 0}
-.in-logo{width:clamp(88px,15vh,124px);height:auto;border-radius:26px;box-shadow:0 18px 50px rgba(180,139,242,.35)}
+.in-art>svg{width:100%;height:auto;max-height:min(26vh,220px)}
+.in-hero{display:grid;place-items:center;padding:clamp(4px,2vh,18px) 0}
+.in-logo{width:clamp(72px,12vh,104px);height:auto;border-radius:26px;box-shadow:0 18px 50px rgba(180,139,242,.35)}
 .in-k{font:800 12.5px/1 var(--f-body);letter-spacing:.12em;text-transform:uppercase;color:var(--brand-text);margin-bottom:10px}
-.in-h{font:800 clamp(28px,7.4vw,40px)/1.06 var(--f-disp);letter-spacing:-.01em;margin:0 0 10px;color:var(--ink)}
+.in-h{font:800 clamp(24px,6.6vw,32px)/1.08 var(--f-disp);letter-spacing:-.01em;margin:0 0 10px;color:var(--ink)}
 .in-h .g{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-.in-p{margin:0;font-size:clamp(16px,4.3vw,18px);line-height:1.45;color:var(--ink-2)}
+.in-p{margin:0;font-size:clamp(15px,4vw,17px);line-height:1.45;color:var(--ink-2)}
 .in-feats{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 .in-feats span{padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:13.5px;font-weight:600;color:var(--ink-2);white-space:nowrap}
 .in-nav{display:grid;gap:4px;padding-top:12px}
 .in-nav .btn-grad:focus:not(:focus-visible){outline:none}
-.in-nav .btn-grad{font-size:clamp(16px,4.6vw,20px);padding:18px 12px;white-space:nowrap}
+.in-nav .btn-grad{font-size:clamp(16px,4.4vw,18px);padding:15px 12px;white-space:nowrap}
 .in-alt{justify-self:center;min-height:44px;font-size:15px;text-decoration:none;color:var(--muted)}
-@media (max-height:700px){ .in-art>svg{max-height:27vh} .in-feats{margin-top:10px} .in-h{margin-bottom:6px} .in-nav .btn-grad{padding:15px 12px} }
-@media (prefers-reduced-motion: reduce){ .in-slides,.intro{transition:none} }
+@media (max-height:700px){ .in-art>svg{max-height:22vh} .in-feats{margin-top:10px} .in-h{margin-bottom:6px} .in-nav .btn-grad{padding:15px 12px} }
+@media (prefers-reduced-motion: reduce){ .in-slides,.intro{transition:none} .in-card{animation:none} }
 /* phones held sideways: picture left, words right, one slim button row */
 @media (orientation:landscape) and (max-height:600px){
-  .intro{padding:calc(env(safe-area-inset-top,0px) + 4px) max(24px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 10px) max(24px,env(safe-area-inset-left,0px))}
-  .in-top,.in-stage,.in-nav{max-width:880px}
+  .intro{padding:calc(env(safe-area-inset-top,0px) + 10px) max(24px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 10px) max(24px,env(safe-area-inset-left,0px))}
+  .in-card{max-width:760px;height:calc(100dvh - 28px);min-height:0;padding:4px 20px 10px}
   .in-top{min-height:38px}
   .in-slide{flex-direction:row;align-items:center;justify-content:flex-start;gap:clamp(18px,4vw,40px);padding:4px 2px}
   .in-art{flex:0 0 44%;min-width:0}
-  .in-art>svg{max-height:calc(100vh - 150px);max-width:100%}
+  .in-art>svg{max-height:calc(100dvh - 170px);max-width:100%}
   .in-hero{padding:0}.in-logo{width:clamp(72px,24vh,120px)}
   .in-txt{flex:1;min-width:0}
   .in-k{margin-bottom:6px}
@@ -5698,11 +5701,11 @@ let inAt=0;
 function openIntro(){
   let el=$('intro');
   if(!el){ el=document.createElement('div'); el.id='intro'; el.className='intro'; el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true'); el.setAttribute('aria-label','Welcome to GateCamLive');
-    el.innerHTML=`<div class="in-top"><span class="in-dots">${IN_SLIDES.map((_,i)=>`<i data-i="${i}"></i>`).join('')}</span><button class="in-skip" id="inSkip">Skip</button></div>
+    el.innerHTML=`<div class="in-card"><div class="in-top"><span class="in-dots">${IN_SLIDES.map((_,i)=>`<i data-i="${i}"></i>`).join('')}</span><button class="in-skip" id="inSkip">Skip</button></div>
       <div class="in-stage" id="inStage"><div class="in-slides" id="inSlides">${IN_SLIDES.map((s,i)=>`<section class="in-slide" aria-hidden="${i!==0}">
         <div class="in-art">${s.art}</div>
         <div class="in-txt">${s.k?`<div class="in-k">${s.k}</div>`:''}<h2 class="in-h">${s.h}</h2><p class="in-p">${s.p}</p>${s.feats?`<div class="in-feats">${s.feats.map(f=>`<span>${f}</span>`).join('')}</div>`:''}</div></section>`).join('')}</div></div>
-      <div class="in-nav"><button class="btn-grad" id="inNext"></button><button class="btn-link in-alt" id="inAlt"></button></div>`;
+      <div class="in-nav"><button class="btn-grad" id="inNext"></button><button class="btn-link in-alt" id="inAlt"></button></div></div>`;
     document.body.appendChild(el);
     $('inNext').onclick=()=>{ if(inAt<IN_SLIDES.length-1) introGo(inAt+1); else closeIntro('setup'); };
     $('inAlt').onclick=()=>{ if(inAt===0||inAt===IN_SLIDES.length-1) closeIntro('home'); else introGo(inAt-1); };
