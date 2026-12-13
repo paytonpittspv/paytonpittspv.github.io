@@ -770,10 +770,10 @@ details[open].more>summary::before,.chartdet[open]>summary::before{transform:rot
 @media (prefers-reduced-motion: reduce){.status.rec i,.runcard.rec .rc-k i{animation:none}}
 /* first launch intro */
 /* a card floating over the app (the app stays visible around it), not a full-screen takeover */
-.intro{position:fixed;inset:0;z-index:9000;background:rgba(8,6,14,.42);display:grid;place-items:center;padding:calc(env(safe-area-inset-top,0px) + 16px) 16px calc(env(safe-area-inset-bottom,0px) + 16px);transition:opacity .3s ease}
+.intro{position:fixed;inset:0;z-index:9000;background:rgba(8,6,14,.74);-webkit-backdrop-filter:blur(7px) saturate(.7);backdrop-filter:blur(7px) saturate(.7);display:grid;place-items:center;padding:calc(env(safe-area-inset-top,0px) + 16px) 16px calc(env(safe-area-inset-bottom,0px) + 16px);transition:opacity .3s ease}
 .intro.out{opacity:0;pointer-events:none}
 body.intro-on{overflow:hidden}
-.in-card{width:100%;max-width:440px;height:min(510px,calc(100dvh - 160px));min-height:min(440px,calc(100dvh - 40px));display:flex;flex-direction:column;background:var(--bg);border:1px solid var(--line);border-radius:26px;box-shadow:0 24px 70px rgba(0,0,0,.45);padding:8px 20px 14px;overflow:hidden;animation:inCard .35s cubic-bezier(.2,.9,.25,1.1) both}
+.in-card{width:100%;max-width:440px;height:min(510px,calc(100dvh - 160px));min-height:min(440px,calc(100dvh - 40px));display:flex;flex-direction:column;background:var(--bg);border:1px solid var(--line-2);border-radius:26px;box-shadow:0 24px 70px rgba(0,0,0,.55),0 0 60px rgba(180,139,242,.18);padding:8px 20px 14px;overflow:hidden;animation:inCard .35s cubic-bezier(.2,.9,.25,1.1) both}
 @keyframes inCard{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
 .in-top,.in-stage,.in-nav{width:100%}
 .in-top{display:flex;align-items:center;justify-content:space-between;min-height:46px}
