@@ -111,6 +111,13 @@ h3{font-size:18px;margin:16px 0 4px}
 .side.cur{outline:3px solid var(--purple)}
 .plus.mk,.plus.ms{min-height:60px;border-radius:14px;font-size:19px;font-weight:800;color:#fff}
 .plus.mk{background:var(--good)}.plus.ms{background:var(--soft)}
+.wholab{font-weight:800;font-size:15px;margin:14px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 16px;border-radius:999px;background:var(--card);border:2px solid var(--line);font-weight:800;font-size:15px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip.on{background:var(--purple);border-color:var(--purple);color:#fff}
+.chip.add{border-style:dashed;color:var(--soft)}
+.chips.pt{margin-bottom:10px}#logWho .chips{margin-bottom:12px}
+.addp{display:flex;gap:8px}.addp input{width:9em;min-height:44px;border-radius:999px;border:2px solid var(--purple);padding:0 14px;font:inherit;font-size:16px;background:var(--bg);color:var(--ink)}
 .verdict{text-align:center;font-size:22px;font-weight:800;margin-top:10px;min-height:30px}
 @media(min-width:700px){.metrics{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
@@ -142,7 +149,7 @@ h3{font-size:18px;margin:16px 0 4px}
     <div class="step"><div class="n" style="background:var(--purple)">2</div><div><b>One target</b><span>Pick a number. Throw only at it. 10 min.</span></div><button class="watch" data-demo="dtarget">Watch</button></div>
     <div class="step"><div class="n" style="background:var(--pink)">3</div><div><b>Around the Clock</b><span>Hit 1, then 2… all the way to 20.</span></div><button class="watch" data-demo="dclock">Watch</button></div>
   </div>
-  <p class="tip" style="margin-top:14px">Stand still. Throw the same way every time.</p>
+  <div class="who-slot"></div>
 </section>
 
 <!-- WARM UP -->
@@ -164,6 +171,7 @@ h3{font-size:18px;margin:16px 0 4px}
 </section>
 
 <section class="view" id="v-target2" hidden>
+  <div class="pt-slot"></div>
   <p class="kicker">Step 2 of 3</p>
   <h2>How did it go?</h2>
   <p class="tip">Roughly is fine.</p>
@@ -176,6 +184,7 @@ h3{font-size:18px;margin:16px 0 4px}
 
 <!-- AROUND THE CLOCK -->
 <section class="view" id="v-clock" hidden>
+  <div class="pt-slot"></div>
   <p class="kicker">Step 3 of 3</p>
   <div class="trow"><h2>Around the Clock</h2><button class="watch" data-demo="dclock">Watch</button></div>
   <p class="tip">Hit 1, then 2, up to 20. Count every dart. Fewer is better.</p>
@@ -214,7 +223,7 @@ h3{font-size:18px;margin:16px 0 4px}
     <div class="step"><div class="n" style="background:var(--purple)">2</div><div><b>Long shots</b><span>10 straight, then 10 at a slight angle. Count the makes.</span></div><button class="watch" data-demo="plong">Watch</button></div>
     <div class="step"><div class="n" style="background:var(--pink)">3</div><div><b>Play the ghost</b><span>9-ball. Run the rack. One miss and the ghost wins it.</span></div><button class="watch" data-demo="pghost">Watch</button></div>
   </div>
-  <p class="tip" style="margin-top:14px">Run out under pressure. Never give the ghost a look.</p>
+  <div class="who-slot"></div>
 </section>
 
 <section class="view" id="v-pwarm" hidden>
@@ -226,6 +235,7 @@ h3{font-size:18px;margin:16px 0 4px}
 </section>
 
 <section class="view" id="v-plong" hidden>
+  <div class="pt-slot"></div>
   <p class="kicker">Step 2 of 3</p>
   <div class="trow"><h2>Long shots</h2><button class="watch" data-demo="plong">Watch</button></div>
   <p class="tip">Object ball a foot off the corner. Cue ball at the far end. Smooth stroke, stay down.</p>
@@ -240,11 +250,12 @@ h3{font-size:18px;margin:16px 0 4px}
 </section>
 
 <section class="view" id="v-ghost" hidden>
+  <div class="pt-slot"></div>
   <p class="kicker">Step 3 of 3</p>
   <div class="trow"><h2>You vs the ghost</h2><button class="watch" data-demo="pghost">Watch</button></div>
   <div class="races"><span>Race to</span><button class="pill" data-race="5">5</button><button class="pill on" data-race="7">7</button><button class="pill" data-race="9">9</button></div>
   <div class="ghost">
-    <div class="side me"><label>You</label><b id="sMe">0</b><button class="plus" data-add="me">Ran it out</button></div>
+    <div class="side me"><label id="meLab">You</label><b id="sMe">0</b><button class="plus" data-add="me">Ran it out</button></div>
     <div class="side gh"><label>Ghost</label><b id="sGh">0</b><button class="plus" data-add="gh">I missed</button></div>
   </div>
   <p class="verdict" id="verdict"></p>
@@ -262,12 +273,14 @@ h3{font-size:18px;margin:16px 0 4px}
 
 <!-- LOG -->
 <section class="view" id="v-log" hidden>
+  <div id="logWho"></div>
   <div class="metrics" id="logM"></div>
   <div class="say" id="say"></div>
   <h3 id="chartTitle">Around the Clock (darts used)</h3>
   <div class="chart" id="chart"></div>
   <p class="tip" style="font-size:14px" id="chartNote">Shorter bars mean better. Pink is your best.</p>
   <div class="list" id="list"></div>
+  <button class="undo" id="rmP" hidden></button>
 </section>
 </main>
 
@@ -289,6 +302,13 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(log))}catch(e){}};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+/* players */
+let players=null;try{players=JSON.parse(localStorage.getItem(KEY+'.players')||'null')}catch(e){}
+if(!Array.isArray(players)||!players.length)players=[{id:'p1',name:'Dad'}];
+const savePl=()=>{try{localStorage.setItem(KEY+'.players',JSON.stringify(players))}catch(e){}};
+log.forEach(s=>{if(!s.p)s.p=players[0].id});
+const pname=id=>(players.find(p=>p.id===id)||{name:'Player'}).name;
+let picked=[players[0].id],curP=players[0].id,logP=players[0].id,adding=false;
 const fmtDate=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})};
 
 /* board wedges */
@@ -326,34 +346,57 @@ paintNums();
 /* session state */
 let sport='darts';
 try{if(localStorage.getItem(KEY+'.sport')==='pool')sport='pool'}catch(e){}
-const darts=()=>log.filter(s=>s.sport!=='pool');
-const pools=()=>log.filter(s=>s.sport==='pool');
-const last=darts()[darts().length-1];
+const darts=p=>log.filter(s=>s.sport!=='pool'&&(!p||s.p===p));
+const pools=p=>log.filter(s=>s.sport==='pool'&&(!p||s.p===p));
 let wThrown,wHits,wClock;
+const sess={};
+const S=(p=curP)=>{if(!sess[p]){const l=darts(p).at(-1);sess[p]={thrown:l?.thrown||60,hits:l?.hits||15,clock:l?.clock||60,racks:[],shots:[],touched:false}}return sess[p]};
+const resetSess=()=>{for(const k in sess)delete sess[k]};
 
-/* ghost */
-let race=7,racks=[];
-let shots=[]; /* {a:0|1 angle, m:0|1 made} */
-const lt=()=>{const S=shots.filter(x=>!x.a),A=shots.filter(x=>x.a);return {s:S.filter(x=>x.m).length,st:S.length,a:A.filter(x=>x.m).length,at:A.length}};
+/* who's training */
+function renderWho(){
+  const html=`<div class="wholab">Who's training?</div><div class="chips">${players.map(p=>`<button class="chip${picked.includes(p.id)?' on':''}" data-pick="${esc(p.id)}">${esc(p.name)}</button>`).join('')}
+   ${adding?`<form class="addp" id="addForm"><input id="newName" maxlength="16" placeholder="Name" autocomplete="off"><button class="chip on" type="submit">Add</button></form>`:`<button class="chip add" data-addp="1">+ Add</button>`}</div>`;
+  document.querySelectorAll('.who-slot').forEach(el=>el.innerHTML=html);
+  const inp=document.querySelector('.view:not([hidden]) #newName')||$('newName');if(adding&&inp)inp.focus();
+}
+document.addEventListener('click',e=>{
+  const c=e.target.closest('[data-pick]');
+  if(c){const id=c.dataset.pick;if(picked.includes(id)){if(picked.length>1)picked=picked.filter(x=>x!==id)}else picked.push(id);
+    picked=players.map(p=>p.id).filter(id=>picked.includes(id));if(!picked.includes(curP))curP=picked[0];renderWho();return}
+  if(e.target.closest('[data-addp]')){adding=true;renderWho();return}
+  const t=e.target.closest('[data-pt]');if(t){curP=t.dataset.pt;goStage(stage);return}
+  const l=e.target.closest('[data-logp]');if(l){logP=l.dataset.logp;renderLog();return}
+});
+document.addEventListener('submit',e=>{if(e.target.id!=='addForm')return;e.preventDefault();
+  const n=e.target.querySelector('input').value.trim().slice(0,16);
+  if(n){const id='p'+Date.now();players.push({id,name:n});savePl();picked.push(id)}adding=false;renderWho()});
+function paintPT(){const h=picked.length<2?'':`<div class="chips pt">${picked.map(id=>`<button class="chip${id===curP?' on':''}" data-pt="${esc(id)}">${esc(pname(id))}</button>`).join('')}</div>`;
+  document.querySelectorAll('.pt-slot').forEach(el=>el.innerHTML=h)}
+
+/* long shots + ghost (per player) */
+let race=7;
+const lt=(p=curP)=>{const sh=S(p).shots,A0=sh.filter(x=>!x.a),A1=sh.filter(x=>x.a);return {s:A0.filter(x=>x.m).length,st:A0.length,a:A1.filter(x=>x.m).length,at:A1.length}};
 function paintLong(){const t=lt();$('lS').textContent=t.s;$('lSt').textContent=t.st;$('lA').textContent=t.a;$('lAt').textContent=t.at;
-  $('lsS').classList.toggle('cur',t.st<10);$('lsA').classList.toggle('cur',t.st>=10);$('lUndo').hidden=!shots.length}
-document.querySelectorAll('[data-long]').forEach(b=>b.onclick=()=>{const t=lt();shots.push({a:t.st>=10?1:0,m:+b.dataset.long});paintLong()});
-$('lUndo').onclick=()=>{shots.pop();paintLong()};
-const tally=()=>({me:racks.filter(r=>r==='me').length,gh:racks.filter(r=>r==='gh').length});
+  $('lsS').classList.toggle('cur',t.st<10);$('lsA').classList.toggle('cur',t.st>=10);$('lUndo').hidden=!S().shots.length}
+document.querySelectorAll('[data-long]').forEach(b=>b.onclick=()=>{const t=lt();S().shots.push({a:t.st>=10?1:0,m:+b.dataset.long});paintLong();setDock()});
+$('lUndo').onclick=()=>{S().shots.pop();paintLong();setDock()};
+const tally=(p=curP)=>{const r=S(p).racks;return {me:r.filter(x=>x==='me').length,gh:r.filter(x=>x==='gh').length}};
 function paintGhost(){const t=tally();$('sMe').textContent=t.me;$('sGh').textContent=t.gh;
+  $('meLab').textContent=picked.length>1?pname(curP):'You';
   document.querySelectorAll('[data-race]').forEach(b=>b.classList.toggle('on',+b.dataset.race===race));
   const over=t.me>=race||t.gh>=race;
-  document.querySelectorAll('[data-add]').forEach(b=>b.disabled=over,);
-  document.querySelectorAll('[data-add]').forEach(b=>b.style.opacity=over?.4:1);
-  $('verdict').innerHTML=t.me>=race?'<span class="better">You beat the ghost!</span>':t.gh>=race?'Ghost wins this one. Again tomorrow.':racks.length?`${race-t.me} more rack${race-t.me===1?'':'s'} to win`:'Break and run them out.';
-  $('undo').hidden=!racks.length;setDock()}
-document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const t=tally();if(t.me>=race||t.gh>=race)return;racks.push(b.dataset.add);paintGhost()});
+  document.querySelectorAll('[data-add]').forEach(b=>{b.disabled=over;b.style.opacity=over?.4:1});
+  const who=picked.length>1?esc(pname(curP)):'You';
+  $('verdict').innerHTML=t.me>=race?`<span class="better">${who} beat the ghost!</span>`:t.gh>=race?'Ghost wins this one. Again tomorrow.':S().racks.length?`${race-t.me} more rack${race-t.me===1?'':'s'} to win`:'Break and run them out.';
+  $('undo').hidden=!S().racks.length;setDock()}
+document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const t=tally();if(t.me>=race||t.gh>=race)return;S().racks.push(b.dataset.add);paintGhost()});
 document.querySelectorAll('[data-race]').forEach(b=>b.onclick=()=>{race=+b.dataset.race;paintGhost()});
-$('undo').onclick=()=>{racks.pop();paintGhost()};
-const updRate=()=>{const th=wThrown.value,hi=Math.min(wHits.value,th);$('rate').textContent=th?Math.round(hi/th*100)+'%':'–'};
-const bestClock=()=>{const c=darts().map(s=>s.clock).filter(Boolean);return c.length?Math.min(...c):null};
-const updClock=()=>{const v=wClock.value,b=bestClock();
-  $('clockCmp').innerHTML=b==null?'Your first one. This is the number to beat.':v<b?`<b class="better">New best!</b> Old best was ${b}.`:`Best so far: <b>${b}</b>`};
+$('undo').onclick=()=>{S().racks.pop();paintGhost()};
+const updRate=()=>{const th=wThrown.value,hi=Math.min(wHits.value,th);S().thrown=th;S().hits=wHits.value;S().touched=true;$('rate').textContent=th?Math.round(hi/th*100)+'%':'–'};
+const bestClock=p=>{const c=darts(p).map(s=>s.clock).filter(Boolean);return c.length?Math.min(...c):null};
+const updClock=()=>{const v=wClock.value,b=bestClock(curP);S().clock=v;S().touched=true;
+  $('clockCmp').innerHTML=b==null?'First one. This is the number to beat.':v<b?`<b class="better">New best!</b> Old best was ${b}.`:`Best so far: <b>${b}</b>`};
 
 /* flow */
 const flows={darts:['home','warm','target','target2','clock','done'],pool:['phome','pwarm','plong','ghost','pdone']};
@@ -365,14 +408,15 @@ function setDock(){
   if(tab==='log'){g.textContent='Start training';return}
   g.textContent={home:'Start training',warm:'Next: one target',target:'Next: log it',target2:'Next step',clock:'Save today',done:'See my log',
     phome:'Start training',pwarm:'Next: long shots',plong:'Next: play the ghost',ghost:'Save this set',pdone:'See my log'}[stage];
-  g.disabled=stage==='ghost'&&!racks.length&&!shots.length;g.style.opacity=g.disabled?.45:1;
+  g.disabled=stage==='ghost'&&!picked.some(p=>S(p).racks.length||S(p).shots.length);g.style.opacity=g.disabled?.45:1;
   let back=$('back');
   if(!['home','done','phome','pdone'].includes(stage)){if(!back){back=document.createElement('button');back.id='back';back.className='big alt';back.textContent='Back';back.style.flex='0 0 30%';d.prepend(back);back.onclick=goBack}}
   else if(back)back.remove();
 }
 function goStage(s){stage=s;show(s);setDock();
-  if(s==='target2'){if(!wThrown){wThrown=wheel($('wThrown'),0,300,last?.thrown||60,3,updRate);wHits=wheel($('wHits'),0,300,last?.hits||15,1,updRate)}setTimeout(updRate,120)}
-  if(s==='clock'){if(!wClock)wClock=wheel($('wClock'),20,200,last?.clock||60,1,updClock);setTimeout(updClock,120)}
+  paintPT();if(s==='home'||s==='phome')renderWho();
+  if(s==='target2'){if(!wThrown){wThrown=wheel($('wThrown'),0,300,S().thrown,3,updRate);wHits=wheel($('wHits'),0,300,S().hits,1,updRate)}else{wThrown.set(S().thrown);wHits.set(S().hits)}setTimeout(updRate,150)}
+  if(s==='clock'){if(!wClock)wClock=wheel($('wClock'),20,200,S().clock,1,updClock);else wClock.set(S().clock);setTimeout(updClock,150)}
   if(s==='ghost')paintGhost();
   if(s==='plong')paintLong();
 }
@@ -380,32 +424,41 @@ function goBack(){const i=flow.indexOf(stage);if(i>0)goStage(flow[i-1])}
 $('go').onclick=()=>{
   if(tab==='log'){setTab('train');goStage(flow[1]);return}
   if(stage==='clock'){finish();return}
-  if(stage==='ghost'){if(racks.length||shots.length)finishPool();return}
+  if(stage==='ghost'){if(picked.some(p=>S(p).racks.length||S(p).shots.length))finishPool();return}
   if(stage==='done'||stage==='pdone'){setTab('log');return}
   goStage(flow[flow.indexOf(stage)+1]);
 };
 function finish(){
-  stopT('t1');stopT('t2');
-  const prevBest=bestClock();
-  const s={id:Date.now(),date:today(),target,thrown:wThrown.value,hits:Math.min(wHits.value,wThrown.value),clock:wClock.value};
-  log.push(s);save();
-  $('doneBig').textContent=s.clock;
-  $('doneSub').textContent=prevBest==null?'darts round the clock. Your first score!':s.clock<prevBest?`darts round the clock. New best, ${prevBest-s.clock} fewer than before!`:`darts round the clock. Best is ${prevBest}. Keep going.`;
-  $('doneM').innerHTML=metricHTML();
-  goStage('done');
+  stopT('t1');stopT('t2');const id0=Date.now();const res=[];
+  picked.forEach((p,i)=>{const x=S(p),prevBest=bestClock(p);if(!x.touched)return;
+    const r={id:id0+i,p,date:today(),target,thrown:x.thrown,hits:Math.min(x.hits,x.thrown),clock:x.clock};log.push(r);res.push({r,prevBest})});
+  save();
+  if(res.length===1){const {r,prevBest}=res[0];logP=r.p;
+    $('doneBig').textContent=r.clock;
+    $('doneSub').textContent=prevBest==null?'darts round the clock. First score!':r.clock<prevBest?`darts round the clock. New best, ${prevBest-r.clock} fewer than before!`:`darts round the clock. Best is ${prevBest}. Keep going.`;
+    $('doneM').innerHTML=metricHTML(r.p)}
+  else{const w=res.slice().sort((a,b)=>a.r.clock-b.r.clock)[0].r;
+    $('doneBig').textContent=w.clock;$('doneSub').textContent=`darts round the clock. ${pname(w.p)} wins today!`;
+    $('doneM').innerHTML=resRows(res.map(({r,prevBest})=>[pname(r.p),r.clock+' darts',prevBest!=null&&r.clock<prevBest?'New best!':`Hit ${r.hits} of ${r.thrown}`]))}
+  resetSess();goStage('done');
 }
-const poolBest=()=>{const p=pools();return p.length?Math.max(...p.map(s=>s.me)):null};
+const resRows=rows=>`<div class="list" style="grid-column:1/-1">${rows.map(([n,v,sub])=>`<div class="row"><div><b>${esc(n)}: ${esc(v)}</b><span>${esc(sub)}</span></div></div>`).join('')}</div>`;
+const poolBest=p=>{const q=pools(p);return q.length?Math.max(...q.map(s=>s.me)):null};
 function finishPool(){
-  stopT('t3');const t=tally();const pb=poolBest();
-  const L=lt();const s={id:Date.now(),date:today(),sport:'pool',race,me:t.me,gh:t.gh,won:t.me>=race,ls:L.s,lst:L.st,la:L.a,lat:L.at};
-  log.push(s);save();racks=[];shots=[];
-  $('pDoneBig').textContent=s.me||s.gh?s.me+'–'+s.gh:(s.ls+s.la)+'/'+(s.lst+s.lat);
-  $('pDoneSub').textContent=(s.won?'You beat the ghost. ':'Racks you ran vs the ghost. ')+(pb!=null&&s.me>pb?'Most racks you have ever run in a set!':'');
-  $('pDoneM').innerHTML=poolMetricHTML();
-  goStage('pdone');
+  stopT('t3');const id0=Date.now();const res=[];
+  picked.forEach((p,i)=>{const t=tally(p),L=lt(p),pb=poolBest(p);if(!t.me&&!t.gh&&!L.st&&!L.at)return;
+    const r={id:id0+i,p,date:today(),sport:'pool',race,me:t.me,gh:t.gh,won:t.me>=race,ls:L.s,lst:L.st,la:L.a,lat:L.at};log.push(r);res.push({r,pb})});
+  save();
+  if(res.length===1){const {r,pb}=res[0];logP=r.p;
+    $('pDoneBig').textContent=r.me||r.gh?r.me+'–'+r.gh:(r.ls+r.la)+'/'+(r.lst+r.lat);
+    $('pDoneSub').textContent=(r.won?'Beat the ghost. ':'Racks run vs the ghost. ')+(pb!=null&&r.me>pb?'Most racks ever run in a set!':'');
+    $('pDoneM').innerHTML=poolMetricHTML(r.p)}
+  else{$('pDoneBig').textContent='Saved';$('pDoneSub').textContent=`${res.length} players logged.`;
+    $('pDoneM').innerHTML=resRows(res.map(({r})=>[pname(r.p),`${r.me}–${r.gh} vs ghost`,`${r.won?'Won':r.gh>=r.race?'Lost':'Unfinished'} · Long shots ${r.ls+r.la} of ${r.lst+r.lat}`]))}
+  resetSess();goStage('pdone');
 }
-function poolMetricHTML(){
-  const p=pools(),won=p.filter(s=>s.won).length,lost=p.filter(s=>!s.won&&s.gh>=s.race).length;
+function poolMetricHTML(P){
+  const p=pools(P),won=p.filter(s=>s.won).length,lost=p.filter(s=>!s.won&&s.gh>=s.race).length;
   const me=p.reduce((a,s)=>a+s.me,0),all=p.reduce((a,s)=>a+s.me+s.gh,0);
   const lm={m:p.reduce((a,s)=>a+(s.ls||0)+(s.la||0),0),t:p.reduce((a,s)=>a+(s.lst||0)+(s.lat||0),0)};
   const lastS=p[p.length-1],prev=p[p.length-2];
@@ -416,11 +469,11 @@ function poolMetricHTML(){
   <div class="m"><b>${all?Math.round(me/all*100)+'%':'–'}</b><span>Racks run out</span><small style="color:var(--soft)">${me} of ${all}</small></div>`}
 
 /* stats */
-function streak(){const days=new Set(log.map(s=>s.date));let n=0;const d=new Date();
+function streak(P){const days=new Set(log.filter(s=>!P||s.p===P).map(s=>s.date));let n=0;const d=new Date();
   if(!days.has(today()))d.setDate(d.getDate()-1);
   for(;;){const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(days.has(k)){n++;d.setDate(d.getDate()-1)}else break}return n}
-function metricHTML(){
-  const D=darts(),b=bestClock(),n=D.length,st=streak();
+function metricHTML(P){
+  const D=darts(P),b=bestClock(P),n=D.length,st=streak(P);
   const th=D.reduce((a,s)=>a+s.thrown,0),hi=D.reduce((a,s)=>a+s.hits,0);
   const last=D[D.length-1],prev=D[D.length-2];
   let diff='';if(last&&prev){const d=prev.clock-last.clock;diff=d>0?`<small class="better">${d} fewer than last time</small>`:d<0?`<small>${-d} more than last time</small>`:'<small>Same as last time</small>'}
@@ -428,34 +481,45 @@ function metricHTML(){
   <div class="m"><b>${last?last.clock:'–'}</b><span>Last round the clock</span>${diff}</div>
   <div class="m"><b>${st}</b><span>Day streak</span></div>
   <div class="m"><b>${th?Math.round(hi/th*100)+'%':'–'}</b><span>Target hit rate</span><small style="color:var(--soft)">${n} session${n===1?'':'s'}</small></div>`}
+function logChips(){
+  if(!players.some(p=>p.id===logP))logP=players[0].id;
+  $('logWho').innerHTML=players.length<2?'':`<div class="chips">${players.map(p=>`<button class="chip${p.id===logP?' on':''}" data-logp="${esc(p.id)}">${esc(p.name)}</button>`).join('')}</div>`;
+  const rm=$('rmP');rm.hidden=logP===players[0].id;rm.textContent=`Remove ${pname(logP)}`;rm.dataset.armed='';}
+function board(kind){if(players.length<2)return '';
+  const rows=players.map(p=>{if(kind==='darts'){const b=bestClock(p.id);return b==null?null:[p.name,b]}const q=pools(p.id);return q.length?[p.name,q.filter(s=>s.won).length]:null}).filter(Boolean);
+  if(rows.length<2)return '';rows.sort((a,b)=>kind==='darts'?a[1]-b[1]:b[1]-a[1]);
+  return (kind==='darts'?'Best round the clock: ':'Sets won vs ghost: ')+rows.map(r=>`${r[0]} ${r[1]}`).join(' · ')}
 function renderLog(){
+  logChips();
   if(sport==='pool'){renderPoolLog();return}
-  $('chartTitle').textContent='Around the Clock (darts used)';$('chartNote').textContent='Shorter bars mean better. Pink is your best.';
-  const all=log;{const log=darts();
-  $('logM').innerHTML=metricHTML();
-  const st=streak();
-  $('say').textContent=!log.length?'No sessions yet. Tap Start training to log the first one.':
-    st>=3?`${st} days in a row. That's how you get unstoppable.`:log[log.length-1].date===today()?'Done for today. Same time tomorrow.':'Ready for today? About 20 minutes.';
-  const recent=log.slice(-20),mx=Math.max(...recent.map(s=>s.clock),1),b=bestClock();
-  $('chart').innerHTML=recent.length?recent.map(s=>`<div class="${s.clock===b?'best':''}" style="height:${s.clock/mx*100}%" title="${esc(s.clock)}"></div>`).join(''):'';
+  $('chartTitle').textContent='Around the Clock (darts used)';$('chartNote').textContent='Shorter bars mean better. Pink is the best.';
+  const L=darts(logP);
+  $('logM').innerHTML=metricHTML(logP);
+  const st=streak(logP);
+  $('say').textContent=board('darts')||(!L.length?'No sessions yet. Tap Start training to log the first one.':
+    st>=3?`${st} days in a row. That's how you get unstoppable.`:L.at(-1).date===today()?'Done for today. Same time tomorrow.':'Ready for today? About 20 minutes.');
+  const recent=L.slice(-20),mx=Math.max(...recent.map(s=>s.clock),1),b=bestClock(logP);
+  $('chart').innerHTML=recent.map(s=>`<div class="${s.clock===b?'best':''}" style="height:${s.clock/mx*100}%"></div>`).join('');
   $('chart').hidden=!recent.length;
-  $('list').innerHTML=log.length?log.slice().reverse().map(s=>`<div class="row"><div><b>${esc(fmtDate(s.date))} · ${esc(s.clock)} darts round</b>
-    <span>Target ${s.target===25?'Bull':esc(s.target)}: ${esc(s.hits)} of ${esc(s.thrown)}</span></div><button class="x" data-del="${esc(s.id)}" aria-label="Delete">×</button></div>`).join(''):'<p class="empty">Your sessions will show up here.</p>';
-  }
+  $('list').innerHTML=L.length?L.slice().reverse().map(s=>`<div class="row"><div><b>${esc(fmtDate(s.date))} · ${esc(s.clock)} darts round</b>
+    <span>Target ${s.target===25?'Bull':esc(s.target)}: ${esc(s.hits)} of ${esc(s.thrown)}</span></div><button class="x" data-del="${esc(s.id)}" aria-label="Delete">×</button></div>`).join(''):'<p class="empty">Sessions will show up here.</p>';
 }
 function renderPoolLog(){
-  const p=pools();
-  $('logM').innerHTML=poolMetricHTML();
-  const st=streak(),lastS=p[p.length-1];
-  $('say').textContent=!p.length?'No sets yet. Tap Start training and play the ghost.':
-    st>=3?`${st} days in a row. That's how you get unstoppable.`:lastS.date===today()?'Done for today. The ghost will be waiting tomorrow.':'Ready for today? Rack them up.';
-  $('chartTitle').textContent='Racks you ran out, each set';$('chartNote').textContent='Taller bars mean better. Pink means you beat the ghost.';
+  const p=pools(logP);
+  $('logM').innerHTML=poolMetricHTML(logP);
+  const st=streak(logP),lastS=p.at(-1);
+  $('say').textContent=board('pool')||(!p.length?'No sets yet. Tap Start training and play the ghost.':
+    st>=3?`${st} days in a row. That's how you get unstoppable.`:lastS.date===today()?'Done for today. The ghost will be waiting tomorrow.':'Ready for today? Rack them up.');
+  $('chartTitle').textContent='Racks run out, each set';$('chartNote').textContent='Taller bars mean better. Pink means the ghost lost.';
   const recent=p.slice(-20),mx=Math.max(...recent.map(s=>s.race),1);
   $('chart').innerHTML=recent.map(s=>`<div class="${s.won?'best':''}" style="height:${Math.max(s.me/mx*100,4)}%"></div>`).join('');
   $('chart').hidden=!recent.length;
-  $('list').innerHTML=p.length?p.slice().reverse().map(s=>`<div class="row"><div><b>${esc(fmtDate(s.date))} · You ${esc(s.me)} – Ghost ${esc(s.gh)}</b>
-    <span>Race to ${esc(s.race)} · ${s.won?'Won':s.gh>=s.race?'Lost':'Unfinished'}${s.lst||s.lat?` · Long ${esc(s.ls)}/${esc(s.lst)} straight, ${esc(s.la)}/${esc(s.lat)} angle`:''}</span></div><button class="x" data-del="${esc(s.id)}" aria-label="Delete">×</button></div>`).join(''):'<p class="empty">Your sets will show up here.</p>';
+  $('list').innerHTML=p.length?p.slice().reverse().map(s=>`<div class="row"><div><b>${esc(fmtDate(s.date))} · ${esc(s.me)} – Ghost ${esc(s.gh)}</b>
+    <span>Race to ${esc(s.race)} · ${s.won?'Won':s.gh>=s.race?'Lost':'Unfinished'}${s.lst||s.lat?` · Long ${esc(s.ls)}/${esc(s.lst)} straight, ${esc(s.la)}/${esc(s.lat)} angle`:''}</span></div><button class="x" data-del="${esc(s.id)}" aria-label="Delete">×</button></div>`).join(''):'<p class="empty">Sets will show up here.</p>';
 }
+$('rmP').onclick=()=>{const b=$('rmP');if(!b.dataset.armed){b.dataset.armed='1';b.textContent=`Tap again to remove ${pname(logP)} and their sessions`;return}
+  const id=logP;players=players.filter(p=>p.id!==id);log=log.filter(s=>s.p!==id);picked=picked.filter(x=>x!==id);if(!picked.length)picked=[players[0].id];if(!picked.includes(curP))curP=picked[0];
+  savePl();save();logP=players[0].id;renderWho();renderLog()};
 function setSport(sp){sport=sp;try{localStorage.setItem(KEY+'.sport',sp)}catch(e){}
   document.querySelectorAll('[data-sp]').forEach(b=>b.classList.toggle('on',b.dataset.sp===sp));
   flow=flows[sp];if(!flow.includes(stage))stage=flow[0];
@@ -467,11 +531,11 @@ $('list').onclick=e=>{const b=e.target.closest('[data-del]');if(!b)return;const 
   pendingDel=id;b.textContent='Sure?';b.style.width='auto';b.style.fontSize='14px';b.style.color='var(--pink)';setTimeout(()=>{if(pendingDel===id){pendingDel=null;renderLog()}},3000)};
 
 function setTab(t){tab=t;$('tabTrain').classList.toggle('on',t==='train');$('tabLog').classList.toggle('on',t==='log');
-  if(t==='log'){renderLog();show('log')}else{if(stage==='done'||stage==='pdone')stage=flow[0];show(stage);if(stage==='ghost')paintGhost()}setDock()}
+  if(t==='log'){renderLog();show('log')}else{if(stage==='done'||stage==='pdone')stage=flow[0];show(stage);renderWho();paintPT();if(stage==='ghost')paintGhost();if(stage==='plong')paintLong()}setDock()}
 $('tabTrain').onclick=()=>setTab('train');$('tabLog').onclick=()=>setTab('log');
 
-if(darts().length&&darts().at(-1).date===today())$('homeSub').textContent='Already trained today. Another round is fine.';
-if(pools().length&&pools().at(-1).date===today())$('pHomeSub').textContent='Already played today. Another set is fine.';
+if(darts(players[0].id).at(-1)?.date===today())$('homeSub').textContent='Already trained today. Another round is fine.';
+if(pools(players[0].id).at(-1)?.date===today())$('pHomeSub').textContent='Already played today. Another set is fine.';
 /* ===== demos ===== */
 const NUMS=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];
 const NS='http://www.w3.org/2000/svg';
