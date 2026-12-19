@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#140f24">
+<title>Just Training</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#140f24);--card:light-dark(#f4f1fb,#211a38);--ink:light-dark(#16121f,#f5f2ff);--soft:light-dark(#5d5670,#b6aed0);
+--line:light-dark(#e2dcf0,#342a55);--pink:#ff2d87;--purple:#7b3ff2;--blue:#1e8bff;--good:light-dark(#0b8a52,#3ad38a)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;touch-action:manipulation}
+body{background:var(--bg);color:var(--ink);font:16px/1.4 Figtree,system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column}
+header{padding:calc(env(safe-area-inset-top,0px) + 14px) max(5vw,16px) 10px;display:flex;align-items:center;gap:10px}
+header h1{font-size:24px;margin:0;font-weight:800;letter-spacing:-.01em}
+.logo{width:30px;height:30px;flex:none}
+main{flex:1;overflow-y:auto;padding:0 max(5vw,16px) 16px;max-width:720px;width:100%;margin:0 auto}
+.view[hidden]{display:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+.big{display:block;width:100%;min-height:56px;border-radius:16px;font-size:19px;font-weight:800;color:#fff;
+background:linear-gradient(100deg,var(--pink),var(--purple))}
+.big.alt{background:var(--card);color:var(--ink);border:2px solid var(--line)}
+.dock{padding:10px max(5vw,16px);max-width:720px;width:100%;margin:0 auto;display:flex;gap:10px}
+.dock[hidden]{display:none}
+.dock .big{flex:1}
+nav{display:flex;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);background:var(--bg)}
+nav button{flex:1;min-height:58px;font-weight:700;font-size:15px;color:var(--soft);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+nav button.on{color:var(--pink)}
+nav svg{width:22px;height:22px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;margin:4px 0 14px}
+.hero p{margin:0;color:var(--soft);font-size:16px}
+.hero b{display:block;color:var(--ink);font-size:30px;line-height:1.05;margin-bottom:6px}
+.board{width:clamp(110px,32vw,170px);height:auto}
+.steps{display:grid;gap:10px}
+.step{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border-radius:16px;padding:12px 14px}
+.step .n{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;font-size:18px}
+.step b{display:block;font-size:17px}
+.step span{color:var(--soft);font-size:14px}
+.step i{font-style:normal;font-weight:800;color:var(--soft);font-size:14px;white-space:nowrap}
+.kicker{color:var(--pink);font-weight:800;font-size:14px;margin:6px 0 2px}
+h2{font-size:28px;line-height:1.1;margin:0 0 6px}
+.tip{color:var(--soft);margin:0 0 14px}
+.timer{font-size:clamp(64px,22vw,110px);font-weight:800;text-align:center;font-variant-numeric:tabular-nums;line-height:1;margin:6px 0 4px;
+background:linear-gradient(100deg,var(--pink),var(--purple),var(--blue));-webkit-background-clip:text;background-clip:text;color:transparent}
+.timerbtns{display:flex;gap:10px;justify-content:center;margin-bottom:14px}
+.pill{min-height:44px;padding:0 18px;border-radius:999px;background:var(--card);border:2px solid var(--line);font-weight:700}
+.pill.on{border-color:var(--pink);color:var(--pink)}
+.nums{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-bottom:14px}
+.nums button{min-height:44px;border-radius:12px;background:var(--card);font-weight:800;font-size:16px}
+.nums button.on{background:var(--blue);color:#fff}
+.wheels{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+.wbox{background:var(--card);border-radius:16px;padding:10px 10px 6px;text-align:center}
+.wbox label{font-weight:700;color:var(--soft);font-size:14px}
+.wheel{position:relative;height:150px;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;
+mask-image:linear-gradient(transparent,#000 35%,#000 65%,transparent);-webkit-mask-image:linear-gradient(transparent,#000 35%,#000 65%,transparent)}
+.wheel::-webkit-scrollbar{display:none}
+.wheel div{height:50px;display:grid;place-items:center;scroll-snap-align:center;font-size:30px;font-weight:800;font-variant-numeric:tabular-nums}
+.wheel .pad{scroll-snap-align:none}
+.wsel{position:absolute;left:8px;right:8px;top:50%;height:50px;margin-top:-25px;border-radius:12px;border:2px solid var(--purple);pointer-events:none}
+.wwrap{position:relative}
+.result{margin-top:12px;text-align:center;color:var(--soft)}
+.result b{color:var(--ink);font-size:22px}
+.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.m{background:var(--card);border-radius:16px;padding:12px 14px}
+.m b{display:block;font-size:40px;line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
+.m span{color:var(--soft);font-size:14px;font-weight:700}
+.m.hl b{color:var(--pink)}
+.m small{display:block;font-size:13px;font-weight:700;margin-top:4px}
+.better{color:var(--good)}
+.say{background:linear-gradient(100deg,color-mix(in srgb,var(--pink) 14%,transparent),color-mix(in srgb,var(--blue) 14%,transparent));border-radius:16px;padding:12px 14px;margin-bottom:14px;font-weight:700}
+.chart{display:flex;align-items:flex-end;gap:4px;height:110px;padding:8px 0;border-bottom:1px solid var(--line);margin-bottom:6px}
+.chart div{flex:1;border-radius:6px 6px 0 0;background:linear-gradient(var(--purple),var(--blue));min-height:4px}
+.chart div.best{background:linear-gradient(var(--pink),var(--purple))}
+.list{display:grid;gap:8px;margin-top:12px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;background:var(--card);border-radius:14px;padding:10px 14px}
+.row b{display:block}
+.row span{color:var(--soft);font-size:14px}
+.row .x{width:44px;height:44px;color:var(--soft);font-size:22px}
+.empty{text-align:center;color:var(--soft);padding:30px 10px}
+.done{text-align:center;padding-top:10px}
+.done b{display:block;font-size:72px;line-height:1;font-weight:800;color:var(--pink)}
+h3{font-size:18px;margin:16px 0 4px}
+@media(min-width:700px){.metrics{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header>
+<svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#7b3ff2"/><circle cx="20" cy="20" r="13" fill="#1e8bff"/><circle cx="20" cy="20" r="7" fill="#ff2d87"/><circle cx="20" cy="20" r="2.5" fill="#fff"/></svg>
+<h1>Just Training</h1>
+</header>
+
+<main>
+<!-- HOME -->
+<section class="view" id="v-home">
+  <div class="hero">
+    <div><b>Today's darts</b><p id="homeSub">About 20 minutes. Three steps.</p></div>
+    <svg class="board" viewBox="0 0 200 200" aria-hidden="true">
+      <circle cx="100" cy="100" r="96" fill="#16121f"/>
+      <g id="wedges"></g>
+      <circle cx="100" cy="100" r="62" fill="none" stroke="#ff2d87" stroke-width="7"/>
+      <circle cx="100" cy="100" r="86" fill="none" stroke="#1e8bff" stroke-width="7"/>
+      <circle cx="100" cy="100" r="11" fill="#7b3ff2"/><circle cx="100" cy="100" r="5" fill="#ff2d87"/>
+      <g transform="rotate(-35 100 100)"><rect x="100" y="97" width="70" height="6" rx="3" fill="#e9e4f7"/><path d="M150 100l28-12v24z" fill="#ff2d87"/><path d="M96 100l8-4v8z" fill="#bbb"/></g>
+    </svg>
+  </div>
+  <div class="steps">
+    <div class="step"><div class="n" style="background:var(--blue)">1</div><div><b>Warm up</b><span>Easy throws. Loosen the arm.</span></div><i>2 min</i></div>
+    <div class="step"><div class="n" style="background:var(--purple)">2</div><div><b>One target</b><span>Pick a number. Throw only at it.</span></div><i>10 min</i></div>
+    <div class="step"><div class="n" style="background:var(--pink)">3</div><div><b>Around the Clock</b><span>Hit 1, then 2… all the way to 20.</span></div><i>~8 min</i></div>
+  </div>
+  <p class="tip" style="margin-top:14px">Stand still. Throw the same way every time.</p>
+</section>
+
+<!-- WARM UP -->
+<section class="view" id="v-warm" hidden>
+  <p class="kicker">Step 1 of 3</p>
+  <h2>Warm up</h2>
+  <p class="tip">Easy throws at the middle. No pressure.</p>
+  <div class="timer" id="t1">2:00</div>
+  <div class="timerbtns"><button class="pill" data-tgo="t1">Start</button><button class="pill" data-treset="t1">Reset</button></div>
+</section>
+
+<!-- TARGET -->
+<section class="view" id="v-target" hidden>
+  <p class="kicker">Step 2 of 3</p>
+  <h2>One target</h2>
+  <div class="nums" id="nums"></div>
+  <div class="timer" id="t2" style="font-size:clamp(48px,15vw,80px)">10:00</div>
+  <div class="timerbtns"><button class="pill" data-tgo="t2">Start</button><button class="pill" data-treset="t2">Reset</button></div>
+</section>
+
+<section class="view" id="v-target2" hidden>
+  <p class="kicker">Step 2 of 3</p>
+  <h2>How did it go?</h2>
+  <p class="tip">Roughly is fine.</p>
+  <div class="wheels">
+    <div class="wbox"><label>Darts thrown</label><div class="wwrap"><div class="wheel" id="wThrown"></div><div class="wsel"></div></div></div>
+    <div class="wbox"><label>Hits on <span id="tgtName">20</span></label><div class="wwrap"><div class="wheel" id="wHits"></div><div class="wsel"></div></div></div>
+  </div>
+  <p class="result">Hit rate <b id="rate">–</b></p>
+</section>
+
+<!-- AROUND THE CLOCK -->
+<section class="view" id="v-clock" hidden>
+  <p class="kicker">Step 3 of 3</p>
+  <h2>Around the Clock</h2>
+  <p class="tip">Hit 1, then 2, up to 20. Count every dart. Fewer is better.</p>
+  <div class="wheels">
+    <div class="wbox"><label>Darts used</label><div class="wwrap"><div class="wheel" id="wClock"></div><div class="wsel"></div></div></div>
+  </div>
+  <p class="result" id="clockCmp"></p>
+</section>
+
+<!-- DONE -->
+<section class="view" id="v-done" hidden>
+  <div class="done">
+    <p class="kicker">Saved</p>
+    <b id="doneBig">–</b>
+    <p class="tip" id="doneSub"></p>
+  </div>
+  <div class="metrics" id="doneM"></div>
+</section>
+
+<!-- LOG -->
+<section class="view" id="v-log" hidden>
+  <div class="metrics" id="logM"></div>
+  <div class="say" id="say"></div>
+  <h3>Around the Clock (darts used)</h3>
+  <div class="chart" id="chart"></div>
+  <p class="tip" style="font-size:14px">Shorter bars mean better. Pink is your best.</p>
+  <div class="list" id="list"></div>
+</section>
+</main>
+
+<div class="dock" id="dock"><button class="big" id="go">Start training</button></div>
+
+<nav>
+  <button id="tabTrain" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>Train</button>
+  <button id="tabLog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>My log</button>
+</nav>
+
+<script>
+{
+const KEY='justTraining.v1';
+let log=[];
+try{log=JSON.parse(localStorage.getItem(KEY)||'[]')||[]}catch(e){log=[]}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(log))}catch(e){}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fmtDate=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})};
+
+/* board wedges */
+{let g='';for(let i=0;i<20;i++){const a1=(i*18-99)*Math.PI/180,a2=((i+1)*18-99)*Math.PI/180,r=82;
+g+=`<path d="M100 100L${100+r*Math.cos(a1)} ${100+r*Math.sin(a1)}A${r} ${r} 0 0 1 ${100+r*Math.cos(a2)} ${100+r*Math.sin(a2)}Z" fill="${i%2?'#2b2346':'#f2eefc'}"/>`}
+$('wedges').innerHTML=g}
+
+/* wheel picker */
+function wheel(el,min,max,val,step=1,onChange){
+  let h='<div class="pad"></div>';for(let v=min;v<=max;v+=step)h+=`<div data-v="${v}">${v}</div>`;h+='<div class="pad"></div>';
+  el.innerHTML=h;const w={value:val,el};
+  const set=v=>{const i=Math.round((v-min)/step);el.scrollTop=i*50;w.value=v};
+  let t;el.addEventListener('scroll',()=>{clearTimeout(t);t=setTimeout(()=>{const i=Math.round(el.scrollTop/50);const v=Math.min(max,min+i*step);if(v!==w.value){w.value=v;onChange&&onChange(v)}},80)});
+  w.set=set;requestAnimationFrame(()=>set(val));return w}
+
+/* timers */
+const timers={t1:{len:120,left:120,id:null},t2:{len:600,left:600,id:null}};
+const showT=k=>{const t=timers[k];$(k).textContent=Math.floor(t.left/60)+':'+String(t.left%60).padStart(2,'0')};
+const btnFor=k=>document.querySelector(`[data-tgo="${k}"]`);
+function stopT(k){const t=timers[k];clearInterval(t.id);t.id=null;btnFor(k).textContent=t.left===0?'Done':'Start';btnFor(k).classList.remove('on')}
+document.querySelectorAll('[data-tgo]').forEach(b=>b.onclick=()=>{const k=b.dataset.tgo,t=timers[k];
+  if(t.id){stopT(k);b.textContent='Resume';return}
+  if(t.left===0)t.left=t.len;
+  b.textContent='Pause';b.classList.add('on');
+  t.id=setInterval(()=>{t.left--;showT(k);if(t.left<=0){t.left=0;stopT(k);try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}}},1000)});
+document.querySelectorAll('[data-treset]').forEach(b=>b.onclick=()=>{const k=b.dataset.treset;stopT(k);timers[k].left=timers[k].len;showT(k);btnFor(k).textContent='Start'});
+
+/* target numbers */
+let target=20;
+$('nums').innerHTML=[...Array(20)].map((_,i)=>`<button data-n="${i+1}">${i+1}</button>`).join('')+'<button data-n="25">Bull</button>';
+const paintNums=()=>document.querySelectorAll('#nums button').forEach(b=>b.classList.toggle('on',+b.dataset.n===target));
+$('nums').onclick=e=>{const b=e.target.closest('button');if(!b)return;target=+b.dataset.n;paintNums();$('tgtName').textContent=target===25?'Bull':target};
+paintNums();
+
+/* session state */
+const last=log[log.length-1];
+let wThrown,wHits,wClock;
+const updRate=()=>{const th=wThrown.value,hi=Math.min(wHits.value,th);$('rate').textContent=th?Math.round(hi/th*100)+'%':'–'};
+const bestClock=()=>{const c=log.map(s=>s.clock).filter(Boolean);return c.length?Math.min(...c):null};
+const updClock=()=>{const v=wClock.value,b=bestClock();
+  $('clockCmp').innerHTML=b==null?'Your first one. This is the number to beat.':v<b?`<b class="better">New best!</b> Old best was ${b}.`:`Best so far: <b>${b}</b>`};
+
+/* flow */
+const flow=['home','warm','target','target2','clock','done'];
+let stage='home',tab='train';
+function show(id){document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!=='v-'+id);$('v-'+id).parentElement.scrollTop=0}
+function setDock(){
+  const d=$('dock'),g=$('go');d.hidden=false;
+  if(tab==='log'){g.textContent='Start training';return}
+  g.textContent={home:'Start training',warm:'Next: one target',target:'Next: log it',target2:'Next step',clock:'Save today',done:'See my log'}[stage];
+  let back=$('back');
+  if(['warm','target','target2','clock'].includes(stage)){if(!back){back=document.createElement('button');back.id='back';back.className='big alt';back.textContent='Back';back.style.flex='0 0 30%';d.prepend(back);back.onclick=goBack}}
+  else if(back)back.remove();
+}
+function goStage(s){stage=s;show(s);setDock();
+  if(s==='target2'){if(!wThrown){wThrown=wheel($('wThrown'),0,300,last?.thrown||60,3,updRate);wHits=wheel($('wHits'),0,300,last?.hits||15,1,updRate)}setTimeout(updRate,120)}
+  if(s==='clock'){if(!wClock)wClock=wheel($('wClock'),20,200,last?.clock||60,1,updClock);setTimeout(updClock,120)}
+}
+function goBack(){const i=flow.indexOf(stage);if(i>0)goStage(flow[i-1])}
+$('go').onclick=()=>{
+  if(tab==='log'){setTab('train');goStage('warm');return}
+  if(stage==='clock'){finish();return}
+  if(stage==='done'){setTab('log');return}
+  goStage(flow[flow.indexOf(stage)+1]);
+};
+function finish(){
+  stopT('t1');stopT('t2');
+  const prevBest=bestClock();
+  const s={id:Date.now(),date:today(),target,thrown:wThrown.value,hits:Math.min(wHits.value,wThrown.value),clock:wClock.value};
+  log.push(s);save();
+  $('doneBig').textContent=s.clock;
+  $('doneSub').textContent=prevBest==null?'darts round the clock. Your first score!':s.clock<prevBest?`darts round the clock. New best, ${prevBest-s.clock} fewer than before!`:`darts round the clock. Best is ${prevBest}. Keep going.`;
+  $('doneM').innerHTML=metricHTML();
+  goStage('done');
+}
+
+/* stats */
+function streak(){const days=new Set(log.map(s=>s.date));let n=0;const d=new Date();
+  if(!days.has(today()))d.setDate(d.getDate()-1);
+  for(;;){const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(days.has(k)){n++;d.setDate(d.getDate()-1)}else break}return n}
+function metricHTML(){
+  const b=bestClock(),n=log.length,st=streak();
+  const th=log.reduce((a,s)=>a+s.thrown,0),hi=log.reduce((a,s)=>a+s.hits,0);
+  const last=log[log.length-1],prev=log[log.length-2];
+  let diff='';if(last&&prev){const d=prev.clock-last.clock;diff=d>0?`<small class="better">${d} fewer than last time</small>`:d<0?`<small>${-d} more than last time</small>`:'<small>Same as last time</small>'}
+  return `<div class="m hl"><b>${b??'–'}</b><span>Best round the clock</span></div>
+  <div class="m"><b>${last?last.clock:'–'}</b><span>Last round the clock</span>${diff}</div>
+  <div class="m"><b>${st}</b><span>Day streak</span></div>
+  <div class="m"><b>${th?Math.round(hi/th*100)+'%':'–'}</b><span>Target hit rate</span><small style="color:var(--soft)">${n} session${n===1?'':'s'}</small></div>`}
+function renderLog(){
+  $('logM').innerHTML=metricHTML();
+  const st=streak();
+  $('say').textContent=!log.length?'No sessions yet. Tap Start training to log the first one.':
+    st>=3?`${st} days in a row. That's how you get unstoppable.`:log[log.length-1].date===today()?'Done for today. Same time tomorrow.':'Ready for today? About 20 minutes.';
+  const recent=log.slice(-20),mx=Math.max(...recent.map(s=>s.clock),1),b=bestClock();
+  $('chart').innerHTML=recent.length?recent.map(s=>`<div class="${s.clock===b?'best':''}" style="height:${s.clock/mx*100}%" title="${esc(s.clock)}"></div>`).join(''):'';
+  $('chart').hidden=!recent.length;
+  $('list').innerHTML=log.length?log.slice().reverse().map(s=>`<div class="row"><div><b>${esc(fmtDate(s.date))} · ${esc(s.clock)} darts round</b>
+    <span>Target ${s.target===25?'Bull':esc(s.target)}: ${esc(s.hits)} of ${esc(s.thrown)}</span></div><button class="x" data-del="${esc(s.id)}" aria-label="Delete">×</button></div>`).join(''):'<p class="empty">Your sessions will show up here.</p>';
+}
+let pendingDel=null;
+$('list').onclick=e=>{const b=e.target.closest('[data-del]');if(!b)return;const id=+b.dataset.del;
+  if(pendingDel===id){log=log.filter(s=>s.id!==id);save();pendingDel=null;renderLog();return}
+  pendingDel=id;b.textContent='Sure?';b.style.width='auto';b.style.fontSize='14px';b.style.color='var(--pink)';setTimeout(()=>{if(pendingDel===id){pendingDel=null;renderLog()}},3000)};
+
+function setTab(t){tab=t;$('tabTrain').classList.toggle('on',t==='train');$('tabLog').classList.toggle('on',t==='log');
+  if(t==='log'){renderLog();show('log')}else{if(stage==='done')stage='home';show(stage)}setDock()}
+$('tabTrain').onclick=()=>setTab('train');$('tabLog').onclick=()=>setTab('log');
+
+if(log.length&&log[log.length-1].date===today())$('homeSub').textContent='Already trained today. Another round is fine.';
+document.addEventListener('gesturestart',e=>e.preventDefault());
+setTab('train');
+}
+</script>
+</body>
+</html>
