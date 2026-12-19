@@ -107,6 +107,10 @@ h3{font-size:18px;margin:16px 0 4px}
 .dhead button{width:44px;height:44px;border-radius:50%;background:var(--card);font-size:24px}
 #dStage svg{display:block;width:100%;height:auto;max-height:44vh;margin:8px auto;border-radius:14px}
 #dText{margin:4px 0 12px;font-size:16px}
+.of{display:block;color:var(--soft);font-weight:700;font-size:14px}
+.side.cur{outline:3px solid var(--purple)}
+.plus.mk,.plus.ms{min-height:60px;border-radius:14px;font-size:19px;font-weight:800;color:#fff}
+.plus.mk{background:var(--good)}.plus.ms{background:var(--soft)}
 .verdict{text-align:center;font-size:22px;font-weight:800;margin-top:10px;min-height:30px}
 @media(min-width:700px){.metrics{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
@@ -194,7 +198,7 @@ h3{font-size:18px;margin:16px 0 4px}
 <!-- POOL HOME -->
 <section class="view" id="v-phome" hidden>
   <div class="hero">
-    <div><b>Today's pool</b><p id="pHomeSub">About 40 minutes. Beat the ghost.</p></div>
+    <div><b>Today's pool</b><p id="pHomeSub">About 45 minutes. Three steps.</p></div>
     <svg class="board" viewBox="0 0 200 200" aria-hidden="true">
       <rect x="6" y="40" width="188" height="120" rx="16" fill="#3a2414"/>
       <rect x="18" y="52" width="164" height="96" rx="6" fill="#1e8bff"/>
@@ -207,21 +211,36 @@ h3{font-size:18px;margin:16px 0 4px}
   </div>
   <div class="steps">
     <div class="step"><div class="n" style="background:var(--blue)">1</div><div><b>Warm up</b><span>Straight-in stop shots. Smooth stroke. 5 min.</span></div><button class="watch" data-demo="pwarm">Watch</button></div>
-    <div class="step"><div class="n" style="background:var(--pink)">2</div><div><b>Play the ghost</b><span>9-ball. Run the rack. One miss and the ghost wins it.</span></div><button class="watch" data-demo="pghost">Watch</button></div>
+    <div class="step"><div class="n" style="background:var(--purple)">2</div><div><b>Long shots</b><span>10 straight, then 10 at a slight angle. Count the makes.</span></div><button class="watch" data-demo="plong">Watch</button></div>
+    <div class="step"><div class="n" style="background:var(--pink)">3</div><div><b>Play the ghost</b><span>9-ball. Run the rack. One miss and the ghost wins it.</span></div><button class="watch" data-demo="pghost">Watch</button></div>
   </div>
   <p class="tip" style="margin-top:14px">Run out under pressure. Never give the ghost a look.</p>
 </section>
 
 <section class="view" id="v-pwarm" hidden>
-  <p class="kicker">Step 1 of 2</p>
+  <p class="kicker">Step 1 of 3</p>
   <div class="trow"><h2>Warm up</h2><button class="watch" data-demo="pwarm">Watch</button></div>
   <p class="tip">Straight-in shots and stop shots. Same stroke every time.</p>
   <div class="timer" id="t3">5:00</div>
   <div class="timerbtns"><button class="pill" data-tgo="t3">Start</button><button class="pill" data-treset="t3">Reset</button></div>
 </section>
 
+<section class="view" id="v-plong" hidden>
+  <p class="kicker">Step 2 of 3</p>
+  <div class="trow"><h2>Long shots</h2><button class="watch" data-demo="plong">Watch</button></div>
+  <p class="tip">Object ball a foot off the corner. Cue ball at the far end. Smooth stroke, stay down.</p>
+  <div class="ghost">
+    <div class="side me" id="lsS"><label>Straight</label><b id="lS">0</b><small class="of">of <span id="lSt">0</span> · aim 10</small></div>
+    <div class="side gh" id="lsA"><label>Slight angle</label><b id="lA">0</b><small class="of">of <span id="lAt">0</span> · aim 10</small></div>
+  </div>
+  <div class="ghost" style="margin-top:12px">
+    <button class="plus mk" data-long="1">Made it</button><button class="plus ms" data-long="0">Missed</button>
+  </div>
+  <button class="undo" id="lUndo">Undo last shot</button>
+</section>
+
 <section class="view" id="v-ghost" hidden>
-  <p class="kicker">Step 2 of 2</p>
+  <p class="kicker">Step 3 of 3</p>
   <div class="trow"><h2>You vs the ghost</h2><button class="watch" data-demo="pghost">Watch</button></div>
   <div class="races"><span>Race to</span><button class="pill" data-race="5">5</button><button class="pill on" data-race="7">7</button><button class="pill" data-race="9">9</button></div>
   <div class="ghost">
@@ -314,6 +333,12 @@ let wThrown,wHits,wClock;
 
 /* ghost */
 let race=7,racks=[];
+let shots=[]; /* {a:0|1 angle, m:0|1 made} */
+const lt=()=>{const S=shots.filter(x=>!x.a),A=shots.filter(x=>x.a);return {s:S.filter(x=>x.m).length,st:S.length,a:A.filter(x=>x.m).length,at:A.length}};
+function paintLong(){const t=lt();$('lS').textContent=t.s;$('lSt').textContent=t.st;$('lA').textContent=t.a;$('lAt').textContent=t.at;
+  $('lsS').classList.toggle('cur',t.st<10);$('lsA').classList.toggle('cur',t.st>=10);$('lUndo').hidden=!shots.length}
+document.querySelectorAll('[data-long]').forEach(b=>b.onclick=()=>{const t=lt();shots.push({a:t.st>=10?1:0,m:+b.dataset.long});paintLong()});
+$('lUndo').onclick=()=>{shots.pop();paintLong()};
 const tally=()=>({me:racks.filter(r=>r==='me').length,gh:racks.filter(r=>r==='gh').length});
 function paintGhost(){const t=tally();$('sMe').textContent=t.me;$('sGh').textContent=t.gh;
   document.querySelectorAll('[data-race]').forEach(b=>b.classList.toggle('on',+b.dataset.race===race));
@@ -331,7 +356,7 @@ const updClock=()=>{const v=wClock.value,b=bestClock();
   $('clockCmp').innerHTML=b==null?'Your first one. This is the number to beat.':v<b?`<b class="better">New best!</b> Old best was ${b}.`:`Best so far: <b>${b}</b>`};
 
 /* flow */
-const flows={darts:['home','warm','target','target2','clock','done'],pool:['phome','pwarm','ghost','pdone']};
+const flows={darts:['home','warm','target','target2','clock','done'],pool:['phome','pwarm','plong','ghost','pdone']};
 let flow=flows[sport];
 let stage=flow[0],tab='train';
 function show(id){document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!=='v-'+id);$('v-'+id).parentElement.scrollTop=0}
@@ -339,8 +364,8 @@ function setDock(){
   const d=$('dock'),g=$('go');d.hidden=false;
   if(tab==='log'){g.textContent='Start training';return}
   g.textContent={home:'Start training',warm:'Next: one target',target:'Next: log it',target2:'Next step',clock:'Save today',done:'See my log',
-    phome:'Start training',pwarm:'Next: play the ghost',ghost:'Save this set',pdone:'See my log'}[stage];
-  g.disabled=stage==='ghost'&&!racks.length;g.style.opacity=g.disabled?.45:1;
+    phome:'Start training',pwarm:'Next: long shots',plong:'Next: play the ghost',ghost:'Save this set',pdone:'See my log'}[stage];
+  g.disabled=stage==='ghost'&&!racks.length&&!shots.length;g.style.opacity=g.disabled?.45:1;
   let back=$('back');
   if(!['home','done','phome','pdone'].includes(stage)){if(!back){back=document.createElement('button');back.id='back';back.className='big alt';back.textContent='Back';back.style.flex='0 0 30%';d.prepend(back);back.onclick=goBack}}
   else if(back)back.remove();
@@ -349,12 +374,13 @@ function goStage(s){stage=s;show(s);setDock();
   if(s==='target2'){if(!wThrown){wThrown=wheel($('wThrown'),0,300,last?.thrown||60,3,updRate);wHits=wheel($('wHits'),0,300,last?.hits||15,1,updRate)}setTimeout(updRate,120)}
   if(s==='clock'){if(!wClock)wClock=wheel($('wClock'),20,200,last?.clock||60,1,updClock);setTimeout(updClock,120)}
   if(s==='ghost')paintGhost();
+  if(s==='plong')paintLong();
 }
 function goBack(){const i=flow.indexOf(stage);if(i>0)goStage(flow[i-1])}
 $('go').onclick=()=>{
   if(tab==='log'){setTab('train');goStage(flow[1]);return}
   if(stage==='clock'){finish();return}
-  if(stage==='ghost'){if(racks.length)finishPool();return}
+  if(stage==='ghost'){if(racks.length||shots.length)finishPool();return}
   if(stage==='done'||stage==='pdone'){setTab('log');return}
   goStage(flow[flow.indexOf(stage)+1]);
 };
@@ -371,9 +397,9 @@ function finish(){
 const poolBest=()=>{const p=pools();return p.length?Math.max(...p.map(s=>s.me)):null};
 function finishPool(){
   stopT('t3');const t=tally();const pb=poolBest();
-  const s={id:Date.now(),date:today(),sport:'pool',race,me:t.me,gh:t.gh,won:t.me>=race};
-  log.push(s);save();racks=[];
-  $('pDoneBig').textContent=s.me+'–'+s.gh;
+  const L=lt();const s={id:Date.now(),date:today(),sport:'pool',race,me:t.me,gh:t.gh,won:t.me>=race,ls:L.s,lst:L.st,la:L.a,lat:L.at};
+  log.push(s);save();racks=[];shots=[];
+  $('pDoneBig').textContent=s.me||s.gh?s.me+'–'+s.gh:(s.ls+s.la)+'/'+(s.lst+s.lat);
   $('pDoneSub').textContent=(s.won?'You beat the ghost. ':'Racks you ran vs the ghost. ')+(pb!=null&&s.me>pb?'Most racks you have ever run in a set!':'');
   $('pDoneM').innerHTML=poolMetricHTML();
   goStage('pdone');
@@ -381,11 +407,12 @@ function finishPool(){
 function poolMetricHTML(){
   const p=pools(),won=p.filter(s=>s.won).length,lost=p.filter(s=>!s.won&&s.gh>=s.race).length;
   const me=p.reduce((a,s)=>a+s.me,0),all=p.reduce((a,s)=>a+s.me+s.gh,0);
+  const lm={m:p.reduce((a,s)=>a+(s.ls||0)+(s.la||0),0),t:p.reduce((a,s)=>a+(s.lst||0)+(s.lat||0),0)};
   const lastS=p[p.length-1],prev=p[p.length-2];
   let diff='';if(lastS&&prev){const d=lastS.me-prev.me;diff=d>0?`<small class="better">${d} more than last time</small>`:d<0?`<small>${-d} fewer than last time</small>`:'<small>Same as last time</small>'}
   return `<div class="m hl"><b>${p.length?won+'–'+lost:'–'}</b><span>Sets won–lost</span></div>
   <div class="m"><b>${lastS?lastS.me+'–'+lastS.gh:'–'}</b><span>Last set</span>${diff}</div>
-  <div class="m"><b>${streak()}</b><span>Day streak</span></div>
+  <div class="m"><b>${lm.t?Math.round(lm.m/lm.t*100)+'%':'–'}</b><span>Long shots made</span><small style="color:var(--soft)">${lm.m} of ${lm.t}</small></div>
   <div class="m"><b>${all?Math.round(me/all*100)+'%':'–'}</b><span>Racks run out</span><small style="color:var(--soft)">${me} of ${all}</small></div>`}
 
 /* stats */
@@ -427,7 +454,7 @@ function renderPoolLog(){
   $('chart').innerHTML=recent.map(s=>`<div class="${s.won?'best':''}" style="height:${Math.max(s.me/mx*100,4)}%"></div>`).join('');
   $('chart').hidden=!recent.length;
   $('list').innerHTML=p.length?p.slice().reverse().map(s=>`<div class="row"><div><b>${esc(fmtDate(s.date))} · You ${esc(s.me)} – Ghost ${esc(s.gh)}</b>
-    <span>Race to ${esc(s.race)} · ${s.won?'Won':s.gh>=s.race?'Lost':'Unfinished'}</span></div><button class="x" data-del="${esc(s.id)}" aria-label="Delete">×</button></div>`).join(''):'<p class="empty">Your sets will show up here.</p>';
+    <span>Race to ${esc(s.race)} · ${s.won?'Won':s.gh>=s.race?'Lost':'Unfinished'}${s.lst||s.lat?` · Long ${esc(s.ls)}/${esc(s.lst)} straight, ${esc(s.la)}/${esc(s.lat)} angle`:''}</span></div><button class="x" data-del="${esc(s.id)}" aria-label="Delete">×</button></div>`).join(''):'<p class="empty">Your sets will show up here.</p>';
 }
 function setSport(sp){sport=sp;try{localStorage.setItem(KEY+'.sport',sp)}catch(e){}
   document.querySelectorAll('[data-sp]').forEach(b=>b.classList.toggle('on',b.dataset.sp===sp));
@@ -520,6 +547,12 @@ const DEMOS={
    const cx=ob.x-dx*16,cy=ob.y-dy*16;
    return [cap('Line it up'),wait(500),...stroke(cb,ob.x,ob.y),cap(''),move(cb,cx,cy,600),both(move(ob,pk[0],pk[1],700,true),{d:1,f:()=>{}}),cap('Cue ball stops dead'),wait(1400),
     {d:1,f:()=>{ob.set(pk[0]-dx*150,pk[1]-dy*150);cb.set(ob.x-dx*190,ob.y-dy*190)}},cap('Again, same stroke'),...stroke(cb,ob.x,ob.y),move(cb,cx,cy,600),move(ob,pk[0],pk[1],700,true),cap('Stopped. Perfect.'),wait(800)]}},
+ plong:{title:'Long shots',text:'Object ball about a foot off the corner pocket, cue ball way down the other end. Shoot 10 straight, then move the cue ball a little to the side and shoot 10 at a slight angle. Smooth, slow stroke, and stay down until the ball drops.',svg:tableSVG,
+  steps:()=>{const pk=[378,198];const O=[352,178];const ob=ball(3,...O);const cb=ball(0,60,50);
+   const shot=(cx,cy,n,lbl)=>{const dx=O[0]-cx,dy=O[1]-cy,L=Math.hypot(dx,dy);const ux=dx/L,uy=dy/L;
+     const px=pk[0]-O[0],py=pk[1]-O[1],pl=Math.hypot(px,py);const gx=O[0]-px/pl*16,gy=O[1]-py/pl*16;
+     return [{d:1,f:()=>{cb.set(cx,cy);ob.set(...O)}},cap(lbl),wait(400),...stroke(cb,gx,gy),move(cb,gx-ux*2,gy-uy*2,900),cap('Stay down...'),move(ob,pk[0],pk[1],500,true),cap(n),wait(900)]};
+   return [...shot(60,50,'Straight: 1 of 1','Straight, full length'),...shot(60,92,'Angle: 1 of 1','Now a slight angle')]}},
  pghost:{title:'Play the ghost',text:'Rack 9-ball and break. Take ball in hand, then shoot the balls in order, 1 to 9. Run them all and you win the rack. Miss once and the ghost wins it. First to 7 racks wins.',svg:tableSVG,
   steps:()=>{const R=[[1,290,110],[2,304,102],[3,304,118],[4,318,94],[9,318,110],[5,318,126],[6,332,102],[7,332,118],[8,346,110]];
    const B=R.map(([n,x,y])=>({n,b:ball(n,x,y)}));const cb=ball(0,110,110);
