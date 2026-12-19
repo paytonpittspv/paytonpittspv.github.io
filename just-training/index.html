@@ -97,6 +97,16 @@ h3{font-size:18px;margin:16px 0 4px}
 .side .plus{width:100%;min-height:56px;border-radius:14px;font-size:18px;font-weight:800;color:#fff;margin-top:6px}
 .side.me .plus{background:var(--pink)}.side.gh .plus{background:var(--blue)}
 .undo{display:block;margin:12px auto 0;min-height:44px;padding:0 18px;color:var(--soft);font-weight:700}
+.watch{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 14px;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:800;font-size:14px;white-space:nowrap;flex:none}
+.watch::before{content:'';border-left:9px solid currentColor;border-top:6px solid transparent;border-bottom:6px solid transparent}
+.trow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}.trow h2{margin:0}
+#demo{position:fixed;inset:0;z-index:20;background:rgba(10,8,20,.72);display:grid;place-items:center;padding:max(16px,env(safe-area-inset-top,0px)) 16px max(16px,env(safe-area-inset-bottom,0px))}
+#demo[hidden]{display:none}
+.dcard{background:var(--bg);border-radius:20px;width:min(560px,100%);max-height:100%;overflow:auto;padding:14px 16px 16px}
+.dhead{display:flex;align-items:center;gap:10px}.dhead b{font-size:22px;flex:1}
+.dhead button{width:44px;height:44px;border-radius:50%;background:var(--card);font-size:24px}
+#dStage svg{display:block;width:100%;height:auto;max-height:44vh;margin:8px auto;border-radius:14px}
+#dText{margin:4px 0 12px;font-size:16px}
 .verdict{text-align:center;font-size:22px;font-weight:800;margin-top:10px;min-height:30px}
 @media(min-width:700px){.metrics{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
@@ -124,9 +134,9 @@ h3{font-size:18px;margin:16px 0 4px}
     </svg>
   </div>
   <div class="steps">
-    <div class="step"><div class="n" style="background:var(--blue)">1</div><div><b>Warm up</b><span>Easy throws. Loosen the arm.</span></div><i>2 min</i></div>
-    <div class="step"><div class="n" style="background:var(--purple)">2</div><div><b>One target</b><span>Pick a number. Throw only at it.</span></div><i>10 min</i></div>
-    <div class="step"><div class="n" style="background:var(--pink)">3</div><div><b>Around the Clock</b><span>Hit 1, then 2… all the way to 20.</span></div><i>~8 min</i></div>
+    <div class="step"><div class="n" style="background:var(--blue)">1</div><div><b>Warm up</b><span>Easy throws. Loosen the arm. 2 min.</span></div><button class="watch" data-demo="dwarm">Watch</button></div>
+    <div class="step"><div class="n" style="background:var(--purple)">2</div><div><b>One target</b><span>Pick a number. Throw only at it. 10 min.</span></div><button class="watch" data-demo="dtarget">Watch</button></div>
+    <div class="step"><div class="n" style="background:var(--pink)">3</div><div><b>Around the Clock</b><span>Hit 1, then 2… all the way to 20.</span></div><button class="watch" data-demo="dclock">Watch</button></div>
   </div>
   <p class="tip" style="margin-top:14px">Stand still. Throw the same way every time.</p>
 </section>
@@ -134,7 +144,7 @@ h3{font-size:18px;margin:16px 0 4px}
 <!-- WARM UP -->
 <section class="view" id="v-warm" hidden>
   <p class="kicker">Step 1 of 3</p>
-  <h2>Warm up</h2>
+  <div class="trow"><h2>Warm up</h2><button class="watch" data-demo="dwarm">Watch</button></div>
   <p class="tip">Easy throws at the middle. No pressure.</p>
   <div class="timer" id="t1">2:00</div>
   <div class="timerbtns"><button class="pill" data-tgo="t1">Start</button><button class="pill" data-treset="t1">Reset</button></div>
@@ -143,7 +153,7 @@ h3{font-size:18px;margin:16px 0 4px}
 <!-- TARGET -->
 <section class="view" id="v-target" hidden>
   <p class="kicker">Step 2 of 3</p>
-  <h2>One target</h2>
+  <div class="trow"><h2>One target</h2><button class="watch" data-demo="dtarget">Watch</button></div>
   <div class="nums" id="nums"></div>
   <div class="timer" id="t2" style="font-size:clamp(48px,15vw,80px)">10:00</div>
   <div class="timerbtns"><button class="pill" data-tgo="t2">Start</button><button class="pill" data-treset="t2">Reset</button></div>
@@ -163,7 +173,7 @@ h3{font-size:18px;margin:16px 0 4px}
 <!-- AROUND THE CLOCK -->
 <section class="view" id="v-clock" hidden>
   <p class="kicker">Step 3 of 3</p>
-  <h2>Around the Clock</h2>
+  <div class="trow"><h2>Around the Clock</h2><button class="watch" data-demo="dclock">Watch</button></div>
   <p class="tip">Hit 1, then 2, up to 20. Count every dart. Fewer is better.</p>
   <div class="wheels">
     <div class="wbox"><label>Darts used</label><div class="wwrap"><div class="wheel" id="wClock"></div><div class="wsel"></div></div></div>
@@ -196,15 +206,15 @@ h3{font-size:18px;margin:16px 0 4px}
     </svg>
   </div>
   <div class="steps">
-    <div class="step"><div class="n" style="background:var(--blue)">1</div><div><b>Warm up</b><span>Easy straight-in shots. Smooth stroke.</span></div><i>5 min</i></div>
-    <div class="step"><div class="n" style="background:var(--pink)">2</div><div><b>Play the ghost</b><span>9-ball. Break, ball in hand, run the rack. One miss and the ghost wins it.</span></div><i>race to 7</i></div>
+    <div class="step"><div class="n" style="background:var(--blue)">1</div><div><b>Warm up</b><span>Straight-in stop shots. Smooth stroke. 5 min.</span></div><button class="watch" data-demo="pwarm">Watch</button></div>
+    <div class="step"><div class="n" style="background:var(--pink)">2</div><div><b>Play the ghost</b><span>9-ball. Run the rack. One miss and the ghost wins it.</span></div><button class="watch" data-demo="pghost">Watch</button></div>
   </div>
   <p class="tip" style="margin-top:14px">Run out under pressure. Never give the ghost a look.</p>
 </section>
 
 <section class="view" id="v-pwarm" hidden>
   <p class="kicker">Step 1 of 2</p>
-  <h2>Warm up</h2>
+  <div class="trow"><h2>Warm up</h2><button class="watch" data-demo="pwarm">Watch</button></div>
   <p class="tip">Straight-in shots and stop shots. Same stroke every time.</p>
   <div class="timer" id="t3">5:00</div>
   <div class="timerbtns"><button class="pill" data-tgo="t3">Start</button><button class="pill" data-treset="t3">Reset</button></div>
@@ -212,7 +222,7 @@ h3{font-size:18px;margin:16px 0 4px}
 
 <section class="view" id="v-ghost" hidden>
   <p class="kicker">Step 2 of 2</p>
-  <h2>You vs the ghost</h2>
+  <div class="trow"><h2>You vs the ghost</h2><button class="watch" data-demo="pghost">Watch</button></div>
   <div class="races"><span>Race to</span><button class="pill" data-race="5">5</button><button class="pill on" data-race="7">7</button><button class="pill" data-race="9">9</button></div>
   <div class="ghost">
     <div class="side me"><label>You</label><b id="sMe">0</b><button class="plus" data-add="me">Ran it out</button></div>
@@ -241,6 +251,8 @@ h3{font-size:18px;margin:16px 0 4px}
   <div class="list" id="list"></div>
 </section>
 </main>
+
+<div id="demo" hidden role="dialog" aria-modal="true"><div class="dcard"><div class="dhead"><b id="dTitle"></b><button id="dClose" aria-label="Close">×</button></div><div id="dStage"></div><p id="dText"></p><button class="big" id="dReplay">Watch again</button></div></div>
 
 <div class="dock" id="dock"><button class="big" id="go">Start training</button></div>
 
@@ -433,6 +445,99 @@ $('tabTrain').onclick=()=>setTab('train');$('tabLog').onclick=()=>setTab('log');
 
 if(darts().length&&darts().at(-1).date===today())$('homeSub').textContent='Already trained today. Another round is fine.';
 if(pools().length&&pools().at(-1).date===today())$('pHomeSub').textContent='Already played today. Another set is fine.';
+/* ===== demos ===== */
+const NUMS=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];
+const NS='http://www.w3.org/2000/svg';
+const P=(r,deg)=>{const a=deg*Math.PI/180;return [100+r*Math.cos(a),100+r*Math.sin(a)]};
+const wedge=(i,r1,r2)=>{const a1=i*18-99,a2=a1+18,[x1,y1]=P(r1,a1),[x2,y2]=P(r2,a1),[x3,y3]=P(r2,a2),[x4,y4]=P(r1,a2);
+  return `M${x1} ${y1}L${x2} ${y2}A${r2} ${r2} 0 0 1 ${x3} ${y3}L${x4} ${y4}A${r1} ${r1} 0 0 0 ${x1} ${y1}Z`};
+function boardSVG(){let g='';
+  for(let i=0;i<20;i++){g+=`<path d="${wedge(i,12,80)}" fill="${i%2?'#2b2346':'#f2eefc'}"/><path d="${wedge(i,48,55)}" fill="${i%2?'#1e8bff':'#ff2d87'}"/><path d="${wedge(i,80,88)}" fill="${i%2?'#1e8bff':'#ff2d87'}"/>`;
+    const [x,y]=P(98,i*18-90);g+=`<text x="${x}" y="${y+4}" text-anchor="middle" font-size="11" font-weight="800" fill="#fff" font-family="Figtree,sans-serif">${NUMS[i]}</text>`}
+  return `<svg viewBox="-14 -14 228 252" xmlns="${NS}"><rect x="-14" y="-14" width="228" height="252" fill="#140f24"/><circle cx="100" cy="100" r="110" fill="#000"/>${g}
+  <path id="hl" d="" fill="#ffd400" opacity=".55"/><circle cx="100" cy="100" r="12" fill="#7b3ff2"/><circle cx="100" cy="100" r="5" fill="#ff2d87"/>
+  <g id="darts"></g><text id="cap" x="100" y="230" text-anchor="middle" font-size="15" font-weight="800" fill="#fff" font-family="Figtree,sans-serif"></text></svg>`}
+const DART='<line x1="0" y1="0" x2="16" y2="-20" stroke="#e9e4f7" stroke-width="3" stroke-linecap="round"/><path d="M14 -18l12 -2l-4 -10z" fill="#ff2d87"/><circle r="2.6" fill="#fff" stroke="#140f24"/>';
+function addDart(x,y){let g;
+  return {d:320,start:()=>{g=document.createElementNS(NS,'g');g.innerHTML=DART;g.setAttribute('opacity',0);$('darts').appendChild(g)},f:k=>{const s=3-2*k;g.setAttribute('transform',`translate(${x} ${y}) scale(${s})`);g.setAttribute('opacity',k)}}}
+const spot=(idx,r,off=0)=>P(r,idx*18-90+off);
+const cap=t=>({d:1,f:()=>{$('cap').textContent=t}});
+const wait=d=>({d});
+const hl=i=>({d:1,f:()=>{$('hl').setAttribute('d',i==null?'':wedge(i,12,88))}});
+const clearDarts=()=>({d:1,f:()=>{$('darts').innerHTML=''}});
+
+/* pool */
+const BALL=['#fff','#ffd400','#1e5bff','#e8262c','#7b3ff2','#ff8a00','#0b8a52','#8a1c2b','#111','#ffd400'];
+const POCKETS=[[22,22],[200,18],[378,22],[22,198],[200,202],[378,198]];
+function tableSVG(){return `<svg viewBox="0 0 400 250" xmlns="${NS}"><rect width="400" height="250" fill="#140f24"/>
+  <rect x="4" y="4" width="392" height="212" rx="16" fill="#5a3418"/><rect x="20" y="20" width="360" height="180" rx="4" fill="#1e7bff"/>
+  ${POCKETS.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="12" fill="#0a0814"/>`).join('')}
+  <g id="stick"></g><g id="balls"></g><text id="cap" x="200" y="240" text-anchor="middle" font-size="15" font-weight="800" fill="#fff" font-family="Figtree,sans-serif"></text></svg>`}
+function ball(n,x,y){const g=document.createElementNS(NS,'g');
+  g.innerHTML=n===0?'<circle r="8" fill="#fff" stroke="#0003"/>':n===9?'<circle r="8" fill="#fff"/><rect x="-8" y="-4" width="16" height="8" fill="#ffd400"/><circle r="8" fill="none" stroke="#0003"/><circle r="3.6" fill="#fff"/><text y="2.5" font-size="6" font-weight="800" text-anchor="middle" fill="#111">9</text>'
+   :`<circle r="8" fill="${BALL[n]}"/><circle r="3.6" fill="#fff"/><text y="2.5" font-size="6" font-weight="800" text-anchor="middle" fill="#111">${n}</text>`;
+  $('balls').appendChild(g);const b={g,x,y,set(x,y,o=1){b.x=x;b.y=y;g.setAttribute('transform',`translate(${x} ${y})`);g.setAttribute('opacity',o)}};b.set(x,y);return b}
+const move=(b,x,y,d,fade)=>{let sx,sy;return {d,start:()=>{sx=b.x;sy=b.y},f:k=>b.set(sx+(x-sx)*k,sy+(y-sy)*k,fade?1-k*k:1)}};
+const both=(a,b)=>({d:Math.max(a.d,b.d),start:()=>{a.start&&a.start();b.start&&b.start()},f:k=>{a.f(k);b.f(k)}});
+function stickAt(x,y,dx,dy,back){$('stick').innerHTML=`<line x1="${x-dx*(12+back)}" y1="${y-dy*(12+back)}" x2="${x-dx*(150+back)}" y2="${y-dy*(150+back)}" stroke="#e9d3a8" stroke-width="5" stroke-linecap="round"/><line x1="${x-dx*(12+back)}" y1="${y-dy*(12+back)}" x2="${x-dx*(18+back)}" y2="${y-dy*(18+back)}" stroke="#1e8bff" stroke-width="5"/>`}
+const stroke=(b,tx,ty)=>{let dx,dy;const set=()=>{const L=Math.hypot(tx-b.x,ty-b.y);dx=(tx-b.x)/L;dy=(ty-b.y)/L};
+  return [{d:500,start:set,f:k=>stickAt(b.x,b.y,dx,dy,4+22*k)},{d:160,f:k=>stickAt(b.x,b.y,dx,dy,26-30*k)},{d:1,f:()=>{$('stick').innerHTML=''}}]};
+const near=(x,y)=>POCKETS.reduce((a,p)=>Math.hypot(p[0]-x,p[1]-y)<Math.hypot(a[0]-x,a[1]-y)?p:a);
+
+/* player */
+let raf=null,queue=[],cur=null,t0=0;
+function stopDemo(){cancelAnimationFrame(raf);raf=null;queue=[];cur=null}
+function next(){cur=queue.shift();if(!cur)return;t0=performance.now();cur.start&&cur.start();step()}
+function step(){raf=requestAnimationFrame(now=>{if(!cur)return;const k=Math.min(1,(now-t0)/cur.d);const e=k<.5?2*k*k:1-((-2*k+2)**2)/2;cur.f&&cur.f(e);if(k<1)step();else next()})}
+
+const DEMOS={
+ dwarm:{title:'Warm up',text:'Easy throws at the middle. Keep the upper arm still. Only the forearm swings, from the elbow, then follow through toward the board.',
+  svg:()=>`<svg viewBox="0 0 320 230" xmlns="${NS}"><rect width="320" height="230" fill="#140f24"/>
+   <rect x="282" y="40" width="12" height="120" rx="4" fill="#7b3ff2"/><rect x="278" y="92" width="6" height="16" fill="#ff2d87"/><rect x="294" y="30" width="6" height="140" fill="#3a2e5c"/>
+   <circle cx="58" cy="58" r="20" fill="#e9e4f7"/><path d="M58 80v80M58 160l-22 50M58 160l22 50" stroke="#e9e4f7" stroke-width="10" stroke-linecap="round"/>
+   <line x1="58" y1="96" x2="112" y2="96" stroke="#ff2d87" stroke-width="10" stroke-linecap="round"/><circle cx="112" cy="96" r="7" fill="#fff"/>
+   <line id="fore" x1="112" y1="96" x2="112" y2="52" stroke="#1e8bff" stroke-width="10" stroke-linecap="round"/>
+   <g id="fly"></g><text x="85" y="124" font-size="11" font-weight="800" fill="#ff2d87" font-family="Figtree,sans-serif" text-anchor="middle">still</text>
+   <text id="cap" x="160" y="222" text-anchor="middle" font-size="15" font-weight="800" fill="#fff" font-family="Figtree,sans-serif"></text></svg>`,
+  steps:()=>{const arm=a=>{const r=a*Math.PI/180,x=112+46*Math.cos(r),y=96+46*Math.sin(r);const f=$('fore');f.setAttribute('x2',x);f.setAttribute('y2',y);return [x,y]};
+   const fly=(sx,sy)=>({d:300,f:k=>{$('fly').innerHTML=`<g transform="translate(${sx+(280-sx)*k} ${sy+(100-sy)*k-30*Math.sin(Math.PI*k)})">${'<line x1="-18" y1="0" x2="0" y2="0" stroke="#e9e4f7" stroke-width="3"/><path d="M-18 0l-8 -6v12z" fill="#ff2d87"/>'}</g>`}});
+   let s=[];for(let n=0;n<3;n++){s.push(cap('Pull back'),{d:500,f:k=>arm(-80-60*k)},cap('Throw'),{d:220,f:k=>arm(-140+125*k)});
+     s.push(fly(156,84),cap('Follow through'),wait(700),{d:1,f:()=>{$('fly').innerHTML=''}})}
+   return s}},
+ dtarget:{title:'One target',text:'Pick one number and throw every dart at it. Count the hits. Here he is aiming at 20.',svg:boardSVG,
+  steps:()=>{const s=[hl(0),cap('Aim: 20')];const plan=[[0,62,2],[0,30,-4],[1,40,0],[0,70,5],[0,51,1],[19,35,0],[0,22,3],[0,84,-2]];let h=0;
+   plan.forEach(([i,r,o],n)=>{const [x,y]=spot(i,r,o);if(i===0)h++;const hh=h;s.push(wait(250),addDart(x,y),cap(`Hits ${hh} of ${n+1}`));if(n%3===2)s.push(wait(500),clearDarts())});
+   s.push(wait(900),cap('Same spot, every dart'));return s}},
+ dclock:{title:'Around the Clock',text:'Hit 1, then 2, then 3, all the way round to 20. Any part of the number counts. Count every dart. Fewer darts means you are getting better.',svg:boardSVG,
+  steps:()=>{const s=[];let darts=0;
+   for(let n=1;n<=20;n++){const i=NUMS.indexOf(n);s.push(hl(i));
+     if(n%4===0){darts++;const d=darts;const [x,y]=spot((i+1)%20,40,0);s.push(addDart(x,y),cap(`Aim: ${n}  ·  Darts: ${d}`),wait(150))}
+     darts++;const d=darts;const [x,y]=spot(i,25+(n*13)%55,0);s.push(addDart(x,y),cap(`Aim: ${n}  ·  Darts: ${d}`),wait(180));
+     if(darts%3===0)s.push(clearDarts())}
+   s.push(hl(null),clearDarts(),cap(`Round the clock in ${darts} darts!`));return s}},
+ pwarm:{title:'Stop shot',text:'Hit the cue ball just below centre with a smooth, slow stroke. The object ball drops, and the cue ball stops dead where it made contact.',svg:tableSVG,
+  steps:()=>{const pk=[378,198],dx=.8,dy=.6;const ob=ball(1,pk[0]-dx*150,pk[1]-dy*150),cb=ball(0,ob.x-dx*190,ob.y-dy*190);
+   const cx=ob.x-dx*16,cy=ob.y-dy*16;
+   return [cap('Line it up'),wait(500),...stroke(cb,ob.x,ob.y),cap(''),move(cb,cx,cy,600),both(move(ob,pk[0],pk[1],700,true),{d:1,f:()=>{}}),cap('Cue ball stops dead'),wait(1400),
+    {d:1,f:()=>{ob.set(pk[0]-dx*150,pk[1]-dy*150);cb.set(ob.x-dx*190,ob.y-dy*190)}},cap('Again, same stroke'),...stroke(cb,ob.x,ob.y),move(cb,cx,cy,600),move(ob,pk[0],pk[1],700,true),cap('Stopped. Perfect.'),wait(800)]}},
+ pghost:{title:'Play the ghost',text:'Rack 9-ball and break. Take ball in hand, then shoot the balls in order, 1 to 9. Run them all and you win the rack. Miss once and the ghost wins it. First to 7 racks wins.',svg:tableSVG,
+  steps:()=>{const R=[[1,290,110],[2,304,102],[3,304,118],[4,318,94],[9,318,110],[5,318,126],[6,332,102],[7,332,118],[8,346,110]];
+   const B=R.map(([n,x,y])=>({n,b:ball(n,x,y)}));const cb=ball(0,110,110);
+   const SC=[[1,150,70],[2,250,160],[3,330,60],[4,90,170],[5,210,60],[6,300,180],[7,120,120],[8,350,140],[9,180,150]];
+   const s=[cap('You 0 – Ghost 0'),wait(400),...stroke(cb,290,110),move(cb,272,110,300)];
+   s.push(B.reduce((acc,{n,b})=>{const t=SC.find(v=>v[0]===n);return both(acc,move(b,t[1],t[2],700))},{d:700,f:()=>{}}),both(move(cb,200,100,600),{d:1,f:()=>{}}),cap('Ball in hand'),wait(500));
+   for(let n=1;n<=9;n++){const b=B.find(v=>v.n===n).b;const t=SC.find(v=>v[0]===n);const p=near(t[1],t[2]);const L=Math.hypot(p[0]-t[1],p[1]-t[2]);const ux=(p[0]-t[1])/L,uy=(p[1]-t[2])/L;
+     s.push(move(cb,t[1]-ux*40,t[2]-uy*40,350),move(b,p[0],p[1],380,true),cap(n<9?`Ball ${n} down`:'9 down. You ran out!'))}
+   s.push(wait(400),cap('You 1 – Ghost 0'),wait(1200));return s}},
+};
+let curDemo=null;
+function openDemo(id){const D=DEMOS[id];if(!D)return;curDemo=id;stopDemo();$('dTitle').textContent=D.title;$('dText').textContent=D.text;$('dStage').innerHTML=D.svg();$('demo').hidden=false;queue=D.steps();next()}
+function closeDemo(){stopDemo();$('demo').hidden=true}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-demo]');if(b){e.stopPropagation();openDemo(b.dataset.demo)}});
+$('dClose').onclick=closeDemo;$('dReplay').onclick=()=>openDemo(curDemo);
+$('demo').onclick=e=>{if(e.target.id==='demo')closeDemo()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('demo').hidden)closeDemo()});
+
 document.addEventListener('gesturestart',e=>e.preventDefault());
 setSport(sport);
 }
