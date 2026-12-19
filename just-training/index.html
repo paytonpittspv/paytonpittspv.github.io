@@ -12,6 +12,7 @@
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#140f24);--card:light-dark(#f4f1fb,#211a38);--ink:light-dark(#16121f,#f5f2ff);--soft:light-dark(#5d5670,#b6aed0);
 --line:light-dark(#e2dcf0,#342a55);--pink:#ff2d87;--purple:#7b3ff2;--blue:#1e8bff;--good:light-dark(#0b8a52,#3ad38a)}
+[hidden]{display:none!important}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0;touch-action:manipulation}
 body{background:var(--bg);color:var(--ink);font:16px/1.4 Figtree,system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column}
@@ -118,6 +119,14 @@ h3{font-size:18px;margin:16px 0 4px}
 .chip.add{border-style:dashed;color:var(--soft)}
 .chips.pt{margin-bottom:10px}#logWho .chips{margin-bottom:12px}
 .addp{display:flex;gap:8px}.addp input{width:9em;min-height:44px;border-radius:999px;border:2px solid var(--purple);padding:0 14px;font:inherit;font-size:16px;background:var(--bg);color:var(--ink)}
+.trow2{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;margin-bottom:8px}
+.trow2 .timer{font-size:clamp(44px,13vw,64px);margin:0}.trow2 .timerbtns{margin:0}
+.tcount{display:flex;align-items:center;justify-content:center;gap:12px;margin:4px 0 10px}
+.tcount b{font-size:clamp(56px,17vw,80px);line-height:1;font-weight:800;color:var(--pink);font-variant-numeric:tabular-nums}
+.tcount span{color:var(--soft);font-weight:700;font-size:16px;line-height:1.3}
+.tother{text-align:center;color:var(--soft);font-size:14px;font-weight:700;margin:10px 0 0;min-height:1em}
+header h1{white-space:nowrap;font-size:clamp(20px,6vw,24px)}
+@media(max-width:380px){.seg button{padding:0 12px}.nums button{min-height:40px}.undo{margin-top:6px}.tcount{margin:2px 0 8px}}
 .verdict{text-align:center;font-size:22px;font-weight:800;margin-top:10px;min-height:30px}
 @media(min-width:700px){.metrics{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
@@ -163,11 +172,16 @@ h3{font-size:18px;margin:16px 0 4px}
 
 <!-- TARGET -->
 <section class="view" id="v-target" hidden>
+  <div class="pt-slot"></div>
   <p class="kicker">Step 2 of 3</p>
   <div class="trow"><h2>One target</h2><button class="watch" data-demo="dtarget">Watch</button></div>
   <div class="nums" id="nums"></div>
-  <div class="timer" id="t2" style="font-size:clamp(48px,15vw,80px)">10:00</div>
-  <div class="timerbtns"><button class="pill" data-tgo="t2">Start</button><button class="pill" data-treset="t2">Reset</button></div>
+  <div class="trow2"><div class="timer" id="t2">10:00</div>
+  <div class="timerbtns"><button class="pill" data-tgo="t2">Start</button><button class="pill" data-treset="t2">Reset</button></div></div>
+  <div class="tcount"><b id="tH">0</b><span>hits on <span id="tN">20</span><br>out of <span id="tT">0</span> darts</span></div>
+  <div class="ghost"><button class="plus mk" data-tap="1">Hit</button><button class="plus ms" data-tap="0">Miss</button></div>
+  <p class="tother" id="tOther"></p>
+  <button class="undo" id="tUndo" hidden>Undo last dart</button>
 </section>
 
 <section class="view" id="v-target2" hidden>
@@ -340,7 +354,7 @@ document.querySelectorAll('[data-treset]').forEach(b=>b.onclick=()=>{const k=b.d
 let target=20;
 $('nums').innerHTML=[...Array(20)].map((_,i)=>`<button data-n="${i+1}">${i+1}</button>`).join('')+'<button data-n="25">Bull</button>';
 const paintNums=()=>document.querySelectorAll('#nums button').forEach(b=>b.classList.toggle('on',+b.dataset.n===target));
-$('nums').onclick=e=>{const b=e.target.closest('button');if(!b)return;target=+b.dataset.n;paintNums();$('tgtName').textContent=target===25?'Bull':target};
+$('nums').onclick=e=>{const b=e.target.closest('button');if(!b)return;target=+b.dataset.n;paintNums();try{paintTally()}catch(e){}$('tgtName').textContent=target===25?'Bull':target};
 paintNums();
 
 /* session state */
@@ -350,7 +364,7 @@ const darts=p=>log.filter(s=>s.sport!=='pool'&&(!p||s.p===p));
 const pools=p=>log.filter(s=>s.sport==='pool'&&(!p||s.p===p));
 let wThrown,wHits,wClock;
 const sess={};
-const S=(p=curP)=>{if(!sess[p]){const l=darts(p).at(-1);sess[p]={thrown:l?.thrown||60,hits:l?.hits||15,clock:l?.clock||60,racks:[],shots:[],touched:false}}return sess[p]};
+const S=(p=curP)=>{if(!sess[p]){const l=darts(p).at(-1);sess[p]={thrown:l?.thrown||60,hits:l?.hits||15,clock:l?.clock||60,racks:[],shots:[],taps:[],touched:false}}return sess[p]};
 const resetSess=()=>{for(const k in sess)delete sess[k]};
 
 /* who's training */
@@ -374,6 +388,15 @@ document.addEventListener('submit',e=>{if(e.target.id!=='addForm')return;e.preve
 function paintPT(){const h=picked.length<2?'':`<div class="chips pt">${picked.map(id=>`<button class="chip${id===curP?' on':''}" data-pt="${esc(id)}">${esc(pname(id))}</button>`).join('')}</div>`;
   document.querySelectorAll('.pt-slot').forEach(el=>el.innerHTML=h)}
 
+/* one-target tally (per player, per number) */
+const numsOf=(p=curP)=>{const o={};for(const t of S(p).taps){const k=t.n;(o[k]||(o[k]={h:0,t:0})).t++;if(t.m)o[k].h++}return o};
+const nName=n=>+n===25?'Bull':n;
+function paintTally(){const o=numsOf(),c=o[target]||{h:0,t:0};
+  $('tH').textContent=c.h;$('tT').textContent=c.t;$('tN').textContent=nName(target);
+  const others=Object.keys(o).filter(k=>+k!==target).map(k=>`${nName(k)}: ${o[k].h}/${o[k].t}`);
+  $('tOther').textContent=others.length?'Also today · '+others.join(' · '):'';$('tUndo').hidden=!S().taps.length}
+document.querySelectorAll('[data-tap]').forEach(b=>b.onclick=()=>{S().taps.push({n:target,m:+b.dataset.tap});paintTally()});
+$('tUndo').onclick=()=>{S().taps.pop();paintTally()};
 /* long shots + ghost (per player) */
 let race=7;
 const lt=(p=curP)=>{const sh=S(p).shots,A0=sh.filter(x=>!x.a),A1=sh.filter(x=>x.a);return {s:A0.filter(x=>x.m).length,st:A0.length,a:A1.filter(x=>x.m).length,at:A1.length}};
@@ -415,7 +438,9 @@ function setDock(){
 }
 function goStage(s){stage=s;show(s);setDock();
   paintPT();if(s==='home'||s==='phome')renderWho();
-  if(s==='target2'){if(!wThrown){wThrown=wheel($('wThrown'),0,300,S().thrown,3,updRate);wHits=wheel($('wHits'),0,300,S().hits,1,updRate)}else{wThrown.set(S().thrown);wHits.set(S().hits)}setTimeout(updRate,150)}
+  if(s==='target')paintTally();
+  if(s==='target2'){const tp=S().taps;if(tp.length){S().thrown=tp.length;S().hits=tp.filter(t=>t.m).length;S().touched=true}
+    if(!wThrown){wThrown=wheel($('wThrown'),0,300,S().thrown,1,updRate);wHits=wheel($('wHits'),0,300,S().hits,1,updRate)}else{wThrown.set(S().thrown);wHits.set(S().hits)}setTimeout(updRate,150);$('tgtName').textContent=Object.keys(numsOf()).length>1?'all numbers':nName(target)}
   if(s==='clock'){if(!wClock)wClock=wheel($('wClock'),20,200,S().clock,1,updClock);else wClock.set(S().clock);setTimeout(updClock,150)}
   if(s==='ghost')paintGhost();
   if(s==='plong')paintLong();
@@ -431,7 +456,7 @@ $('go').onclick=()=>{
 function finish(){
   stopT('t1');stopT('t2');const id0=Date.now();const res=[];
   picked.forEach((p,i)=>{const x=S(p),prevBest=bestClock(p);if(!x.touched)return;
-    const r={id:id0+i,p,date:today(),target,thrown:x.thrown,hits:Math.min(x.hits,x.thrown),clock:x.clock};log.push(r);res.push({r,prevBest})});
+    const r={id:id0+i,p,date:today(),target,thrown:x.thrown,hits:Math.min(x.hits,x.thrown),clock:x.clock};if(x.taps.length)r.nums=numsOf(p);log.push(r);res.push({r,prevBest})});
   save();
   if(res.length===1){const {r,prevBest}=res[0];logP=r.p;
     $('doneBig').textContent=r.clock;
@@ -502,7 +527,7 @@ function renderLog(){
   $('chart').innerHTML=recent.map(s=>`<div class="${s.clock===b?'best':''}" style="height:${s.clock/mx*100}%"></div>`).join('');
   $('chart').hidden=!recent.length;
   $('list').innerHTML=L.length?L.slice().reverse().map(s=>`<div class="row"><div><b>${esc(fmtDate(s.date))} · ${esc(s.clock)} darts round</b>
-    <span>Target ${s.target===25?'Bull':esc(s.target)}: ${esc(s.hits)} of ${esc(s.thrown)}</span></div><button class="x" data-del="${esc(s.id)}" aria-label="Delete">×</button></div>`).join(''):'<p class="empty">Sessions will show up here.</p>';
+    <span>${s.nums?Object.keys(s.nums).map(k=>`${esc(nName(k))}: ${esc(s.nums[k].h)} of ${esc(s.nums[k].t)}`).join(' · '):`Target ${s.target===25?'Bull':esc(s.target)}: ${esc(s.hits)} of ${esc(s.thrown)}`}</span></div><button class="x" data-del="${esc(s.id)}" aria-label="Delete">×</button></div>`).join(''):'<p class="empty">Sessions will show up here.</p>';
 }
 function renderPoolLog(){
   const p=pools(logP);
