@@ -37,7 +37,7 @@ nav svg{width:22px;height:22px}
 .hero b{display:block;color:var(--ink);font-size:30px;line-height:1.05;margin-bottom:6px}
 .board{width:clamp(110px,32vw,170px);height:auto}
 .steps{display:grid;gap:10px}
-.step{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border-radius:16px;padding:12px 14px}
+.step{cursor:pointer;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border-radius:16px;padding:12px 14px}
 .step .n{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;font-size:18px}
 .step b{display:block;font-size:17px}
 .step span{color:var(--soft);font-size:14px}
@@ -139,6 +139,19 @@ header h1{white-space:nowrap;font-size:clamp(20px,6vw,24px)}
 .as .nr label{font-size:12px;color:var(--soft);font-weight:700;display:block}
 .as .x2{width:44px;height:44px;border-radius:12px;color:var(--soft);font-size:22px}
 .as .addn{min-height:40px;color:var(--purple);font-weight:800}
+.rnd{display:flex;justify-content:space-between;align-items:baseline;font-weight:800;color:var(--soft);margin:2px 0 8px}
+.rnd b{color:var(--ink);font-size:22px}
+.cp{background:var(--card);border-radius:14px;padding:8px 12px;margin-bottom:8px;border:3px solid transparent}
+.cp.act{border-color:var(--purple)}.cp.fin{opacity:.85}
+.cp .h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.cp .h b{font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cp .h span{color:var(--soft);font-weight:700;font-size:14px;white-space:nowrap}
+.cp .on{font-size:28px;font-weight:800;color:var(--pink);line-height:1.1}
+.strip{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:2px;margin-top:6px}
+.strip i{height:18px;border-radius:4px;background:var(--line);font-style:normal;font-size:10px;font-weight:800;display:grid;place-items:center;color:var(--soft)}
+.strip i.y{background:var(--purple);color:#fff}.strip i.n{outline:2px solid var(--pink);color:var(--ink)}
+.dots{display:inline-flex;gap:4px;margin-left:6px;vertical-align:middle}.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}.dots i.u{background:var(--pink)}
+.crow{display:flex;justify-content:center;gap:8px}
 .verdict{text-align:center;font-size:22px;font-weight:800;margin-top:10px;min-height:30px}
 @media(min-width:700px){.metrics{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
@@ -210,14 +223,12 @@ header h1{white-space:nowrap;font-size:clamp(20px,6vw,24px)}
 
 <!-- AROUND THE CLOCK -->
 <section class="view" id="v-clock" hidden>
-  <div class="pt-slot"></div>
   <p class="kicker">Step 3 of 3</p>
   <div class="trow"><h2>Around the Clock</h2><button class="watch" data-demo="dclock">Watch</button></div>
-  <p class="tip">Hit 1, then 2, up to 20. Count every dart. Fewer is better.</p>
-  <div class="wheels">
-    <div class="wbox"><label>Darts used</label><div class="wwrap"><div class="wheel" id="wClock"></div><div class="wsel"></div></div></div>
-  </div>
-  <p class="result" id="clockCmp"></p>
+  <div class="rnd"><span>Round <b id="cRound">1</b></span><span id="cTurn"></span></div>
+  <div id="cPlayers"></div>
+  <div class="ghost" id="cBtns"><button class="plus mk" data-ch="1">Hit <span id="cOn">1</span></button><button class="plus ms" data-ch="0">Miss</button></div>
+  <div class="crow"><button class="undo" id="cUndo">Undo</button><button class="undo" id="cPass">Next player</button></div>
 </section>
 
 <!-- DONE -->
@@ -434,8 +445,30 @@ document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const t=tally(
 document.querySelectorAll('[data-race]').forEach(b=>b.onclick=()=>{race=+b.dataset.race;paintGhost()});
 $('undo').onclick=()=>{S().racks.pop();paintGhost()};
 const updRate=()=>{const th=wThrown.value,hi=Math.min(wHits.value,th);S().thrown=th;S().hits=wHits.value;S().touched=true;$('rate').textContent=th?Math.round(hi/th*100)+'%':'–'};
+/* around the clock game: turns of 3 darts */
+let G=null;
+const PER=5;
+const newGame=()=>({order:picked.slice(),t:0,inTurn:0,round:1,on:Object.fromEntries(picked.map(p=>[p,1])),darts:Object.fromEntries(picked.map(p=>[p,0])),done:{},hist:[]});
+const live=()=>G.order.filter(p=>G.done[p]==null);
+function nextTurn(){G.inTurn=0;const L=live();if(!L.length)return;let i=G.t;
+  for(let k=1;k<=G.order.length;k++){const j=(G.t+k)%G.order.length;if(G.done[G.order[j]]==null){if(j<=G.t)G.round++;G.t=j;return}}}
+function dart(hit){const p=G.order[G.t];if(G.done[p]!=null)return;G.hist.push(JSON.stringify({...G,hist:[]}));
+  G.darts[p]++;if(hit){G.on[p]++;if(G.on[p]>20){G.done[p]=G.darts[p];nextTurn();paintClock();return}}
+  G.inTurn++;if(G.inTurn>=PER&&G.order.length>1)nextTurn();else if(G.inTurn>=PER){G.inTurn=0;G.round++}paintClock()}
+function paintClock(){if(!G)return;const p=G.order[G.t],multi=G.order.length>1,L=live();
+  $('cRound').textContent=G.round;
+  $('cTurn').innerHTML=L.length?`${multi?esc(pname(p))+'’s turn':'Darts this round'}<span class="dots">${[...Array(PER).keys()].map(k=>`<i class="${k<G.inTurn?'u':''}"></i>`).join('')}</span>`:'Everyone finished!';
+  $('cPlayers').innerHTML=G.order.map(id=>{const fin=G.done[id]!=null,on=G.on[id];
+    return `<div class="cp${id===p&&!fin&&L.length?' act':''}${fin?' fin':''}"><div class="h"><b>${multi?esc(pname(id)):'You'}</b><span>${G.darts[id]} darts</span></div>
+     <div class="on">${fin?`Done in ${G.done[id]} darts`:`On ${on}`}</div>
+     <div class="strip">${[...Array(20)].map((_,k)=>`<i class="${k+1<on?'y':k+1===on&&!fin?'n':''}">${k+1}</i>`).join('')}</div></div>`}).join('');
+  $('cOn').textContent=L.length&&G.done[p]==null?G.on[p]:'';
+  $('cBtns').hidden=!L.length;$('cPass').hidden=!multi||!L.length;$('cUndo').hidden=!G.hist.length;setDock()}
+document.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>dart(+b.dataset.ch));
+$('cUndo').onclick=()=>{const h=G.hist.pop();if(!h)return;const o=JSON.parse(h);o.hist=G.hist;G=o;paintClock()};
+$('cPass').onclick=()=>{G.hist.push(JSON.stringify({...G,hist:[]}));nextTurn();paintClock()};
 const bestClock=p=>{const c=darts(p).map(s=>s.clock).filter(Boolean);return c.length?Math.min(...c):null};
-const updClock=()=>{const v=wClock.value,b=bestClock(curP);S().clock=v;S().touched=true;
+const updClock=()=>{return;const v=wClock.value,b=bestClock(curP);S().clock=v;S().touched=true;
   $('clockCmp').innerHTML=b==null?'First one. This is the number to beat.':v<b?`<b class="better">New best!</b> Old best was ${b}.`:`Best so far: <b>${b}</b>`};
 
 /* flow */
@@ -448,7 +481,7 @@ function setDock(){
   if(tab==='log'){g.textContent='Start training';return}
   g.textContent={home:'Start training',warm:'Next: one target',target:'Next: log it',target2:'Next step',clock:'Save today',done:'See my log',
     phome:'Start training',pwarm:'Next: long shots',plong:'Next: play the ghost',ghost:'Save this set',pdone:'See my log'}[stage];
-  g.disabled=stage==='ghost'&&!picked.some(p=>S(p).racks.length||S(p).shots.length);g.style.opacity=g.disabled?.45:1;
+  g.disabled=(stage==='clock'&&G&&!Object.values(G.darts).some(Boolean)&&!picked.some(p=>S(p).touched))||stage==='ghost'&&!picked.some(p=>S(p).racks.length||S(p).shots.length);g.style.opacity=g.disabled?.45:1;
   let back=$('back');
   if(!['home','done','phome','pdone'].includes(stage)){if(!back){back=document.createElement('button');back.id='back';back.className='big alt';back.textContent='Back';back.style.flex='0 0 30%';d.prepend(back);back.onclick=goBack}}
   else if(back)back.remove();
@@ -458,10 +491,12 @@ function goStage(s){stage=s;show(s);setDock();
   if(s==='target')paintTally();
   if(s==='target2'){const tp=S().taps;if(tp.length){S().thrown=tp.length;S().hits=tp.filter(t=>t.m).length;S().touched=true}
     if(!wThrown){wThrown=wheel($('wThrown'),0,300,S().thrown,1,updRate);wHits=wheel($('wHits'),0,300,S().hits,1,updRate)}else{wThrown.set(S().thrown);wHits.set(S().hits)}setTimeout(updRate,150);$('tgtName').textContent=Object.keys(numsOf()).length>1?'all numbers':nName(target)}
-  if(s==='clock'){if(!wClock)wClock=wheel($('wClock'),20,200,S().clock,1,updClock);else wClock.set(S().clock);setTimeout(updClock,150)}
+  if(s==='clock'){if(!G||G.order.join()!==picked.join())G=newGame();paintClock()}
   if(s==='ghost')paintGhost();
   if(s==='plong')paintLong();
 }
+document.addEventListener('click',e=>{const st=e.target.closest('#v-home .step,#v-phome .step');if(!st||e.target.closest('[data-demo]'))return;
+  const i=[...st.parentElement.children].indexOf(st);goStage((sport==='pool'?['pwarm','plong','ghost']:['warm','target','clock'])[i])});
 function goBack(){const i=flow.indexOf(stage);if(i>0)goStage(flow[i-1])}
 $('go').onclick=()=>{
   if(tab==='log'){setTab('train');goStage(flow[1]);return}
@@ -472,16 +507,19 @@ $('go').onclick=()=>{
 };
 function finish(){
   stopT('t1');stopT('t2');const id0=Date.now();const res=[];
-  picked.forEach((p,i)=>{const x=S(p),prevBest=bestClock(p);if(!x.touched)return;
-    const r={id:id0+i,p,date:today(),target,thrown:x.thrown,hits:Math.min(x.hits,x.thrown),clock:x.clock};if(x.taps.length)r.nums=numsOf(p);log.push(r);res.push({r,prevBest})});
+  picked.forEach((p,i)=>{const x=S(p),prevBest=bestClock(p),g=G&&G.darts[p]>0;if(!x.touched&&!g)return;
+    const r={id:id0+i,p,date:today(),target,thrown:x.touched?x.thrown:0,hits:x.touched?Math.min(x.hits,x.thrown):0,clock:g&&G.done[p]!=null?G.done[p]:null};
+    if(g&&r.clock==null){r.reached=G.on[p]-1;r.cdarts=G.darts[p]}
+    if(x.taps.length)r.nums=numsOf(p);log.push(r);res.push({r,prevBest})});
   save();
   if(res.length===1){const {r,prevBest}=res[0];logP=r.p;
-    $('doneBig').textContent=r.clock;
-    $('doneSub').textContent=prevBest==null?'darts round the clock. First score!':r.clock<prevBest?`darts round the clock. New best, ${prevBest-r.clock} fewer than before!`:`darts round the clock. Best is ${prevBest}. Keep going.`;
+    $('doneBig').textContent=r.clock??(r.reached!=null?'On '+(r.reached+1):'✓');
+    $('doneSub').textContent=r.clock==null?(r.reached!=null?`Hit 1 to ${r.reached} in ${r.cdarts} darts. Finish next time!`:'Saved.'):prevBest==null?'darts round the clock. First score!':r.clock<prevBest?`darts round the clock. New best, ${prevBest-r.clock} fewer than before!`:`darts round the clock. Best is ${prevBest}. Keep going.`;
     $('doneM').innerHTML=metricHTML(r.p)}
-  else{const w=res.slice().sort((a,b)=>a.r.clock-b.r.clock)[0].r;
-    $('doneBig').textContent=w.clock;$('doneSub').textContent=`darts round the clock. ${pname(w.p)} wins today!`;
-    $('doneM').innerHTML=resRows(res.map(({r,prevBest})=>[pname(r.p),r.clock+' darts',prevBest!=null&&r.clock<prevBest?'New best!':`Hit ${r.hits} of ${r.thrown}`]))}
+  else{const sc=r=>r.clock!=null?r.clock:1000-(r.reached||0);const w=res.slice().sort((a,b)=>sc(a.r)-sc(b.r))[0].r;
+    $('doneBig').textContent=w.clock??('On '+((w.reached||0)+1));$('doneSub').textContent=`${w.clock!=null?'darts round the clock. ':''}${pname(w.p)} wins today!`;
+    $('doneM').innerHTML=resRows(res.map(({r,prevBest})=>[pname(r.p),r.clock!=null?r.clock+' darts round':r.reached!=null?`Reached ${r.reached} (${r.cdarts} darts)`:'Target practice',r.clock!=null&&prevBest!=null&&r.clock<prevBest?'New best!':r.thrown?`Target: hit ${r.hits} of ${r.thrown}`:'']))}
+  G=null;
   resetSess();goStage('done');
 }
 const resRows=rows=>`<div class="list" style="grid-column:1/-1">${rows.map(([n,v,sub])=>`<div class="row"><div><b>${esc(n)}: ${esc(v)}</b><span>${esc(sub)}</span></div></div>`).join('')}</div>`;
@@ -543,7 +581,7 @@ function renderLog(){
   const recent=L.filter(s=>s.clock).slice(-20),mx=Math.max(...recent.map(s=>s.clock),1),b=bestClock(logP);
   $('chart').innerHTML=recent.map(s=>`<div class="${s.clock===b?'best':''}" style="height:${s.clock/mx*100}%"></div>`).join('');
   $('chart').hidden=!recent.length;
-  $('list').innerHTML=L.length?L.slice().reverse().map(s=>`<div class="row"><div><b>${esc(fmtDate(s.date))} · ${s.clock?esc(s.clock)+' darts round':'Target practice'}</b>
+  $('list').innerHTML=L.length?L.slice().reverse().map(s=>`<div class="row"><div><b>${esc(fmtDate(s.date))} · ${s.clock?esc(s.clock)+' darts round':s.reached!=null?'Reached '+esc(s.reached)+' in '+esc(s.cdarts)+' darts':'Target practice'}</b>
     <span>${s.nums?Object.keys(s.nums).map(k=>`${esc(nName(k))}: ${esc(s.nums[k].h)}${s.nums[k].t?' of '+esc(s.nums[k].t):' hits'}`).join(' · '):`Target ${s.target===25?'Bull':esc(s.target)}: ${esc(s.hits)} of ${esc(s.thrown)}`}</span></div><button class="x" data-del="${esc(s.id)}" aria-label="Delete">×</button></div>`).join(''):'<p class="empty">Sessions will show up here.</p>';
 }
 function renderPoolLog(){
@@ -692,12 +730,13 @@ function renderAS(){
      <div><label>Hits</label><input type="number" inputmode="numeric" min="0" data-f="h" data-j="${j}" value="${esc(r.h)}"></div>
      <div><label>Thrown</label><input type="number" inputmode="numeric" min="0" data-f="t" data-j="${j}" value="${esc(r.t)}" placeholder="?"></div>
      <button class="x2" data-rmn="${j}" aria-label="Remove number">×</button></div>`).join('')}
+   <div class="nr"><div style="grid-column:1/3"><label>Around the Clock: darts to finish</label><input type="number" inputmode="numeric" min="20" data-f="c" value="${esc(e.c||'')}" placeholder="—"></div></div>
    <button class="addn" data-addn="${i}">+ Number</button></div>`).join('')||'<p class="empty">No sessions yet.</p>'}
 function openAS(list){pend=list;renderAS();$('addSheet').hidden=false}
 $('asBody').addEventListener('input',e=>{const t=e.target,box=t.closest('.as');if(!box||!t.dataset.f)return;const E=pend[+box.dataset.i],f=t.dataset.f;
-  if(f==='date')E.date=t.value;else if(f==='pl')E.pl=t.value;else E.nums[+t.dataset.j][f]=t.value});
+  if(f==='date')E.date=t.value;else if(f==='pl')E.pl=t.value;else if(f==='c')E.c=t.value;else E.nums[+t.dataset.j][f]=t.value});
 $('asBody').addEventListener('change',e=>{const t=e.target,box=t.closest('.as');if(!box||!t.dataset.f)return;const E=pend[+box.dataset.i],f=t.dataset.f;
-  if(f==='date')E.date=t.value;else if(f==='pl')E.pl=t.value;else E.nums[+t.dataset.j][f]=t.value});
+  if(f==='date')E.date=t.value;else if(f==='pl')E.pl=t.value;else if(f==='c')E.c=t.value;else E.nums[+t.dataset.j][f]=t.value});
 $('asBody').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const box=b.closest('.as'),i=+box.dataset.i;
   if(b.dataset.rm!=null)pend.splice(i,1);else if(b.dataset.rmn!=null)pend[i].nums.splice(+b.dataset.rmn,1);else if(b.dataset.addn!=null)pend[i].nums.push({n:20,h:'',t:''});renderAS()});
 $('asMore').onclick=()=>{pend.push({date:today(),pl:logP,nums:[{n:20,h:'',t:''}]});renderAS()};
@@ -709,9 +748,10 @@ $('asSave').onclick=()=>{
     if(p.startsWith('new:')){const nm=p.slice(4).trim().slice(0,16)||'Player';const ex=players.find(x=>x.name===nm);p=ex?ex.id:(made[nm]||(made[nm]=(()=>{const id='p'+(id0++);players.push({id,name:nm});return id})()))}
     const nums={};let th=0,hi=0;
     for(const r of E.nums){const h=Math.max(0,parseInt(r.h)||0),t=parseInt(r.t)||0;if(!h&&!t)continue;const k=String(r.n);const o=nums[k]||(nums[k]={h:0,t:0});o.h+=h;o.t+=t;if(t){th+=t;hi+=Math.min(h,t)}}
-    if(!Object.keys(nums).length||!/^\d{4}-\d\d-\d\d$/.test(E.date))continue;
+    const c=parseInt(E.c)||0,has=Object.keys(nums).length;
+    if((!has&&c<20)||!/^\d{4}-\d\d-\d\d$/.test(E.date))continue;
     for(const k in nums)if(!nums[k].t)nums[k].t=null;
-    log.push({id:id0++,p,date:E.date,target:+Object.keys(nums)[0],thrown:th,hits:hi,nums,manual:true});n++}
+    const r={id:id0++,p,date:E.date,target:has?+Object.keys(nums)[0]:20,thrown:th,hits:hi,manual:true};if(has)r.nums=nums;if(c>=20)r.clock=c;log.push(r);n++}
   log.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.id-b.id);
   savePl();save();$('addSheet').hidden=true;
   try{if(location.hash.startsWith('#add='))history.replaceState(null,'',location.pathname+location.search)}catch(e){}
@@ -720,7 +760,7 @@ $('asSave').onclick=()=>{
 function checkHash(){const h=location.hash;if(!h.startsWith('#add='))return;
   try{const raw=JSON.parse(decodeURIComponent(escape(atob(h.slice(5).replace(/-/g,'+').replace(/_/g,'/')))));
     if(!Array.isArray(raw))return;
-    openAS(raw.slice(0,40).map(x=>({date:String(x.d||today()).slice(0,10),pl:guessP(String(x.p||'Player').slice(0,16)),nums:(Array.isArray(x.n)?x.n:[]).slice(0,25).map(r=>({n:NUMOPTS.includes(+r[0])?+r[0]:20,h:String(parseInt(r[1])||0),t:r[2]?String(parseInt(r[2])||''):''}))})))}catch(e){}}
+    openAS(raw.slice(0,40).map(x=>({date:String(x.d||today()).slice(0,10),pl:guessP(String(x.p||'Player').slice(0,16)),c:x.c?String(parseInt(x.c)||''):'',nums:(Array.isArray(x.n)?x.n:[]).slice(0,25).map(r=>({n:NUMOPTS.includes(+r[0])?+r[0]:20,h:String(parseInt(r[1])||0),t:r[2]?String(parseInt(r[2])||''):''}))})))}catch(e){}}
 window.addEventListener('hashchange',checkHash);
 document.addEventListener('gesturestart',e=>e.preventDefault());
 setSport(sport);
