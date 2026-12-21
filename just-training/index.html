@@ -331,7 +331,7 @@ header h1{white-space:nowrap;font-size:clamp(20px,6vw,24px)}
   <div id="logWho"></div>
   <div class="metrics" id="logM"></div>
   <div class="say" id="say"></div>
-  <h3 id="chartTitle">Around the Clock (darts used)</h3>
+  <div class="trow" style="margin-top:14px"><h3 id="chartTitle" style="margin:0">Around the Clock (darts used)</h3><div class="chips" id="chartPick"></div></div>
   <div class="chart" id="chart"></div>
   <p class="tip" style="font-size:14px" id="chartNote">Shorter bars mean better. Pink is your best.</p>
   <div class="list" id="list"></div>
@@ -585,36 +585,42 @@ function streak(P){const days=new Set(log.filter(s=>!P||s.p===P).map(s=>s.date))
   if(!days.has(today()))d.setDate(d.getDate()-1);
   for(;;){const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(days.has(k)){n++;d.setDate(d.getDate()-1)}else break}return n}
 function metricHTML(P){
-  const D=darts(P),b=bestClock(P),n=D.length,st=streak(P);
-  const th=D.reduce((a,s)=>a+s.thrown,0),hi=D.reduce((a,s)=>a+s.hits,0);
-  const C=D.filter(s=>s.clock),last=C[C.length-1],prev=C[C.length-2];
-  let diff='';if(last&&prev){const d=prev.clock-last.clock;diff=d>0?`<small class="better">${d} fewer than last time</small>`:d<0?`<small>${-d} more than last time</small>`:'<small>Same as last time</small>'}
-  return `<div class="m hl"><b>${b??'–'}</b><span>Best round the clock</span></div>
-  <div class="m"><b>${last?last.clock:'–'}</b><span>Last round the clock</span>${diff}</div>
-  <div class="m"><b>${st}</b><span>Day streak</span></div>
-  <div class="m"><b>${th?Math.round(hi/th*100)+'%':'–'}</b><span>Target hit rate</span><small style="color:var(--soft)">${n} session${n===1?'':'s'}</small></div>`}
+  const D=darts(P),st=streak(P);
+  const tile=(key,best,label,hl)=>{const C=D.filter(s=>s[key]),last=C.at(-1),prev=C.at(-2);
+    let sub=last?`<small style="color:var(--soft)">last ${last[key]}</small>`:'';
+    if(last&&prev){const d=prev[key]-last[key];sub=`<small class="${d>0?'better':''}">last ${last[key]} · ${d>0?d+' fewer':d<0?-d+' more':'same'}</small>`}
+    return `<div class="m${hl?' hl':''}"><b>${best??'–'}</b><span>${label}</span>${sub}</div>`};
+  const B=D.filter(s=>s.nums&&s.nums['25']&&s.nums['25'].t),bh=B.reduce((a,s)=>a+s.nums['25'].h,0),bt=B.reduce((a,s)=>a+s.nums['25'].t,0);
+  return tile('clock',bestClock(P),'Best round the clock',1)+tile('bull10',bestBull(P),'Best bulls to 10',1)+
+  `<div class="m"><b>${st}</b><span>Day streak</span><small style="color:var(--soft)">${D.length} session${D.length===1?'':'s'}</small></div>
+  <div class="m"><b>${bt?Math.round(bh/bt*100)+'%':'–'}</b><span>Bull hit rate</span><small style="color:var(--soft)">${bt?bh+' of '+bt+' darts':'no bull darts yet'}</small></div>`}
 function logChips(){
   if(!players.some(p=>p.id===logP))logP=players[0].id;
-  $('logWho').innerHTML=players.length<2?'':`<div class="chips">${players.map(p=>`<button class="chip${p.id===logP?' on':''}" data-logp="${esc(p.id)}">${esc(p.name)}</button>`).join('')}</div>`;
+  $('logWho').innerHTML=`<div class="chips">${players.length<2?'':players.map(p=>`<button class="chip${p.id===logP?' on':''}" data-logp="${esc(p.id)}">${esc(p.name)}</button>`).join('')}<button class="chip add" data-addpast="1">+ Log scores</button></div>`;
   const rm=$('rmP');rm.hidden=logP===players[0].id;rm.textContent=`Remove ${pname(logP)}`;rm.dataset.armed='';}
 function board(kind){if(players.length<2)return '';
-  const rows=players.map(p=>{if(kind==='darts'){const b=bestClock(p.id);return b==null?null:[p.name,b]}const q=pools(p.id);return q.length?[p.name,q.filter(s=>s.won).length]:null}).filter(Boolean);
-  if(rows.length<2)return '';rows.sort((a,b)=>kind==='darts'?a[1]-b[1]:b[1]-a[1]);
-  return (kind==='darts'?'Best round the clock: ':'Sets won vs ghost: ')+rows.map(r=>`${r[0]} ${r[1]}`).join(' · ')}
+  const one=(f,lab,low)=>{const rows=players.map(p=>{const v=f(p.id);return v==null?null:[p.name,v]}).filter(Boolean);if(rows.length<2)return '';
+    rows.sort((a,b)=>low?a[1]-b[1]:b[1]-a[1]);return lab+rows.map(r=>`${r[0]} ${r[1]}`).join(', ')};
+  if(kind==='darts')return [one(bestClock,'Round the clock: ',1),one(bestBull,'Bulls to 10: ',1)].filter(Boolean).join('. ');
+  return one(id=>{const q=pools(id);return q.length?q.filter(s=>s.won).length:null},'Sets won vs ghost: ',0)}
+let logChart='clock';
+document.addEventListener('click',e=>{const c=e.target.closest('[data-lchart]');if(c){logChart=c.dataset.lchart;renderLog()}});
 function renderLog(){
   logChips();
   if(sport==='pool'){renderPoolLog();return}
-  $('chartTitle').textContent='Around the Clock (darts used)';$('chartNote').textContent='Shorter bars mean better. Pink is the best.';
+  const ck=logChart==='b10'?'bull10':'clock';
+  $('chartTitle').textContent=ck==='clock'?'Round the clock':'Bulls to 10';$('chartNote').textContent='Darts used. Shorter bars mean better. Pink is the best.';
+  $('chartPick').innerHTML=[['clock','Clock'],['b10','Bulls']].map(([k,l])=>`<button class="chip${logChart===k?' on':''}" data-lchart="${k}">${l}</button>`).join('');
   const L=darts(logP);
   $('logM').innerHTML=metricHTML(logP);
   const st=streak(logP);
   $('say').textContent=board('darts')||(!L.length?'No sessions yet. Tap Start training to log the first one.':
     st>=3?`${st} days in a row. That's how you get unstoppable.`:L.at(-1).date===today()?'Done for today. Same time tomorrow.':'Ready for today? About 20 minutes.');
-  const recent=L.filter(s=>s.clock).slice(-20),mx=Math.max(...recent.map(s=>s.clock),1),b=bestClock(logP);
-  $('chart').innerHTML=recent.map(s=>`<div class="${s.clock===b?'best':''}" style="height:${s.clock/mx*100}%"></div>`).join('');
+  const recent=L.filter(s=>s[ck]).slice(-20),mx=Math.max(...recent.map(s=>s[ck]),1),b=ck==='clock'?bestClock(logP):bestBull(logP);
+  $('chart').innerHTML=recent.map(s=>`<div class="${s[ck]===b?'best':''}" style="height:${s[ck]/mx*100}%"></div>`).join('');
   $('chart').hidden=!recent.length;
   $('list').innerHTML=L.length?L.slice().reverse().map(s=>`<div class="row"><div><b>${esc(fmtDate(s.date))} · ${s.clock?esc(s.clock)+' darts round':s.reached!=null?'Reached '+esc(s.reached)+' in '+esc(s.cdarts)+' darts':s.bull10?'10 bulls in '+esc(s.bull10)+' darts':'Target practice'}</b>
-    <span>${s.nums?Object.keys(s.nums).map(k=>`${esc(nName(k))}: ${esc(s.nums[k].h)}${s.nums[k].t?' of '+esc(s.nums[k].t):' hits'}`).join(' · '):`Target ${s.target===25?'Bull':esc(s.target)}: ${esc(s.hits)} of ${esc(s.thrown)}`}</span></div><button class="x" data-del="${esc(s.id)}" aria-label="Delete">×</button></div>`).join(''):'<p class="empty">Sessions will show up here.</p>';
+    <span>${[s.clock&&s.bull10?'10 bulls in '+esc(s.bull10)+' darts':'',s.nums?Object.keys(s.nums).map(k=>`${esc(nName(k))}: ${esc(s.nums[k].h)}${s.nums[k].t?' of '+esc(s.nums[k].t):' hits'}`).join(' · '):s.thrown?`Target ${s.target===25?'Bull':esc(s.target)}: ${esc(s.hits)} of ${esc(s.thrown)}`:''].filter(Boolean).join(' · ')}</span></div><button class="x" data-del="${esc(s.id)}" aria-label="Delete">×</button></div>`).join(''):'<p class="empty">Sessions will show up here.</p>';
 }
 function renderPoolLog(){
   const p=pools(logP);
@@ -772,9 +778,10 @@ $('asBody').addEventListener('change',e=>{const t=e.target,box=t.closest('.as');
   if(f==='date')E.date=t.value;else if(f==='pl')E.pl=t.value;else if(f==='c')E.c=t.value;else if(f==='b')E.b=t.value;else E.nums[+t.dataset.j][f]=t.value});
 $('asBody').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const box=b.closest('.as'),i=+box.dataset.i;
   if(b.dataset.rm!=null)pend.splice(i,1);else if(b.dataset.rmn!=null)pend[i].nums.splice(+b.dataset.rmn,1);else if(b.dataset.addn!=null)pend[i].nums.push({n:20,h:'',t:''});renderAS()});
-$('asMore').onclick=()=>{pend.push({date:today(),pl:logP,nums:[{n:20,h:'',t:''}]});renderAS()};
+$('asMore').onclick=()=>{pend.push({date:today(),pl:logP,nums:[{n:25,h:'',t:''}]});renderAS()};
 $('asClose').onclick=()=>{$('addSheet').hidden=true};
-$('addPast').onclick=()=>openAS([{date:today(),pl:logP,nums:[{n:20,h:'',t:''}]}]);
+document.addEventListener('click',e=>{if(e.target.closest('[data-addpast]'))$('addPast').click()});
+$('addPast').onclick=()=>openAS([{date:today(),pl:logP,nums:[{n:25,h:'',t:''}]}]);
 $('asSave').onclick=()=>{
   const made={};let n=0,id0=Date.now();
   for(const E of pend){let p=E.pl;
