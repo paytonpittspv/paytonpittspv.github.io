@@ -192,7 +192,7 @@ header h1{white-space:nowrap;font-size:clamp(20px,6vw,24px)}
   </div>
   <div class="steps">
     <div class="step"><div class="n" style="background:var(--blue)">1</div><div><b>Warm up</b><span>Easy throws. Loosen the arm. 2 min.</span></div><button class="watch" data-demo="dwarm">Watch</button></div>
-    <div class="step"><div class="n" style="background:var(--purple)">2</div><div><b>One target</b><span>Pick a number. Throw only at it. 10 min.</span></div><button class="watch" data-demo="dtarget">Watch</button></div>
+    <div class="step"><div class="n" style="background:var(--purple)">2</div><div><b>Bullseye to 10</b><span>Hit 10 bulls. Fewest darts wins.</span></div><button class="watch" data-demo="dtarget">Watch</button></div>
     <div class="step"><div class="n" style="background:var(--pink)">3</div><div><b>Around the Clock</b><span>Hit 1, then 2… all the way to 20.</span></div><button class="watch" data-demo="dclock">Watch</button></div>
   </div>
   <div class="who-slot"></div>
@@ -209,16 +209,14 @@ header h1{white-space:nowrap;font-size:clamp(20px,6vw,24px)}
 
 <!-- TARGET -->
 <section class="view" id="v-target" hidden>
-  <div class="pt-slot"></div>
   <p class="kicker">Step 2 of 3</p>
-  <div class="trow"><h2>One target</h2><button class="watch" data-demo="dtarget">Watch</button></div>
-  <div class="nums" id="nums"></div>
-  <div class="trow2"><div class="timer" id="t2">10:00</div>
-  <div class="timerbtns"><button class="pill" data-tgo="t2">Start</button><button class="pill" data-treset="t2">Reset</button></div></div>
-  <div class="tcount"><b id="tH">0</b><span>hits on <span id="tN">20</span><br>out of <span id="tT">0</span> darts</span></div>
-  <div class="ghost"><button class="plus mk" data-tap="1">Hit</button><button class="plus ms" data-tap="0">Miss</button></div>
-  <p class="tother" id="tOther"></p>
-  <button class="undo" id="tUndo" hidden>Undo last dart</button>
+  <div class="trow"><h2>Bullseye to 10</h2><button class="watch" data-demo="dtarget">Watch</button></div>
+  <div class="rnd"><span>Round <b id="bRound">1</b></span><span id="bTurn"></span></div>
+  <div id="bPlayers"></div>
+  <div class="ghost" id="bBtns"><button class="plus mk" data-bh="1">Bull!</button><button class="plus ms" data-bh="0">Miss</button></div>
+  <div class="crow"><button class="undo" id="bUndo">Undo</button><button class="undo" id="bPass">Next player</button></div>
+  <div hidden><div class="nums" id="nums"></div><div class="timer" id="t2">10:00</div><button data-tgo="t2"></button><button data-treset="t2"></button>
+   <b id="tH"></b><span id="tN"></span><span id="tT"></span><p id="tOther"></p><button id="tUndo"></button><button data-tap="1"></button><button data-tap="0"></button></div>
 </section>
 
 <section class="view" id="v-target2" hidden>
@@ -228,7 +226,7 @@ header h1{white-space:nowrap;font-size:clamp(20px,6vw,24px)}
   <p class="tip">Roughly is fine.</p>
   <div class="wheels">
     <div class="wbox"><label>Darts thrown</label><div class="wwrap"><div class="wheel" id="wThrown"></div><div class="wsel"></div></div></div>
-    <div class="wbox"><label>Hits on <span id="tgtName">20</span></label><div class="wwrap"><div class="wheel" id="wHits"></div><div class="wsel"></div></div></div>
+    <div class="wbox"><label>Hits on <span id="tgtName">Bull</span></label><div class="wwrap"><div class="wheel" id="wHits"></div><div class="wsel"></div></div></div>
   </div>
   <p class="result">Hit rate <b id="rate">–</b></p>
 </section>
@@ -400,7 +398,7 @@ document.querySelectorAll('[data-tgo]').forEach(b=>b.onclick=()=>{const k=b.data
 document.querySelectorAll('[data-treset]').forEach(b=>b.onclick=()=>{const k=b.dataset.treset;stopT(k);timers[k].left=timers[k].len;showT(k);btnFor(k).textContent='Start'});
 
 /* target numbers */
-let target=20;
+let target=25;
 $('nums').innerHTML=[...Array(20)].map((_,i)=>`<button data-n="${i+1}">${i+1}</button>`).join('')+'<button data-n="25">Bull</button>';
 const paintNums=()=>document.querySelectorAll('#nums button').forEach(b=>b.classList.toggle('on',+b.dataset.n===target));
 $('nums').onclick=e=>{const b=e.target.closest('button');if(!b)return;target=+b.dataset.n;paintNums();try{paintTally()}catch(e){}$('tgtName').textContent=target===25?'Bull':target};
@@ -466,53 +464,58 @@ document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const t=tally(
 document.querySelectorAll('[data-race]').forEach(b=>b.onclick=()=>{race=+b.dataset.race;paintGhost()});
 $('undo').onclick=()=>{S().racks.pop();paintGhost()};
 const updRate=()=>{const th=wThrown.value,hi=Math.min(wHits.value,th);S().thrown=th;S().hits=wHits.value;S().touched=true;$('rate').textContent=th?Math.round(hi/th*100)+'%':'–'};
-/* around the clock game: turns of 3 darts */
-let G=null;
+/* turn games: Around the Clock (20) and Bullseye (10), 5 darts a turn */
 const PER=5;
-const newGame=()=>({order:picked.slice(),t:0,inTurn:0,round:1,on:Object.fromEntries(picked.map(p=>[p,1])),darts:Object.fromEntries(picked.map(p=>[p,0])),done:{},hist:[]});
-const live=()=>G.order.filter(p=>G.done[p]==null);
-function nextTurn(){G.inTurn=0;const L=live();if(!L.length)return;let i=G.t;
-  for(let k=1;k<=G.order.length;k++){const j=(G.t+k)%G.order.length;if(G.done[G.order[j]]==null){if(j<=G.t)G.round++;G.t=j;return}}}
-function dart(hit){const p=G.order[G.t];if(G.done[p]!=null)return;G.hist.push(JSON.stringify({...G,hist:[]}));
-  G.darts[p]++;if(hit){G.on[p]++;if(G.on[p]>20){G.done[p]=G.darts[p];nextTurn();paintClock();return}}
-  G.inTurn++;if(G.inTurn>=PER&&G.order.length>1)nextTurn();else if(G.inTurn>=PER){G.inTurn=0;G.round++}paintClock()}
-function paintClock(){if(!G)return;const p=G.order[G.t],multi=G.order.length>1,L=live();
-  $('cRound').textContent=G.round;
-  $('cTurn').innerHTML=L.length?`${multi?esc(pname(p))+'’s turn':'Darts this round'}<span class="dots">${[...Array(PER).keys()].map(k=>`<i class="${k<G.inTurn?'u':''}"></i>`).join('')}</span>`:'Everyone finished!';
-  $('cPlayers').innerHTML=G.order.map(id=>{const fin=G.done[id]!=null,on=G.on[id];
-    return `<div class="cp${id===p&&!fin&&L.length?' act':''}${fin?' fin':''}"><div class="h"><b>${multi?esc(pname(id)):'You'}</b><span>${G.darts[id]} darts</span></div>
-     <div class="on">${fin?`Done in ${G.done[id]} darts`:`On ${on}`}</div>
-     <div class="strip">${[...Array(20)].map((_,k)=>`<i class="${k+1<on?'y':k+1===on&&!fin?'n':''}">${k+1}</i>`).join('')}</div></div>`}).join('');
-  $('cOn').textContent=L.length&&G.done[p]==null?G.on[p]:'';
-  $('cBtns').hidden=!L.length;$('cPass').hidden=!multi||!L.length;$('cUndo').hidden=!G.hist.length;setDock()}
-document.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>dart(+b.dataset.ch));
-$('cUndo').onclick=()=>{const h=G.hist.pop();if(!h)return;const o=JSON.parse(h);o.hist=G.hist;G=o;paintClock()};
-$('cPass').onclick=()=>{G.hist.push(JSON.stringify({...G,hist:[]}));nextTurn();paintClock()};
+const newG=goal=>({goal,order:picked.slice(),t:0,inTurn:0,round:1,hits:Object.fromEntries(picked.map(p=>[p,0])),darts:Object.fromEntries(picked.map(p=>[p,0])),done:{},hist:[]});
+let G=null,BG=null;
+const gLive=g=>g.order.filter(p=>g.done[p]==null);
+function gNext(g){g.inTurn=0;if(!gLive(g).length)return;
+  for(let k=1;k<=g.order.length;k++){const j=(g.t+k)%g.order.length;if(g.done[g.order[j]]==null){if(j<=g.t)g.round++;g.t=j;return}}}
+const snap=g=>JSON.stringify({...g,hist:[]});
+function gDart(g,hit){const p=g.order[g.t];if(g.done[p]!=null)return;g.hist.push(snap(g));
+  g.darts[p]++;if(hit){g.hits[p]++;if(g.hits[p]>=g.goal){g.done[p]=g.darts[p];gNext(g);return}}
+  g.inTurn++;if(g.inTurn>=PER){if(g.order.length>1)gNext(g);else{g.inTurn=0;g.round++}}}
+function gPaint(g,x){if(!g)return;const clk=x==='c',p=g.order[g.t],multi=g.order.length>1,L=gLive(g);
+  $(x+'Round').textContent=g.round;
+  $(x+'Turn').innerHTML=L.length?`${multi?esc(pname(p))+'’s turn':'Darts this round'}<span class="dots">${[...Array(PER).keys()].map(k=>`<i class="${k<g.inTurn?'u':''}"></i>`).join('')}</span>`:'Everyone finished!';
+  $(x+'Players').innerHTML=g.order.map(id=>{const fin=g.done[id]!=null,h=g.hits[id];
+    return `<div class="cp${id===p&&!fin&&L.length?' act':''}${fin?' fin':''}"><div class="h"><b>${multi?esc(pname(id)):'You'}</b><span>${g.darts[id]} darts</span></div>
+     <div class="on">${fin?`Done in ${g.done[id]} darts`:clk?`On ${h+1}`:`${h} of ${g.goal} bulls`}</div>
+     <div class="strip" style="grid-template-columns:repeat(${g.goal},minmax(0,1fr))">${[...Array(g.goal)].map((_,k)=>`<i class="${k<h?'y':k===h&&!fin?'n':''}">${k+1}</i>`).join('')}</div></div>`}).join('');
+  if(clk)$('cOn').textContent=L.length&&g.done[p]==null?g.hits[p]+1:'';
+  $(x+'Btns').hidden=!L.length;$(x+'Pass').hidden=!multi||!L.length;$(x+'Undo').hidden=!g.hist.length;setDock()}
+const paintClock=()=>gPaint(G,'c'),paintBull=()=>gPaint(BG,'b');
+document.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>{gDart(G,+b.dataset.ch);paintClock()});
+document.querySelectorAll('[data-bh]').forEach(b=>b.onclick=()=>{gDart(BG,+b.dataset.bh);paintBull()});
+const gUndo=(g,set)=>{const h=g.hist.pop();if(!h)return;const o=JSON.parse(h);o.hist=g.hist;set(o)};
+$('cUndo').onclick=()=>{gUndo(G,o=>G=o);paintClock()};$('bUndo').onclick=()=>{gUndo(BG,o=>BG=o);paintBull()};
+$('cPass').onclick=()=>{G.hist.push(snap(G));gNext(G);paintClock()};$('bPass').onclick=()=>{BG.hist.push(snap(BG));gNext(BG);paintBull()};
+const bestBull=p=>{const c=darts(p).map(s=>s.bull10).filter(Boolean);return c.length?Math.min(...c):null};
 const bestClock=p=>{const c=darts(p).map(s=>s.clock).filter(Boolean);return c.length?Math.min(...c):null};
 const updClock=()=>{return;const v=wClock.value,b=bestClock(curP);S().clock=v;S().touched=true;
   $('clockCmp').innerHTML=b==null?'First one. This is the number to beat.':v<b?`<b class="better">New best!</b> Old best was ${b}.`:`Best so far: <b>${b}</b>`};
 
 /* flow */
-const flows={darts:['home','warm','target','target2','clock','done'],pool:['phome','pwarm','plong','ghost','pdone']};
+const flows={darts:['home','warm','target','clock','done'],pool:['phome','pwarm','plong','ghost','pdone']};
 let flow=flows[sport];
 let stage=flow[0],tab='train';
 function show(id){document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!=='v-'+id);$('v-'+id).parentElement.scrollTop=0}
 function setDock(){
   const d=$('dock'),g=$('go');d.hidden=false;
   if(tab!=='train'){g.textContent='Start training';$('back')?.remove();g.disabled=false;g.style.opacity=1;return}
-  g.textContent={home:'Start training',warm:'Next: one target',target:'Next: log it',target2:'Next step',clock:'Save today',done:'See my log',
+  g.textContent={home:'Start training',warm:'Next: bullseye',target:'Next: the Clock',target2:'Next step',clock:'Save today',done:'See my log',
     phome:'Start training',pwarm:'Next: long shots',plong:'Next: play the ghost',ghost:'Save this set',pdone:'See my log'}[stage];
-  g.disabled=(stage==='clock'&&G&&!Object.values(G.darts).some(Boolean)&&!picked.some(p=>S(p).touched))||stage==='ghost'&&!picked.some(p=>S(p).racks.length||S(p).shots.length);g.style.opacity=g.disabled?.45:1;
+  g.disabled=(stage==='clock'&&!(G&&Object.values(G.darts).some(Boolean))&&!(BG&&Object.values(BG.darts).some(Boolean)))||stage==='ghost'&&!picked.some(p=>S(p).racks.length||S(p).shots.length);g.style.opacity=g.disabled?.45:1;
   let back=$('back');
   if(!['home','done','phome','pdone'].includes(stage)){if(!back){back=document.createElement('button');back.id='back';back.className='big alt';back.textContent='Back';back.style.flex='0 0 30%';d.prepend(back);back.onclick=goBack}}
   else if(back)back.remove();
 }
 function goStage(s){stage=s;show(s);setDock();
   paintPT();if(s==='home'||s==='phome')renderWho();
-  if(s==='target')paintTally();
+  if(s==='target'){if(!BG||BG.order.join()!==picked.join())BG=newG(10);paintBull()}
   if(s==='target2'){const tp=S().taps;if(tp.length){S().thrown=tp.length;S().hits=tp.filter(t=>t.m).length;S().touched=true}
     if(!wThrown){wThrown=wheel($('wThrown'),0,300,S().thrown,1,updRate);wHits=wheel($('wHits'),0,300,S().hits,1,updRate)}else{wThrown.set(S().thrown);wHits.set(S().hits)}setTimeout(updRate,150);$('tgtName').textContent=Object.keys(numsOf()).length>1?'all numbers':nName(target)}
-  if(s==='clock'){if(!G||G.order.join()!==picked.join())G=newGame();paintClock()}
+  if(s==='clock'){if(!G||G.order.join()!==picked.join())G=newG(20);paintClock()}
   if(s==='ghost')paintGhost();
   if(s==='plong')paintLong();
 }
@@ -528,19 +531,27 @@ $('go').onclick=()=>{
 };
 function finish(){
   stopT('t1');stopT('t2');const id0=Date.now();const res=[];
-  picked.forEach((p,i)=>{const x=S(p),prevBest=bestClock(p),g=G&&G.darts[p]>0;if(!x.touched&&!g)return;
-    const r={id:id0+i,p,date:today(),target,thrown:x.touched?x.thrown:0,hits:x.touched?Math.min(x.hits,x.thrown):0,clock:g&&G.done[p]!=null?G.done[p]:null};
-    if(g&&r.clock==null){r.reached=G.on[p]-1;r.cdarts=G.darts[p]}
-    if(x.taps.length)r.nums=numsOf(p);log.push(r);res.push({r,prevBest})});
+  picked.forEach((p,i)=>{const prevBest=bestClock(p),pb10=bestBull(p),g=G&&G.darts[p]>0,bg=BG&&BG.darts[p]>0;if(!g&&!bg)return;
+    const r={id:id0+i,p,date:today(),target:25,thrown:bg?BG.darts[p]:0,hits:bg?BG.hits[p]:0,clock:g&&G.done[p]!=null?G.done[p]:null};
+    if(g&&r.clock==null){r.reached=G.hits[p];r.cdarts=G.darts[p]}
+    if(bg){r.nums={25:{h:BG.hits[p],t:BG.darts[p]}};if(BG.done[p]!=null)r.bull10=BG.done[p]}
+    log.push(r);res.push({r,prevBest,pb10})});
   save();
   if(res.length===1){const {r,prevBest}=res[0];logP=r.p;
-    $('doneBig').textContent=r.clock??(r.reached!=null?'On '+(r.reached+1):'✓');
-    $('doneSub').textContent=r.clock==null?(r.reached!=null?`Hit 1 to ${r.reached} in ${r.cdarts} darts. Finish next time!`:'Saved.'):prevBest==null?'darts round the clock. First score!':r.clock<prevBest?`darts round the clock. New best, ${prevBest-r.clock} fewer than before!`:`darts round the clock. Best is ${prevBest}. Keep going.`;
+    $('doneBig').textContent=r.clock??(r.reached!=null?'On '+(r.reached+1):r.bull10??'✓');
+    $('doneSub').textContent=r.clock==null?(r.reached!=null?`Hit 1 to ${r.reached} in ${r.cdarts} darts. Finish next time!`:r.bull10?`darts to hit 10 bulls.${res[0].pb10&&r.bull10<res[0].pb10?' New best!':''}`:'Saved.'):prevBest==null?'darts round the clock. First score!':r.clock<prevBest?`darts round the clock. New best, ${prevBest-r.clock} fewer than before!`:`darts round the clock. Best is ${prevBest}. Keep going.`;
     $('doneM').innerHTML=metricHTML(r.p)}
-  else{const sc=r=>r.clock!=null?r.clock:1000-(r.reached||0);const w=res.slice().sort((a,b)=>sc(a.r)-sc(b.r))[0].r;
-    $('doneBig').textContent=w.clock??('On '+((w.reached||0)+1));$('doneSub').textContent=`${w.clock!=null?'darts round the clock. ':''}${pname(w.p)} wins today!`;
-    $('doneM').innerHTML=resRows(res.map(({r,prevBest})=>[pname(r.p),r.clock!=null?r.clock+' darts round':r.reached!=null?`Reached ${r.reached} (${r.cdarts} darts)`:'Target practice',r.clock!=null&&prevBest!=null&&r.clock<prevBest?'New best!':r.thrown?`Target: hit ${r.hits} of ${r.thrown}`:'']))}
-  G=null;
+  else{const rs=res.map(x=>x.r),anyC=rs.some(r=>r.clock!=null||r.reached!=null);
+    const sc=anyC?(r=>r.clock!=null?r.clock:1000-(r.reached||0)):(r=>r.bull10||1000-(r.hits||0));
+    const w=rs.slice().sort((a,b)=>sc(a)-sc(b))[0];
+    if(anyC){$('doneBig').textContent=w.clock??('On '+((w.reached||0)+1));$('doneSub').textContent=`${w.clock!=null?'darts round the clock. ':''}${pname(w.p)} wins today!`}
+    else{$('doneBig').textContent=w.bull10??w.hits;$('doneSub').textContent=`${w.bull10?'darts to 10 bulls. ':'bulls. '}${pname(w.p)} wins today!`}
+    $('doneM').innerHTML=resRows(res.map(({r,prevBest,pb10})=>{const parts=[];
+      if(r.clock!=null)parts.push(r.clock+' darts round');else if(r.reached!=null)parts.push(`Reached ${r.reached} (${r.cdarts} darts)`);
+      if(r.bull10)parts.push(`10 bulls in ${r.bull10} darts`);else if(r.thrown)parts.push(`${r.hits} bulls in ${r.thrown} darts`);
+      const nb=[];if(r.clock!=null&&prevBest!=null&&r.clock<prevBest)nb.push('New best round the clock!');if(r.bull10&&pb10&&r.bull10<pb10)nb.push('New best on bulls!');
+      return [pname(r.p),parts[0]||'Saved',[...parts.slice(1),...nb].join(' · ')]}))}
+  G=null;BG=null;
   resetSess();goStage('done');
 }
 const resRows=rows=>`<div class="list" style="grid-column:1/-1">${rows.map(([n,v,sub])=>`<div class="row"><div><b>${esc(n)}: ${esc(v)}</b><span>${esc(sub)}</span></div></div>`).join('')}</div>`;
@@ -602,7 +613,7 @@ function renderLog(){
   const recent=L.filter(s=>s.clock).slice(-20),mx=Math.max(...recent.map(s=>s.clock),1),b=bestClock(logP);
   $('chart').innerHTML=recent.map(s=>`<div class="${s.clock===b?'best':''}" style="height:${s.clock/mx*100}%"></div>`).join('');
   $('chart').hidden=!recent.length;
-  $('list').innerHTML=L.length?L.slice().reverse().map(s=>`<div class="row"><div><b>${esc(fmtDate(s.date))} · ${s.clock?esc(s.clock)+' darts round':s.reached!=null?'Reached '+esc(s.reached)+' in '+esc(s.cdarts)+' darts':'Target practice'}</b>
+  $('list').innerHTML=L.length?L.slice().reverse().map(s=>`<div class="row"><div><b>${esc(fmtDate(s.date))} · ${s.clock?esc(s.clock)+' darts round':s.reached!=null?'Reached '+esc(s.reached)+' in '+esc(s.cdarts)+' darts':s.bull10?'10 bulls in '+esc(s.bull10)+' darts':'Target practice'}</b>
     <span>${s.nums?Object.keys(s.nums).map(k=>`${esc(nName(k))}: ${esc(s.nums[k].h)}${s.nums[k].t?' of '+esc(s.nums[k].t):' hits'}`).join(' · '):`Target ${s.target===25?'Bull':esc(s.target)}: ${esc(s.hits)} of ${esc(s.thrown)}`}</span></div><button class="x" data-del="${esc(s.id)}" aria-label="Delete">×</button></div>`).join(''):'<p class="empty">Sessions will show up here.</p>';
 }
 function renderPoolLog(){
@@ -696,10 +707,10 @@ const DEMOS={
    let s=[];for(let n=0;n<3;n++){s.push(cap('Pull back'),{d:500,f:k=>arm(-80-60*k)},cap('Throw'),{d:220,f:k=>arm(-140+125*k)});
      s.push(fly(156,84),cap('Follow through'),wait(700),{d:1,f:()=>{$('fly').innerHTML=''}})}
    return s}},
- dtarget:{title:'One target',text:'Pick one number and throw every dart at it. Count the hits. Here he is aiming at 20.',svg:boardSVG,
-  steps:()=>{const s=[hl(0),cap('Aim: 20')];const plan=[[0,62,2],[0,30,-4],[1,40,0],[0,70,5],[0,51,1],[19,35,0],[0,22,3],[0,84,-2]];let h=0;
-   plan.forEach(([i,r,o],n)=>{const [x,y]=spot(i,r,o);if(i===0)h++;const hh=h;s.push(wait(250),addDart(x,y),cap(`Hits ${hh} of ${n+1}`));if(n%3===2)s.push(wait(500),clearDarts())});
-   s.push(wait(900),cap('Same spot, every dart'));return s}},
+ dtarget:{title:'Bullseye',text:'Throw at the bull until you have hit 10. Tap Bull! or Miss after each dart, 5 darts a turn. Either bull ring counts. Your score is how many darts it took, so fewer is better.',svg:boardSVG,
+  steps:()=>{const s=[hl(null),cap('Aim: Bull')];const plan=[[3,-4,1],[-6,5,1],[18,10,0],[2,7,1],[-9,-2,1],[-14,-20,0],[5,1,1],[0,-9,1]];let h=0;
+   plan.forEach(([dx,dy,hit],n)=>{if(hit)h++;const hh=h;s.push(wait(250),addDart(100+dx,100+dy),cap(`Bulls ${hh} of ${n+1}`));if(n%4===3)s.push(wait(500),clearDarts())});
+   s.push(wait(900),cap('Same throw, every dart'));return s}},
  dclock:{title:'Around the Clock',text:'Hit 1, then 2, then 3, all the way round to 20. Any part of the number counts. Count every dart. Fewer darts means you are getting better.',svg:boardSVG,
   steps:()=>{const s=[];let darts=0;
    for(let n=1;n<=20;n++){const i=NUMS.indexOf(n);s.push(hl(i));
@@ -751,13 +762,14 @@ function renderAS(){
      <div><label>Hits</label><input type="number" inputmode="numeric" min="0" data-f="h" data-j="${j}" value="${esc(r.h)}"></div>
      <div><label>Thrown</label><input type="number" inputmode="numeric" min="0" data-f="t" data-j="${j}" value="${esc(r.t)}" placeholder="?"></div>
      <button class="x2" data-rmn="${j}" aria-label="Remove number">×</button></div>`).join('')}
+   <div class="nr"><div style="grid-column:1/3"><label>Bulls to 10: darts it took</label><input type="number" inputmode="numeric" min="10" data-f="b" value="${esc(e.b||'')}" placeholder="—"></div></div>
    <div class="nr"><div style="grid-column:1/3"><label>Around the Clock: darts to finish</label><input type="number" inputmode="numeric" min="20" data-f="c" value="${esc(e.c||'')}" placeholder="—"></div></div>
    <button class="addn" data-addn="${i}">+ Number</button></div>`).join('')||'<p class="empty">No sessions yet.</p>'}
 function openAS(list){pend=list;renderAS();$('addSheet').hidden=false}
 $('asBody').addEventListener('input',e=>{const t=e.target,box=t.closest('.as');if(!box||!t.dataset.f)return;const E=pend[+box.dataset.i],f=t.dataset.f;
-  if(f==='date')E.date=t.value;else if(f==='pl')E.pl=t.value;else if(f==='c')E.c=t.value;else E.nums[+t.dataset.j][f]=t.value});
+  if(f==='date')E.date=t.value;else if(f==='pl')E.pl=t.value;else if(f==='c')E.c=t.value;else if(f==='b')E.b=t.value;else E.nums[+t.dataset.j][f]=t.value});
 $('asBody').addEventListener('change',e=>{const t=e.target,box=t.closest('.as');if(!box||!t.dataset.f)return;const E=pend[+box.dataset.i],f=t.dataset.f;
-  if(f==='date')E.date=t.value;else if(f==='pl')E.pl=t.value;else if(f==='c')E.c=t.value;else E.nums[+t.dataset.j][f]=t.value});
+  if(f==='date')E.date=t.value;else if(f==='pl')E.pl=t.value;else if(f==='c')E.c=t.value;else if(f==='b')E.b=t.value;else E.nums[+t.dataset.j][f]=t.value});
 $('asBody').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const box=b.closest('.as'),i=+box.dataset.i;
   if(b.dataset.rm!=null)pend.splice(i,1);else if(b.dataset.rmn!=null)pend[i].nums.splice(+b.dataset.rmn,1);else if(b.dataset.addn!=null)pend[i].nums.push({n:20,h:'',t:''});renderAS()});
 $('asMore').onclick=()=>{pend.push({date:today(),pl:logP,nums:[{n:20,h:'',t:''}]});renderAS()};
@@ -769,10 +781,10 @@ $('asSave').onclick=()=>{
     if(p.startsWith('new:')){const nm=p.slice(4).trim().slice(0,16)||'Player';const ex=players.find(x=>x.name===nm);p=ex?ex.id:(made[nm]||(made[nm]=(()=>{const id='p'+(id0++);players.push({id,name:nm});return id})()))}
     const nums={};let th=0,hi=0;
     for(const r of E.nums){const h=Math.max(0,parseInt(r.h)||0),t=parseInt(r.t)||0;if(!h&&!t)continue;const k=String(r.n);const o=nums[k]||(nums[k]={h:0,t:0});o.h+=h;o.t+=t;if(t){th+=t;hi+=Math.min(h,t)}}
-    const c=parseInt(E.c)||0,has=Object.keys(nums).length;
-    if((!has&&c<20)||!/^\d{4}-\d\d-\d\d$/.test(E.date))continue;
+    const c=parseInt(E.c)||0,bb=parseInt(E.b)||0,has=Object.keys(nums).length;
+    if((!has&&c<20&&bb<10)||!/^\d{4}-\d\d-\d\d$/.test(E.date))continue;
     for(const k in nums)if(!nums[k].t)nums[k].t=null;
-    const r={id:id0++,p,date:E.date,target:has?+Object.keys(nums)[0]:20,thrown:th,hits:hi,manual:true};if(has)r.nums=nums;if(c>=20)r.clock=c;log.push(r);n++}
+    const r={id:id0++,p,date:E.date,target:has?+Object.keys(nums)[0]:20,thrown:th,hits:hi,manual:true};if(has)r.nums=nums;if(c>=20)r.clock=c;if(bb>=10)r.bull10=bb;log.push(r);n++}
   log.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.id-b.id);
   savePl();save();$('addSheet').hidden=true;
   try{if(location.hash.startsWith('#add='))history.replaceState(null,'',location.pathname+location.search)}catch(e){}
@@ -781,7 +793,7 @@ $('asSave').onclick=()=>{
 function checkHash(){const h=location.hash;if(!h.startsWith('#add='))return;
   try{const raw=JSON.parse(decodeURIComponent(escape(atob(h.slice(5).replace(/-/g,'+').replace(/_/g,'/')))));
     if(!Array.isArray(raw))return;
-    openAS(raw.slice(0,40).map(x=>({date:String(x.d||today()).slice(0,10),pl:guessP(String(x.p||'Player').slice(0,16)),c:x.c?String(parseInt(x.c)||''):'',nums:(Array.isArray(x.n)?x.n:[]).slice(0,25).map(r=>({n:NUMOPTS.includes(+r[0])?+r[0]:20,h:String(parseInt(r[1])||0),t:r[2]?String(parseInt(r[2])||''):''}))})))}catch(e){}}
+    openAS(raw.slice(0,40).map(x=>({date:String(x.d||today()).slice(0,10),pl:guessP(String(x.p||'Player').slice(0,16)),c:x.c?String(parseInt(x.c)||''):'',b:x.b?String(parseInt(x.b)||''):'',nums:(Array.isArray(x.n)?x.n:[]).slice(0,25).map(r=>({n:NUMOPTS.includes(+r[0])?+r[0]:20,h:String(parseInt(r[1])||0),t:r[2]?String(parseInt(r[2])||''):''}))})))}catch(e){}}
 window.addEventListener('hashchange',checkHash);
 
 /* compare + progression */
@@ -794,7 +806,7 @@ function cmpMetrics(){
     {k:'won',label:'Sets won',unit:'sets won',total:true,low:false,pts:p=>pools(p).map(s=>[s.date,s.won?1:0])},
     {k:'long',label:'Long shots',unit:'% made',low:false,pts:p=>pools(p).filter(s=>(s.lst||0)+(s.lat||0)).map(s=>[s.date,Math.round(((s.ls||0)+(s.la||0))/((s.lst||0)+(s.lat||0))*100)])}];
   const nums=new Set();darts().forEach(s=>s.nums&&Object.keys(s.nums).forEach(k=>nums.add(k)));
-  const ms=[{k:'clock',label:'Round the clock',unit:'darts to finish',low:true,pts:p=>darts(p).filter(s=>s.clock).map(s=>[s.date,s.clock])}];
+  const ms=[{k:'clock',label:'Round the clock',unit:'darts to finish',low:true,pts:p=>darts(p).filter(s=>s.clock).map(s=>[s.date,s.clock])},{k:'b10',label:'Bulls to 10',unit:'darts to 10 bulls',low:true,pts:p=>darts(p).filter(s=>s.bull10).map(s=>[s.date,s.bull10])}];
   [...nums].sort((a,b)=>(a==='25')-(b==='25')||a-b).forEach(n=>ms.push({k:'n'+n,label:n==='25'?'Bulls':n+'s',unit:(n==='25'?'bulls':n+'s')+' hit',low:false,pts:p=>darts(p).filter(s=>s.nums&&s.nums[n]).map(s=>[s.date,s.nums[n].h])}));
   return ms}
 function renderCmp(){
