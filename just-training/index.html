@@ -127,6 +127,18 @@ h3{font-size:18px;margin:16px 0 4px}
 .tother{text-align:center;color:var(--soft);font-size:14px;font-weight:700;margin:10px 0 0;min-height:1em}
 header h1{white-space:nowrap;font-size:clamp(20px,6vw,24px)}
 @media(max-width:380px){.seg button{padding:0 12px}.nums button{min-height:40px}.undo{margin-top:6px}.tcount{margin:2px 0 8px}}
+.sheet{position:fixed;inset:0;z-index:20;background:rgba(10,8,20,.72);display:grid;place-items:center;padding:max(16px,env(safe-area-inset-top,0px)) 16px max(16px,env(safe-area-inset-bottom,0px))}
+.sheet .dcard{display:flex;flex-direction:column;overflow:hidden;max-height:100%}
+.asScroll{overflow-y:auto;flex:1;margin:0 -4px 10px;padding:0 4px}
+.as input[type=date]{padding:0 6px;font-size:15px}
+.as{background:var(--card);border-radius:16px;padding:12px;margin-bottom:10px}
+.as .top input[type=date]{grid-column:1/-1;grid-row:2}
+.as .top{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:8px;margin-bottom:8px}
+.as input,.as select{min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:16px;padding:0 10px;width:100%}
+.as .nr{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr) 44px;gap:8px;align-items:center;margin-bottom:6px}
+.as .nr label{font-size:12px;color:var(--soft);font-weight:700;display:block}
+.as .x2{width:44px;height:44px;border-radius:12px;color:var(--soft);font-size:22px}
+.as .addn{min-height:40px;color:var(--purple);font-weight:800}
 .verdict{text-align:center;font-size:22px;font-weight:800;margin-top:10px;min-height:30px}
 @media(min-width:700px){.metrics{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
@@ -294,11 +306,16 @@ header h1{white-space:nowrap;font-size:clamp(20px,6vw,24px)}
   <div class="chart" id="chart"></div>
   <p class="tip" style="font-size:14px" id="chartNote">Shorter bars mean better. Pink is your best.</p>
   <div class="list" id="list"></div>
+  <button class="pill" id="addPast" style="display:block;margin:12px auto 0">+ Add past session</button>
   <button class="undo" id="rmP" hidden></button>
 </section>
 </main>
 
 <div id="demo" hidden role="dialog" aria-modal="true"><div class="dcard"><div class="dhead"><b id="dTitle"></b><button id="dClose" aria-label="Close">×</button></div><div id="dStage"></div><p id="dText"></p><button class="big" id="dReplay">Watch again</button></div></div>
+
+<div id="addSheet" class="sheet" hidden role="dialog" aria-modal="true"><div class="dcard"><div class="dhead"><b>Add past sessions</b><button id="asClose" aria-label="Close">×</button></div>
+<div class="asScroll"><p class="tip" style="margin:4px 0 10px">Hits for each number. Thrown is optional.</p><div id="asBody"></div>
+<button class="pill" id="asMore" style="display:block;margin:10px auto">+ Another session</button></div><button class="big" id="asSave">Save</button></div></div>
 
 <div class="dock" id="dock"><button class="big" id="go">Start training</button></div>
 
@@ -500,7 +517,7 @@ function streak(P){const days=new Set(log.filter(s=>!P||s.p===P).map(s=>s.date))
 function metricHTML(P){
   const D=darts(P),b=bestClock(P),n=D.length,st=streak(P);
   const th=D.reduce((a,s)=>a+s.thrown,0),hi=D.reduce((a,s)=>a+s.hits,0);
-  const last=D[D.length-1],prev=D[D.length-2];
+  const C=D.filter(s=>s.clock),last=C[C.length-1],prev=C[C.length-2];
   let diff='';if(last&&prev){const d=prev.clock-last.clock;diff=d>0?`<small class="better">${d} fewer than last time</small>`:d<0?`<small>${-d} more than last time</small>`:'<small>Same as last time</small>'}
   return `<div class="m hl"><b>${b??'–'}</b><span>Best round the clock</span></div>
   <div class="m"><b>${last?last.clock:'–'}</b><span>Last round the clock</span>${diff}</div>
@@ -523,11 +540,11 @@ function renderLog(){
   const st=streak(logP);
   $('say').textContent=board('darts')||(!L.length?'No sessions yet. Tap Start training to log the first one.':
     st>=3?`${st} days in a row. That's how you get unstoppable.`:L.at(-1).date===today()?'Done for today. Same time tomorrow.':'Ready for today? About 20 minutes.');
-  const recent=L.slice(-20),mx=Math.max(...recent.map(s=>s.clock),1),b=bestClock(logP);
+  const recent=L.filter(s=>s.clock).slice(-20),mx=Math.max(...recent.map(s=>s.clock),1),b=bestClock(logP);
   $('chart').innerHTML=recent.map(s=>`<div class="${s.clock===b?'best':''}" style="height:${s.clock/mx*100}%"></div>`).join('');
   $('chart').hidden=!recent.length;
-  $('list').innerHTML=L.length?L.slice().reverse().map(s=>`<div class="row"><div><b>${esc(fmtDate(s.date))} · ${esc(s.clock)} darts round</b>
-    <span>${s.nums?Object.keys(s.nums).map(k=>`${esc(nName(k))}: ${esc(s.nums[k].h)} of ${esc(s.nums[k].t)}`).join(' · '):`Target ${s.target===25?'Bull':esc(s.target)}: ${esc(s.hits)} of ${esc(s.thrown)}`}</span></div><button class="x" data-del="${esc(s.id)}" aria-label="Delete">×</button></div>`).join(''):'<p class="empty">Sessions will show up here.</p>';
+  $('list').innerHTML=L.length?L.slice().reverse().map(s=>`<div class="row"><div><b>${esc(fmtDate(s.date))} · ${s.clock?esc(s.clock)+' darts round':'Target practice'}</b>
+    <span>${s.nums?Object.keys(s.nums).map(k=>`${esc(nName(k))}: ${esc(s.nums[k].h)}${s.nums[k].t?' of '+esc(s.nums[k].t):' hits'}`).join(' · '):`Target ${s.target===25?'Bull':esc(s.target)}: ${esc(s.hits)} of ${esc(s.thrown)}`}</span></div><button class="x" data-del="${esc(s.id)}" aria-label="Delete">×</button></div>`).join(''):'<p class="empty">Sessions will show up here.</p>';
 }
 function renderPoolLog(){
   const p=pools(logP);
@@ -660,8 +677,54 @@ $('dClose').onclick=closeDemo;$('dReplay').onclick=()=>openDemo(curDemo);
 $('demo').onclick=e=>{if(e.target.id==='demo')closeDemo()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('demo').hidden)closeDemo()});
 
+
+/* add past sessions (from paper) */
+let pend=[];
+const NUMOPTS=[...Array(20)].map((_,i)=>i+1).concat(25);
+const guessP=w=>{const m=players.find(p=>p.name.toLowerCase()===String(w).toLowerCase())||players.find(p=>p.name.toLowerCase().startsWith(String(w).toLowerCase()));return m?m.id:'new:'+w};
+function renderAS(){
+  $('asBody').innerHTML=pend.map((e,i)=>`<div class="as" data-i="${i}">
+   <div class="top"><input type="date" data-f="date" value="${esc(e.date)}" aria-label="Date">
+   <select data-f="pl" aria-label="Player">${players.map(p=>`<option value="${esc(p.id)}"${e.pl===p.id?' selected':''}>${esc(p.name)}</option>`).join('')}
+    ${e.pl.startsWith('new:')?`<option value="${esc(e.pl)}" selected>New: ${esc(e.pl.slice(4))}</option>`:''}</select>
+   <button class="x2" data-rm="${i}" aria-label="Remove session">×</button></div>
+   ${e.nums.map((r,j)=>`<div class="nr"><div><label>Number</label><select data-f="n" data-j="${j}">${NUMOPTS.map(n=>`<option value="${n}"${+r.n===n?' selected':''}>${n===25?'Bull':n}</option>`).join('')}</select></div>
+     <div><label>Hits</label><input type="number" inputmode="numeric" min="0" data-f="h" data-j="${j}" value="${esc(r.h)}"></div>
+     <div><label>Thrown</label><input type="number" inputmode="numeric" min="0" data-f="t" data-j="${j}" value="${esc(r.t)}" placeholder="?"></div>
+     <button class="x2" data-rmn="${j}" aria-label="Remove number">×</button></div>`).join('')}
+   <button class="addn" data-addn="${i}">+ Number</button></div>`).join('')||'<p class="empty">No sessions yet.</p>'}
+function openAS(list){pend=list;renderAS();$('addSheet').hidden=false}
+$('asBody').addEventListener('input',e=>{const t=e.target,box=t.closest('.as');if(!box||!t.dataset.f)return;const E=pend[+box.dataset.i],f=t.dataset.f;
+  if(f==='date')E.date=t.value;else if(f==='pl')E.pl=t.value;else E.nums[+t.dataset.j][f]=t.value});
+$('asBody').addEventListener('change',e=>{const t=e.target,box=t.closest('.as');if(!box||!t.dataset.f)return;const E=pend[+box.dataset.i],f=t.dataset.f;
+  if(f==='date')E.date=t.value;else if(f==='pl')E.pl=t.value;else E.nums[+t.dataset.j][f]=t.value});
+$('asBody').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const box=b.closest('.as'),i=+box.dataset.i;
+  if(b.dataset.rm!=null)pend.splice(i,1);else if(b.dataset.rmn!=null)pend[i].nums.splice(+b.dataset.rmn,1);else if(b.dataset.addn!=null)pend[i].nums.push({n:20,h:'',t:''});renderAS()});
+$('asMore').onclick=()=>{pend.push({date:today(),pl:logP,nums:[{n:20,h:'',t:''}]});renderAS()};
+$('asClose').onclick=()=>{$('addSheet').hidden=true};
+$('addPast').onclick=()=>openAS([{date:today(),pl:logP,nums:[{n:20,h:'',t:''}]}]);
+$('asSave').onclick=()=>{
+  const made={};let n=0,id0=Date.now();
+  for(const E of pend){let p=E.pl;
+    if(p.startsWith('new:')){const nm=p.slice(4).trim().slice(0,16)||'Player';const ex=players.find(x=>x.name===nm);p=ex?ex.id:(made[nm]||(made[nm]=(()=>{const id='p'+(id0++);players.push({id,name:nm});return id})()))}
+    const nums={};let th=0,hi=0;
+    for(const r of E.nums){const h=Math.max(0,parseInt(r.h)||0),t=parseInt(r.t)||0;if(!h&&!t)continue;const k=String(r.n);const o=nums[k]||(nums[k]={h:0,t:0});o.h+=h;o.t+=t;if(t){th+=t;hi+=Math.min(h,t)}}
+    if(!Object.keys(nums).length||!/^\d{4}-\d\d-\d\d$/.test(E.date))continue;
+    for(const k in nums)if(!nums[k].t)nums[k].t=null;
+    log.push({id:id0++,p,date:E.date,target:+Object.keys(nums)[0],thrown:th,hits:hi,nums,manual:true});n++}
+  log.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.id-b.id);
+  savePl();save();$('addSheet').hidden=true;
+  try{if(location.hash.startsWith('#add='))history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+  if(sport!=='darts')setSport('darts');setTab('log');renderWho();
+  $('say').textContent=`Added ${n} session${n===1?'':'s'}.`};
+function checkHash(){const h=location.hash;if(!h.startsWith('#add='))return;
+  try{const raw=JSON.parse(decodeURIComponent(escape(atob(h.slice(5).replace(/-/g,'+').replace(/_/g,'/')))));
+    if(!Array.isArray(raw))return;
+    openAS(raw.slice(0,40).map(x=>({date:String(x.d||today()).slice(0,10),pl:guessP(String(x.p||'Player').slice(0,16)),nums:(Array.isArray(x.n)?x.n:[]).slice(0,25).map(r=>({n:NUMOPTS.includes(+r[0])?+r[0]:20,h:String(parseInt(r[1])||0),t:r[2]?String(parseInt(r[2])||''):''}))})))}catch(e){}}
+window.addEventListener('hashchange',checkHash);
 document.addEventListener('gesturestart',e=>e.preventDefault());
 setSport(sport);
+checkHash();
 }
 </script>
 </body>
