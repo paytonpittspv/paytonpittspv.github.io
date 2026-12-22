@@ -190,6 +190,8 @@ header h1{white-space:nowrap;font-size:clamp(20px,6vw,24px)}
 .xnums .miss{background:var(--soft);color:#fff}
 .dout{display:flex;align-items:center;gap:6px;font-weight:700;color:var(--soft);min-height:44px}
 .dout input{width:20px;height:20px;accent-color:var(--purple)}
+.bk{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:14px}
+.bk .pill{display:inline-flex;align-items:center;cursor:pointer}
 .verdict{text-align:center;font-size:22px;font-weight:800;margin-top:10px;min-height:30px}
 @media(min-width:700px){.metrics{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
@@ -377,6 +379,8 @@ header h1{white-space:nowrap;font-size:clamp(20px,6vw,24px)}
   <p class="tip" style="font-size:14px" id="chartNote">Shorter bars mean better. Pink is your best.</p>
   <div class="list" id="list"></div>
   <button class="pill" id="addPast" style="display:block;margin:12px auto 0">+ Add past session</button>
+  <div class="bk"><button class="pill" id="bkSave">Back up data</button><label class="pill" id="bkLoadL">Restore backup<input type="file" id="bkLoad" accept=".json,application/json" hidden></label></div>
+  <p class="cmpnote" id="bkMsg" style="text-align:center"></p>
   <button class="undo" id="rmP" hidden></button>
 </section>
 </main>
@@ -943,6 +947,24 @@ function drawCmp(rows,M){const box=$('cmpChart');
   box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${g}</svg><div class="legend">${rows.map(r=>`<span><i style="background:${pcol(r.p.id)}"></i>${esc(r.p.name)}</span>`).join('')}</div>`}
 document.addEventListener('click',e=>{const c=e.target.closest('[data-cmp]');if(c){cmpKey=c.dataset.cmp;renderCmp()}});
 {let rt;const ro=new ResizeObserver(()=>{clearTimeout(rt);rt=setTimeout(()=>{if(tab==='cmp')renderCmp()},120)});ro.observe(document.querySelector('main'))}
+
+/* keep data safe: ask for persistent storage, back up / restore as a file */
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().then(ok=>{window._persist=ok})}catch(e){}
+$('bkSave').onclick=()=>{
+  const data={app:'just-training',v:1,saved:new Date().toISOString(),players,log};
+  const blob=new Blob([JSON.stringify(data)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`just-training-backup-${today()}.json`;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
+  $('bkMsg').textContent=`Backup file saved to Downloads: ${log.length} sessions, ${players.length} players.`};
+$('bkLoad').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const d=JSON.parse(await f.text());if(d.app!=='just-training'||!Array.isArray(d.log)||!Array.isArray(d.players))throw 0;
+    let np=0,ns=0;
+    for(const p of d.players){if(p&&p.id&&p.name&&!players.some(x=>x.id===p.id)){players.push({id:String(p.id),name:String(p.name).slice(0,16)});np++}}
+    const have=new Set(log.map(s=>s.p+'|'+s.id));
+    for(const s of d.log){if(s&&s.id&&s.date&&!have.has(s.p+'|'+s.id)){log.push(s);ns++}}
+    log.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.id-b.id);savePl();save();renderWho();renderLog();
+    $('bkMsg').textContent=`Restored ${ns} session${ns===1?'':'s'}${np?` and ${np} player${np===1?'':'s'}`:''}. Nothing was overwritten.`}
+  catch(err){$('bkMsg').textContent='That file isn’t a Just Training backup.'}};
 document.addEventListener('gesturestart',e=>e.preventDefault());
 setSport(sport);
 checkHash();
