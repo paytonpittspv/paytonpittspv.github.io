@@ -6,6 +6,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#140f24">
 <title>Just Training</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Just Training">
+<meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -192,7 +197,7 @@ header h1{white-space:nowrap;font-size:clamp(20px,6vw,24px)}
 </head>
 <body>
 <header>
-<svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#7b3ff2"/><circle cx="20" cy="20" r="13" fill="#1e8bff"/><circle cx="20" cy="20" r="7" fill="#ff2d87"/><circle cx="20" cy="20" r="2.5" fill="#fff"/></svg>
+<img class="logo" src="icon-192.png" alt="" width="30" height="30" style="border-radius:8px">
 <h1>Just Training</h1>
 <div class="seg" role="tablist"><button data-sp="darts" class="on">Darts</button><button data-sp="pool">Pool</button></div>
 </header>
@@ -941,6 +946,7 @@ document.addEventListener('click',e=>{const c=e.target.closest('[data-cmp]');if(
 document.addEventListener('gesturestart',e=>e.preventDefault());
 setSport(sport);
 checkHash();
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 }
 </script>
 </body>
