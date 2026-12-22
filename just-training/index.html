@@ -164,6 +164,8 @@ header h1{white-space:nowrap;font-size:clamp(20px,6vw,24px)}
 #cmpChart svg{display:block;width:100%;height:auto}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-weight:700;font-size:14px;margin-top:6px}
 .legend span{display:flex;align-items:center;gap:6px}.legend i{width:12px;height:12px;border-radius:50%}
+.first{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:-2px 0 10px}
+.first>span{font-weight:800;color:var(--soft);font-size:15px}
 .verdict{text-align:center;font-size:22px;font-weight:800;margin-top:10px;min-height:30px}
 @media(min-width:700px){.metrics{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
@@ -212,6 +214,7 @@ header h1{white-space:nowrap;font-size:clamp(20px,6vw,24px)}
   <p class="kicker">Step 2 of 3</p>
   <div class="trow"><h2>Bullseye to 10</h2><button class="watch" data-demo="dtarget">Watch</button></div>
   <div class="rnd"><span>Round <b id="bRound">1</b></span><span id="bTurn"></span></div>
+  <div class="first" id="bFirst"></div>
   <div id="bPlayers"></div>
   <div class="ghost" id="bBtns"><button class="plus mk" data-bh="1">Bull!</button><button class="plus ms" data-bh="0">Miss</button></div>
   <div class="crow"><button class="undo" id="bUndo">Undo</button><button class="undo" id="bPass">Next player</button></div>
@@ -236,6 +239,7 @@ header h1{white-space:nowrap;font-size:clamp(20px,6vw,24px)}
   <p class="kicker">Step 3 of 3</p>
   <div class="trow"><h2>Around the Clock</h2><button class="watch" data-demo="dclock">Watch</button></div>
   <div class="rnd"><span>Round <b id="cRound">1</b></span><span id="cTurn"></span></div>
+  <div class="first" id="cFirst"></div>
   <div id="cPlayers"></div>
   <div class="ghost" id="cBtns"><button class="plus mk" data-ch="1">Hit <span id="cOn">1</span></button><button class="plus ms" data-ch="0">Miss</button></div>
   <div class="crow"><button class="undo" id="cUndo">Undo</button><button class="undo" id="cPass">Next player</button></div>
@@ -466,7 +470,7 @@ $('undo').onclick=()=>{S().racks.pop();paintGhost()};
 const updRate=()=>{const th=wThrown.value,hi=Math.min(wHits.value,th);S().thrown=th;S().hits=wHits.value;S().touched=true;$('rate').textContent=th?Math.round(hi/th*100)+'%':'–'};
 /* turn games: Around the Clock (20) and Bullseye (10), 5 darts a turn */
 const PER=5;
-const newG=goal=>({goal,order:picked.slice(),t:0,inTurn:0,round:1,hits:Object.fromEntries(picked.map(p=>[p,0])),darts:Object.fromEntries(picked.map(p=>[p,0])),done:{},hist:[]});
+const newG=goal=>({goal,order:startOrder(),t:0,inTurn:0,round:1,hits:Object.fromEntries(picked.map(p=>[p,0])),darts:Object.fromEntries(picked.map(p=>[p,0])),done:{},hist:[]});
 let G=null,BG=null;
 const gLive=g=>g.order.filter(p=>g.done[p]==null);
 function gNext(g){g.inTurn=0;if(!gLive(g).length)return;
@@ -476,6 +480,9 @@ function gDart(g,hit){const p=g.order[g.t];if(g.done[p]!=null)return;g.hist.push
   g.darts[p]++;if(hit){g.hits[p]++;if(g.hits[p]>=g.goal){g.done[p]=g.darts[p];gNext(g);return}}
   g.inTurn++;if(g.inTurn>=PER){if(g.order.length>1)gNext(g);else{g.inTurn=0;g.round++}}}
 function gPaint(g,x){if(!g)return;const clk=x==='c',p=g.order[g.t],multi=g.order.length>1,L=gLive(g);
+  const fresh=!Object.values(g.darts).some(Boolean);
+  $(x+'First').hidden=!(multi&&fresh);
+  if(multi&&fresh)$(x+'First').innerHTML=`<span>Who goes first?</span>${g.order.map((id,i)=>`<button class="chip${i===0?' on':''}" data-first="${x}:${esc(id)}">${esc(pname(id))}</button>`).join('')}`;
   $(x+'Round').textContent=g.round;
   $(x+'Turn').innerHTML=L.length?`${multi?esc(pname(p))+'’s turn':'Darts this round'}<span class="dots">${[...Array(PER).keys()].map(k=>`<i class="${k<g.inTurn?'u':''}"></i>`).join('')}</span>`:'Everyone finished!';
   $(x+'Players').innerHTML=g.order.map(id=>{const fin=g.done[id]!=null,h=g.hits[id];
@@ -485,6 +492,10 @@ function gPaint(g,x){if(!g)return;const clk=x==='c',p=g.order[g.t],multi=g.order
   if(clk)$('cOn').textContent=L.length&&g.done[p]==null?g.hits[p]+1:'';
   $(x+'Btns').hidden=!L.length;$(x+'Pass').hidden=!multi||!L.length;$(x+'Undo').hidden=!g.hist.length;setDock()}
 const paintClock=()=>gPaint(G,'c'),paintBull=()=>gPaint(BG,'b');
+let firstPick=null;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-first]');if(!b)return;const [x,id]=b.dataset.first.split(':');const g=x==='c'?G:BG;if(!g)return;
+  const i=g.order.indexOf(id);if(i<0)return;g.order=g.order.slice(i).concat(g.order.slice(0,i));g.t=0;g.inTurn=0;firstPick=id;x==='c'?paintClock():paintBull()});
+const startOrder=()=>{if(!firstPick||!picked.includes(firstPick))return picked.slice();const i=picked.indexOf(firstPick);return picked.slice(i).concat(picked.slice(0,i))};
 document.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>{gDart(G,+b.dataset.ch);paintClock()});
 document.querySelectorAll('[data-bh]').forEach(b=>b.onclick=()=>{gDart(BG,+b.dataset.bh);paintBull()});
 const gUndo=(g,set)=>{const h=g.hist.pop();if(!h)return;const o=JSON.parse(h);o.hist=g.hist;set(o)};
@@ -512,10 +523,10 @@ function setDock(){
 }
 function goStage(s){stage=s;show(s);setDock();
   paintPT();if(s==='home'||s==='phome')renderWho();
-  if(s==='target'){if(!BG||BG.order.join()!==picked.join())BG=newG(10);paintBull()}
+  if(s==='target'){if(!BG||BG.order.slice().sort().join()!==picked.slice().sort().join())BG=newG(10);paintBull()}
   if(s==='target2'){const tp=S().taps;if(tp.length){S().thrown=tp.length;S().hits=tp.filter(t=>t.m).length;S().touched=true}
     if(!wThrown){wThrown=wheel($('wThrown'),0,300,S().thrown,1,updRate);wHits=wheel($('wHits'),0,300,S().hits,1,updRate)}else{wThrown.set(S().thrown);wHits.set(S().hits)}setTimeout(updRate,150);$('tgtName').textContent=Object.keys(numsOf()).length>1?'all numbers':nName(target)}
-  if(s==='clock'){if(!G||G.order.join()!==picked.join())G=newG(20);paintClock()}
+  if(s==='clock'){if(!G||G.order.slice().sort().join()!==picked.slice().sort().join())G=newG(20);paintClock()}
   if(s==='ghost')paintGhost();
   if(s==='plong')paintLong();
 }
