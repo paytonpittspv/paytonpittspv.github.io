@@ -192,6 +192,7 @@ header h1{white-space:nowrap;font-size:clamp(20px,6vw,24px)}
 .dout input{width:20px;height:20px;accent-color:var(--purple)}
 .bk{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:14px}
 .bk .pill{display:inline-flex;align-items:center;cursor:pointer}
+.toast{position:fixed;left:16px;right:16px;bottom:calc(140px + env(safe-area-inset-bottom,0px));z-index:15;background:var(--ink);color:var(--bg);font-weight:800;text-align:center;padding:12px 14px;border-radius:14px;max-width:520px;margin:0 auto}
 .verdict{text-align:center;font-size:22px;font-weight:800;margin-top:10px;min-height:30px}
 @media(min-width:700px){.metrics{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
@@ -391,6 +392,7 @@ header h1{white-space:nowrap;font-size:clamp(20px,6vw,24px)}
 <div class="asScroll"><p class="tip" style="margin:4px 0 10px">Hits for each number. Thrown is optional.</p><div id="asBody"></div>
 <button class="pill" id="asMore" style="display:block;margin:10px auto">+ Another session</button></div><button class="big" id="asSave">Save</button></div></div>
 
+<div id="toast" class="toast" hidden role="status"></div>
 <div class="dock" id="dock"><button class="big" id="go">Start training</button></div>
 
 <nav>
@@ -590,7 +592,7 @@ const flows={darts:['home','warm','target','clock','x301','done'],pool:['phome',
 let flow=flows[sport];
 let stage=flow[0],tab='train';
 function show(id){document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!=='v-'+id);$('v-'+id).parentElement.scrollTop=0}
-function setDock(){
+function setDock(){saveLive();
   const d=$('dock'),g=$('go');d.hidden=false;
   if(tab!=='train'){g.textContent='Start training';$('back')?.remove();g.disabled=false;g.style.opacity=1;return}
   g.textContent={home:'Start training',warm:'Next: bullseye',target:'Next: the Clock',target2:'Next step',clock:'Next: 301',x301:'Save today',done:'See my log',
@@ -965,8 +967,26 @@ $('bkLoad').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f
     log.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.id-b.id);savePl();save();renderWho();renderLog();
     $('bkMsg').textContent=`Restored ${ns} session${ns===1?'':'s'}${np?` and ${np} player${np===1?'':'s'}`:''}. Nothing was overwritten.`}
   catch(err){$('bkMsg').textContent='That file isn’t a Just Training backup.'}};
+
+/* keep a game in progress if the app is closed */
+const LIVE=KEY+'.live';let liveReady=false;
+const isBusy=()=>[G,BG,X].some(g=>g&&Object.values(g.darts).some(Boolean))||Object.values(sess).some(x=>x.racks.length||x.shots.length||x.taps.length);
+function saveLive(){try{
+  if(!liveReady)return;
+  if(!isBusy()){localStorage.removeItem(LIVE);return}
+  localStorage.setItem(LIVE,JSON.stringify({ts:Date.now(),sport,stage,picked,curP,sess,G,BG,X,race,firstPick}))}catch(e){}}
+function loadLive(){try{
+  const d=JSON.parse(localStorage.getItem(LIVE)||'null');if(!d||Date.now()-d.ts>36*3600e3)return false;
+  if(!Array.isArray(d.picked)||!d.picked.length||!d.picked.every(id=>players.some(p=>p.id===id)))return false;
+  picked=d.picked;curP=d.curP;for(const k in sess)delete sess[k];Object.assign(sess,d.sess||{});
+  G=d.G;BG=d.BG;X=d.X;race=d.race||7;firstPick=d.firstPick||null;
+  setSport(d.sport==='pool'?'pool':'darts');setTab('train');if(flow.includes(d.stage))goStage(d.stage);renderWho();
+  const t=$('toast');t.textContent='Picked up your game where you left off.';t.hidden=false;setTimeout(()=>{t.hidden=true},3500);return true}catch(e){return false}}
+addEventListener('pagehide',saveLive);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveLive()});
 document.addEventListener('gesturestart',e=>e.preventDefault());
 setSport(sport);
+loadLive();liveReady=true;saveLive();
 checkHash();
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 }
