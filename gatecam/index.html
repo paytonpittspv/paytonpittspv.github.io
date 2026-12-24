@@ -4702,7 +4702,7 @@ const PRO_CFG={
   freeSessions:3,                   // free plan: results from the last 3 training days
   freeAthletes:3,                   // free plan: athletes on the roster
   entitlement:'pro',                // RevenueCat entitlement id
-  rcKeys:{ios:'', android:''},      // RevenueCat public SDK keys, filled in for the store build
+  rcKeys:{ios:'', android:'goog_FMCozhUZVGIJtYmJsXUdijlSXDM'}, // RevenueCat public SDK keys (public by design). Test builds blank them, see gatecam-native/scripts/copy-web.mjs
   // RevenueCat Test Store key: fake purchases for Xcode / Android Studio test builds. Used only while the
   // ios/android key above is empty. Fill those in before any store build: a release build crashes on purpose with a test_ key.
   rcTestKey:'test_agDFzhRGrACLmkrGSIMsGkTMSxx',

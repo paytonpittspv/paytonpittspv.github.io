@@ -1,5 +1,6 @@
 # Builds the GateCamLive apps to prove they compile, and keeps an Android test build to install on a phone.
-# These are test builds only (RevenueCat test key, debug signing). Store builds are signed on Payton's computer.
+# The test build uses RevenueCat's test key and debug signing. The store bundle has the real key and is left unsigned:
+# it is signed on Payton's computer, so the signing key is never on GitHub.
 name: GateCamLive apps
 on:
   push:
@@ -39,6 +40,17 @@ jobs:
         with:
           name: gatecamlive-android-test
           path: gatecam-native/android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30
+      - run: npm run sync
+        env:
+          GCL_STORE_BUILD: "1"
+      - run: grep -q "android:'goog_" www/index.html
+      - run: ./gradlew bundleRelease --no-daemon
+        working-directory: gatecam-native/android
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gatecamlive-android-store-unsigned
+          path: gatecam-native/android/app/build/outputs/bundle/release/app-release.aab
           retention-days: 30
   ios:
     runs-on: macos-latest
