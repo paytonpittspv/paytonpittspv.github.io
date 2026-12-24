@@ -61,6 +61,8 @@ Video is analyzed on your device and never uploaded. No account, no ads, no trac
 
 GateCamLive is a training tool. Times are estimates from video and are not for competition or records.
 
+Created by Payton Pitts, college pole vaulter and founder of DAR Sports Lab.
+
 GateCamLive Pro is an auto-renewing subscription, monthly or yearly. The yearly plan starts with a 1-week free trial for new subscribers. It renews unless you cancel at least 24 hours before the period ends. Manage or cancel any time in your store account.
 
 Terms: https://darsportslab.com/gatecamlive/terms
