@@ -158,14 +158,14 @@ header h1{white-space:nowrap;font-size:clamp(20px,6vw,24px)}
 .strip i.y{background:var(--purple);color:#fff}.strip i.n{outline:2px solid var(--pink);color:var(--ink)}
 .dots{display:inline-flex;gap:4px;margin-left:6px;vertical-align:middle}.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}.dots i.u{background:var(--pink)}
 .crow{display:flex;justify-content:center;gap:8px}
-.lb{display:grid;grid-template-columns:28px minmax(0,1fr) auto auto;gap:4px 12px;align-items:center;background:var(--card);border-radius:14px;padding:10px 12px;margin-bottom:8px}
-.lb .rk{font-weight:800;color:var(--soft);font-size:18px}
+.lb{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:4px 12px;align-items:center;background:var(--card);border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.lb .rk{grid-row:1/3;font-weight:800;color:var(--soft);font-size:18px}
 .lb .nm{font-weight:800;font-size:17px;display:flex;align-items:center;gap:8px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .lb .nm i{width:12px;height:12px;border-radius:50%;flex:none}
-.lb .bv{font-size:32px;font-weight:800;line-height:1;text-align:right;font-variant-numeric:tabular-nums}
-.lb .st{text-align:right;font-size:13px;font-weight:700;color:var(--soft);line-height:1.3;white-space:nowrap}
+.lb .bv{grid-row:1/3;grid-column:3;font-size:32px;font-weight:800;line-height:1;text-align:right;font-variant-numeric:tabular-nums}
+.lb .st{grid-column:2;text-align:left;font-size:13px;font-weight:700;color:var(--soft);line-height:1.3;white-space:nowrap}
 .lb .st b{color:var(--ink)}
-.lb.first .bv{color:var(--pink)}
+.lb.top1 .bv{color:var(--pink)}
 .cmpnote{color:var(--soft);font-size:14px;margin:2px 0 6px}
 #cmpChart svg{display:block;width:100%;height:auto}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-weight:700;font-size:14px;margin-top:6px}
@@ -194,6 +194,15 @@ header h1{white-space:nowrap;font-size:clamp(20px,6vw,24px)}
 .bk{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:14px}
 .bk .pill{display:inline-flex;align-items:center;cursor:pointer}
 .toast{position:fixed;left:16px;right:16px;bottom:calc(140px + env(safe-area-inset-bottom,0px));z-index:15;background:var(--ink);color:var(--bg);font-weight:800;text-align:center;padding:12px 14px;border-radius:14px;max-width:520px;margin:0 auto}
+.cread{background:var(--card);border-radius:14px;padding:8px 12px;margin:6px 0 4px;min-height:58px}
+.cread .dt{font-weight:800;font-size:15px;display:flex;justify-content:space-between;gap:8px}
+.cread .dt span{color:var(--soft);font-size:13px;font-weight:700}
+.cread .pl{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:2px}
+.cread .pl div{display:flex;align-items:baseline;gap:6px;font-weight:700;font-size:14px;color:var(--soft)}
+.cread .pl i{width:10px;height:10px;border-radius:50%;align-self:center}
+.cread .pl b{font-size:22px;color:var(--ink);font-variant-numeric:tabular-nums}
+#cmpChart svg{touch-action:pan-y;cursor:crosshair;user-select:none;-webkit-user-select:none}#cmpChart{user-select:none;-webkit-user-select:none}
+.cscroll{flex-wrap:nowrap;overflow-x:auto;margin:0 calc(-1*max(5vw,16px)) 10px;padding:0 max(5vw,16px) 2px;scrollbar-width:none}.cscroll::-webkit-scrollbar{display:none}.cscroll .chip{flex:none}
 .verdict{text-align:center;font-size:22px;font-weight:800;margin-top:10px;min-height:30px}
 @media(min-width:700px){.metrics{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
@@ -365,7 +374,7 @@ header h1{white-space:nowrap;font-size:clamp(20px,6vw,24px)}
 
 <!-- LOG -->
 <section class="view" id="v-cmp" hidden>
-  <div class="chips" id="cmpChips" style="margin-bottom:12px"></div>
+  <div class="chips cscroll" id="cmpChips"></div>
   <div id="cmpBoard"></div>
   <p class="cmpnote" id="cmpNote"></p>
   <h3 id="cmpTitle"></h3>
@@ -931,28 +940,42 @@ function renderCmp(){
   rows.sort((a,b)=>M.low?a.best-b.best:b.best-a.best);
   $('cmpBoard').innerHTML=rows.length?rows.map((r,i)=>{const d=r.n>1?(M.low?r.first-r.last:r.last-r.first):0;
     const tr=M.total?`${r.n} played`:r.n>1?(d>0?`<span class="better">▲ ${d} better</span>`:d<0?`▼ ${-d} worse`:'same as first'):'first one';
-    return `<div class="lb${i===0&&rows.length>1?' first':''}"><span class="rk">${i+1}</span><span class="nm"><i style="background:${pcol(r.p.id)}"></i>${esc(r.p.name)}</span>
-      <span class="bv">${esc(r.best)}</span><span class="st">${M.total?'':`last <b>${esc(r.last)}</b><br>`}${tr}</span></div>`}).join('')
+    return `<div class="lb${i===0&&rows.length>1?' top1':''}"><span class="rk">${i+1}</span><span class="nm"><i style="background:${pcol(r.p.id)}"></i>${esc(r.p.name)}</span>
+      <span class="bv">${esc(r.best)}</span><span class="st">${M.total?'':`last <b>${esc(r.last)}</b> · `}${tr}</span></div>`}).join('')
     :'<p class="empty">No scores for this yet. Log a session and it shows up here.</p>';
-  $('cmpNote').textContent=rows.length?`${M.total?'Total':'Best'} ${M.unit} · ${M.low?'lower':'higher'} is better · change is first to last`:'';
+  $('cmpNote').textContent=rows.length?`${M.total?'Total':'Best'} ${M.unit} · ${M.low?'lower':'higher'} is better`:'';
   $('cmpTitle').textContent=rows.length?(M.low?'Progress (up = fewer darts)':'Progress (up = better)'):'';
   drawCmp(rows,M)}
+let cmpSel=null;
 function drawCmp(rows,M){const box=$('cmpChart');
   if(!rows.length){box.innerHTML='';return}
-  const W=Math.max(260,box.clientWidth||320),H=innerHeight<820?150:200,L=34,R=10,T=10,B=26;
+  const W=Math.max(260,box.clientWidth||320),H=innerHeight<820?150:200,L=34,R=12,T=10,B=26;
   const dates=[...new Set(rows.flatMap(r=>r.pts.map(x=>x[0])))].sort();
   const all=rows.flatMap(r=>r.pts.map(x=>x[1]));let mn=Math.min(...all),mx=Math.max(...all);const step=Math.max(1,Math.ceil((mx-mn+2)/3));let lo=Math.max(0,Math.floor((mn-1)/step)*step),hi=lo+step*3;while(hi<mx+1){hi+=step}
   const X=d=>dates.length<2?L+(W-L-R)/2:L+(W-L-R)*dates.indexOf(d)/(dates.length-1);
   const Y=v=>T+(H-T-B)*(M.low?(v-lo)/(hi-lo):(hi-v)/(hi-lo));
   let g='';for(let v=lo;v<=hi;v+=step){const y=Y(v);g+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${L-6}" y="${y+4}" text-anchor="end" font-size="11" fill="var(--soft)">${Math.round(v)}</text>`}
-  const fd=d=>{const [y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd).toLocaleDateString(undefined,{month:'short',day:'numeric'})};
+  const fd=(d,o={month:'short',day:'numeric'})=>{const [y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd).toLocaleDateString(undefined,o)};
   g+=`<text x="${L}" y="${H-6}" font-size="11" fill="var(--soft)">${esc(fd(dates[0]))}</text>`;if(dates.length>1)g+=`<text x="${W-R}" y="${H-6}" text-anchor="end" font-size="11" fill="var(--soft)">${esc(fd(dates.at(-1)))}</text>`;
-  for(const r of rows){const c=pcol(r.p.id);
-    const byDay={};for(const [d,v] of r.pts)byDay[d]=byDay[d]==null?v:M.total?byDay[d]+v:M.low?Math.min(byDay[d],v):Math.max(byDay[d],v);
-    const ds=Object.keys(byDay).sort();
-    g+=`<polyline fill="none" stroke="${c}" stroke-width="3" stroke-linejoin="round" points="${ds.map(d=>X(d)+','+Y(byDay[d])).join(' ')}"/>`;
-    g+=ds.map(d=>`<circle cx="${X(d)}" cy="${Y(byDay[d])}" r="4.5" fill="${c}" stroke="var(--bg)" stroke-width="2"/>`).join('')}
-  box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${g}</svg><div class="legend">${rows.map(r=>`<span><i style="background:${pcol(r.p.id)}"></i>${esc(r.p.name)}</span>`).join('')}</div>`}
+  g+=`<line id="scrubL" x1="0" x2="0" y1="${T-4}" y2="${H-B+2}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="3 3" opacity=".6"/>`;
+  const per=rows.map(r=>{const byDay={},games={};for(const [d,v] of r.pts){(games[d]||(games[d]=[])).push(v);byDay[d]=byDay[d]==null?v:M.total?byDay[d]+v:M.low?Math.min(byDay[d],v):Math.max(byDay[d],v)}return {r,byDay,games,c:pcol(r.p.id)}});
+  for(const q of per){const ds=Object.keys(q.byDay).sort();
+    g+=`<polyline fill="none" stroke="${q.c}" stroke-width="3" stroke-linejoin="round" points="${ds.map(d=>X(d)+','+Y(q.byDay[d])).join(' ')}"/>`;
+    g+=ds.map(d=>`<circle cx="${X(d)}" cy="${Y(q.byDay[d])}" r="4.5" fill="${q.c}" stroke="var(--bg)" stroke-width="2"/>`).join('')}
+  g+=per.map((q,i)=>`<circle id="scrubD${i}" r="8" fill="none" stroke="${q.c}" stroke-width="3" visibility="hidden"/>`).join('');
+  box.innerHTML=`<div class="cread" id="cRead"></div><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" id="cSvg">${g}</svg>`;
+  const svg=$('cSvg');
+  const pick=d=>{cmpSel=d;const x=X(d);const l=$('scrubL');l.setAttribute('x1',x);l.setAttribute('x2',x);
+    per.forEach((q,i)=>{const c=$('scrubD'+i);if(q.byDay[d]==null){c.setAttribute('visibility','hidden');return}c.setAttribute('cx',x);c.setAttribute('cy',Y(q.byDay[d]));c.setAttribute('visibility','visible')});
+    const n=per.reduce((a,q)=>a+((q.games[d]||[]).length),0);
+    $('cRead').innerHTML=`<div class="dt">${esc(fd(d,{weekday:'short',month:'short',day:'numeric'}))}<span>${n} game${n===1?'':'s'} · ${M.total?'total':'best'} shown</span></div><div class="pl">${per.map(q=>{const gs=q.games[d];
+      return `<div><i style="background:${q.c}"></i>${esc(q.r.p.name)} ${gs?`<b>${esc(q.byDay[d])}</b>${gs.length>1&&!M.total?` (${gs.map(esc).join(', ')})`:''}`:'<span>no game</span>'}</div>`}).join('')}</div>`};
+  const at=e=>{const bb=svg.getBoundingClientRect();const x=(e.clientX-bb.left)*W/bb.width;let best=dates[0],bd=1e9;for(const d of dates){const dd=Math.abs(X(d)-x);if(dd<bd){bd=dd;best=d}}return best};
+  let down=false;
+  svg.addEventListener('pointerdown',e=>{down=true;try{svg.setPointerCapture(e.pointerId)}catch(_){ }pick(at(e))});
+  svg.addEventListener('pointermove',e=>{if(down||e.pointerType==='mouse')pick(at(e))});
+  svg.addEventListener('pointerup',()=>{down=false});svg.addEventListener('pointercancel',()=>{down=false});
+  pick(dates.includes(cmpSel)?cmpSel:dates.at(-1))}
 document.addEventListener('click',e=>{const c=e.target.closest('[data-cmp]');if(c){cmpKey=c.dataset.cmp;renderCmp()}});
 {let rt;const ro=new ResizeObserver(()=>{clearTimeout(rt);rt=setTimeout(()=>{if(tab==='cmp')renderCmp()},120)});ro.observe(document.querySelector('main'))}
 
