@@ -33,6 +33,7 @@ background:linear-gradient(100deg,var(--pink),var(--purple))}
 .dock{padding:10px max(5vw,16px);max-width:720px;width:100%;margin:0 auto;display:flex;gap:10px}
 .dock[hidden]{display:none}
 .dock .big{flex:1}
+.dock.three{gap:8px}.dock.three .big{font-size:16px;padding:0 6px;white-space:nowrap}.dock.three #back{flex:0 0 22%!important}.dock .sg{border-color:var(--pink);color:var(--pink)}
 nav{display:flex;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);background:var(--bg)}
 nav button{flex:1;min-height:58px;font-weight:700;font-size:15px;color:var(--soft);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 nav button.on{color:var(--pink)}
@@ -594,13 +595,18 @@ let stage=flow[0],tab='train';
 function show(id){document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!=='v-'+id);$('v-'+id).parentElement.scrollTop=0}
 function setDock(){saveLive();
   const d=$('dock'),g=$('go');d.hidden=false;
-  if(tab!=='train'){g.textContent='Start training';$('back')?.remove();g.disabled=false;g.style.opacity=1;return}
-  g.textContent={home:'Start training',warm:'Next: bullseye',target:'Next: the Clock',target2:'Next step',clock:'Next: 301',x301:'Save today',done:'See my log',
-    phome:'Start training',pwarm:'Next: long shots',plong:'Next: play the ghost',ghost:'Save this set',pdone:'See my log'}[stage];
+  if(tab!=='train'){g.textContent='Start training';$('back')?.remove();$('sg')?.remove();d.classList.remove('three');g.disabled=false;g.style.opacity=1;return}
+  g.textContent={home:'Start training',warm:'Next: bullseye',target:'Next: Clock',target2:'Next step',clock:'Next: 301',x301:'Save today',done:'See my log',
+    phome:'Start training',pwarm:'Next: long shots',plong:'Next: Ghost',ghost:'Save today',pdone:'See my log'}[stage];
   g.disabled=(stage==='x301'&&!(G&&Object.values(G.darts).some(Boolean))&&!(BG&&Object.values(BG.darts).some(Boolean))&&!(X&&Object.values(X.darts).some(Boolean)))||stage==='ghost'&&!picked.some(p=>S(p).racks.length||S(p).shots.length);g.style.opacity=g.disabled?.45:1;
   let back=$('back');
   if(!['home','done','phome','pdone'].includes(stage)){if(!back){back=document.createElement('button');back.id='back';back.className='big alt';back.textContent='Back';back.style.flex='0 0 30%';d.prepend(back);back.onclick=goBack}}
   else if(back)back.remove();
+  let sg=$('sg');const games=['target','clock','x301','plong','ghost'];
+  if(games.includes(stage)){if(!sg){sg=document.createElement('button');sg.id='sg';sg.className='big alt sg';sg.textContent='Save game';$('back').after(sg);sg.onclick=()=>saveGame(stage)}
+    sg.disabled=!gameHas(stage);sg.style.opacity=sg.disabled?.45:1}
+  else if(sg)sg.remove();
+  d.classList.toggle('three',!!$('sg'));
 }
 function goStage(s){stage=s;show(s);setDock();
   paintPT();if(s==='home'||s==='phome')renderWho();
@@ -669,7 +675,7 @@ function poolMetricHTML(P){
   const p=pools(P),won=p.filter(s=>s.won).length,lost=p.filter(s=>!s.won&&s.gh>=s.race).length;
   const me=p.reduce((a,s)=>a+s.me,0),all=p.reduce((a,s)=>a+s.me+s.gh,0);
   const lm={m:p.reduce((a,s)=>a+(s.ls||0)+(s.la||0),0),t:p.reduce((a,s)=>a+(s.lst||0)+(s.lat||0),0)};
-  const lastS=p[p.length-1],prev=p[p.length-2];
+  const sets=p.filter(s=>s.me||s.gh),lastS=sets[sets.length-1],prev=sets[sets.length-2];
   let diff='';if(lastS&&prev){const d=lastS.me-prev.me;diff=d>0?`<small class="better">${d} more than last time</small>`:d<0?`<small>${-d} fewer than last time</small>`:'<small>Same as last time</small>'}
   return `<div class="m hl"><b>${p.length?won+'–'+lost:'–'}</b><span>Sets won–lost</span></div>
   <div class="m"><b>${lastS?lastS.me+'–'+lastS.gh:'–'}</b><span>Last set</span>${diff}</div>
@@ -725,11 +731,11 @@ function renderPoolLog(){
   $('say').textContent=board('pool')||(!p.length?'No sets yet. Tap Start training and play the ghost.':
     st>=3?`${st} days in a row. That's how you get unstoppable.`:lastS.date===today()?'Done for today. The ghost will be waiting tomorrow.':'Ready for today? Rack them up.');
   $('chartTitle').textContent='Racks run out, each set';$('chartNote').textContent='Taller bars mean better. Pink means the ghost lost.';
-  const recent=p.slice(-20),mx=Math.max(...recent.map(s=>s.race),1);
+  const recent=p.filter(s=>s.me||s.gh).slice(-20),mx=Math.max(...recent.map(s=>s.race),1);
   $('chart').innerHTML=recent.map(s=>`<div class="${s.won?'best':''}" style="height:${Math.max(s.me/mx*100,4)}%"></div>`).join('');
   $('chart').hidden=!recent.length;
-  $('list').innerHTML=p.length?p.slice().reverse().map(s=>`<div class="row"><div><b>${esc(fmtDate(s.date))} · ${esc(s.me)} – Ghost ${esc(s.gh)}</b>
-    <span>Race to ${esc(s.race)} · ${s.won?'Won':s.gh>=s.race?'Lost':'Unfinished'}${s.lst||s.lat?` · Long ${esc(s.ls)}/${esc(s.lst)} straight, ${esc(s.la)}/${esc(s.lat)} angle`:''}</span></div><button class="x" data-del="${esc(s.id)}" aria-label="Delete">×</button></div>`).join(''):'<p class="empty">Sets will show up here.</p>';
+  $('list').innerHTML=p.length?p.slice().reverse().map(s=>`<div class="row"><div><b>${esc(fmtDate(s.date))} · ${s.me||s.gh?esc(s.me)+' – Ghost '+esc(s.gh):'Long shots'}</b>
+    <span>${s.me||s.gh?`Race to ${esc(s.race)} · ${s.won?'Won':s.gh>=s.race?'Lost':'Unfinished'}`:''}${s.lst||s.lat?`${s.me||s.gh?' · ':''}Long ${esc(s.ls)}/${esc(s.lst)} straight, ${esc(s.la)}/${esc(s.lat)} angle`:''}</span></div><button class="x" data-del="${esc(s.id)}" aria-label="Delete">×</button></div>`).join(''):'<p class="empty">Sets will show up here.</p>';
 }
 $('rmP').onclick=()=>{const b=$('rmP');if(!b.dataset.armed){b.dataset.armed='1';b.textContent=`Tap again to remove ${pname(logP)} and their sessions`;return}
   const id=logP;players=players.filter(p=>p.id!==id);log=log.filter(s=>s.p!==id);picked=picked.filter(x=>x!==id);if(!picked.length)picked=[players[0].id];if(!picked.includes(curP))curP=picked[0];
@@ -984,6 +990,22 @@ function loadLive(){try{
   const t=$('toast');t.textContent='Picked up your game where you left off.';t.hidden=false;setTimeout(()=>{t.hidden=true},3500);return true}catch(e){return false}}
 addEventListener('pagehide',saveLive);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveLive()});
+
+/* save one game on its own */
+function gameHas(k){const any=g=>!!g&&Object.values(g.darts).some(Boolean);
+  return k==='target'?any(BG):k==='clock'?any(G):k==='x301'?any(X):k==='plong'?picked.some(p=>S(p).shots.length):k==='ghost'?picked.some(p=>S(p).racks.length):false}
+function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toast._t);toast._t=setTimeout(()=>{t.hidden=true},4000)}
+function saveGame(k){if(!gameHas(k))return;let id=Date.now();const msg=[],base=p=>({id:id++,p,date:today(),target:20,thrown:0,hits:0,clock:null});
+  if(k==='target'){BG.order.forEach(p=>{if(!BG.darts[p])return;const r=Object.assign(base(p),{target:25,thrown:BG.darts[p],hits:BG.hits[p],nums:{25:{h:BG.hits[p],t:BG.darts[p]}}});
+      if(BG.done[p]!=null)r.bull10=BG.done[p];log.push(r);msg.push(`${pname(p)} ${r.bull10?'10 bulls in '+r.bull10+' darts':r.hits+' bulls in '+r.thrown+' darts'}`)});BG=newG(10)}
+  if(k==='clock'){G.order.forEach(p=>{if(!G.darts[p])return;const r=base(p);if(G.done[p]!=null)r.clock=G.done[p];else{r.reached=G.hits[p];r.cdarts=G.darts[p]}
+      log.push(r);msg.push(`${pname(p)} ${r.clock?r.clock+' darts round':'reached '+r.reached}`)});G=newG(20)}
+  if(k==='x301'){X.order.forEach(p=>{if(!X.darts[p])return;const r=base(p);r.x301={left:X.left[p],darts:X.darts[p],out:X.done[p]??null,won:X.rank[0]===p&&X.order.length>1,tre:X.tre[p],dbl:X.dbl[p],avg:Math.round(X.scored[p]/X.darts[p]*3),dout:X.dout};
+      log.push(r);msg.push(`${pname(p)} ${r.x301.out?'out in '+r.x301.out:r.x301.left+' left'}, ${r.x301.tre} treble${r.x301.tre===1?'':'s'}`)});X=newX()}
+  if(k==='plong'||k==='ghost'){picked.forEach(p=>{const x=S(p);
+      if(k==='plong'&&x.shots.length){const L=lt(p);log.push({id:id++,p,date:today(),sport:'pool',race,me:0,gh:0,won:false,ls:L.s,lst:L.st,la:L.a,lat:L.at});msg.push(`${pname(p)} long shots ${L.s+L.a}/${L.st+L.at}`);x.shots=[]}
+      if(k==='ghost'&&x.racks.length){const t=tally(p);log.push({id:id++,p,date:today(),sport:'pool',race,me:t.me,gh:t.gh,won:t.me>=race,ls:0,lst:0,la:0,lat:0});msg.push(`${pname(p)} ${t.me}–${t.gh} vs ghost`);x.racks=[]}})}
+  save();goStage(k);toast('Saved: '+msg.join(' · '))}
 document.addEventListener('gesturestart',e=>e.preventDefault());
 setSport(sport);
 loadLive();liveReady=true;saveLive();
