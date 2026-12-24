@@ -4711,7 +4711,10 @@ const PRO_CFG={
     {id:'monthly', pkg:'$rc_monthly', product:'gcl_pro_monthly', label:'Monthly', price:'$4.99', per:'month', note:''}],
   terms:'terms.html', privacy:'privacy.html',
   // web-only team codes (Apple doesn't allow codes in the store app). Stored as hashes.
-  codes:['h8helov']
+  codes:['h8helov'],
+  // Android app only: lets Google Play's reviewers open Pro without paying (they can't buy). SHA-256 of a long random
+  // code that is never in this repo. Typing it turns Pro on for reviewDays on that phone.
+  reviewHash:'fa1b19b42e4dd952552ed7bb54b660e3fea8e1f861e9006e7733932574d0ff27', reviewDays:30
 };
 const PRO_KEY='gatecam.pro';
 let PRO=(()=>{ try{ return JSON.parse(localStorage.getItem(PRO_KEY))||{}; }catch(e){ return {}; } })();
@@ -5057,7 +5060,10 @@ const PRO_FEATS=[
   ['Pro camera', HS240() ? '240 fps reps, and perspective taps that click onto the lines.' : 'Perspective taps that click onto the lines, and 240 fps reps in the iPhone and iPad app.'],
   ['Reports and full history','Practice reports, CSV export and every session.']];
 let proPlan='annual', proWhy='settings', proBusy=false, proMsg='';
-function openPaywall(why){ proWhy=why||'settings'; proMsg=''; renderPaywall(); openSheet('proSheet'); }
+let proCodeOpen=false;
+const reviewOK = () => Store.native() && Store.platform()==='android';
+async function sha256(s){ const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''); }
+function openPaywall(why){ proWhy=why||'settings'; proMsg=''; proCodeOpen=false; renderPaywall(); openSheet('proSheet'); }
 function renderPaywall(){
   const st=proState(), nat=Store.native(), pl=PRO_CFG.plans;
   const price=id=>Store.priceOf(id)||pl.find(p=>p.id===id).price;
@@ -5082,6 +5088,7 @@ function renderPaywall(){
     ${cta?`<button class="btn-grad pro-cta" id="proBuy" ${proBusy?'disabled':''}>${proBusy?'One moment…':cta}</button>`:''}
     ${fine?`<p class="pro-fine">${fine}</p>`:''}
     ${!nat&&!(st.on&&st.kind==='code')?`<form class="pro-code" id="proCodeF"><input class="inp" id="proCode" placeholder="Team code" autocomplete="off" autocapitalize="characters" aria-label="Team code"><button class="btn">Use code</button></form>`:''}
+    ${reviewOK()&&!st.on?(proCodeOpen?`<form class="pro-code" id="proRevF"><input class="inp" id="proRev" placeholder="Access code" autocomplete="off" autocapitalize="characters" aria-label="Access code"><button class="btn">Use code</button></form>`:'<div class="pro-links"><button class="btn-link" id="proRevOpen">Have an access code?</button></div>'):''}
     ${proMsg?`<p class="pro-msg" role="status">${proMsg}</p>`:''}
     <div class="pro-links"><button class="btn-link" id="proRestore">Restore purchases</button>${nat&&st.kind==='sub'?`<a class="btn-link" href="${Store.manageURL()}" target="_blank" rel="noopener">Manage subscription</a>`:''}<a class="btn-link" href="${PRO_CFG.terms}" target="_blank" rel="noopener">Terms of Use</a><a class="btn-link" href="${PRO_CFG.privacy}" target="_blank" rel="noopener">Privacy Policy</a></div>`;
 }
@@ -5105,6 +5112,7 @@ $('proSheet').addEventListener('click',async e=>{
     catch(err){ proMsg= err&&(err.userCancelled||err.code==='1'||/cancel/i.test(err.message||'')) ? '' : (err&&err.message)||'The purchase didn\'t go through. Nothing was charged.'; }
     proBusy=false; proChanged(); return;
   }
+  if(e.target.closest('#proRevOpen')){ proCodeOpen=true; renderPaywall(); $('proRev').focus(); return; }
   if(e.target.closest('#proRestore')){
     if(!Store.native()){ proMsg='Subscriptions are bought and restored in the GateCamLive app for iPhone or Android. Sign in there with the same Apple ID or Google account you subscribed with.'; renderPaywall(); return; }
     proBusy=true; renderPaywall();
@@ -5113,7 +5121,15 @@ $('proSheet').addEventListener('click',async e=>{
     proBusy=false; proChanged();
   }
 });
-$('proSheet').addEventListener('submit',e=>{
+$('proSheet').addEventListener('submit',async e=>{
+  if(e.target.id==='proRevF'){
+    e.preventDefault(); if(!reviewOK()) return;
+    const c=$('proRev').value.trim().toUpperCase(); if(!c) return;
+    let ok=false; try{ ok= await sha256(c)===PRO_CFG.reviewHash; }catch(err){}
+    if(ok){ PRO.until=new Date(Date.now()+PRO_CFG.reviewDays*DAY).toISOString(); PRO.src='review'; proSave(); proMsg='Access code accepted. Pro is on.'; proChanged(); toast('Pro is on'); }
+    else { proMsg='That code didn\'t work.'; renderPaywall(); }
+    return;
+  }
   if(e.target.id!=='proCodeF') return; e.preventDefault();
   const v=$('proCode').value; if(!v.trim()) return;
   if(PRO_CFG.codes.includes(proHash(v))){ PRO.until='2999-12-31T00:00:00Z'; PRO.src='code'; proSave(); proMsg='Team code accepted. Pro is on.'; proChanged(); toast('Pro is on'); }
@@ -5127,7 +5143,7 @@ const proLockCard = (why,title,text,sec) => `<div class="card prolock"${sec?` da
 /* ---------- Settings: your plan ---------- */
 function renderPlan(){
   const el=$('planCard'); if(!el) return; const st=proState();
-  const line= st.on ? (st.kind==='trial' ? `Pro trial${st.left!=null?` · ${plural(st.left,'day')} left`:''}` : st.kind==='code' ? 'Pro · team code' : `Pro${PRO.until&&!String(PRO.until).startsWith('2999')?` · ${PRO.will===false?'ends':'renews'} ${fmtDate(PRO.until,{month:'short',day:'numeric',year:'numeric'})}`:''}`) : st.kind==='expired' ? 'Free · trial ended' : 'Free';
+  const line= st.on ? (st.kind==='trial' ? `Pro trial${st.left!=null?` · ${plural(st.left,'day')} left`:''}` : st.kind==='code' ? (PRO.src==='review'?'Pro · access code':'Pro · team code') : `Pro${PRO.until&&!String(PRO.until).startsWith('2999')?` · ${PRO.will===false?'ends':'renews'} ${fmtDate(PRO.until,{month:'short',day:'numeric',year:'numeric'})}`:''}`) : st.kind==='expired' ? 'Free · trial ended' : 'Free';
   el.innerHTML=`<h2 class="card-t">Your plan</h2><div class="planline"><b>${line}</b>${st.on?'<span class="protag on">Pro</span>':''}</div>
     <p class="help">${st.on?'Steps, your whole team, PRs, compare, reports and full history are on.':`Timing, shareable clips, ${PRO_CFG.freeAthletes} athletes and ${FREE_SESS_TXT()} of results are free. Pro adds steps, your whole team, PRs, compare, reports and full history.`}</p>
     <div class="row"><button class="btn ${st.on?'':'btn-primary'}" data-pro="settings">${st.on?'Plan details':'See Pro'}</button>${Store.native()?`<button class="btn" id="planRestore">Restore purchases</button>`:''}</div>`;
