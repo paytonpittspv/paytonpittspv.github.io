@@ -689,6 +689,8 @@ details[open].more>summary::before,.chartdet[open]>summary::before{transform:rot
 #setHead{margin:0 0 14px;padding:6px 6px 0}
 #setHead .set-h{margin:0;font:700 32px/1.1 var(--f-body);letter-spacing:-.01em;color:var(--ink);overflow-wrap:anywhere}
 #setHead .set-back{display:inline-flex;align-items:center;min-height:40px;margin:-8px 0 2px;padding:0 12px 0 0;border:0;background:none;color:var(--brand-text);font:600 17px/1 var(--f-body);cursor:pointer}
+#docSheet{z-index:200}a.srow{text-decoration:none;color:inherit}.abt{text-align:center;margin-top:4px}
+.doc{font-size:16px;line-height:1.6;overflow-wrap:anywhere}.doc h1{font:800 30px/1.1 var(--f-disp);margin:4px 0}.doc h2{font-size:18px;margin:24px 0 4px}.doc p,.doc li{margin:6px 0}.doc ul{padding-left:20px;margin:6px 0}.doc a{color:var(--brand-text)}.doc .m{color:var(--muted);font-size:14px}.doc pre{white-space:pre-wrap;font:13px/1.5 var(--f-body);color:var(--ink-2)}
 .sgroup{background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-bottom:14px}
 .sgroup>*+*{border-top:1px solid var(--line)!important}
 .srow{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:10px 14px;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer;transition:opacity .1s}
@@ -826,6 +828,7 @@ body.intro-on{overflow:hidden}
   .in-slide{flex-direction:row;align-items:center;justify-content:flex-start;gap:clamp(18px,4vw,40px);padding:4px 2px}
   .in-art{flex:0 0 44%;min-width:0}
   .in-art>svg{max-height:calc(100dvh - 176px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));max-width:100%}
+  .in-art>svg.s4,.in-slide[aria-hidden=true] svg.s4{max-height:calc(100dvh - 128px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
   .in-hero{padding:0}.in-logo{width:clamp(72px,24vh,120px)}
   .in-txt{flex:1;min-width:0}
   .in-k{margin-bottom:6px}
@@ -891,34 +894,37 @@ body.intro-on{overflow:hidden}
 @keyframes a3run{from{transform:translateX(-230px)}to{transform:translateX(170px)}}
 .in-slide.play .a3-fire,.in-slide.play .a3-t{animation:a3fire .25s ease var(--d) both}
 @keyframes a3fire{from{opacity:0}to{opacity:1}}
-/* step 4 loops every 9 s; standing still (reduced motion) it shows the clip, its time and where it can go */
-.s4-card,.s4-finger,.s4-dim,.s4-done{opacity:0}.s4-run{transform:translateX(262px)}
-.s4-arc{fill:none;stroke:var(--brand-text);stroke-width:2;stroke-dasharray:1 6;stroke-linecap:round;opacity:.7}
-.s4 *{transform-origin:0 0}
-.play .s4 :is(.s4-run,.s4-hit,.s4-time,.s4-btn,.s4-finger,.s4-dim,.s4-done,.s4-card,.s4-arc,.s4-pop,.s4-ok){animation:9s linear infinite both}
-.play .s4 .s4-run{animation-name:s4run}.play .s4 .s4-time{animation-name:s4time}.play .s4 .s4-btn{animation-name:s4btn}.play .s4 .s4-finger{animation-name:s4fin}.play .s4 .s4-dim{animation-name:s4dim}.play .s4 .s4-done{animation-name:s4done}
-.play .s4 .s4-h0{animation-name:s4h0}.play .s4 .s4-h1{animation-name:s4h1}.play .s4 .s4-h2{animation-name:s4h2}.play .s4 .s4-c0{animation-name:s4c0}.play .s4 .s4-c1{animation-name:s4c1}.play .s4 .s4-c2{animation-name:s4c2}.play .s4 .s4-a0{animation-name:s4a0}.play .s4 .s4-a1{animation-name:s4a1}.play .s4 .s4-a2{animation-name:s4a2}.play .s4 .s4-p0{animation-name:s4p0}.play .s4 .s4-p1{animation-name:s4p1}.play .s4 .s4-p2{animation-name:s4p2}.play .s4 .s4-k0{animation-name:s4k0}.play .s4 .s4-k1{animation-name:s4k1}.play .s4 .s4-k2{animation-name:s4k2}
-@keyframes s4run{0%,3%{transform:translateX(-30px)}33%,100%{transform:translateX(350px)}}
-@keyframes s4time{0%,25%{opacity:0;transform:translateY(10px)}28%,97%{opacity:1;transform:none}100%{opacity:0}}
-@keyframes s4btn{0%,41%{transform:none}43%{transform:scale(.8)}46%{transform:scale(1.12)}48%,100%{transform:none}}
-@keyframes s4fin{0%,34%{opacity:0;transform:translate(26px,60px)}37%{opacity:1}41%{opacity:1;transform:none}43%{transform:scale(.72)}46%{opacity:1;transform:none}50%,100%{opacity:0;transform:translate(10px,30px)}}
-@keyframes s4dim{0%,45%{opacity:0}49%,96%{opacity:.8}100%{opacity:0}}
-@keyframes s4done{0%,72%{opacity:0}75%,96%{opacity:1}100%{opacity:0}}
-@keyframes s4h0{0%,11.1%{opacity:0}11.4%,97%{opacity:1}100%{opacity:0}}
-@keyframes s4c0{0%,45%{opacity:0;transform:scale(2.7)}46%{opacity:1;transform:scale(2.7)}51%,53%{opacity:1;transform:scale(1.1);animation-timing-function:cubic-bezier(.5,0,.8,.6)}58%{opacity:1;transform:translate(100px,-62px) rotate(-14deg) scale(.8);animation-timing-function:ease-out}62%{opacity:1;transform:translate(173px,-65px) scale(.3)}63%,100%{opacity:0;transform:translate(173px,-65px) scale(.2)}}
-@keyframes s4a0{0%,53%{opacity:0}58%,96%{opacity:.7}100%{opacity:0}}
-@keyframes s4p0{0%,61%{transform:none}63.5%{transform:scale(1.25)}66%,100%{transform:none}}
-@keyframes s4k0{0%,62%{opacity:0}64%,96%{opacity:1}100%{opacity:0}}
-@keyframes s4h1{0%,18.0%{opacity:0}18.3%,97%{opacity:1}100%{opacity:0}}
-@keyframes s4c1{0%,45%{opacity:0;transform:scale(2.7)}46%{opacity:1;transform:scale(2.7)}51%,58%{opacity:1;transform:scale(1.1);animation-timing-function:cubic-bezier(.5,0,.8,.6)}63%{opacity:1;transform:translate(104px,-22px) rotate(-6deg) scale(.8);animation-timing-function:ease-out}67%{opacity:1;transform:translate(173px,-2px) scale(.3)}68%,100%{opacity:0;transform:translate(173px,-2px) scale(.2)}}
-@keyframes s4a1{0%,58%{opacity:0}63%,96%{opacity:.7}100%{opacity:0}}
-@keyframes s4p1{0%,66%{transform:none}68.5%{transform:scale(1.25)}71%,100%{transform:none}}
-@keyframes s4k1{0%,67%{opacity:0}69%,96%{opacity:1}100%{opacity:0}}
-@keyframes s4h2{0%,25.0%{opacity:0}25.3%,97%{opacity:1}100%{opacity:0}}
-@keyframes s4c2{0%,45%{opacity:0;transform:scale(2.7)}46%{opacity:1;transform:scale(2.7)}51%,63%{opacity:1;transform:scale(1.1);animation-timing-function:cubic-bezier(.5,0,.8,.6)}68%{opacity:1;transform:translate(100px,44px) rotate(12deg) scale(.8);animation-timing-function:ease-out}72%{opacity:1;transform:translate(173px,61px) scale(.3)}73%,100%{opacity:0;transform:translate(173px,61px) scale(.2)}}
-@keyframes s4a2{0%,63%{opacity:0}68%,96%{opacity:.7}100%{opacity:0}}
-@keyframes s4p2{0%,71%{transform:none}73.5%{transform:scale(1.25)}76%,100%{transform:none}}
-@keyframes s4k2{0%,72%{opacity:0}74%,96%{opacity:1}100%{opacity:0}}
+/* step 4: an 11 s loop in real time (the runner really takes 2.04 s); standing still (reduced motion) it shows the finished clip */
+.s4-finger,.s4-live{opacity:0}.s4-run{transform:translateX(284px)}.s4 *{transform-origin:0 0}
+.in-art>svg.s4{max-height:min(45vh,430px);transition:max-height .4s cubic-bezier(.2,.8,.2,1)}.in-slide[aria-hidden=true] svg.s4{max-height:min(26vh,220px)}
+.play .s4 :is(.s4-run,.s4-hit,.s4-live,.s4-end,.s4-btn,.s4-finger,.s4-card,.s4-pop,.s4-ok){animation:11s linear infinite both}
+/* the sprinter's stride: one full cycle every .46 s */
+.rL1{transform:rotate(-52deg)}.rL1k{transform:rotate(70deg)}.rL2{transform:rotate(26deg)}.rL2k{transform:rotate(22deg)}.rA1{transform:rotate(48deg)}.rA2{transform:rotate(-58deg)}
+.play .s4-run :is(.rL1,.rL2,.rL1k,.rL2k,.rA1,.rA2){animation:.46s linear infinite}
+.play .s4-run :is(.rL1,.rL2){animation-name:rLeg}.play .s4-run :is(.rL1k,.rL2k){animation-name:rKnee}.play .s4-run :is(.rA1,.rA2){animation-name:rArm}
+.play .s4-run :is(.rL2,.rL2k,.rA1){animation-delay:-.23s}
+@keyframes rLeg{0%,100%{transform:rotate(-62deg)}50%{transform:rotate(30deg)}}
+@keyframes rKnee{0%,100%{transform:rotate(78deg)}25%{transform:rotate(12deg)}50%{transform:rotate(24deg)}75%{transform:rotate(112deg)}}
+@keyframes rArm{0%,100%{transform:rotate(-64deg)}50%{transform:rotate(52deg)}}
+.play .s4 .s4-run{animation-name:s4run}.play .s4 .s4-live{animation-name:s4live}.play .s4 .s4-end{animation-name:s4end}.play .s4 .s4-btn{animation-name:s4btn}.play .s4 .s4-finger{animation-name:s4fin}
+.play .s4 .s4-h0{animation-name:s4h0}.play .s4 .s4-h1{animation-name:s4h1}.play .s4 .s4-h2{animation-name:s4h2}.play .s4 .s4-c0{animation-name:s4c0}.play .s4 .s4-c1{animation-name:s4c1}.play .s4 .s4-c2{animation-name:s4c2}.play .s4 .s4-p0{animation-name:s4p0}.play .s4 .s4-p1{animation-name:s4p1}.play .s4 .s4-p2{animation-name:s4p2}.play .s4 .s4-k0{animation-name:s4k0}.play .s4 .s4-k1{animation-name:s4k1}.play .s4 .s4-k2{animation-name:s4k2}
+@keyframes s4run{0%{transform:translateX(-14.3px)}38.18%,100%{transform:translateX(348.1px)}}
+@keyframes s4live{0%,27.64%{opacity:1}27.73%,100%{opacity:0}}
+@keyframes s4end{0%,32.73%{opacity:0}33.64%,100%{opacity:1}}
+@keyframes s4btn{0%,45.91%{transform:none}47.27%{transform:scale(.92)}49.55%,100%{transform:none}}
+@keyframes s4fin{0%,39.55%{opacity:0;transform:translate(46px,30px)}42.73%{opacity:1}45.91%{opacity:1;transform:none}47.27%{transform:scale(.75)}49.55%{opacity:1;transform:none}52.73%,100%{opacity:0;transform:translate(14px,12px)}}
+@keyframes s4h0{0%,9.09%{opacity:0}9.18%,100%{opacity:1}}
+@keyframes s4c0{0%,48.18%{opacity:0;transform:translate(-166.1px,43.4px) scale(2.252)}48.73%,52.27%{opacity:1;transform:translate(-166.1px,43.4px) scale(2.252);animation-timing-function:cubic-bezier(.5,0,.8,.6)}56.82%{opacity:1;transform:translate(-78px,30px) rotate(-9deg) scale(1.45);animation-timing-function:cubic-bezier(.2,.5,.3,1)}60.91%,96.36%{opacity:1;transform:none}100%{opacity:0;transform:none}}
+@keyframes s4p0{0%,60.45%{transform:none}62.00%{transform:scale(1.22)}64.55%,100%{transform:none}}
+@keyframes s4k0{0%,60.91%{opacity:0}62.73%,96.36%{opacity:1}100%{opacity:0}}
+@keyframes s4h1{0%,18.55%{opacity:0}18.64%,100%{opacity:1}}
+@keyframes s4c1{0%,48.18%{opacity:0;transform:translate(-166.1px,-57.6px) scale(2.252)}48.73%,56.82%{opacity:1;transform:translate(-166.1px,-57.6px) scale(2.252);animation-timing-function:cubic-bezier(.5,0,.8,.6)}61.36%{opacity:1;transform:translate(-74px,-30px) rotate(-5deg) scale(1.45);animation-timing-function:cubic-bezier(.2,.5,.3,1)}65.45%,96.36%{opacity:1;transform:none}100%{opacity:0;transform:none}}
+@keyframes s4p1{0%,65.00%{transform:none}66.55%{transform:scale(1.22)}69.09%,100%{transform:none}}
+@keyframes s4k1{0%,65.45%{opacity:0}67.27%,96.36%{opacity:1}100%{opacity:0}}
+@keyframes s4h2{0%,27.64%{opacity:0}27.73%,100%{opacity:1}}
+@keyframes s4c2{0%,48.18%{opacity:0;transform:translate(-166.1px,-158.6px) scale(2.252)}48.73%,61.36%{opacity:1;transform:translate(-166.1px,-158.6px) scale(2.252);animation-timing-function:cubic-bezier(.5,0,.8,.6)}65.91%{opacity:1;transform:translate(-80px,-62px) rotate(7deg) scale(1.45);animation-timing-function:cubic-bezier(.2,.5,.3,1)}70.00%,96.36%{opacity:1;transform:none}100%{opacity:0;transform:none}}
+@keyframes s4p2{0%,69.55%{transform:none}71.09%{transform:scale(1.22)}73.64%,100%{transform:none}}
+@keyframes s4k2{0%,70.00%{opacity:0}71.82%,96.36%{opacity:1}100%{opacity:0}}
 @media (prefers-reduced-motion: reduce){.in-slide.play *{animation:none!important}}
 
 </style>
@@ -1181,31 +1187,43 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 /* ---- marking the lane: picture as big as the screen allows, one step at a time ---- */
 .live.big .lbar,.live.big .rail,.live.big .lbar2:has(#fileCtl[hidden]){display:none}
 .live.big .lbar2{grid-row:2}.live.big .lbar2 #srcSeg,.live.big .lbar2 #btnUpload,.live.big .lbar2 #camCtl{display:none}
-.live.big .lbody{grid-row:3;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
-.live.big .stage{height:auto;background:#000}
-.dock{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;background:var(--bg)}
-.dk-turn{display:none;flex:0 0 100%;margin:0;text-align:center;font-size:14px;color:var(--muted)}
-@media (orientation:portrait) and (max-width:600px){.dock{flex-wrap:wrap}.live.widepic .dk-turn{display:block}}
-.dk-a,.dk-b{display:flex;gap:8px;min-width:0}
-.dk-b{flex:1;justify-content:flex-end}
-.dock .dbtn{min-height:48px;padding:0 16px}
-.dock .dbtn.icon{width:48px;padding:0;flex:none;font-size:15px}
-.dock #dkEnd{color:#FF8A80;border-color:rgba(255,69,58,.75);background:rgba(255,69,58,.14)}
-.dock #dkEnd.arm{background:#FF453A;color:#fff}
-:root[data-theme="light"] .dock #dkEnd:not(.arm){color:#C4231B}
-.dock .dk-go{flex:0 1 260px;border:0;background:var(--grad);color:#fff;font:800 17px/1.1 var(--f-disp);letter-spacing:.03em;text-shadow:0 1px 2px rgba(0,0,0,.3);white-space:normal}
+/* the picture takes its full size and the panel takes everything left over, so there are no black bars between them */
+.live.big .lbody{grid-row:3;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,var(--pich,60vh)) minmax(min-content,1fr)}
+.live.big .stage{height:auto;background:var(--bg)}
+.dock{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px 12px;padding:14px 16px;background:var(--bg);align-content:center;min-height:0}
+.dk-a,.dk-b{display:flex;gap:10px;min-width:0}
+.dk-m{grid-column:1/-1;grid-row:1;display:flex;align-items:center;gap:16px;min-width:0}
+.dk-t{min-width:0;flex:1}.dk-t b{display:block;font:800 22px/1.15 var(--f-disp);color:var(--ink)}.dk-t span{display:block;margin-top:4px;font-size:16px;line-height:1.35;color:var(--ink-2)}
+.dk-p{display:flex;gap:5px;margin-bottom:10px;max-width:190px}.dk-p u{flex:1;height:5px;border-radius:9px;background:var(--line-2)}.dk-p u.ok{background:#FFC933}.dk-p u.on{background:var(--grad)}
+.lanepic{flex:none;display:block;width:132px;height:auto}.lanepic text{font:800 11px var(--f-body);fill:var(--ink)}
+.lanepic .nx{fill:none;stroke:#F59A5B;stroke-width:2;transform-box:fill-box;transform-origin:center;animation:dkNx 1.4s ease-out infinite}
+@keyframes dkNx{from{transform:scale(.7);opacity:1}to{transform:scale(1.9);opacity:0}}
+@media (prefers-reduced-motion:reduce){.lanepic .nx{animation:none}}
+.dock .dbtn{flex:1;min-height:52px;padding:0 14px;border-radius:14px;font-size:16px}
+.dock .dbtn.icon{flex:none;width:52px;padding:0;font-size:15px}
+.dock #dkEnd.arm{background:#FF453A;border-color:#FF453A;color:#fff}
+.dock .dk-go{flex:1.6;border:0;background:var(--grad);color:#fff;font:800 17px/1.1 var(--f-disp);letter-spacing:.02em;text-shadow:0 1px 2px rgba(0,0,0,.3)}
+.fpschip .dim{display:none}.live.big .stage .fpschip:not(.dimfps){display:none}.live.big .stage .fpschip .dim{display:inline}
 .live.big .stage .fpschip{top:auto;bottom:10px;right:10px}
-.live.big .stage-msg.calmsg{left:50%;transform:translateX(-50%);padding:6px 16px 6px 8px}
-.live.big .stage-msg.calmsg b{font-size:16px;gap:10px}
-.live.big .stage-msg.calmsg.plain{padding-left:16px}
-.stage-msg .lanepic{flex:none;width:52px;height:28px;display:block}
-@media (min-aspect-ratio:16/10){
-  .live.big .lbody{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:minmax(0,1fr)}
-  .dock{flex-direction:column;align-items:stretch;width:124px;padding:10px}
-  .dk-a{flex-wrap:wrap}.dk-b{flex-direction:column;justify-content:flex-end}
-  .dock .dbtn{padding:0 8px}
-  .dock .dk-go{flex:none;min-height:84px;border-radius:18px}
+/* upright phone, wide picture: lots of room below, so the panel spreads out and the buttons sit at the bottom */
+@media (orientation:portrait) and (max-width:600px){
+  .dock{align-content:stretch;grid-template-rows:minmax(0,1fr) auto}
+  .dock .dk-b .dbtn{white-space:normal;padding:0 10px}
+  .live.big.widepic .dk-m{flex-direction:column;justify-content:center;text-align:center;gap:18px}
+  .live.big.widepic .dk-t{flex:none}.live.big.widepic .dk-p{margin-inline:auto;width:190px}
+  .live.big.widepic .lanepic{width:min(250px,62vw)}
 }
+@media (min-aspect-ratio:16/10){
+  .live.big .lbody{grid-template-columns:minmax(0,var(--picw,80vw)) minmax(168px,1fr);grid-template-rows:minmax(0,1fr)}
+  .dock{display:flex;flex-direction:column;align-items:stretch;gap:12px;padding:12px}
+  .dk-a .dbtn.icon{flex:1;width:auto;min-width:0}.dock .dbtn{min-height:46px;padding:0 10px}
+  .dk-m{order:0;flex:1;min-height:0;flex-direction:column;align-items:stretch;justify-content:center;gap:12px}
+  .dk-t{flex:none}.dk-t b{font-size:20px}.dk-t span{font-size:15px}
+  .lanepic{width:100%;max-width:210px}
+  .dk-b{flex-direction:column}.dock .dk-b .dbtn{flex:none}.dock .dk-b .dk-go{min-height:58px}
+}
+@media (max-width:380px){.dock{padding:12px;gap:12px 8px}.dk-a,.dk-b{gap:8px}.dock .dbtn.icon{width:46px}.dock .dk-b .dbtn{font-size:15px;padding:0 8px}}
+@media (min-aspect-ratio:16/10) and (max-height:400px){.lanepic{max-width:124px}.dk-m{gap:8px}.dk-t b{font-size:18px}.dk-t span{font-size:14px;margin-top:2px}.dk-p{margin-bottom:7px}.dock{gap:8px;padding:10px}.dock .dbtn{min-height:44px}.dock .dk-b .dk-go{min-height:48px}}
 /* phone on its side while timing: one slim bar, the rest is picture */
 @media (max-height:520px) and (orientation:landscape){
   .live.time .lbar2:has(#fileCtl[hidden]):has(#btnHs[hidden]){display:none}
@@ -1433,6 +1451,7 @@ b.addEventListener('click',go);b.addEventListener('keydown',function(e){if(e.key
         <div class="alist" id="alist"></div>
         <div class="row" style="margin-top:12px"><button class="btn" id="btnPaste">Paste a list of names</button></div>
         <p class="help">Tap a name to see their numbers in Analytics, rename them or take them off the roster.</p>
+        <p class="help">Under 18? Get a parent's or guardian's OK before you film them.</p>
       </div>
     </section>
     <section class="card" data-ss="look" hidden>
@@ -1460,6 +1479,11 @@ b.addEventListener('click',go);b.addEventListener('keydown',function(e){if(e.key
       <textarea class="inp" id="bkText" rows="3" placeholder="Paste a backup here, then tap Restore pasted text."></textarea>
       <p class="help" id="bkMsg">A backup holds your roster, saved runs, gates and camera alignment. Videos are not included. Restoring replaces what's in the app now.</p>
     </section>
+    <section class="card" data-ss="data">
+      <h2 class="card-t">Delete everything</h2>
+      <p class="help">Erases every athlete, run and setting on this device. It can't be undone, so save a backup first. A Pro subscription isn't affected.</p>
+      <div class="row"><button class="btn btn-danger" id="wipe">Delete all data</button></div>
+    </section>
     <section class="card" data-ss="help">
       <h2 class="card-t">New here?</h2>
       <p class="help">The walkthrough: what GateCamLive does and how a session works.</p>
@@ -1469,6 +1493,15 @@ b.addEventListener('click',go);b.addEventListener('keydown',function(e){if(e.key
       <h2 class="card-t">How accurate is it?</h2>
       <p class="help">Each gate time is pinned to a video frame, so times are good to about one frame: ±0.017 s at 60 fps, ±0.004 s in 240 fps slow-mo. Speeds also depend on how precisely the gates sit on the cones, about ±5 cm per gate with the perspective fix and ±15 cm without. Every result shows its own ± so you can judge it. Check it against laser gates once to know the real difference on your setup.</p>
     </section>
+    <div data-ss="about">
+      <div class="sgroup">
+        <button class="srow" data-doc="privacy"><span class="srt"><b>Privacy Policy</b><span>Your data stays on this device</span></span><span class="chev">›</span></button>
+        <button class="srow" data-doc="terms"><span class="srt"><b>Terms of Use</b><span>Subscriptions, accuracy, safety</span></span><span class="chev">›</span></button>
+        <button class="srow" data-doc="licenses"><span class="srt"><b>Licenses</b><span>Font and software we use</span></span><span class="chev">›</span></button>
+      </div>
+      <div class="sgroup"><a class="srow" id="mailUs" href="mailto:support@darsportslab.com"><span class="srt"><b>Contact us</b><span>support@darsportslab.com</span></span><span class="chev">›</span></a></div>
+      <p class="help abt" id="abtV"></p>
+    </div>
     </div>
   </section>
 </main>
@@ -1517,8 +1550,8 @@ b.addEventListener('click',go);b.addEventListener('keydown',function(e){if(e.key
     </div>
     <!-- marking the lane: the picture gets the screen, only these buttons stay -->
     <div class="dock" id="dock" hidden>
-      <p class="dk-turn">Turn the phone sideways for a bigger picture.</p>
-      <div class="dk-a"><button class="dbtn icon" id="dkEnd" aria-label="End session"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="dbtn icon" id="dkMore" aria-label="Distances, gates and camera settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button><button class="dbtn icon" id="dkLens" aria-label="Zoom"></button></div>
+            <div class="dk-a"><button class="dbtn icon" id="dkEnd" aria-label="End session"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="dbtn icon" id="dkMore" aria-label="Distances, gates and camera settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button><button class="dbtn icon" id="dkLens" aria-label="Zoom"></button></div>
+      <div class="dk-m" id="dkMid" aria-live="polite"></div>
       <div class="dk-b" id="dkBtns"></div>
     </div>
     <aside class="rail" id="rail">
@@ -1600,6 +1633,14 @@ tabs($('railAlign'),'align');tabs($('railTime'),'time');})();</script>
 </div>
 
 <!-- PRACTICE REPORT -->
+<!-- PRIVACY, TERMS, LICENSES -->
+<div class="sheet" id="docSheet" hidden>
+  <div class="sheet-panel" role="dialog" aria-modal="true" aria-label="About and legal">
+    <div class="sheet-head"><span class="eyebrow">About and legal</span><button class="btn" data-close>Done</button></div>
+    <div class="doc" id="docBody"></div>
+  </div>
+</div>
+
 <div class="sheet" id="clipSheet" hidden>
   <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="clipT">
     <div class="sheet-head"><span class="eyebrow" id="clipT">Share clip</span><button class="btn" data-close>Done</button></div>
@@ -2449,7 +2490,9 @@ function fitCanvas(){
   if(cv.width!==W||cv.height!==H){ cv.width=W; cv.height=H; }
 }
 function fitStage(){
-  const st=$('stage'), w=st.clientWidth, h=st.clientHeight, key=`${w}x${h}x${cv.width}x${cv.height}`;
+  const st=$('stage'), lb=st.parentElement, pw=Math.ceil(lb.clientHeight*cv.width/cv.height)+'px', ph=Math.ceil(lb.clientWidth*cv.height/cv.width)+'px';
+  if(lb.dataset.p!==pw+ph){ lb.dataset.p=pw+ph; lb.style.setProperty('--picw',pw); lb.style.setProperty('--pich',ph); }
+  const w=st.clientWidth, h=st.clientHeight, key=`${w}x${h}x${cv.width}x${cv.height}`;
   if(key===fitKey||!w||!h) return; fitKey=key;
   const s=Math.min(w/cv.width,h/cv.height);
   $('live').classList.toggle('widepic',cv.width>cv.height);
@@ -2470,7 +2513,7 @@ function draw(){
   const W=cv.width, H=cv.height, cal=calOn() && !calMode, editing=liveMode==='align';
   if(source!=='none' && vid.readyState>=2) ctx.drawImage(vid,0,0,W,H); else drawPlaceholder(W,H);
   if(loupe) grabLoupe(W,H);
-  const fs=Math.max(14,Math.round(W/58)), ph=fs+12;
+  const u=Math.max(1,W/(parseFloat(cv.style.width)||W)), fs=Math.max(14,Math.round(W/58),editing?Math.round(15*u):0), ph=Math.round(fs*1.55);
   if(!cal && editing && !calMode){
     ctx.setLineDash([6,6]); ctx.strokeStyle='rgba(255,255,255,.35)'; ctx.lineWidth=1;
     for(const y of [S.band.top/100*H,S.band.bot/100*H]){ ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
@@ -2478,9 +2521,12 @@ function draw(){
   }else if(cal){
     const h=getH(), a=asp(), c=S.cal, ds=S.lines.map(l=>+l.d).concat([c.a,c.b], isPv()&&isBoard()?[-BOARD_W/FT-0.5,0.5]:isPv()&&editing?[-PV_TICKS[1],-PV_TICKS[0]]:[]), lo=Math.min(...ds), hi=Math.max(...ds);
     const P=(X,Y)=>{ const q=applyH(h,X,Y); return [q[0]*W,q[1]/a*H]; };
-    ctx.strokeStyle='rgba(196,166,255,.5)'; ctx.lineWidth=1.5; ctx.setLineDash([8,6]);
-    for(const Y of [0,c.lw]){ ctx.beginPath(); for(let i=0;i<=40;i++){ const q=P(lo+(hi-lo)*i/40,Y); i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]); } ctx.stroke(); }
-    ctx.setLineDash([]);
+    const edge=Y=>Array.from({length:41},(_,i)=>P(lo+(hi-lo)*i/40,Y)), E0=edge(0), E1=edge(c.lw), trace=(q,mv=true)=>q.forEach((p,i)=>i||!mv?ctx.lineTo(...p):ctx.moveTo(...p));
+    const tall=Math.min(1,Math.abs(E0[20][1]-E1[20][1])/(24*u)), tk=.45+.55*tall;
+    if(editing){ // the lane, tinted, with solid edges
+      ctx.fillStyle='rgba(180,139,242,.2)'; ctx.beginPath(); trace(E0); trace(E1.slice().reverse(),false); ctx.closePath(); ctx.fill();
+      for(const [col,w] of [['rgba(12,8,18,.6)',5.5],['#fff',2.5]]){ ctx.strokeStyle=col; ctx.lineWidth=w*u*tk; for(const E of [E0,E1]){ ctx.beginPath(); trace(E); ctx.stroke(); } }
+    }else{ ctx.strokeStyle='rgba(196,166,255,.5)'; ctx.lineWidth=1.5; ctx.setLineDash([8,6]); for(const E of [E0,E1]){ ctx.beginPath(); trace(E); ctx.stroke(); } ctx.setLineDash([]); }
     if(isPv() && isBoard()){ // the takeoff board, always on show, so it can be checked against the real one
       const q=[P(-BOARD_W/FT,-0.3),P(0,-0.3),P(0,c.lw+0.3),P(-BOARD_W/FT,c.lw+0.3)], fl=[P(0,-0.6),P(0,c.lw+0.6)];
       ctx.save(); ctx.fillStyle=editing?'rgba(255,201,51,.30)':'rgba(255,201,51,.18)'; ctx.strokeStyle='#FFC933'; ctx.lineWidth=2.5; ctx.beginPath(); q.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p)); ctx.closePath(); ctx.fill(); ctx.stroke();
@@ -2501,7 +2547,7 @@ function draw(){
       }
       ctx.restore();
     }
-    if(editing) calPts().forEach(p=>{ ctx.fillStyle='#fff'; ctx.strokeStyle='#261E33'; ctx.lineWidth=2.5; ctx.beginPath(); ctx.arc(p.x*W,p.y*H,8,0,Math.PI*2); ctx.fill(); ctx.stroke(); });
+    if(editing) calPts().forEach(p=>{ const r=(q,c)=>{ ctx.fillStyle=c; ctx.beginPath(); ctx.arc(p.x*W,p.y*H,q*u*tk,0,Math.PI*2); ctx.fill(); }; r(8.5,'rgba(12,8,18,.65)'); r(6.6,'#fff'); r(3.2,'#7451C2'); });
   }
   ctx.font=`700 ${fs}px "Figtree",system-ui,sans-serif`; ctx.textAlign='center';
   const g=currentGates(), cum=Object.fromEntries(g.map(x=>[x.d,x.t]));
@@ -2511,20 +2557,18 @@ function draw(){
     ctx.strokeStyle=col; ctx.fillStyle=col; ctx.lineWidth=(dragId===l.id)?4:2.5;
     if(sg.cal){
       if(editing){ // long floor line across the lane and past both lane lines, to sit on the cone
-        ctx.save(); ctx.lineWidth=2; ctx.globalAlpha=.95; ctx.setLineDash([10,6]);
-        ctx.strokeStyle='rgba(0,0,0,.55)'; ctx.lineWidth=4; ctx.beginPath(); ctx.moveTo(sg.f0[0]*W,sg.f0[1]*H); ctx.lineTo(sg.f1[0]*W,sg.f1[1]*H); ctx.stroke();
-        ctx.strokeStyle=col; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(sg.f0[0]*W,sg.f0[1]*H); ctx.lineTo(sg.f1[0]*W,sg.f1[1]*H); ctx.stroke();
-        ctx.setLineDash([]); ctx.fillStyle=col;
-        for(const q of [sg.g0,sg.g1]){ ctx.beginPath(); ctx.arc(q[0]*W,q[1]*H,3.5,0,Math.PI*2); ctx.fill(); }
-        ctx.restore();
+        const f0=[sg.f0[0]*W,sg.f0[1]*H], f1=[sg.f1[0]*W,sg.f1[1]*H], base=[sg.gx*W,sg.gy*H], top=[sg.xa*W,sg.ya*H], ln=(p,q)=>{ ctx.beginPath(); ctx.moveTo(...p); ctx.lineTo(...q); ctx.stroke(); };
+        ctx.save(); ctx.lineCap='round'; ctx.strokeStyle='rgba(12,8,18,.6)'; ctx.lineWidth=6*u; ln(f0,f1); ln(base,top); ln([sg.xb*W,sg.yb*H],top);
+        ctx.strokeStyle=col; ctx.lineWidth=3*u; ln(f0,f1); ln(base,top);
+        ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(...base,4*u,0,Math.PI*2); ctx.fill(); ctx.restore();
       }else{ ctx.globalAlpha=.6; ctx.setLineDash([5,5]); ctx.beginPath(); ctx.moveTo(sg.g0[0]*W,sg.g0[1]*H); ctx.lineTo(sg.g1[0]*W,sg.g1[1]*H); ctx.stroke(); ctx.setLineDash([]); }
-      ctx.globalAlpha=.35; ctx.beginPath(); ctx.moveTo(sg.gx*W,sg.gy*H); ctx.lineTo(sg.xa*W,sg.ya*H); ctx.stroke();
+      ctx.globalAlpha=editing?0:.35; ctx.beginPath(); ctx.moveTo(sg.gx*W,sg.gy*H); ctx.lineTo(sg.xa*W,sg.ya*H); ctx.stroke();
     }else{ const fw=Math.max(12,W*.022); ctx.globalAlpha=.85; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(sg.xb*W-fw,sg.yb*H); ctx.lineTo(sg.xb*W+fw,sg.yb*H); ctx.stroke(); ctx.lineWidth=(dragId===l.id)?4:2.5; }
-    ctx.globalAlpha=1; ctx.lineWidth+=2; ctx.beginPath(); ctx.moveTo(sg.xa*W,sg.ya*H); ctx.lineTo(sg.xb*W,sg.yb*H); ctx.stroke();
+    ctx.globalAlpha=1; ctx.lineWidth=editing&&sg.cal?5*u:ctx.lineWidth+2; ctx.beginPath(); ctx.moveTo(sg.xa*W,sg.ya*H); ctx.lineTo(sg.xb*W,sg.yb*H); ctx.stroke();
     const label=gLab(l.d)+(hit?` · ${f2(cum[l.d])}`:'');
     const tw=ctx.measureText(label).width+18, lx=sg.xa*W, ly=Math.max(4,sg.ya*H-ph-(sg.cal?6:10));
     const px=Math.min(W-tw/2-2,Math.max(tw/2+2,lx));
-    ctx.fillStyle= hit ? '#FFC933' : 'rgba(4,7,12,.72)'; roundRect(px-tw/2,ly,tw,ph,ph/2); ctx.fill();
+    ctx.fillStyle= hit ? '#FFC933' : 'rgba(12,8,18,.84)'; roundRect(px-tw/2,ly,tw,ph,ph/2); ctx.fill();
     ctx.fillStyle= hit ? '#1E1600' : '#fff'; ctx.fillText(label,px,ly+ph/2+fs*.36);
     if(!sg.cal && editing){
       ctx.fillStyle=col;
@@ -2534,12 +2578,15 @@ function draw(){
     if(armed && st){ const lv=Math.min(1,st.level/0.5), bx=sg.xb*W+8, by=sg.yb*H; ctx.fillStyle='rgba(255,255,255,.25)'; ctx.fillRect(bx,by-50,6,50); ctx.fillStyle=lv>TRIG/0.5?'#FF453A':'#fff'; ctx.fillRect(bx,by-50*lv,6,50*lv); }
   }
   if(calMode){
-    ctx.fillStyle='rgba(0,0,0,.22)'; ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='rgba(0,0,0,.12)'; ctx.fillRect(0,0,W,H);
     if(calPlace){ const px=calPlace.x*W, py=calPlace.y*H, r=22; ctx.beginPath(); ctx.moveTo(px-r,py); ctx.lineTo(px+r,py); ctx.moveTo(px,py-r); ctx.lineTo(px,py+r);
       ctx.strokeStyle='rgba(0,0,0,.7)'; ctx.lineWidth=4; ctx.stroke(); ctx.strokeStyle='#FFC933'; ctx.lineWidth=2; ctx.stroke(); }
     if(calPlace && calSnap){ const q=calSnap; ctx.beginPath(); ctx.moveTo(q.x0*W,q.y0*H); ctx.lineTo(q.x1*W,q.y1*H); ctx.strokeStyle='rgba(0,0,0,.55)'; ctx.lineWidth=6; ctx.stroke(); ctx.strokeStyle='#5BE49B'; ctx.lineWidth=3; ctx.stroke();
       ctx.beginPath(); ctx.arc(q.x*W,q.y*H,8,0,Math.PI*2); ctx.lineWidth=3; ctx.strokeStyle='#5BE49B'; ctx.stroke(); }
-    calMode.pts.forEach((p,i)=>{ ctx.fillStyle='#FFC933'; ctx.beginPath(); ctx.arc(p.x*W,p.y*H,10,0,Math.PI*2); ctx.fill(); ctx.fillStyle='#1E1600'; ctx.fillText(String(i+1),p.x*W,p.y*H+fs*.36); });
+    // a small dot on the exact spot, and its number clear of it: near points below, far points above
+    calMode.pts.forEach((p,i)=>{ const x=p.x*W, y=p.y*H, ty=y+(i%2?-24:24)*u, o=(X,Y,r,c)=>{ ctx.fillStyle=c; ctx.beginPath(); ctx.arc(X,Y,r*u,0,Math.PI*2); ctx.fill(); };
+      ctx.strokeStyle='#FFC933'; ctx.lineWidth=2*u; ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x,ty); ctx.stroke();
+      o(x,y,5.5,'rgba(12,8,18,.7)'); o(x,y,3.8,'#FFC933'); o(x,ty,13,'rgba(12,8,18,.6)'); o(x,ty,11.5,'#FFC933'); ctx.fillStyle='#1E1600'; ctx.font=`800 ${Math.round(14*u)}px "Figtree",system-ui,sans-serif`; ctx.fillText(String(i+1),x,ty+5*u); });
   }
   if(!editing && !armed) drawSteps(W,H);
   if(loupe) drawLoupe(W,H);
@@ -2843,8 +2890,8 @@ function camFps(){ if(camDts.length<20) return camInfo?.set?Math.round(camInfo.s
 setInterval(()=>{
   const c=$('fpsChip'); if(!c) return;
   if(source!=='camera'||!liveOpen){ c.hidden=true; return; }
-  const f=camFps(); c.hidden=!f; if(f) c.innerHTML=`${f} fps<span class="fx"> · ±${(1000/f).toFixed(f>=100?1:0)} ms per frame</span>`;
-  c.classList.toggle('lowfps', !!f && f<50);
+  const f=camFps(); c.hidden=!f; if(f) c.innerHTML=`${f} fps<span class="fx"> · ±${(1000/f).toFixed(f>=100?1:0)} ms per frame</span><span class="dim"> · more light helps</span>`;
+  c.classList.toggle('lowfps', !!f && f<50); c.classList.toggle('dimfps', !!f && f<25);
 },1000);
 async function startCamera(){
   camErr=false;
@@ -3064,32 +3111,43 @@ function setStatus(){
    The sliders button opens the full Align panel (distances, gates, detection, camera); its full-screen button comes back here. */
 let alignMore=false;
 const bigAlign=()=>liveOpen&&liveMode==='align'&&!alignMore;
-// a tiny lane showing which of the points is next
-function lanePic(n,mid){
-  const rtl=S.dir==='rtl', x0=rtl?40:12, x1=rtl?12:40, P= mid ? [[26,21],[26,7]] : [[x0,21],[x0,7],[x1,21],[x1,7]];
-  return `<svg class="lanepic" viewBox="0 0 52 28" aria-hidden="true"><path d="M1 7h50M1 21h50" stroke="#fff" stroke-width="1.6" opacity=".55"/>${P.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${i===n?5:3.2}" fill="${i===n?'#F59A5B':i<n?'#30D158':'#18121F'}" stroke="#fff" stroke-width="1.4"/>`).join('')}</svg>`;
+// the lane as the camera sees it: which point is next while marking, or the gates once it's marked
+function lanePic(n,mid,gates){
+  const m=S.dir==='rtl'?x=>160-x:x=>x, C= mid ? [[80,1]] : [[34,0],[126,1]], fx=x=>80+(x-80)*.8, N=60, F=24, cone=(x,y,k)=>`<path d="M${x} ${y-11*k}l${5.4*k} ${11*k}h${-10.8*k}z" fill="#F59A5B"/>`;
+  const P=C.flatMap(([x])=>[[m(x),N],[m(fx(x)),F]]);
+  let g='';
+  if(gates){ const k=gates.length, xs=gates.map((d,i)=>k>1?34+92*i/(k-1):80);
+    g=xs.map((x,i)=>{ const X=m(x), Y=m(fx(x)), mx=(X+Y)/2, e=i===0||i===k-1; return `${cone(Y,F,.7)}${cone(X,N,1)}<path d="M${X} ${N}L${Y} ${F}" stroke="#C4A6FF" stroke-width="2.4"/><path d="M${mx} 42V10" stroke="#C4A6FF" stroke-width="3.4" stroke-linecap="round"/>${e?`<text x="${X}" y="79" text-anchor="middle">${esc(gLab(gates[i]))}</text>`:''}`; }).join(''); }
+  else g=C.map(([x])=>cone(m(fx(x)),F,1.5)+cone(m(x),N,1.9)).join('')+P.map(([x,y],i)=>i<n?`<circle cx="${x}" cy="${y}" r="8" fill="#FFC933"/><text x="${x}" y="${y+3.8}" text-anchor="middle" style="fill:#1E1600">${i+1}</text>`:i===n?`<circle class="nx" cx="${x}" cy="${y}" r="9"/><circle cx="${x}" cy="${y}" r="6.5" fill="#fff" stroke="#F59A5B" stroke-width="3"/>`:`<circle cx="${x}" cy="${y}" r="4.5" fill="var(--bg)" stroke="var(--muted)" stroke-width="1.8"/>`).join('');
+  return `<svg class="lanepic" viewBox="0 ${gates?4:2} 160 ${gates?80:72}" aria-hidden="true"><path d="M22 ${F}H138L156 ${N}H4z" fill="#A8432E"/><path d="M22 ${F}H138M4 ${N}H156" stroke="#fff" stroke-width="2.4"/>${g}</svg>`;
 }
 function renderDock(){
   const big=bigAlign(), L=$('live'); if(L.classList.contains('big')!==big){ L.classList.toggle('big',big); fitKey=''; }
   $('dock').hidden=!big; if(!big) return '';
   const lens=qa('#camCtl [data-lens]').filter(b=>!b.disabled), cur=lens.find(b=>b.getAttribute('aria-pressed')==='true');
   $('dkLens').hidden= source!=='camera'||lens.length<2||!!(calMode&&calMode.pts.length); $('dkLens').textContent=cur?cur.textContent:'1×';
-  let msg='', b='';
+  let b='', mid='';
   const go=(a,t)=>`<button class="dbtn dk-go" data-act="${a}">${t}</button>`, alt=(a,t)=>`<button class="dbtn" data-act="${a}">${t}</button>`;
-  if(source==='none') b='';
-  else if(calMode){ if(calMode.pts.length) b=alt('calUndo','Undo'); else if(calOn()) b=alt('calCancel','Cancel'); }
-  else if(!calOn()) b=go('calGo','Mark the lane');
-  else if(postCal==='third'){ msg=`Cone at ${gLab(Math.min(...S.lines.map(l=>+l.d)))}? Add it for accuracy`; b=alt('goTiming','Skip')+go('calMid','Add cone'); }
-  else if(!sessCal){ msg='Same spot as last time?'; b=alt('calGo','Mark again')+go('keepCal','Start timing'); }
-  else { msg= isPv()&&isBoard()?'Check the board lines up':isPv()?'Check the marks line up':'Check each gate is on its cone'; b=alt('calGo','Redo')+go('goTiming','Start timing'); }
-  $('dkBtns').innerHTML=b; return msg;
+  // what to do now: a picture of the lane, a short title, one line under it
+  const say=(pic,t,d,bar='')=>`${pic}<div class="dk-t">${bar}<b>${t}</b>${d?`<span>${d}</span>`:''}</div>`;
+  const ds=S.lines.map(l=>+l.d).sort((x,y)=>x-y), gp=()=>lanePic(9,false,ds);
+  if(source==='none') mid=say(lanePic(0,false),'Mark the lane','Turn the camera on first');
+  else if(calMode){ const n=calMode.pts.length, N=calMode.mid?2:4, [t,d]=((calMode.mid?CAL_STEPS_MID:calSteps())[n]||'').split(', ');
+    mid=say(lanePic(n,calMode.mid),esc(t||'Done'),d?'Tap the '+esc(d):'',`<i class="dk-p" role="img" aria-label="Point ${Math.min(n+1,N)} of ${N}">${Array.from({length:N},(_,i)=>`<u class="${i<n?'ok':i===n?'on':''}"></u>`).join('')}</i>`);
+    if(n) b=alt('calUndo','Undo'); else if(calOn()) b=alt('calCancel','Cancel'); }
+  else if(!calOn()){ mid=say(lanePic(0,false),'Mark the lane','Tap where the lane lines meet your cones'); b=go('calGo','Start marking'); }
+  else if(postCal==='third'){ mid=say(gp(),`Cone at ${esc(gLab(ds[0]))}?`,'Mark it too for the best accuracy'); b=alt('goTiming','Skip')+go('calMid','Mark it'); }
+  else if(!sessCal){ mid=say(gp(),'Same spot as last time?','Each gate should sit on its cone'); b=alt('calGo','Mark again')+go('keepCal','Start timing'); }
+  else { mid=say(gp(),'Lane marked',isPv()&&isBoard()?'Check the board lines up':isPv()?'Check the marks line up':'Check each gate is on its cone'); b=alt('calGo','Redo')+go('goTiming','Start timing'); }
+  if($('dkMid').innerHTML!==mid) $('dkMid').innerHTML=mid;
+  $('dkBtns').innerHTML=b; return '';
 }
 function renderStageMsg(){
-  const dockMsg=renderDock();
+  renderDock();
   const m=$('stageMsg'); let h='', center=false;
   if(calMode){
     const n=calMode.pts.length;
-    h=`<div><b>${lanePic(n,calMode.mid)}<span class="n">${n+1}/${calMode.mid?2:4}</span>${(calMode.mid?CAL_STEPS_MID:calSteps())[n]}</b></div>
+    h=`<div><b><span class="n">${n+1}/${calMode.mid?2:4}</span>${(calMode.mid?CAL_STEPS_MID:calSteps())[n]}</b></div>
        <span class="rowi"><button class="dbtn" data-act="calUndo" ${n?'':'disabled'}>Undo</button><button class="dbtn" data-act="calCancel">Cancel</button></span>`;
   }else if(source==='none'){
     center=true;
@@ -3102,7 +3160,7 @@ function renderStageMsg(){
       h=`<b>${who?`Upload ${esc(S.athlete)}'s run`:'No video loaded'}</b><p>${liveMode==='time'?(who?'Timing starts as soon as it loads.':'Pick who ran, then upload their video.'):'Load a clip filmed from the tripod to line up the gates.'}</p><span class="rowi"><button class="dbtn primary" data-act="upload">Upload video</button></span>`;
     }
   }
-  const big=bigAlign()&&source!=='none'; if(big&&!calMode) h=dockMsg?`<div><b>${esc(dockMsg)}</b></div>`:'';
+  const big=bigAlign()&&source!=='none'; if(big) h='';   // the panel beside the picture says it
   let low=false;
   if(calMode && calMode.intro && !calMode.pts.length){
     center=true;
@@ -3121,7 +3179,7 @@ function renderStageMsg(){
     h=`<b>Fix the perspective</b><p>Mark the lane at two ${isPv()&&!isBoard()?'runway marks':'cones'} so every gate sits at its true distance. Timing stays off until it's done.</p><span class="rowi"><button class="dbtn primary" data-act="calGo">Fix perspective</button></span>`;
   }
   { const g=$('goTime'); if(g){ g.textContent= !calOn() ? 'Fix perspective first' : sessCal ? 'Done · Time runs' : 'Keep · Time runs'; g.classList.toggle('needcal',!calOn()); } }
-  m.hidden=!h; m.classList.toggle('center',center); const calIntro=!!(calMode&&calMode.intro&&!calMode.pts.length); m.classList.toggle('calmsg',(!!calMode&&!calIntro)||(big&&!!h)); m.classList.toggle('plain',big&&!calMode); m.classList.toggle('calprompt',(!calMode||calIntro)&&center&&source!=='none'&&liveMode==='align'); m.classList.toggle('low',low); m.innerHTML=h; $('live').classList.toggle('calon',!!calMode);
+  m.hidden=!h; m.classList.toggle('center',center); const calIntro=!!(calMode&&calMode.intro&&!calMode.pts.length); m.classList.toggle('calmsg',!!calMode&&!calIntro); m.classList.toggle('calprompt',(!calMode||calIntro)&&center&&source!=='none'&&liveMode==='align'); m.classList.toggle('low',low); m.innerHTML=h; $('live').classList.toggle('calon',!!calMode);
 }
 $('dock').onclick=e=>{ const b=e.target.closest('[data-act]'); if(b) stageAct(b.dataset.act); };
 $('dkEnd').onclick=()=>{ endSession(false); $('dkEnd').classList.toggle('arm',!!isArmed('end')); };
@@ -4441,13 +4499,16 @@ const SET_ICON={
   look:SICO('<circle cx="12" cy="12" r="8"/><path d="M12 4v16a8 8 0 0 0 0-16z" fill="currentColor"/>'),
   run:SICO('<path d="M4 9.5v5h3.5L12 18V6L7.5 9.5z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6"/><path d="M18.3 6.5a8 8 0 0 1 0 11"/>'),
   data:SICO('<ellipse cx="12" cy="6" rx="7" ry="2.8"/><path d="M5 6v6c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6"/><path d="M5 12v6c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-6"/>'),
-  help:SICO('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.3a2.6 2.6 0 0 1 5 .9c0 1.8-2.5 2.3-2.5 3.8"/><path d="M12 17.3v.2"/>')};
+  help:SICO('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.3a2.6 2.6 0 0 1 5 .9c0 1.8-2.5 2.3-2.5 3.8"/><path d="M12 17.3v.2"/>'),
+  about:SICO('<path d="M12 3l7 3v5.5c0 4.4-2.9 7.7-7 9.5-4.1-1.8-7-5.1-7-9.5V6z"/><path d="M9 12l2.2 2.2L15.2 10"/>')};
+const APP_VERSION='1.0';   // keep in step with versionName (Android) and MARKETING_VERSION (iPhone)
 function setMenu(){
   return [
     ['pro', isPro()?'GateCamLive Pro':'Get Pro', isPro()?'Your plan':HS240()?'Steps, PRs, 240 fps':'Steps, PRs, line snapping'],
     ['athletes','Athletes', S.roster.length?plural(S.roster.length,'athlete'):'Add who you time'],
     ['data','Your data', `${plural(realRuns().length,'run')} · backup`],
-    ['help','Help', 'Walkthrough, accuracy']];
+    ['help','Help', 'Walkthrough, accuracy'],
+    ['about','About and legal', 'Privacy, terms, contact']];
 }
 function renderSettings(){
   const M=setMenu(), sec=M.some(m=>m[0]===S.setSec)?S.setSec:null;
@@ -4460,11 +4521,27 @@ function renderSettings(){
       <div class="sgroup">${M.map(([k,t,d])=>`<button class="srow" data-ss-open="${k}">${SET_ICON[k]}<span class="srt"><b>${t}</b><span>${d}</span></span><span class="chev">›</span></button>`).join('')}</div>`; }
   qa('#setPages [data-ss]').forEach(c=>c.hidden=c.dataset.ss!==sec);
   if(sec==='athletes') renderAthletes();
+  if(sec==='about'){ $('abtV').textContent=`GateCamLive ${APP_VERSION} · Made by DAR Sports Lab LLC`; $('mailUs').href=`mailto:support@darsportslab.com?subject=${encodeURIComponent('GateCamLive '+APP_VERSION)}`; }
   renderPlan();
   pressed('#thSeg [data-th]', b=>b.dataset.th===(S.theme||'system'));
   pressed('#autoSeg [data-auto]', b=>(b.dataset.auto==='1')===!!S.autoSave);
   pressed('#sndSeg [data-snd]', b=>(b.dataset.snd==='1')===!!S.sound);
 }
+// everything on this device, except a Pro purchase and having seen the walkthrough
+$('wipe').onclick=()=>confirmTap('wipe',()=>{ if(liveOpen) endSession(true); clipStore.clear(); if(clipOut){ URL.revokeObjectURL(clipOut.url); clipOut=null; }
+    try{ localStorage.removeItem('gatecam.wheelUnit'); }catch(e){}
+    S=defaults(); save(); applyTheme(); updTrig(); resetDetection(); hCache.key=''; $('bkText').value=''; renderSettings(); showTab('home'); toast('All data deleted from this device',3000); },
+  ()=>{ $('wipe').textContent=isArmed('wipe')?'Tap again to delete it all':'Delete all data'; });
+// Privacy, terms and licenses open inside the app: they ship with it, so they work with no signal, and a page opened
+// in a new window has no way back on a phone
+async function openDoc(k){
+  const url=PRO_CFG[k]||k+'.html'; let html='';
+  try{ const r=await fetch(url); if(!r.ok) throw 0; const m=new DOMParser().parseFromString(await r.text(),'text/html').querySelector('main');
+    m.querySelectorAll('.back,hr,hr~*').forEach(x=>x.remove()); m.querySelectorAll('a[href$=".html"]').forEach(a=>{ a.dataset.doc=a.getAttribute('href').replace('.html',''); a.removeAttribute('target'); }); html=m.innerHTML; }
+  catch(e){ html=`<h1>${({privacy:'Privacy Policy',terms:'Terms of Use'})[k]||'Licenses'}</h1><p>This page couldn't load. You can read it at <a href="https://darsportslab.com/gatecamlive" target="_blank" rel="noopener">darsportslab.com/gatecamlive</a>.</p>`; }
+  $('docBody').innerHTML=html; openSheet('docSheet'); $('docSheet').querySelector('.sheet-panel').scrollTop=0;
+}
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-doc]'); if(!b) return; e.preventDefault(); openDoc(b.dataset.doc); });
 function setSlide(c){ const v=$('v-settings'); v.classList.remove('set-in','set-out'); void v.offsetWidth; v.classList.add(c); setTimeout(()=>v.classList.remove(c),260); }
 $('btnSettings').onclick=()=>{ S.setSec=null; showTab('settings'); };
 const isDarkNow=()=>S.theme==='dark'||(S.theme!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);
@@ -5189,7 +5266,7 @@ function renderPaywall(){
     ${!nat&&!(st.on&&st.kind==='code')?`<form class="pro-code" id="proCodeF"><input class="inp" id="proCode" placeholder="Team code" autocomplete="off" autocapitalize="characters" aria-label="Team code"><button class="btn">Use code</button></form>`:''}
     ${reviewOK()&&!st.on?(proCodeOpen?`<form class="pro-code" id="proRevF"><input class="inp" id="proRev" placeholder="Access code" autocomplete="off" autocapitalize="characters" aria-label="Access code"><button class="btn">Use code</button></form>`:'<div class="pro-links"><button class="btn-link" id="proRevOpen">Have an access code?</button></div>'):''}
     ${proMsg?`<p class="pro-msg" role="status">${proMsg}</p>`:''}
-    <div class="pro-links"><button class="btn-link" id="proRestore">Restore purchases</button>${nat&&st.kind==='sub'?`<a class="btn-link" href="${Store.manageURL()}" target="_blank" rel="noopener">Manage subscription</a>`:''}<a class="btn-link" href="${PRO_CFG.terms}" target="_blank" rel="noopener">Terms of Use</a><a class="btn-link" href="${PRO_CFG.privacy}" target="_blank" rel="noopener">Privacy Policy</a></div>`;
+    <div class="pro-links"><button class="btn-link" id="proRestore">Restore purchases</button>${nat&&st.kind==='sub'?`<a class="btn-link" href="${Store.manageURL()}" target="_blank" rel="noopener">Manage subscription</a>`:''}<button class="btn-link" data-doc="terms">Terms of Use</button><button class="btn-link" data-doc="privacy">Privacy Policy</button></div>`;
 }
 function proHash(s){ s=String(s).trim().toUpperCase().replace(/\s+/g,''); let h=0x811c9dc5; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,0x01000193)>>>0; } return 'h'+h.toString(36); }
 function proChanged(){
@@ -5760,25 +5837,35 @@ const IN_TRIPOD=(()=>{
       <circle cx="108.7" cy="132" r="1.7" fill="#6C6380"/></g>
     <g class="tp-jaw"><rect x="146" y="157" width="28" height="7" rx="2.5" fill="#F59A5B" stroke="#15101C" stroke-width="1.5"/></g></g></svg>`;
 })();
-// step 4: a small demo on a loop. The clip plays with its times on it, a finger taps Share, and the clip flies off to three places.
+// step 4: the app's own share screen and the clip it really makes, drawn with the same layout, sizes and colors as
+// renderClip() (720 x 1280, vertical) and #clipSheet (393 wide). Change those and this should change with them.
 const IN_SHARE=(()=>{
-  const C=SCENE(6,4,96,196,'4'), f=C.f, xs=[72,160,248], lab=['0.00','1.04','2.04'], ym=x=>(C.Y(4,x)+C.Y(5,x))/2, feet=ym(0);
-  const scene=`${C.bg}${C.track}`, runner=x=>`<rect x="${x-9}" y="${f(feet-66)}" width="18" height="66" rx="9" fill="#fff"/><circle cx="${x}" cy="${f(feet-76)}" r="8.5" fill="#fff"/>`;
-  const gates=xs.map((x,i)=>`<line x1="${x}" y1="${f(ym(x)-74)}" x2="${x}" y2="${f(ym(x)-30)}" class="ia-gbar"/><g class="s4-hit s4-h${i}"><line x1="${x}" y1="${f(ym(x)-74)}" x2="${x}" y2="${f(ym(x)-30)}" class="ia-gbar hit"/></g>`).join('');
-  const time=`<text x="20" y="54" style="font:800 48px var(--f-disp)" fill="#fff">2.04<tspan dx="5" style="font-size:24px">s</tspan></text>`;
-  const share='<path d="M0 -12v19M-8 -4.5l8 -8l8 8M-11 2v10h22v-10" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>';
-  // the clip as a card: the same picture, centred on 0,0 so it can shrink and fly
-  const card=c=>`<g class="s4-card ${c}"><rect x="-36" y="-23" width="72" height="46" rx="8" fill="#fff"/><g transform="translate(-33.4 -20.4) scale(.2088 .206)"><g clip-path="url(#s4c)">${scene}${runner(262)}${time}</g></g><circle r="8.5" fill="#fff" opacity=".94"/><path d="M-2.6 -4.2v8.4l7 -4.2z" fill="#1D1728"/></g>`;
-  const icon=['<circle r="8" fill="none" stroke-dasharray="4.2 2.6"/><path d="M0 -3.6v7.2M-3.6 0h7.2"/>','<path d="M0 7.4C-9 1.6 -8.4 -6 -3.6 -6.2C-1.4 -6.2 0 -4.4 0 -3.4C0 -4.4 1.4 -6.2 3.6 -6.2C8.4 -6 9 1.6 0 7.4z"/>','<path d="M-8 -6.5h16v10.5h-9.5l-4 4v-4h-2.5z"/>'];
-  const to=[['Story',32],['Post',95],['Message',158]].map(([n,y],i)=>`<path d="M205 ${98+(i-1)*14}Q240 ${i===0?40:i===1?88:166} 260 ${y}" class="s4-arc s4-a${i}"/><g transform="translate(284 ${y})"><g class="s4-pop s4-p${i}"><circle r="18" class="ia-btn"/><g fill="none" stroke="var(--ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${icon[i]}</g></g><g class="s4-ok s4-k${i}"><circle cx="14" cy="-13" r="7.5" fill="url(#ing)"/><path d="M10.8 -13l2.4 2.5l4.2 -4.6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g><text y="31" text-anchor="middle" style="font:700 11px var(--f-body)" fill="var(--ink-2)">${n}</text></g>`).join('');
-  const screen=`<svg viewBox="0 0 320 200"><clipPath id="s4c"><rect x="1" y="1" width="318" height="198" rx="18"/></clipPath><g clip-path="url(#s4c)">${scene}${gates}<g class="s4-run">${runner(0)}</g>
-      ${xs.map((x,i)=>`<g class="s4-hit s4-h${i}"><rect x="${x-27}" y="${f(ym(x)-104)}" width="54" height="26" rx="13" fill="#FFC933"/><text x="${x}" y="${f(ym(x)-85.5)}" class="ia-glab hit" style="font-size:17px">${lab[i]}</text></g>`).join('')}
-      <g class="s4-time">${time}</g>
-      <g transform="translate(284 38)"><g class="s4-btn"><rect x="-24" y="-24" width="48" height="48" rx="15" fill="url(#ing)"/>${share}</g></g>
-      <rect class="s4-dim" x="1" y="1" width="318" height="198" fill="#0D0912"/><g class="s4-done"><text x="160" y="112" text-anchor="middle" style="font:800 34px var(--f-disp)" fill="#fff">Shared</text></g></g></svg>`;
-  return `<svg viewBox="0 0 320 200" class="s4" aria-hidden="true">${IN_GRAD}${to}<g transform="translate(2 28) scale(.69)">${inPhone(screen).replace(/^<svg[^>]*>|<\/svg>$/g,'')}</g>
-    <g transform="translate(111 97)">${[0,1,2].map(i=>card('s4-c'+i)).join('')}</g>
-    <g transform="translate(188 58)"><g class="s4-finger"><circle r="12" fill="#fff" opacity=".45" stroke="#fff" stroke-width="2"/></g></g></svg>`;
+  const C=SCENE(6,4,84,172,'4'), f=C.f, xs=[72,160,248], lab=['0.00','1.04','2.04'], ym=x=>(C.Y(4,x)+C.Y(5,x))/2, feet=ym(0), TOP=369.5;
+  // a sprinter, hip at 0,0
+  const leg=(c,col)=>`<g class="${c}"><path d="M0 0V13.5" stroke="${col}" stroke-width="5.6"/><g transform="translate(0 13.5)"><g class="${c}k"><path d="M0 0V13L4 14.6" stroke="#8A5A3C" stroke-width="3.8" fill="none" stroke-linejoin="round"/><path d="M-.6 13.6L5 15" stroke="#FFC933" stroke-width="3.4"/></g></g></g>`;
+  const arm=(c,col)=>`<g transform="translate(5 -16)"><g class="${c}"><path d="M0 0V8.6L6.4 13" stroke="${col}" stroke-width="3.3" fill="none" stroke-linejoin="round"/></g></g>`;
+  const man=`<g stroke-linecap="round">${arm('rA2','#70462D')}${leg('rL2','#1D1728')}<path d="M0 0L5 -17" stroke="#8B5CF6" stroke-width="8.4"/>${leg('rL1','#2A2140')}<circle cx="8.6" cy="-26" r="5" fill="#8A5A3C"/><path d="M4 -27.5a5 5 0 0 1 8.6 -1.6" stroke="#1D1728" stroke-width="2.6" fill="none"/>${arm('rA1','#8A5A3C')}</g>`;
+  const at=x=>`<g transform="translate(${x} ${f(feet-28)})">${man}</g>`;
+  const T=(x,y,w,sz,c,t,o='')=>`<text x="${x}" y="${y}" style="font:${w} ${sz}px var(--f-body)" fill="${c}" ${o}>${t}</text>`, G='url(#ing)';
+  const h=(on,i)=>on?` class="s4-hit s4-h${i}"`:'';
+  const clip=on=>`<rect width="720" height="1280" fill="#18121F"/><rect width="720" height="8" fill="${G}"/>${T(48,74,700,24,'#C3BBD1','FLYING 20 M')}${T(48,136,800,56,'#fff','AVA')}
+    ${on?`<g class="s4-live">${T(44,290,800,140,'#fff','0.00','id="s4clk"')}${T(368,290,700,42,'#C3BBD1','s')}</g>`:''}<g${h(on,2)}>${T(44,290,800,140,G,'2.04')}${T(368,290,700,42,'#C3BBD1','s')}${T(48,336,600,24,'#C3BBD1','Flying 20 m')}</g>
+    <g transform="translate(0 ${TOP}) scale(2.25)"><g clip-path="url(#s4v)">${C.bg}${C.track}${on?`<g class="s4-run">${at(0)}</g>`:at(284)}${xs.map((x,i)=>{ const a=f(ym(x)-56), b=f(ym(x)-26), post=(c,w)=>`<path d="M${x} ${a}V${b}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`, floor=c=>`<path d="M${x} ${f(C.Y(4,x))}V${f(C.Y(5,x))}" stroke="${c}" stroke-width="1.4"/>`;
+      return `${post('rgba(0,0,0,.55)',4)}${post('rgba(255,255,255,.75)',2.2)}${floor('rgba(255,255,255,.7)')}<g${h(on,i)}>${post('#FFC933',2.2)}${floor('#FFC933')}<text x="${x}" y="${f(a-5.4)}" text-anchor="middle" style="font:800 9.8px var(--f-body);paint-order:stroke" stroke="rgba(0,0,0,.7)" stroke-width="2.2" fill="#FFC933">${lab[i]}</text></g>`; }).join('')}</g></g>
+    ${T(40,824,700,21,'#C3BBD1','SPLITS')}${[['30–40 m','9.6','1.04'],['40–50 m','10.0','1.00']].map(([a,v,t],i)=>`<g${h(on,i+1)}>${T(40,868+44*i,600,28,'#EDE8F4',a)}${T(568,868+44*i,600,28,'#C3BBD1',v+' m/s','text-anchor="end"')}${T(680,868+44*i,800,30,'#fff',t+' s','text-anchor="end"')}</g>`).join('')}
+    <g${on?' class="s4-end"':''}>${T(40,972,700,28,G,'Top speed 10.0 m/s · 22.4 mph')}${T(40,1026,800,30,G,'NEW PR')}</g>${T(360,1230,800,28,G,'GateCamLive','text-anchor="middle"')}`;
+  const btn=(x,w,t,on)=>`<rect x="${x}" y="640" width="${w}" height="54" rx="14" fill="${on?'#fff':'#2C2239'}" stroke="${on?'#fff':'#5E5079'}" stroke-width="1.4"/><text x="${x+w/2}" y="673" text-anchor="middle" style="font:700 16.5px var(--f-body)" fill="${on?'#18121F':'#fff'}">${t}</text>`;
+  const ICO={Story:'<circle r="7.4" fill="none" stroke-dasharray="3.9 2.4"/><path d="M0 -3.4v6.8M-3.4 0h6.8"/>',Post:'<path d="M0 7C-8.4 1.6 -8 -5.6 -3.4 -5.8C-1.3 -5.8 0 -4.2 0 -3.2C0 -4.2 1.3 -5.8 3.4 -5.8C8 -5.6 8.4 1.6 0 7z"/>',Message:'<path d="M-7.6 -6h15.2v10h-9l-3.8 3.8v-3.8h-2.4z"/>'};
+  const tiles=Object.keys(ICO).map((n,i)=>{ const y=3+i*101; return `<g transform="translate(192 ${y})"><rect x=".7" y=".7" width="50.6" height="91.4" rx="6" fill="none" stroke="var(--line-2)" stroke-width="1.4" stroke-dasharray="3 3.4"/></g>
+      <g transform="translate(283 ${y+38})"><g class="s4-pop s4-p${i}"><circle r="17" class="ia-btn"/><g fill="none" stroke="var(--ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICO[n]}</g></g><g class="s4-ok s4-k${i}"><circle cx="13" cy="-12.5" r="7" fill="${G}"/><path d="M10 -12.5l2.2 2.3l4 -4.4" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></g><text y="32" text-anchor="middle" style="font:700 11.5px var(--f-body)" fill="var(--ink-2)">${n}</text></g>`; }).join('');
+  const fly=[2,1,0].map(i=>`<g transform="translate(192 ${3+i*101})"><g class="s4-card s4-c${i}"><rect width="52" height="92.4" rx="6" fill="#fff"/><g transform="translate(1.4 1.4) scale(.06833 .07)" clip-path="url(#s4t)"><use href="#s4fin"/></g></g></g>`).join('');
+  return `<svg viewBox="0 0 320 300" class="s4" aria-hidden="true">${IN_GRAD}<defs><clipPath id="s4v"><rect width="320" height="180"/></clipPath><clipPath id="s4t"><rect width="720" height="1280" rx="66"/></clipPath><clipPath id="s4s"><rect width="393" height="722" rx="42"/></clipPath><clipPath id="s4p"><rect x="20" y="100" width="353" height="528" rx="14"/></clipPath><g id="s4fin">${clip(false)}</g></defs>
+    <path d="M167.6 70v26M167.6 106v0" stroke="#fff" stroke-width="3" stroke-linecap="round"/><rect x="2" y="1.4" width="165" height="297" rx="21" fill="#0D0912" stroke="#fff" stroke-width="2.4"/>
+    <g transform="translate(7 7) scale(.3944)"><g clip-path="url(#s4s)"><rect width="393" height="722" fill="#18121F"/><circle cx="196" cy="22" r="7.5" fill="#0D0912"/>
+      <text x="20" y="72" style="font:700 13px var(--f-body);letter-spacing:1.6px" fill="#C3BBD1">SHARE CLIP</text><rect x="304" y="44" width="69" height="43" rx="12" fill="#2C2239" stroke="#5E5079" stroke-width="1.4"/><text x="338.5" y="71" text-anchor="middle" style="font:600 15.5px var(--f-body)" fill="#fff">Done</text>
+      <g clip-path="url(#s4p)"><rect x="20" y="100" width="353" height="528" fill="#000"/><g transform="translate(48 100) scale(.4125)">${clip(true)}</g></g>
+      <g transform="translate(70 667)"><g class="s4-btn"><g transform="translate(-70 -667)">${btn(20,100,'Share',1)}</g></g></g>${btn(129,130,'Save video')}${btn(267,106,'Options')}</g></g>
+    ${tiles}${fly}<g transform="translate(36 271)"><g class="s4-finger"><circle r="12" fill="#D58FB3" opacity=".6" stroke="#fff" stroke-width="2"/></g></g></svg>`;
 })();
 const IN_SLIDES=[
   {art:`<div class="in-hero">${IN_LOGO}</div>`, h:`<small>Welcome to</small><span class="g">GateCamLive</span>`, p:`Your phone is the timing gate.`, next:'Show me how', alt:''},
@@ -5832,6 +5919,11 @@ function introPlay(i){
     inSnd.push(setTimeout(()=>beep(660,.06),600));
     g.forEach(t=>inSnd.push(setTimeout(()=>beep(1175,.05),t)));
     inSnd.push(setTimeout(()=>{ beep(880,.09); beep(1320,.14,.13); },Math.max(...g)+250)); }
+  // the clock on the clip in the last step runs with the picture
+  const run=el.querySelector('.s4-run'), clk=run&&$('s4clk'); if(!clk) return;
+  const tick=()=>{ if(!el.classList.contains('play')||$('intro').hidden) return; const a=run.getAnimations()[0], t=((a&&a.currentTime||0)%11000)/1000;
+    const v=Math.max(0,Math.min(2.04,t-1)).toFixed(2); if(clk.textContent!==v) clk.textContent=v; requestAnimationFrame(tick); };
+  tick();
 }
 function closeIntro(to){
   inSnd.forEach(clearTimeout); inSnd=[];
