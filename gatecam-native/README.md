@@ -8,24 +8,9 @@ You only edit the web app. This folder copies it in each time you build.
 
 ## One-time setup (laptop or the athletics Mac)
 
-1. Install **Node.js** (LTS) from nodejs.org.
+1. Install **Node.js 24** or newer from nodejs.org.
 2. Get the code: `git clone https://github.com/paytonpittspv/paytonpittspv.github.io` then `cd paytonpittspv.github.io/gatecam-native`
-3. Install Capacitor and RevenueCat:
-   ```
-   npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/ios @revenuecat/purchases-capacitor
-   ```
-   Then the high-speed camera (240 fps on iPhone and iPad):
-   ```
-   npm install ./plugins/gcl-camera
-   ```
-4. Create the native projects (once):
-   ```
-   node scripts/copy-web.mjs
-   npx cap add android
-   npx cap add ios        # Mac only
-   npm run sync
-   npm run icons          # app icon and splash screen from assets/
-   ```
+3. `npm install`, then `npm run sync`. The `ios/` and `android/` projects are already in git, so don't run `npx cap add`.
 
 ## Android (any Windows or Mac laptop)
 
@@ -34,6 +19,9 @@ You only edit the web app. This folder copies it in each time you build.
 3. Plug in the Android phone (USB debugging on) and press **Run** to test.
 4. For Google Play: **Build > Generate Signed App Bundle**, create a new upload key, and **back up the key file and password somewhere safe**. Losing it means you can't ship updates easily.
 5. Upload the `.aab` file to Play Console > Testing > Closed testing.
+
+No laptop? Every push builds a test app on GitHub: repo > **Actions** > **GateCamLive apps** > latest run >
+**gatecamlive-android-test**. It uses the RevenueCat test key, so purchases are fake.
 
 ## iPhone (Mac only)
 
@@ -49,7 +37,9 @@ camera screen, records one rep at the fastest rate the lens allows (up to 240 fp
 while recording) and hands the video back to the app, which times it frame by frame. In the app it shows up as
 **Record 240 fps** next to the camera controls on the Live screen. It only appears in the iPhone/iPad app.
 
-If it doesn't show up: run `npm install ./plugins/gcl-camera`, then `npm run sync`, then Run again in Xcode.
+The same plugin does sharing, saving and printing on both platforms, and keeps the screen on while timing on Android.
+
+If it doesn't show up: run `npm install`, then `npm run sync`, then Run again in Xcode.
 
 ## Every time the web app changes
 

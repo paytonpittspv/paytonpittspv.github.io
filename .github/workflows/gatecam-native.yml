@@ -1,0 +1,57 @@
+# Builds the GateCamLive apps to prove they compile, and keeps an Android test build to install on a phone.
+# These are test builds only (RevenueCat test key, debug signing). Store builds are signed on Payton's computer.
+name: GateCamLive apps
+on:
+  push:
+    paths: ["gatecam/**", "gatecam-native/**", ".github/workflows/gatecam-native.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: gatecam-native-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: gatecam-native
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - run: npm run sync
+      # the same debug key every time, so a new test build installs over the old one
+      - uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: gatecam-debug-keystore
+      - run: ./gradlew assembleDebug --no-daemon
+        working-directory: gatecam-native/android
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gatecamlive-android-test
+          path: gatecam-native/android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30
+  ios:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: gatecam-native
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run sync
+      - run: xcodebuild -project App.xcodeproj -scheme App -destination 'generic/platform=iOS Simulator' -configuration Debug CODE_SIGNING_ALLOWED=NO build -quiet
+        working-directory: gatecam-native/ios/App

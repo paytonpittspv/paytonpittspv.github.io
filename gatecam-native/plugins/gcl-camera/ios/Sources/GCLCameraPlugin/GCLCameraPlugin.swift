@@ -13,7 +13,7 @@ import Photos
 /// JS: Capacitor.Plugins.GCLCamera
 ///   info()   -> { available, maxFps, lenses: { wide, ultra } }
 ///   record({ fps, lens: 'wide' | 'ultra', maxSec }) -> { path, webPath, fps, width, height, fov, pitch, roll, gravity }
-///   focus({ lock, lens }) and share({ b64, name, mime, save })
+///   focus({ lock, lens }), share({ b64, name, mime, save }) and print({ name })
 @objc(GCLCameraPlugin)
 public class GCLCameraPlugin: CAPPlugin, CAPBridgedPlugin {
     public let identifier = "GCLCameraPlugin"
@@ -22,8 +22,33 @@ public class GCLCameraPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "info", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "record", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "focus", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "share", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "share", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "print", returnType: CAPPluginReturnPromise)
     ]
+
+    /// Print the page on screen (window.print() does nothing inside an app). Resolves when the print sheet closes.
+    @objc func print(_ call: CAPPluginCall) {
+        let name = call.getString("name") ?? "GateCamLive report"
+        DispatchQueue.main.async {
+            guard let web = self.bridge?.webView, UIPrintInteractionController.isPrintingAvailable else {
+                call.reject("Printing isn't available on this device"); return
+            }
+            let info = UIPrintInfo(dictionary: nil)
+            info.outputType = .general
+            info.jobName = name
+            let pc = UIPrintInteractionController.shared
+            pc.printInfo = info
+            pc.printFormatter = web.viewPrintFormatter()
+            let done: UIPrintInteractionController.CompletionHandler = { _, _, err in
+                if let err = err { call.reject(err.localizedDescription) } else { call.resolve() }
+            }
+            if UIDevice.current.userInterfaceIdiom == .pad {
+                pc.present(from: CGRect(x: web.bounds.midX, y: web.bounds.midY, width: 1, height: 1), in: web, animated: true, completionHandler: done)
+            } else {
+                pc.present(animated: true, completionHandler: done)
+            }
+        }
+    }
 
     /// Share or save a file the web app made (a share card image or a clip).
     /// share({ b64, name, mime, save }) -> { completed, activity? } or { saved: true }

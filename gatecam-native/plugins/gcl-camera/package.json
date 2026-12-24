@@ -1,9 +1,9 @@
 {
   "name": "gcl-camera",
   "version": "1.0.0",
-  "description": "GateCamLive high-speed camera: records one rep at up to 240 fps and hands the video to the web app.",
+  "description": "GateCamLive high-speed camera: records one rep at up to 240 fps and hands the video to the web app. Also shares, saves and prints for the web app on both platforms.",
   "private": true,
   "license": "UNLICENSED",
-  "files": ["ios/", "GclCamera.podspec", "Package.swift"],
-  "capacitor": { "ios": { "src": "ios" } }
+  "files": ["android/build.gradle", "android/src/", "ios/", "GclCamera.podspec", "Package.swift"],
+  "capacitor": { "ios": { "src": "ios" }, "android": { "src": "android" } }
 }

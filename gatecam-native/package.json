@@ -12,6 +12,7 @@
     "icons": "npx @capacitor/assets generate --iconBackgroundColor '#18121F' --splashBackgroundColor '#18121F'"
   },
   "dependencies": {
+    "@capacitor/android": "^9.1.0",
     "@capacitor/cli": "^9.1.0",
     "@capacitor/core": "^9.1.0",
     "@capacitor/ios": "^9.1.0",

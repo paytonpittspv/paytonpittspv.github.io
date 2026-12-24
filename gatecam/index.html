@@ -1697,6 +1697,7 @@ function beep(f=880,d=0.08,when=0){
 }
 let wakeLock=null;
 async function keepAwake(on){
+  if(Store.platform()==='android' && HS.plugin()){ try{ await HS.plugin().keepAwake({on:!!on}); }catch(e){} return; }   // Android's web view has no wake lock
   try{
     if(on){ if(!wakeLock && navigator.wakeLock){ wakeLock=await navigator.wakeLock.request('screen'); wakeLock.addEventListener?.('release',()=>{wakeLock=null;}); } }
     else if(wakeLock){ await wakeLock.release(); wakeLock=null; }
@@ -4375,6 +4376,8 @@ $('sndSeg').onclick=e=>{ const b=e.target.closest('[data-snd]'); if(!b) return; 
 let downloads=null;
 (async()=>{ try{ downloads = window.claude?.use ? await window.claude.use('downloads') : null; }catch(e){ downloads=null; } })();
 async function saveFile(name,text,type){
+  // inside the app a download link does nothing, so the file goes to the share sheet (Files, Drive, email…)
+  if(window.GCLShare){ try{ const o=await window.GCLShare.file(new Blob([text],{type}),name,'GateCamLive file'); return o&&o.completed===false?'declined':'ok'; }catch(err){ return 'fail'; } }
   if(downloads){ try{ await downloads.save({filename:name,data:new Blob([text],{type})}); return 'ok'; }catch(err){ return err&&err.code==='declined'?'declined':'fail'; } }
   try{ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([text],{type})); a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000); return 'ok'; }catch(e){ return 'fail'; }
 }
@@ -4665,7 +4668,11 @@ function openReport(day){
   $('rpPrint').hidden=inClaude();
   openSheet('reportSheet'); $('reportSheet').querySelector('.sheet-panel').scrollTop=0;
 }
-$('rpPrint').onclick=()=>{ document.body.classList.add('printing'); setTimeout(()=>{ try{ window.print(); }catch(e){} },50); };
+$('rpPrint').onclick=()=>{ document.body.classList.add('printing'); setTimeout(async()=>{
+  const P=HS.plugin(); if(!P){ try{ window.print(); }catch(e){} return; }
+  try{ await P.print({name:'GateCamLive report'}); }catch(e){ toast("Printing didn't open. Use Save report file.",3200); }   // window.print does nothing inside the app
+  document.body.classList.remove('printing');
+},50); };
 window.addEventListener('afterprint',()=>document.body.classList.remove('printing'));
 $('rpSave').onclick=async()=>{
   const html=reportHTML(reportDay); if(!html) return;
@@ -5239,7 +5246,7 @@ function hsUI(){ focusUI(); const b=$('btnHs'); if(!b) return; const f=HS.info&&
 if(HS.plugin()) window.GCLShare={ async file(blob,name,title){
   const save=/^Save/.test(title||''), P=HS.plugin();
   const b64=await new Promise((ok,no)=>{ const fr=new FileReader(); fr.onload=()=>ok(String(fr.result).split(',')[1]); fr.onerror=no; fr.readAsDataURL(blob); });
-  try{ const o=await P.share({b64,name,mime:blob.type||'image/png',save}); if(save&&o&&o.saved) toast('Saved to Photos'); return o; }
+  try{ const o=await P.share({b64,name,mime:blob.type||'image/png',save}); if(save&&o&&o.saved) toast(Store.platform()==='android'?'Saved to your gallery':'Saved to Photos'); return o; }
   catch(err){ const m=String(err&&err.message||err);
     if(/not implemented|UNIMPLEMENTED/i.test(m)){ const f=new File([blob],name,{type:blob.type}); if(navigator.canShare&&navigator.canShare({files:[f]})) return navigator.share({files:[f],title}); }
     toast(m.length<90?m:"Couldn't share that",3200); const e=new Error(m); e.name='AbortError'; throw e; } } };
