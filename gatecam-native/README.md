@@ -3,7 +3,7 @@
 This folder wraps the web app in `../gatecam` as a real app with [Capacitor](https://capacitorjs.com).
 You only edit the web app. This folder copies it in each time you build.
 
-- App ID (permanent, used by both stores): `com.paytonpitts.gatecamlive`
+- App ID (permanent, used by both stores): `com.darsportslab.gatecamlive`
 - Subscriptions: RevenueCat (`@revenuecat/purchases-capacitor`), already wired up in the web app
 
 ## One-time setup (laptop or the athletics Mac)

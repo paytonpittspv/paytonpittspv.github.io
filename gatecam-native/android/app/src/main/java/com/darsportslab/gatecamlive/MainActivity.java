@@ -1,4 +1,4 @@
-package com.paytonpitts.gatecamlive;
+package com.darsportslab.gatecamlive;
 
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;
