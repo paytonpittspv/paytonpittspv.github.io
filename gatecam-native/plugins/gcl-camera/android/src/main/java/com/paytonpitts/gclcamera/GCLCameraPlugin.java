@@ -24,6 +24,13 @@ import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
+import com.google.android.play.agesignals.AgeSignalsAccessRequest;
+import com.google.android.play.agesignals.AgeSignalsManager;
+import com.google.android.play.agesignals.AgeSignalsManagerFactory;
+import com.google.android.play.agesignals.AgeSignalsRequest;
+import com.google.android.play.agesignals.ApplicableAgeFeaturesRequest;
+import com.google.android.play.agesignals.model.AgeSignalsStatus;
+import com.google.android.play.agesignals.model.ApplicableAgeFeature;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -38,6 +45,7 @@ import java.io.OutputStream;
  *   share({ b64, name, mime, save }) -> { completed } or { saved: true }
  *   print({ name }) -> {} once the print screen closes
  *   keepAwake({ on })
+ *   age() -> { status, lower?, upper? }
  */
 @CapacitorPlugin(name = "GCLCamera")
 public class GCLCameraPlugin extends Plugin {
@@ -164,6 +172,50 @@ public class GCLCameraPlugin extends Plugin {
                 call.reject("Couldn't open the print screen", e);
             }
         });
+    }
+
+    /**
+     * The user's age range from Google Play, asked for only where the law makes apps ask (Texas, California and others).
+     * status: 'none' (no law applies here), 'shared', 'notShared' or 'verify' (Google Play still has to check the age).
+     * Nothing is saved here, and the web app keeps the answer in memory only.
+     */
+    @PluginMethod
+    public void age(PluginCall call) {
+        try {
+            AgeSignalsManager m = AgeSignalsManagerFactory.create(getContext().getApplicationContext());
+            m
+                .getApplicableAgeFeatures(ApplicableAgeFeaturesRequest.builder().build())
+                .addOnSuccessListener(f -> {
+                    if (f.features().contains(ApplicableAgeFeature.MANDATORY_SHARING)) askAge(call, m);
+                    else call.resolve(new JSObject().put("status", "none"));
+                })
+                .addOnFailureListener(e -> call.reject("Age check unavailable", e));
+        } catch (RuntimeException e) {
+            call.reject("Age check unavailable", e);
+        }
+    }
+
+    private void askAge(PluginCall call, AgeSignalsManager m) {
+        m
+            .requestAgeSignalsAccess(AgeSignalsAccessRequest.builder().setActivity(getActivity()).build())
+            .addOnSuccessListener(access -> {
+                Integer status = access.ageSignalsStatus();
+                if (status == null || status != AgeSignalsStatus.SHARED) {
+                    boolean verify = status != null && status == AgeSignalsStatus.VERIFICATION_REQUIRED;
+                    call.resolve(new JSObject().put("status", verify ? "verify" : "notShared"));
+                    return;
+                }
+                m
+                    .checkAgeSignals(AgeSignalsRequest.builder().build())
+                    .addOnSuccessListener(r -> {
+                        JSObject out = new JSObject().put("status", "shared");
+                        if (r.ageLower() != null) out.put("lower", r.ageLower());
+                        if (r.ageUpper() != null) out.put("upper", r.ageUpper());
+                        call.resolve(out);
+                    })
+                    .addOnFailureListener(e -> call.reject("Age check unavailable", e));
+            })
+            .addOnFailureListener(e -> call.reject("Age check unavailable", e));
     }
 
     /** Keep the screen on while the phone is on the tripod timing. */

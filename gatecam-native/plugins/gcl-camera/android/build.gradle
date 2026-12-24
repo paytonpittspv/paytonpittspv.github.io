@@ -22,5 +22,6 @@ repositories {
 
 dependencies {
     implementation project(':capacitor-android')
+    implementation 'com.google.android.play:age-signals:0.0.6'
     implementation "androidx.appcompat:appcompat:${project.hasProperty('androidxAppCompatVersion') ? rootProject.ext.androidxAppCompatVersion : '1.8.0'}"
 }

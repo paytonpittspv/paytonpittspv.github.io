@@ -889,10 +889,13 @@ body.intro-on{overflow:hidden}
 
 </style>
 
+<div id="ageGate" role="alertdialog" aria-modal="true" aria-labelledby="ageT" hidden><div><h2 id="ageT">GateCamLive is for ages 13 and up</h2><p>Ask a parent, guardian or coach to time you on their own device.</p></div></div>
 <div id="splash" aria-hidden="true"><div class="sp-in"><svg viewBox="0 0 40 40"><defs><linearGradient id="splg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F59A5B"/><stop offset=".5" stop-color="#D58FB3"/><stop offset="1" stop-color="#B48BF2"/></linearGradient></defs><rect width="40" height="40" rx="10" fill="url(#splg)"/><clipPath id="lgc1"><rect width="40" height="40" rx="10"/></clipPath><g clip-path="url(#lgc1)"><g class="lg-bars" stroke-width="3.2" stroke-linecap="round"><line class="lg-b1" x1="12" y1="9" x2="12" y2="31"/><line class="lg-b2" x1="20" y1="9" x2="20" y2="31"/><line class="lg-b3" x1="28" y1="9" x2="28" y2="31"/></g><circle class="lg-dot" cx="20" cy="20" r="4.8" fill="#F2B200"/></g></svg><div class="sp-name">GateCam<span>Live</span></div></div></div>
 <style>
 #splash{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding-bottom:14vh;box-sizing:border-box;background:var(--bg,#18121F);transition:opacity .45s ease,visibility .45s;touch-action:none}
 #splash.out{opacity:0;visibility:hidden}
+#ageGate:not([hidden]){position:fixed;inset:0;z-index:9990;display:grid;place-items:center;padding:24px;box-sizing:border-box;background:var(--bg,#18121F);color:var(--ink,#F3EEF9);text-align:center}
+#ageGate div{max-width:420px}#ageGate h2{font:800 28px/1.15 "Figtree",system-ui,sans-serif;margin:0 0 12px}#ageGate p{font:500 17px/1.5 "Figtree",system-ui,sans-serif;margin:0;color:var(--muted,#B7ADC8)}
 #splash .sp-in{display:grid;justify-items:center;gap:18px;padding:70px 80px;margin:-70px -80px;overflow:visible;animation:spIn .7s cubic-bezier(.2,.9,.25,1.2) both}
 #splash svg{width:104px;height:104px;border-radius:24px;box-shadow:0 18px 50px rgba(180,139,242,.35)}
 #splash .sp-name{font:800 34px/1 "Figtree",system-ui,-apple-system,sans-serif;letter-spacing:-.01em;color:var(--ink,#F3EEF9);animation:spIn .7s .12s cubic-bezier(.2,.9,.25,1.2) both}
@@ -5134,7 +5137,19 @@ document.addEventListener('click',async e=>{
   try{ await Store.restore(); toast(isPro()?'Pro restored':'No active subscription found for this account'); }catch(err){ toast('Restore didn\'t work. Check your connection.'); }
   proChanged();
 });
-Store.init();
+/* ---------- age check (store apps only). Where the law makes apps ask, the app store says which age range the user is in.
+   The answer stays in memory: it is never saved or sent anywhere. Under 13 the app stops before the purchase service starts. ---------- */
+const MIN_AGE=13;
+async function ageCheck(){
+  const P=HS.plugin(); if(!P) return true;
+  let a; try{ a=await P.age(); }catch(e){ return true; }          // offline, or an app build without the check
+  if(!a) return true;
+  if((a.upper!=null && a.upper<MIN_AGE) || (a.lower!=null && a.lower<MIN_AGE && a.upper==null)){ $('ageGate').hidden=false; return false; }
+  if(a.status==='verify') toast('Google Play needs to check your age. Open the Play Store to finish.',6000);
+  return true;
+}
+// wait for the rest of the app to load; a slow answer holds up purchases for 5 seconds at most, never the timer
+setTimeout(async()=>{ const ok=await Promise.race([ageCheck(),new Promise(r=>setTimeout(r,5000,true))]); if(ok) Store.init(); },0);
 // the trial and store renewals can end while the app is open
 setInterval(()=>{ const on=isPro(); if(on!==proChanged.last){ proChanged.last=on; proChanged(); } },60000); proChanged.last=isPro();
 /* =========================================================
