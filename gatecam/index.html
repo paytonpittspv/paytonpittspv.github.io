@@ -14,7 +14,11 @@ html:has(body.printing){height:auto!important;overflow:visible!important}
 
 /* the welcome screen reads as a title card: centered under the logo */
 #inSlides .in-slide:first-child .in-txt{text-align:center;align-items:center}
-#inSlides .in-slide:first-child .in-feats{justify-content:center}
+#inSlides .in-slide:first-child .in-h small{display:block;font:600 18px/1.3 var(--f-body);letter-spacing:0;color:var(--ink-2);margin-bottom:4px}
+#inSlides .in-slide:first-child .in-h{font-size:clamp(36px,11vw,46px);margin-bottom:12px}
+#inSlides .in-slide:first-child .in-p{font-size:18px}
+#inSlides .in-slide:first-child{gap:clamp(14px,3vh,28px)}
+.intro .in-hero .in-logo{width:clamp(96px,17vh,136px);border-radius:24%}
 </style>
 <script>/* scrolling to the top now means scrolling the content, not the window */
 (function(){var o=window.scrollTo.bind(window);window.scrollTo=function(a,b){try{o.apply(null,arguments)}catch(e){}var p=(a&&typeof a==='object')?a:{left:a,top:b};var d=document.body;if(!d)return;if(p.top!=null)d.scrollTop=p.top;if(p.left!=null)d.scrollLeft=p.left;};})();</script>
@@ -523,7 +527,7 @@ details.fix .frow{display:grid;grid-template-columns:52px 1fr auto;gap:8px;align
 .sheet-panel{width:min(740px,100%);height:100%;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;
   padding:calc(env(safe-area-inset-top,0px) + 14px) max(18px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 40px) 20px;
   display:flex;flex-direction:column;gap:16px;box-shadow:-12px 0 40px rgba(0,0,0,.25)}
-.sheet-head{display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:calc(-14px - env(safe-area-inset-top,0px));background:var(--bg);padding-block:8px;z-index:2}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:-14px;box-shadow:0 calc(-1*env(safe-area-inset-top,0px)) 0 var(--bg);background:var(--bg);padding-block:8px;z-index:2}
 
 /* run report */
 .report{display:flex;flex-direction:column;gap:16px}
@@ -639,9 +643,13 @@ details[open].more>summary::before,.chartdet[open]>summary::before{transform:rot
 .resacts{display:flex;gap:10px;align-items:center;margin:0 0 10px;flex-wrap:wrap}
 /* session board */
 #v-results .pagehead{margin-bottom:6px}
-.sess-who{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;flex-wrap:wrap;gap:6px 8px;padding:8px 0 10px;margin:0 0 6px;background:var(--bg)}
+/* the page scrolls inside body, which already starts below the clock, so 0 is right under it */
+.sess-who{position:sticky;top:0;z-index:5;display:flex;gap:8px;padding:8px 16px 10px;margin:0 -16px 6px;background:var(--bg);overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
+.sess-who::-webkit-scrollbar{display:none}
+.sess-who>*{flex:none}
+.sess-who [aria-current="true"]{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
 .sess-who::-webkit-scrollbar{display:none}.sess-who .chip{flex:none;white-space:nowrap;padding:7px 13px}
-.sess-ath{scroll-margin-top:calc(64px + env(safe-area-inset-top,0px));margin-bottom:12px}
+.sess-ath{scroll-margin-top:64px;margin-bottom:12px}
 .sa-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
 .sa-name{margin:0;font:800 24px/1.1 var(--f-disp);text-transform:uppercase;letter-spacing:.3px;min-width:0;overflow-wrap:anywhere}
 .sa-n{flex:none;font-size:14px;color:var(--muted);font-weight:700}
@@ -679,16 +687,23 @@ details[open].more>summary::before,.chartdet[open]>summary::before{transform:rot
 /* athletes */
 .athsw{margin:0 0 14px;max-width:520px}
 .smenu{display:block;margin-top:4px;max-width:760px}
-.squick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
-.sq{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:86px;padding:10px 6px;border-radius:var(--r);border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;cursor:pointer;text-align:center}
-.sq .sico{width:24px;height:24px;color:var(--muted)}.sq b{font:700 14px/1.15 var(--f-body)}.sq span{font-size:12.5px;color:var(--muted)}
-.sq.on{border-color:var(--brand-text);background:var(--brand-soft)}.sq.on .sico{color:var(--brand-text)}.sq.on span{color:var(--brand-text);font-weight:700}
-.slist{display:flex;flex-direction:column}
-.srow{display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:16px;width:100%;padding:14px 4px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
-.srow:last-child{border-bottom:0}.srow:active{background:var(--surface)}
-.srow .sico{width:26px;height:26px;color:var(--ink)}
-.srow .srt{display:flex;flex-direction:column;gap:3px;min-width:0}.srow .srt b{font:700 17px/1.2 var(--f-body)}.srow .srt span{font-size:13.5px;line-height:1.3;color:var(--muted)}
-.srow .chev{font-size:26px}
+/* settings, same layout as SpeedLiDAR and Body Tea: soft header, then rounded groups of rows with a live status line */
+#setHead{margin:-6px max(-16px,calc(50% - 50vw)) 14px;padding:16px max(22px,calc(50vw - 50% + 6px)) 16px;background:linear-gradient(180deg,rgba(213,143,179,.30),rgba(213,143,179,0))}
+#setHead .set-h{margin:0;font:700 32px/1.1 var(--f-body);letter-spacing:-.01em;color:var(--ink);overflow-wrap:anywhere}
+#setHead .set-back{display:inline-flex;align-items:center;min-height:40px;margin:-8px 0 2px;padding:0 12px 0 0;border:0;background:none;color:var(--brand-text);font:600 17px/1 var(--f-body);cursor:pointer}
+.sgroup{background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-bottom:14px}
+.sgroup>*+*{border-top:1px solid var(--line)!important}
+.srow{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:10px 14px;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer;transition:opacity .1s}
+.srow:active{opacity:.6}
+.srow .sico{flex:none;width:26px;height:26px;color:var(--brand-text)}
+.srow .srt{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.srow .srt b{font:600 17px/1.25 var(--f-body)}.srow .srt span{font-size:14px;line-height:1.3;color:var(--muted)}
+.srow .chev{flex:none;font-size:26px;color:var(--muted)}
+.srow .sw{flex:none;width:52px;height:30px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line-2);position:relative;transition:background .18s}
+.srow .sw::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform .18s}
+.srow .sw.on{background:#9A6BE8;border-color:#9A6BE8}.srow .sw.on::after{transform:translateX(22px)}
+@keyframes setIn{from{transform:translateX(26px);opacity:0}}@keyframes setOut{from{transform:translateX(-26px);opacity:0}}
+#v-settings.set-in>*{animation:setIn .2s ease-out}#v-settings.set-out>*{animation:setOut .2s ease-out}
+@media (prefers-reduced-motion:reduce){#v-settings>*{animation:none!important}}
 
 .stile{position:relative;display:flex;flex-direction:column;justify-content:center;gap:4px;text-align:left;min-height:92px;padding:14px 14px;border-radius:var(--r);border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;font:inherit}
 .stile b{font:800 17px/1.15 var(--f-disp);letter-spacing:.2px;padding-right:32px}.stile span{font-size:13px;line-height:1.3;color:var(--muted)}
@@ -774,18 +789,20 @@ details[open].more>summary::before,.chartdet[open]>summary::before{transform:rot
 @media (prefers-reduced-motion: reduce){.status.rec i,.runcard.rec .rc-k i{animation:none}}
 /* first launch intro */
 /* a card floating over the app (the app stays visible around it), not a full-screen takeover */
-.intro{position:fixed;inset:0;z-index:9000;background:rgba(8,6,14,.74);-webkit-backdrop-filter:blur(7px) saturate(.7);backdrop-filter:blur(7px) saturate(.7);display:grid;place-items:center;padding:calc(env(safe-area-inset-top,0px) + 16px) 16px calc(env(safe-area-inset-bottom,0px) + 16px);transition:opacity .3s ease}
+.intro{position:fixed;inset:0;z-index:9000;background:rgba(8,6,14,.74);-webkit-backdrop-filter:blur(7px) saturate(.7);backdrop-filter:blur(7px) saturate(.7);display:flex;align-items:center;justify-content:center;padding:calc(max(env(safe-area-inset-top,0px),var(--safe-area-inset-top,0px)) + 16px) 16px calc(max(env(safe-area-inset-bottom,0px),var(--safe-area-inset-bottom,0px)) + 16px);transition:opacity .3s ease}
 .intro.out{opacity:0;pointer-events:none}
 body.intro-on{overflow:hidden}
-.in-card{width:100%;max-width:440px;height:min(510px,calc(100dvh - 160px));min-height:min(440px,calc(100dvh - 40px));display:flex;flex-direction:column;background:var(--bg);border:1px solid var(--line-2);border-radius:26px;box-shadow:0 24px 70px rgba(0,0,0,.55),0 0 60px rgba(180,139,242,.18);padding:8px 20px 14px;overflow:hidden;animation:inCard .35s cubic-bezier(.2,.9,.25,1.1) both}
+.in-card{width:100%;max-width:440px;min-height:min(500px,100%);max-height:100%;display:flex;flex-direction:column;background:var(--bg);border:1px solid var(--line-2);border-radius:26px;box-shadow:0 24px 70px rgba(0,0,0,.55),0 0 60px rgba(180,139,242,.18);padding:8px 20px 14px;overflow:hidden;animation:inCard .35s cubic-bezier(.2,.9,.25,1.1) both}
 @keyframes inCard{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
 .in-top,.in-stage,.in-nav{width:100%}
 .in-top{display:flex;align-items:center;justify-content:space-between;min-height:46px}
 .in-dots{display:flex;gap:6px}.in-dots i{display:block;width:8px;height:8px;border-radius:99px;background:var(--line-2);transition:width .25s,background .25s}.in-dots i.on{width:24px;background:var(--grad)}
 .in-skip{background:none;border:0;color:var(--muted);font:600 16px var(--f-body);padding:10px 2px;min-height:44px}
-.in-stage{flex:1;min-height:0;overflow:hidden;touch-action:pan-y}
-.in-slides{display:flex;height:100%;transition:transform .38s cubic-bezier(.2,.8,.2,1)}
-.in-slide{flex:0 0 100%;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:clamp(10px,2.2vh,20px);padding:6px 2px}
+.in-top,.in-nav{flex:none}
+/* as tall as the tallest step, so nothing is cut off; only if the screen is too short does it scroll */
+.in-stage{flex:1 1 auto;min-height:0;overflow:hidden auto;display:flex;flex-direction:column;touch-action:pan-y}
+.in-slides{display:flex;flex:1 0 auto;transition:transform .38s cubic-bezier(.2,.8,.2,1)}
+.in-slide{flex:0 0 100%;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:clamp(14px,2.4vh,22px);padding:8px 2px}
 .in-art{display:grid;place-items:center;min-height:0}
 .in-art>svg{width:100%;height:auto;max-height:min(26vh,220px)}
 .in-hero{display:grid;place-items:center;padding:clamp(4px,2vh,18px) 0}
@@ -794,18 +811,16 @@ body.intro-on{overflow:hidden}
 .in-h{font:800 clamp(24px,6.6vw,32px)/1.08 var(--f-disp);letter-spacing:-.01em;margin:0 0 10px;color:var(--ink)}
 .in-h .g{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .in-p{margin:0;font-size:clamp(15px,4vw,17px);line-height:1.45;color:var(--ink-2)}
-.in-feats{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
-.in-feats span{padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:13.5px;font-weight:600;color:var(--ink-2);white-space:nowrap}
 .in-nav{display:grid;gap:4px;padding-top:12px}
 .in-nav .btn-grad:focus:not(:focus-visible){outline:none}
 .in-nav .btn-grad{font-size:clamp(16px,4.4vw,18px);padding:15px 12px;white-space:nowrap}
 .in-alt{justify-self:center;min-height:44px;font-size:15px;text-decoration:none;color:var(--muted)}
-@media (max-height:700px){ .in-art>svg{max-height:22vh} .in-feats{margin-top:10px} .in-h{margin-bottom:6px} .in-nav .btn-grad{padding:15px 12px} }
+@media (max-height:700px){ .in-art>svg{max-height:22vh} .in-h{margin-bottom:6px} .in-nav .btn-grad{padding:15px 12px} }
 @media (prefers-reduced-motion: reduce){ .in-slides,.intro{transition:none} .in-card{animation:none} }
 /* phones held sideways: picture left, words right, one slim button row */
 @media (orientation:landscape) and (max-height:600px){
   .intro{padding:calc(env(safe-area-inset-top,0px) + 10px) max(24px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 10px) max(24px,env(safe-area-inset-left,0px))}
-  .in-card{max-width:760px;height:calc(100dvh - 28px);min-height:0;padding:4px 20px 10px}
+  .in-card{max-width:760px;min-height:0;padding:4px 20px 10px}
   .in-top{min-height:38px}
   .in-slide{flex-direction:row;align-items:center;justify-content:flex-start;gap:clamp(18px,4vw,40px);padding:4px 2px}
   .in-art{flex:0 0 44%;min-width:0}
@@ -815,7 +830,6 @@ body.intro-on{overflow:hidden}
   .in-k{margin-bottom:6px}
   .in-h{font-size:clamp(22px,3.6vw,30px);margin-bottom:6px}
   .in-p{font-size:15px;line-height:1.4}
-  .in-feats{margin-top:10px;gap:6px}.in-feats span{font-size:12.5px;padding:5px 10px}
   .in-nav{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:16px;padding-top:6px}
   .in-nav .btn-grad{order:2;padding:13px 12px;font-size:16px}
   .in-alt{order:1}
@@ -1058,7 +1072,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 .tripod-note svg{flex:none;color:#F59A5B;margin-top:1px}
 .tripod-note p{margin:0;font-size:13.5px;line-height:1.35;color:var(--ink-2)}
 .tripod-note b{color:var(--ink)}
-@media (max-height:520px){.tripod-note{padding:7px 10px}.tripod-note p{font-size:12.5px}}
+@media (max-height:520px){.tripod-note{display:none}}
 .live.align .stage .status{display:none}
 .stage .fpschip{position:absolute;right:10px;top:26px;z-index:3;pointer-events:none;padding:7px 10px;background:rgba(24,18,31,.84);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-color:rgba(255,255,255,.16);color:#fff}
 .stage .fpschip.lowfps{background:rgba(60,32,14,.88);color:#FFC796;border-color:rgba(245,154,91,.6)}
@@ -1144,14 +1158,48 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   .rtabs+.rsec,.rail .rsec{gap:10px}
 }
 .stage .status{pointer-events:none}
+/* ---- marking the lane: picture as big as the screen allows, one step at a time ---- */
+.live.big .lbar,.live.big .rail,.live.big .lbar2:has(#fileCtl[hidden]){display:none}
+.live.big .lbar2{grid-row:2}.live.big .lbar2 #srcSeg,.live.big .lbar2 #btnUpload,.live.big .lbar2 #camCtl{display:none}
+.live.big .lbody{grid-row:3;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+.live.big .stage{height:auto;background:#000}
+.dock{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;background:var(--bg)}
+.dk-turn{display:none;flex:0 0 100%;margin:0;text-align:center;font-size:14px;color:var(--muted)}
+@media (orientation:portrait) and (max-width:600px){.dock{flex-wrap:wrap}.live.widepic .dk-turn{display:block}}
+.dk-a,.dk-b{display:flex;gap:8px;min-width:0}
+.dk-b{flex:1;justify-content:flex-end}
+.dock .dbtn{min-height:48px;padding:0 16px}
+.dock .dbtn.icon{width:48px;padding:0;flex:none;font-size:15px}
+.dock #dkEnd{color:#FF8A80;border-color:rgba(255,69,58,.75);background:rgba(255,69,58,.14)}
+.dock #dkEnd.arm{background:#FF453A;color:#fff}
+:root[data-theme="light"] .dock #dkEnd:not(.arm){color:#C4231B}
+.dock .dk-go{flex:0 1 260px;border:0;background:var(--grad);color:#fff;font:800 17px/1.1 var(--f-disp);letter-spacing:.03em;text-shadow:0 1px 2px rgba(0,0,0,.3);white-space:normal}
+.live.big .stage .fpschip{top:auto;bottom:10px;right:10px}
+.live.big .stage-msg.calmsg{left:50%;transform:translateX(-50%);padding:6px 16px 6px 8px}
+.live.big .stage-msg.calmsg b{font-size:16px;gap:10px}
+.live.big .stage-msg.calmsg.plain{padding-left:16px}
+.stage-msg .lanepic{flex:none;width:52px;height:28px;display:block}
+@media (min-aspect-ratio:16/10){
+  .live.big .lbody{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:minmax(0,1fr)}
+  .dock{flex-direction:column;align-items:stretch;width:124px;padding:10px}
+  .dk-a{flex-wrap:wrap}.dk-b{flex-direction:column;justify-content:flex-end}
+  .dock .dbtn{padding:0 8px}
+  .dock .dk-go{flex:none;min-height:84px;border-radius:18px}
+}
+/* phone on its side while timing: one slim bar, the rest is picture */
+@media (max-height:520px) and (orientation:landscape){
+  .live.time .lbar2:has(#fileCtl[hidden]):has(#btnHs[hidden]){display:none}
+  .live.time .lbar2 #srcSeg,.live.time .lbar2 #btnCam,.live.time .lbar2 .lensSeg{display:none}
+}
+#calBox .calin .unit{min-width:0}
 @media print{#live{display:none!important}}
 </style>
 <style id="wiznav">
 /* Back / Next: a solid bar docked right on top of the tab bar; the step scrolls behind it */
 #v-timer .wiz-nav{position:fixed;left:0;right:0;bottom:var(--tbh,0px);z-index:25;margin:0;max-width:none;
-  padding:12px max(16px,env(safe-area-inset-right,0px)) 12px max(16px,env(safe-area-inset-left,0px));
+  padding:12px max(16px,env(safe-area-inset-right,0px)) 22px max(16px,env(safe-area-inset-left,0px));
   background:var(--bg);border-top:1px solid var(--line);box-shadow:0 -10px 24px rgba(0,0,0,.28)}
-body:not(.live-on):has(#v-timer:not([hidden]) .setup > [data-step]:not([hidden])) #v-timer .wiz-nav{bottom:var(--tbh,0px);padding-bottom:calc(12px + var(--tbh0,0px))}
+body:not(.live-on):has(#v-timer:not([hidden]) .setup > [data-step]:not([hidden])) #v-timer .wiz-nav{bottom:var(--tbh,0px);padding-bottom:calc(22px + var(--tbh0,0px))}
 #v-timer .setup{padding-bottom:calc(var(--wnh,84px) + 16px)}
 @media (min-width:820px){#v-timer .wiz-nav{padding-inline:max(16px,calc((100% - 760px) / 2))}}
 </style>
@@ -1203,11 +1251,11 @@ b.addEventListener('click',go);b.addEventListener('keydown',function(e){if(e.key
           <div class="tiles evt3">
           <button class="tile" data-ev="fly"><svg viewBox="0 0 34 22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M2 11h6M11 11h6"/><path d="M21 4v14M31 4v14"/><path d="M23 11h6" stroke-dasharray="2 3"/></svg><div class="tx"><b>Fly</b><span>Rolling start, fastest stretch.</span></div></button>
           <button class="tile" data-ev="sprint"><svg viewBox="0 0 34 22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 4v14M31 4v14"/><path d="M6 11h22M24 7l4 4-4 4"/></svg><div class="tx"><b>Sprint</b><span>Start to finish, with splits.</span></div></button>
-          <button class="tile" data-jumps><svg viewBox="0 0 34 22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M2 18h12"/><path d="M14 14q4-12 9-6q4 5 9-2"/></svg><div class="tx"><b>Jumps</b><span>Vault, long jump, triple jump.</span></div></button>
+          <button class="tile" data-jumps><svg viewBox="0 0 34 22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M2 18h12"/><path d="M14 14q4-12 9-6q4 5 9-2"/></svg><div class="tx"><b>Jumps</b><span>Vault, pole runs, long and triple.</span></div></button>
           </div>
-          <div id="jumpSeg" hidden><div class="field-h">Which jump?</div><div class="seg seg-brand fill"><button data-ev="pv">Pole vault</button><button data-ev="lj">Long jump</button><button data-ev="tj">Triple jump</button></div></div>
+          <div id="jumpSeg" hidden><div class="field-h">Which jump?</div><div class="seg seg-brand fill"><button data-ev="pv">Vault</button><button data-ev="pr">Pole run</button><button data-ev="lj">Long</button><button data-ev="tj">Triple</button></div></div>
         </div>
-        <script>/* Jumps: one tile that opens the choice of pole vault, long jump or triple jump */
+        <script>/* Jumps: one tile that opens the choice of vault, pole run, long jump or triple jump */
         (function(){var J=document.querySelector('[data-jumps]'),G=document.getElementById('jumpSeg'),open=false;
         function sync(){var pv=[].some.call(G.querySelectorAll('[data-ev]'),function(b){return b.getAttribute('aria-pressed')==='true'});
           G.hidden=!(open||pv); J.setAttribute('aria-pressed',String(open||pv));
@@ -1216,9 +1264,9 @@ b.addEventListener('click',go);b.addEventListener('keydown',function(e){if(e.key
         [].forEach.call(document.querySelectorAll('#evTiles .tiles [data-ev]'),function(b){b.addEventListener('click',function(){open=false;setTimeout(sync)})});
         G.addEventListener('click',function(){open=false;setTimeout(sync)});
         new MutationObserver(sync).observe(G,{subtree:true,attributes:true,attributeFilter:['aria-pressed']});sync();})();</script>
-        <div class="field-h" id="poleSegH">Carrying a pole?</div>
-        <div class="seg seg-brand fill" id="poleSeg"><button data-pole="0">Without pole</button><button data-pole="1">With pole</button></div>
-        <p class="help" id="poleHelp">You can switch this between runs. Pole and no-pole runs are ranked separately, and each athlete's page compares them.</p>
+        <div class="field-h" id="poleSegH">Pole run type</div>
+        <div class="seg seg-brand fill" id="poleSeg"><button data-pm="fly">Fly</button><button data-pm="sprint">Sprint</button></div>
+        <p class="help" id="poleHelp">A fly or sprint carrying the pole, no jump. Ranked separately from plain flys and sprints.</p>
         <p class="help" id="pvHelp" hidden>Vault approaches are always with the pole. Each athlete's approach speed is compared with their best sprint speed, so time a few flys too.</p>
         <div id="evHow"></div>
       </section>
@@ -1323,7 +1371,7 @@ b.addEventListener('click',go);b.addEventListener('keydown',function(e){if(e.key
       </div>
     </div>
     <div class="donebar" id="resDone" hidden>
-      <div><b>Practice finished.</b> The full report has rankings, pole vs no pole, and where each athlete's speed peaked.</div>
+      <div><b>Practice finished.</b> The full report has rankings and where each athlete's speed peaked.</div>
       <button class="btn btn-primary btn-lg" id="resDoneOpen">Open practice report</button>
     </div>
     <div class="resacts"><button class="btn btn-primary" id="resReport">Print report</button>
@@ -1348,7 +1396,7 @@ b.addEventListener('click',go);b.addEventListener('keydown',function(e){if(e.key
 
   <!-- SETTINGS -->
   <section class="view" id="v-settings" hidden>
-    <div id="setHead"><h1 class="h1 pt">Settings</h1></div>
+    <div id="setHead"><h1 class="set-h">Settings</h1></div>
     <div class="smenu" id="setMenu"></div>
     <div class="stack setstack" id="setPages">
     <section class="card" id="planCard" data-ss="pro"></section>
@@ -1447,6 +1495,12 @@ b.addEventListener('click',go);b.addEventListener('keydown',function(e){if(e.key
       <div class="fs-ath" id="fsAth"></div>
       <div class="stage-msg" id="stageMsg" hidden></div>
     </div>
+    <!-- marking the lane: the picture gets the screen, only these buttons stay -->
+    <div class="dock" id="dock" hidden>
+      <p class="dk-turn">Turn the phone sideways for a bigger picture.</p>
+      <div class="dk-a"><button class="dbtn icon" id="dkEnd" aria-label="End session"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="dbtn icon" id="dkMore" aria-label="Distances, gates and camera settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button><button class="dbtn icon" id="dkLens" aria-label="Zoom"></button></div>
+      <div class="dk-b" id="dkBtns"></div>
+    </div>
     <aside class="rail" id="rail">
       <!-- ALIGN -->
       <div id="railAlign">
@@ -1488,7 +1542,7 @@ b.addEventListener('click',go);b.addEventListener('keydown',function(e){if(e.key
         <div class="runcard" id="runCard"></div>
         <button class="btn-timing" id="btnTiming"><i></i><span id="btnTimingText">Start timing</span></button>
         <section class="rsec">
-          <div class="rsec-h"><h3>Who's running</h3><div class="seg" id="poleNow"><button data-pole="0">No pole</button><button data-pole="1">Pole</button></div></div>
+          <div class="rsec-h"><h3>Who's running</h3></div>
           <div id="leftsRow" class="stack" style="gap:6px" hidden><div class="field-h">Lefts for this jump</div><div class="seg fill" id="leftsNow"></div></div>
           <div class="agrid" id="agrid"></div>
           <p class="ahint" id="ahint">Running order: hold a name and drag to move it. After each save the next athlete loads.</p>
@@ -1679,7 +1733,18 @@ function applyTheme(){
   const t=S.theme||'system', r=document.documentElement;
   if(t==='system') r.removeAttribute('data-theme'); else r.setAttribute('data-theme',t);
   pressed('#thSeg [data-th]', b=>b.dataset.th===t);
+  barStyle();
 }
+// phone app: the clock and battery at the top must stay readable on our background (and on the dark walkthrough backdrop)
+const darkMQ=matchMedia('(prefers-color-scheme: dark)');
+function barStyle(){
+  const B=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.SystemBars; if(!B||!B.setStyle) return;
+  const t=S.theme||'system', dark= document.body.classList.contains('intro-on') || t==='dark' || (t==='system'&&darkMQ.matches);
+  try{ const p=B.setStyle({style:dark?'DARK':'LIGHT'}); p&&p.catch&&p.catch(()=>{}); }catch(e){}
+}
+darkMQ.addEventListener('change',barStyle);
+// phone app: a live session uses the whole screen, clock and battery included; swipe from the edge to see them
+function hideBars(on){ const B=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.SystemBars; try{ const p=B&&B.hide&&(on?B.hide({}):B.show({})); p&&p.catch&&p.catch(()=>{}); }catch(e){} if(!on) barStyle(); }
 // two-tap confirmation for destructive buttons
 const armedBtns=new Map();
 function confirmTap(key, onConfirm, rerender){
@@ -1725,6 +1790,15 @@ function analyze(gates,fly){
   }
   return {splits,total,top,flyBest};
 }
+// session page: the name of the athlete on screen lights up in the pinned row
+let whoRaf=0;
+function markWho(){ whoRaf=0; const bar=document.querySelector('.sess-who'); if(!bar||!bar.offsetParent) return;
+  const y=bar.getBoundingClientRect().bottom+24, bs=[...bar.querySelectorAll('[data-sajump]')]; let cur=null;
+  for(const b of bs){ const s=document.getElementById(b.dataset.sajump); if(s&&s.getBoundingClientRect().top<=y) cur=b; }
+  { const last=bs[bs.length-1]; if(cur && last && document.body.scrollTop+document.body.clientHeight>=document.body.scrollHeight-2) cur=last; }
+  for(const b of bs){ const on=b===cur; if((b.getAttribute('aria-current')==='true')===on) continue; if(on){ b.setAttribute('aria-current','true'); bar.scrollTo({left:b.offsetLeft-bar.clientWidth/2+b.offsetWidth/2,behavior:'smooth'}); } else b.removeAttribute('aria-current'); } }
+document.body.addEventListener('scroll',()=>{ if(!whoRaf) whoRaf=requestAnimationFrame(markWho); },{passive:true});
+const hasPoleRuns = L => L.some(r=>r.pole&&r.mode!=='pv');   // pole filters only show for people who time pole runs
 const realRuns = () => S.runs.filter(r=>!r.example);
 /* ---------- sample session (so a first-time visitor can see Results and Athletes without filming) ---------- */
 const DEMO_ATHLETES=[['Jordan Reyes',9.62],['Maya Chen',8.71],['Tyler Brooks',9.81],['Aaliyah Grant',8.44],['Ben Kowalski',9.25],['Sofia Alvarez',8.30]];
@@ -1736,10 +1810,10 @@ function demoRuns(){
     [14,7,0].forEach((ago,di)=>{
       const vd=v*(0.965+di*0.0175); // a little faster each week
       for(let k=0;k<2;k++){
-        const pole=k===1, vv=vd*(pole?0.935:1)+wob(i,k+di);
+        const vv=vd*(k?0.985:1)+wob(i,k+di);
         const v1=vv*0.985, v2=vv*1.004;
         const t1=10/v1, t2=t1+10/v2;
-        out.push({id:uid(), demo:true, athlete:name, test:'Flying 20 m', location:'Tampa', mode:'fly', fly:20, pole,
+        out.push({id:uid(), demo:true, athlete:name, test:'Flying 20 m', location:'Tampa', mode:'fly', fly:20, pole:false,
           date:at(ago,15,10+i*3+k), gates:[{d:30,t:0},{d:40,t:+t1.toFixed(3)},{d:50,t:+t2.toFixed(3)}], dt:0.033, dd:0.05});
       }
       if(ago===0){
@@ -1791,6 +1865,8 @@ const PV_TICKS=[9,15]; // feet: guide ticks drawn on the runway while aligning
 const PV_PRESETS=[{k:'Last 10 m → 5 m (32\' 10" → 16\' 5")',ft:[32.8,16.4]},{k:'20 → 12 ft · 3 gates',ft:[20,16,12]},{k:'24 → 12 ft · 4 gates',ft:[24,20,16,12]},{k:'33 → 16 ft · 2 gates',ft:[33,16]}];
 const pvEven=(from,to,n)=>Array.from({length:n},(_,i)=>Math.round((from+(to-from)*i/(n-1))*100)/100);
 const isPv = () => S.mode==='pv';
+// what is picked in New session. A pole run (a fly or sprint carrying the pole) lives under Jumps; Fly and Sprint never have a pole.
+const evNow = () => isPv() ? jKey() : S.pole ? 'pr' : S.mode;
 /* ---------- jumps: pole vault runs into the box, long and triple jump into the board.
    All three time the approach the same way (the 'pv' timing mode); the event decides labels, defaults and how the takeoff is judged. */
 const JUMPS={pv:{name:'Pole vault',short:'Vault',ref:'box'}, lj:{name:'Long jump',short:'Long jump',ref:'board'}, tj:{name:'Triple jump',short:'Triple jump',ref:'board'}};
@@ -1885,16 +1961,16 @@ function flyPairExists(){ const ds=S.lines.map(l=>+l.d); for(const a of ds) for(
 
 function renderSetup(){
   renderHdr();
-  pressed('#evTiles [data-ev]', b=>b.dataset.ev===(S.mode==='pv'?jKey():S.mode));
+  pressed('#evTiles [data-ev]', b=>b.dataset.ev===evNow());
   // fly always means the fly zone: run-up + the flying distance (no 'whole run' question)
   if(S.mode==='fly' && S.flyView!=='zone'){ S.flyView='zone'; S.gen=zoneGen(); applyGen(); return; }
-  $('evHow').innerHTML=evHowHTML(S.mode==='pv'?jKey():S.mode);
-  pressed('#poleSeg [data-pole]', b=>(b.dataset.pole==='1')===!!S.pole);
+  $('evHow').innerHTML=evHowHTML(isPv()?jKey():S.mode);
+  pressed('#poleSeg [data-pm]', b=>b.dataset.pm===S.mode);
   const zone=isZone();
   const pv=isPv();
   $('flyViewWrap').hidden=true;
   $('pvGates').hidden=!pv; $('presets').hidden=pv;
-  ['poleSegH','poleSeg','poleHelp'].forEach(id=>$(id).hidden=pv); $('pvHelp').hidden=!pv;
+  ['poleSegH','poleSeg','poleHelp'].forEach(id=>$(id).hidden=evNow()!=='pr'); $('pvHelp').hidden=!pv;
   if(pv){ $('pvHelp').textContent= isBoard() ? `${JUMPS[jKey()].name} approaches are timed into the board, and the takeoff is judged on the board: on it, a foul, or how far behind. Each athlete's approach is compared with their best sprint speed, so time a few flys too.` : 'Vault approaches are always with the pole. Each athlete\'s approach speed is compared with their best sprint speed, so time a few flys too.';
     $('pvGatesH').textContent=`Gates, from the ${refW()}`;
     $('pvHow').innerHTML= isBoard() ? 'Gates are spaced evenly from the first gate to the last, in distance from the foul line. You get the speed between every pair of gates; the headline is the <b>end speed</b>, over the last split before the board. The standard read is 11 → 6 → 1 m: the last 10 m in two 5 m splits. The perspective is set on a cone at your farthest gate and the foul line, so measure the cones from the foul line with a tape. Saved results are in meters.' : 'Gates are spaced evenly from the first gate to the last. You get the athlete\'s speed between every pair of gates; the headline is the <b>end speed</b>, over the last split before the box. For the classic last 10 m → 5 m speed, pick the first preset. The perspective is set from the 15 ft and 9 ft takeoff marks painted on the runway, plus one cone at the farthest gate, so the box doesn\'t need to be in the picture. Saved results are in meters.'; }
@@ -2017,16 +2093,20 @@ function applyGen(){
   resetDetection(); autoName(); save(); renderSetup();
 }
 $('evTiles').onclick=e=>{
-  const b=e.target.closest('[data-ev]'); if(!b) return; const ev=b.dataset.ev, cur=S.mode==='pv'?jKey():S.mode; if(ev===cur) return;
+  const b=e.target.closest('[data-ev]'); if(!b) return; const ev=b.dataset.ev; if(ev===evNow()) return;
   if(S.mode==='pv') stashJump();
   if(JUMPS[ev]){ S.mode='pv'; loadJump(ev); applyPv(); return; }
-  S.mode=ev;
+  S.pole= ev==='pr';
+  setRunMode(ev==='pr'?(S.mode==='sprint'?'sprint':'fly'):ev);
+};
+function setRunMode(m){
+  S.mode=m;
   if(S.cal && S.cal.lw>3){ S.cal=null; hCache.key=''; } // a vault perspective fix is in feet
   if(isZone()) S.gen=zoneGen();
   else if(S.mode==='sprint' && +S.gen.from!==0) S.gen={from:0,to:40,every:10};
   else if(S.mode==='fly' && +S.gen.from<0) S.gen={from:0,to:50,every:10};
   applyGen();
-};
+}
 function applyPv(){
   const outs=[...S.pvFt].sort((a,b)=>b-a), n=outs.length;
   S.lines=outs.map((o,i)=>{ const f=n>1?i/(n-1):.5; return {id:uid(), d:-o, x:0.15+0.70*(S.dir==='rtl'?1-f:f)}; });
@@ -2066,7 +2146,7 @@ $('zRun').addEventListener('input',e=>{ const v=parseFloat(e.target.value); if(!
 $('zFly').addEventListener('input',e=>{ const v=rin(parseFloat(e.target.value)); if(!isFinite(v)||v<3) return; S.fly=v; S.gen=zoneGen(); applyGen(); });
 $('runUnitSeg').onclick=e=>{ const b=e.target.closest('[data-ru]'); if(!b||b.dataset.ru===rU()) return; S.runUnit=b.dataset.ru; autoName(); save(); renderSetup(); if(liveOpen){ renderLines(); renderLiveHead(); } };
 $('zEvery').onchange=e=>{ S.flyEvery=+e.target.value; S.gen=zoneGen(); applyGen(); };
-$('poleSeg').onclick=e=>{ const b=e.target.closest('[data-pole]'); if(!b) return; S.pole=b.dataset.pole==='1'; save(); renderSetup(); };
+$('poleSeg').onclick=e=>{ const b=e.target.closest('[data-pm]'); if(b && b.dataset.pm!==S.mode) setRunMode(b.dataset.pm); };
 $('presets').onclick=e=>{
   const b=e.target.closest('[data-preset]'); if(!b) return;
   const p=(rFt()?PRESETS_FT:PRESETS)[S.mode][+b.dataset.preset];
@@ -2352,6 +2432,7 @@ function fitStage(){
   const st=$('stage'), w=st.clientWidth, h=st.clientHeight, key=`${w}x${h}x${cv.width}x${cv.height}`;
   if(key===fitKey||!w||!h) return; fitKey=key;
   const s=Math.min(w/cv.width,h/cv.height);
+  $('live').classList.toggle('widepic',cv.width>cv.height);
   cv.style.width=Math.floor(cv.width*s)+'px'; cv.style.height=Math.floor(cv.height*s)+'px';
 }
 function drawPlaceholder(W,H){
@@ -2520,15 +2601,15 @@ const endDrag=e=>{
 cv.addEventListener('pointerup',endDrag); cv.addEventListener('pointercancel',endDrag);
 
 /* ---------- Align rail: perspective ---------- */
-const CAL_STEPS_RUN=['Near lane line at your first cone','Far lane line at your first cone','Near lane line at your last cone','Far lane line at your last cone'];
-const CAL_STEPS_PV=['Near lane line at the far mark (15 ft)','Far lane line at the far mark (15 ft)','Near lane line at the near mark (9 ft)','Far lane line at the near mark (9 ft)'];
+const CAL_STEPS_RUN=['First cone, near line','First cone, far line','Last cone, near line','Last cone, far line'];
+const CAL_STEPS_PV=['15 ft mark, near line','15 ft mark, far line','9 ft mark, near line','9 ft mark, far line'];
 // where the four taps go for long and triple jump: two at a cone back up the runway, two on the foul line
 const BOARD_PIC=`<svg viewBox="0 0 320 92" aria-hidden="true"><polygon points="40,22 268,22 304,78 4,78" fill="#A8432E" opacity=".9"/><line x1="40" y1="22" x2="268" y2="22" stroke="#fff" stroke-width="2" opacity=".85"/><line x1="4" y1="78" x2="304" y2="78" stroke="#fff" stroke-width="2" opacity=".85"/>
   <polygon points="236,22 252,22 284,78 266,78" fill="#fff" opacity=".9"/><polygon points="252,22 268,22 304,78 284,78" fill="#E9D9B8" opacity=".9"/><text x="290" y="16" font-size="10" font-weight="800" fill="#FFC933" text-anchor="middle">PIT →</text>
   <path d="M66 12 l-6 10 h12 z" fill="#F59A5B"/><path d="M62 80 l-6 10 h12 z" fill="#F59A5B"/>
   ${[[60,78,1],[66,22,2],[266,78,3],[252,22,4]].map(([x,y,n])=>`<circle cx="${x}" cy="${y}" r="9" fill="#B48BF2" stroke="#fff" stroke-width="1.5"/><text x="${x}" y="${y+3.6}" font-size="10" font-weight="800" fill="#fff" text-anchor="middle">${n}</text>`).join('')}
   <text x="160" y="56" font-size="10" font-weight="700" fill="#fff" opacity=".85" text-anchor="middle">run-up →</text></svg>`;
-const CAL_STEPS_BOARD=['Far cone, near runway edge','Far cone, far runway edge','Foul line, near end (the board\'s pit edge)','Foul line, far end'];
+const CAL_STEPS_BOARD=['Far cone, near edge','Far cone, far edge','Foul line, near end','Foul line, far end'];
 const calSteps=()=>!isPv()?CAL_STEPS_RUN:isBoard()?CAL_STEPS_BOARD:CAL_STEPS_PV;
 // perspective is marked at the first and last cone (vault: farthest and nearest cone, in feet; the box never has to be seen)
 // vault: the runway's foot marks (15 ft and 9 ft) are on every runway; elsewhere the first and last cone
@@ -2588,10 +2669,10 @@ function renderCal(){
 function startCal(){
   if(source==='none'){ toast(S.src==='camera'?'Turn on the camera first so you can see the lane lines':'Upload a video first so you can see the lane lines',3600); return; }
   if(source==='file') vid.pause();
-  postCal=null; calMode={...calDefaults(), pts:[], intro:calOn()}; if(S.cal?.lw && (S.cal.lw>3)===isPv()) calMode.lw=S.cal.lw; // first and last cone always come from the current gates
+  postCal=null; calMode={...calDefaults(), pts:[], intro:calOn()&&!bigAlign()}; if(S.cal?.lw && (S.cal.lw>3)===isPv()) calMode.lw=S.cal.lw; // first and last cone always come from the current gates
   renderCal(); renderStageMsg(); syncFsUndo();
 }
-const CAL_STEPS_MID=['Near lane line at the third cone','Far lane line at the third cone'];
+const CAL_STEPS_MID=['Third cone, near line','Third cone, far line'];
 function startMid(){
   if(source==='file') vid.pause();
   const c=S.cal, mid=(c.a+c.b)/2, ds=S.lines.map(l=>+l.d), far=Math.min(...ds), inner=ds.filter(d=>d>c.a+1e-6&&d<c.b-1e-6);
@@ -2607,7 +2688,7 @@ function calTap(fx,fy){
     if(Math.abs(c.d-S.cal.a)<=0.3 || Math.abs(c.d-S.cal.b)<=0.3){ toast('The third cone has to be at a different distance from the two marks'); c.pts.pop(); renderCal(); renderStageMsg(); return; }
     const prev=S.cal.mid; S.cal.mid={d:c.d, pts:c.pts}; calMode=null; hCache.key='';
     if(!getH()||!getH().pw){ if(prev) S.cal.mid=prev; else delete S.cal.mid; hCache.key=''; toast("That third cone didn't fit. Try again."); renderCal(); renderStageMsg(); return; }
-    save(); resetBg(); toast('Third cone added. Hold any corner dot to fine-tune, then tap Done.',4200); beep(988,.08);
+    save(); resetBg(); if(!bigAlign()) toast('Third cone added. Hold any corner dot to fine-tune, then tap Done.',4200); beep(988,.08);
     sessCal=true; postCal=null; renderAlign(); renderStageMsg(); syncFsUndo(); return;
   }
   if(calMode.pts.length===4){
@@ -2620,7 +2701,7 @@ function calTap(fx,fy){
     const prev=S.cal; S.cal={a:c.a,b:c.b,lw:c.lw,pts:c.pts}; calMode=null; hCache.key='';
     if(isPv()) S.pvCalFt=[r1(-c.a),r1(-c.b)];
     if(!getH()){ S.cal=prev; hCache.key=''; toast("Those points don't form a lane. Try again, in order."); renderCal(); renderStageMsg(); return; }
-    save(); resetBg(); toast((swapped?(isPv()?`Perspective fixed. The ${uLen(-c.a)} mark is on the run-up side, so I used it that way.`:'Perspective fixed. The first cone is on the start side, so I used it that way.'):(isPv()&&isBoard()?'Perspective fixed. Check the gold board sits on the real board.':'Perspective fixed.'))+' Hold any corner dot to fine-tune, then tap Done.',5200); beep(988,.08);
+    save(); resetBg(); /* full-screen marking already says what to check */ if(swapped||!bigAlign()) toast((swapped?(isPv()?`Perspective fixed. The ${uLen(-c.a)} mark is on the run-up side, so I used it that way.`:'Perspective fixed. The first cone is on the start side, so I used it that way.'):(isPv()&&isBoard()?'Perspective fixed. Check the gold board sits on the real board.':'Perspective fixed.'))+' Hold any corner dot to fine-tune, then tap Done.',5200); beep(988,.08);
     sessCal=true;
     // jumps with gates far past the marks: offer the third cone first; otherwise straight to timing
     if(isPv() && Math.min(...S.lines.map(l=>+l.d)) < S.cal.a-3){ postCal='third'; renderAlign(); renderStageMsg(); syncFsUndo(); return; }
@@ -2871,7 +2952,7 @@ $('srcSeg').onclick=e=>{
    ========================================================= */
 function openLive(){
   audioInit();
-  liveOpen=true; S.sid=uid(); S.sidStart=Date.now(); save();
+  alignMore=false; liveOpen=true; hideBars(true); S.sid=uid(); S.sidStart=Date.now(); save();
   $('live').hidden=false; document.body.classList.add('live-on');
   liveMode='align'; timingOn=false; armed=false; justSaved=null; camErr=false; calMode=null; fitKey='';
   sessCal=false; postCal=null;
@@ -2892,7 +2973,7 @@ function endSession(force){
   armedBtns.delete('end'); $('lvEndText').textContent='End session'; { const sh=document.querySelector('#lvEnd .endshort'); if(sh) sh.textContent='End'; } $('lvEnd').classList.remove('arm');
   armed=false; timingOn=false; calMode=null; calPlace=null; loupe=null; justSaved=null;
   stopCamera(); unloadVideo(); source='none'; resetDetection(); setFs(false);
-  liveOpen=false; $('live').hidden=true; document.body.classList.remove('live-on'); keepAwake(false);
+  liveOpen=false; hideBars(false); $('live').hidden=true; document.body.classList.remove('live-on'); keepAwake(false);
   const mine=S.runs.filter(r=>r.sid===S.sid);
   if(mine.length && !force){ S.res.day=ymd(new Date(mine[0].date)); S.res.open=true; S.res.ev='all'; S.res.pole='all'; save(); showTab('results'); $('resDone').hidden=false; toast(`Session ended · ${plural(mine.length,'run')} saved`); }
   else showTab(S.tab==='timer'?'home':S.tab);
@@ -2959,11 +3040,36 @@ function setStatus(){
   const ft=$('fsTiming'); ft.textContent= on ? 'Stop timing' : 'Start timing'; ft.classList.toggle('danger',on); ft.classList.toggle('primary',!on);
   ft.hidden = liveMode!=='time';
 }
+/* marking the lane: the picture fills the screen and the buttons sit in a slim dock beside it.
+   The sliders button opens the full Align panel (distances, gates, detection, camera); its full-screen button comes back here. */
+let alignMore=false;
+const bigAlign=()=>liveOpen&&liveMode==='align'&&!alignMore;
+// a tiny lane showing which of the points is next
+function lanePic(n,mid){
+  const rtl=S.dir==='rtl', x0=rtl?40:12, x1=rtl?12:40, P= mid ? [[26,21],[26,7]] : [[x0,21],[x0,7],[x1,21],[x1,7]];
+  return `<svg class="lanepic" viewBox="0 0 52 28" aria-hidden="true"><path d="M1 7h50M1 21h50" stroke="#fff" stroke-width="1.6" opacity=".55"/>${P.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${i===n?5:3.2}" fill="${i===n?'#F59A5B':i<n?'#30D158':'#18121F'}" stroke="#fff" stroke-width="1.4"/>`).join('')}</svg>`;
+}
+function renderDock(){
+  const big=bigAlign(), L=$('live'); if(L.classList.contains('big')!==big){ L.classList.toggle('big',big); fitKey=''; }
+  $('dock').hidden=!big; if(!big) return '';
+  const lens=qa('#camCtl [data-lens]').filter(b=>!b.disabled), cur=lens.find(b=>b.getAttribute('aria-pressed')==='true');
+  $('dkLens').hidden= source!=='camera'||lens.length<2||!!(calMode&&calMode.pts.length); $('dkLens').textContent=cur?cur.textContent:'1×';
+  let msg='', b='';
+  const go=(a,t)=>`<button class="dbtn dk-go" data-act="${a}">${t}</button>`, alt=(a,t)=>`<button class="dbtn" data-act="${a}">${t}</button>`;
+  if(source==='none') b='';
+  else if(calMode){ if(calMode.pts.length) b=alt('calUndo','Undo'); else if(calOn()) b=alt('calCancel','Cancel'); }
+  else if(!calOn()) b=go('calGo','Mark the lane');
+  else if(postCal==='third'){ msg=`Cone at ${gLab(Math.min(...S.lines.map(l=>+l.d)))}? Add it for accuracy`; b=alt('goTiming','Skip')+go('calMid','Add cone'); }
+  else if(!sessCal){ msg='Same spot as last time?'; b=alt('calGo','Mark again')+go('keepCal','Start timing'); }
+  else { msg= isPv()&&isBoard()?'Check the board lines up':isPv()?'Check the marks line up':'Check each gate is on its cone'; b=alt('calGo','Redo')+go('goTiming','Start timing'); }
+  $('dkBtns').innerHTML=b; return msg;
+}
 function renderStageMsg(){
+  const dockMsg=renderDock();
   const m=$('stageMsg'); let h='', center=false;
   if(calMode){
     const n=calMode.pts.length;
-    h=`<div><b><span class="n">${n+1}/${calMode.mid?2:4}</span>${(calMode.mid?CAL_STEPS_MID:calSteps())[n]}</b></div>
+    h=`<div><b>${lanePic(n,calMode.mid)}<span class="n">${n+1}/${calMode.mid?2:4}</span>${(calMode.mid?CAL_STEPS_MID:calSteps())[n]}</b></div>
        <span class="rowi"><button class="dbtn" data-act="calUndo" ${n?'':'disabled'}>Undo</button><button class="dbtn" data-act="calCancel">Cancel</button></span>`;
   }else if(source==='none'){
     center=true;
@@ -2976,28 +3082,35 @@ function renderStageMsg(){
       h=`<b>${who?`Upload ${esc(S.athlete)}'s run`:'No video loaded'}</b><p>${liveMode==='time'?(who?'Timing starts as soon as it loads.':'Pick who ran, then upload their video.'):'Load a clip filmed from the tripod to line up the gates.'}</p><span class="rowi"><button class="dbtn primary" data-act="upload">Upload video</button></span>`;
     }
   }
+  const big=bigAlign()&&source!=='none'; if(big&&!calMode) h=dockMsg?`<div><b>${esc(dockMsg)}</b></div>`:'';
   let low=false;
   if(calMode && calMode.intro && !calMode.pts.length){
     center=true;
     h=`<b>Marking the lane again</b><p>The old perspective is hidden so it doesn't get in the way. Tap the 4 points in the order on the list${isPv()?'':': near then far lane line at your first cone, then at your last cone'}. Cancel brings the old one back.</p><span class="rowi"><button class="dbtn primary" data-act="calIntroOk">Got it, start tapping</button><button class="dbtn" data-act="calCancel">Cancel</button></span>`;
   }
-  if(!h && !calMode && source!=='none' && liveMode==='align' && calOn() && postCal==='third'){
+  if(!big && !h && !calMode && source!=='none' && liveMode==='align' && calOn() && postCal==='third'){
     center=true; low=true;
     h=`<b>Perspective fixed</b><p>Your farthest gate (${gLab(Math.min(...S.lines.map(l=>+l.d)))}) is past the marks. A cone there makes it land exactly.</p><span class="rowi"><button class="dbtn primary" data-act="calMid">Add a third cone</button><button class="dbtn" data-act="goTiming">Start timing</button></span>`;
   }
-  if(!h && !calMode && source!=='none' && liveMode==='align' && calOn() && !sessCal){
+  if(!big && !h && !calMode && source!=='none' && liveMode==='align' && calOn() && !sessCal){
     center=true; low=true;
     h=`<b>Same spot as last time?</b><p>If the tripod and cones haven't moved, keep the last perspective. Check each gate sits on its cone.</p><span class="rowi"><button class="dbtn primary" data-act="keepCal">Keep · start timing</button><button class="dbtn" data-act="calGo">Mark again</button></span>`;
   }
-  if(!h && !calMode && source!=='none' && liveMode==='align' && !calOn()){
+  if(!big && !h && !calMode && source!=='none' && liveMode==='align' && !calOn()){
     center=true;
     h=`<b>Fix the perspective</b><p>Mark the lane at two ${isPv()&&!isBoard()?'runway marks':'cones'} so every gate sits at its true distance. Timing stays off until it's done.</p><span class="rowi"><button class="dbtn primary" data-act="calGo">Fix perspective</button></span>`;
   }
   { const g=$('goTime'); if(g){ g.textContent= !calOn() ? 'Fix perspective first' : sessCal ? 'Done · Time runs' : 'Keep · Time runs'; g.classList.toggle('needcal',!calOn()); } }
-  m.hidden=!h; m.classList.toggle('center',center); const calIntro=!!(calMode&&calMode.intro&&!calMode.pts.length); m.classList.toggle('calmsg',!!calMode&&!calIntro); m.classList.toggle('calprompt',(!calMode||calIntro)&&center&&source!=='none'&&liveMode==='align'); m.classList.toggle('low',low); m.innerHTML=h; $('live').classList.toggle('calon',!!calMode);
+  m.hidden=!h; m.classList.toggle('center',center); const calIntro=!!(calMode&&calMode.intro&&!calMode.pts.length); m.classList.toggle('calmsg',(!!calMode&&!calIntro)||(big&&!!h)); m.classList.toggle('plain',big&&!calMode); m.classList.toggle('calprompt',(!calMode||calIntro)&&center&&source!=='none'&&liveMode==='align'); m.classList.toggle('low',low); m.innerHTML=h; $('live').classList.toggle('calon',!!calMode);
 }
+$('dock').onclick=e=>{ const b=e.target.closest('[data-act]'); if(b) stageAct(b.dataset.act); };
+$('dkEnd').onclick=()=>{ endSession(false); $('dkEnd').classList.toggle('arm',!!isArmed('end')); };
+$('dkMore').onclick=()=>{ alignMore=true; fitKey=''; renderLive(); };
+$('dkLens').onclick=()=>{ const o=qa('#camCtl [data-lens]').find(b=>!b.disabled&&b.getAttribute('aria-pressed')!=='true'); if(o) o.click(); setTimeout(renderDock,60); };
 $('stageMsg').onclick=e=>{
-  const a=e.target.closest('[data-act]')?.dataset.act; if(!a) return;
+  const a=e.target.closest('[data-act]')?.dataset.act; if(a) stageAct(a);
+};
+function stageAct(a){
   if(a==='upload') $('file').click();
   else if(a==='cam') startCamera();
   else if(a==='calGo'){ $('railAlign').querySelector('.rtabs button')?.click(); startCal(); }
@@ -3007,7 +3120,7 @@ $('stageMsg').onclick=e=>{
   else if(a==='calCancel'){ calMode=null; renderCal(); renderStageMsg(); syncFsUndo(); }
   else if(a==='calUndo'){ calMode.pts.pop(); renderCal(); renderStageMsg(); syncFsUndo(); }
   else if(a==='calCancel'){ calMode=null; renderCal(); renderStageMsg(); syncFsUndo(); }
-};
+}
 
 /* ---------- timing control ---------- */
 function toggleTiming(){
@@ -3276,7 +3389,6 @@ function addAthlete(name){
   S.roster.push(name); save(); return true;
 }
 $('railAddForm').onsubmit=e=>{ e.preventDefault(); if(addAthlete($('railAddName').value)){ $('railAddName').value=''; renderTime(); } };
-$('poleNow').onclick=e=>{ const b=e.target.closest('[data-pole]'); if(!b) return; S.pole=b.dataset.pole==='1'; save(); renderTime(); renderLiveHead(); };
 function renderSessLog(){
   const mine=S.runs.filter(r=>r.sid===S.sid);
   $('sessCount').textContent=mine.length?plural(mine.length,'run'):'';
@@ -3290,8 +3402,7 @@ $('sessLog').onclick=e=>{
 function renderTime(){
   if(!liveOpen) return;
   renderRunCard(); renderAgrid(); renderSessLog(); renderFsAth();
-  pressed('#poleNow [data-pole]', b=>(b.dataset.pole==='1')===!!S.pole);
-  const pv=isPv(); $('poleNow').hidden=pv; $('leftsRow').hidden=!pv;
+  const pv=isPv(); $('leftsRow').hidden=!pv;
   if(pv){ if(!leftsFor().includes(S.pvL)) S.pvL=leftsFor()[3]; $('leftsNow').innerHTML=leftsFor().map(L=>`<button data-l="${L}" aria-pressed="${L===S.pvL}">${L}L</button>`).join(''); }
 }
 $('leftsNow').onclick=e=>{ const b=e.target.closest('[data-l]'); if(!b) return; S.pvL=+b.dataset.l; if(S.athlete) S.pvLast[S.athlete]=S.pvL; save(); renderTime(); };
@@ -3305,9 +3416,9 @@ function setFs(on){
   }catch(e){}
   renderFsAth(); setStatus(); syncFsUndo();
 }
-function syncFsUndo(){ const u=$('fsUndo'); u.hidden=!(calMode&&calMode.pts.length); }
+function syncFsUndo(){ renderDock(); const u=$('fsUndo'); u.hidden=!(calMode&&calMode.pts.length); }
 $('fsUndo').onclick=()=>{ if(calMode){ calMode.pts.pop(); renderCal(); renderStageMsg(); syncFsUndo(); } };
-$('lvFs').onclick=()=>setFs(!$('live').classList.contains('fs'));
+$('lvFs').onclick=()=>{ if(liveMode==='align'){ alignMore=false; fitKey=''; renderLive(); return; } setFs(!$('live').classList.contains('fs')); };
 document.addEventListener('fullscreenchange',()=>{ if(!document.fullscreenElement && $('live').classList.contains('fs')){ $('live').classList.remove('fs'); fitKey=''; } });
 document.addEventListener('keydown',e=>{
   if(!liveOpen) return;
@@ -3818,7 +3929,7 @@ function dayLabel(k){
   return k===t?`Today · ${base}`:k===y?`Yesterday · ${base}`:base;
 }
 const dayRuns = day => realRuns().filter(r=>ymd(new Date(r.date))===day);
-function resFiltered(){ return dayRuns(S.res.day).filter(r=>(S.res.ev==='all'||r.mode===S.res.ev)&&(S.res.pole==='all'||(r.pole?'1':'0')===S.res.pole)); }
+function resFiltered(){ if(S.res.pole!=='all'&&!hasPoleRuns(dayRuns(S.res.day))) S.res.pole='all'; return dayRuns(S.res.day).filter(r=>(S.res.ev==='all'||r.mode===S.res.ev)&&(S.res.pole==='all'||(r.pole?'1':'0')===S.res.pole)); }
 function resGroups(runs){
   const groups={};
   for(const r of runs){
@@ -3847,6 +3958,7 @@ function renderResults(){
   if(!S.res.day||!days.includes(S.res.day)) S.res.day=days[0];
   $('resDay').innerHTML=days.map(k=>`<option value="${k}" ${k===S.res.day?'selected':''}>${dayLabel(k)}</option>`).join('');
   const i=days.indexOf(S.res.day); $('dayPrev').disabled=i>=days.length-1; $('dayNext').disabled=i<=0;
+  $('resPole').hidden=!hasPoleRuns(dayRuns(S.res.day));
   pressed('#resEv [data-v]', b=>b.dataset.v===S.res.ev); pressed('#resPole [data-v]', b=>b.dataset.v===S.res.pole);
   $('resReport').innerHTML='Print report'+proTag();
   const dr=dayRuns(S.res.day), d=new Date(S.res.day+'T12:00:00');
@@ -4176,11 +4288,11 @@ function renderProfile(){
   if(isPro()){ const tp=takeoffPoints(runs); if(tp.length) h+=`<div class="card" ><div class="gh"><h2 class="card-t">Takeoff and end speed</h2><span class="muted">${plural(tp.length,'jump')} · target ${toTargetFt(n)!=null?fmtRun(toTargetFt(n))+' from the box':'as set when jumped'}</span></div><div class="chartbox">${takeoffSVG(tp,chartW({clientWidth:box.clientWidth-38}))}</div><p class="help">${takeoffNote(tp)}</p></div>`;
     else if(runs.some(r=>r.mode==='pv'&&jOf(r)==='pv'&&runSteps(r))) h+=`<div class="card" ><h2 class="card-t">Takeoff and end speed</h2><p class="help">Set a takeoff target above to see each jump as under, on target or out, against its end speed.</p></div>`; }
   if(tt) h+=compareCardHTML(n,tt);
-  const ev=S.ath.ev, pl=S.ath.pole, list=runs.filter(r=>(ev==='all'||r.mode===ev)&&(pl==='all'||(r.pole?'1':'0')===pl));
+  const ev=S.ath.ev, hp=hasPoleRuns(runs), pl=hp?S.ath.pole:'all', list=runs.filter(r=>(ev==='all'||r.mode===ev)&&(pl==='all'||(r.pole?'1':'0')===pl));
   if(hiddenRuns) h+=proLockCard('history',`${plural(hiddenRuns,'older run')} saved`,`Free shows ${FREE_SESS_TXT()}. Older runs are kept and come back with Pro.`,'runs');
   h+=`<div class="card" ><div class="gh"><h2 class="card-t">All runs</h2>
       <div class="toolbar"><div class="seg" id="aEv">${[['all','All'],['fly','Fly'],['sprint','Sprint'],['pv','Jumps']].map(([v,l])=>`<button data-v="${v}" aria-pressed="${ev===v}">${l}</button>`).join('')}</div>
-      <div class="seg" id="aPole">${[['all','Any'],['0','No pole'],['1','Pole']].map(([v,l])=>`<button data-v="${v}" aria-pressed="${pl===v}">${l}</button>`).join('')}</div></div></div>
+      ${hp?`<div class="seg" id="aPole">${[['all','Any'],['0','No pole'],['1','Pole']].map(([v,l])=>`<button data-v="${v}" aria-pressed="${pl===v}">${l}</button>`).join('')}</div>`:''}</div></div>
     <div>${list.length?list.map(r=>{ const H=headline(r); return `<button class="hrow" data-open="${r.id}"><span class="n"><b>${esc(runEv(r))}</b> ${poleBadge(r.pole)}<span class="m">${fmtDate(r.date,{weekday:'short',month:'short',day:'numeric'})} · ${fmtTime(r.date)}${r.location?' · '+esc(r.location):''}</span></span><span class="v num">top ${f1(H.a.top?.v)} m/s</span><span class="t num">${resText(r,H)}</span></button>`; }).join(''):'<div class="empty">No runs match.</div>'}</div></div>`;
   h+=`<div class="card amanage"><div class="gh"><div style="min-width:0"><div class="eyebrow">${onRoster?'Athlete':'Not on the roster'}</div><h2 class="card-t">${esc(n)}</h2></div>
       <div class="toolbar">${renaming?'':'<button class="btn" id="aRename">Rename</button>'}${onRoster?`<button class="btn btn-danger" id="aRemove">${isArmed('rm')?'Tap again to remove':'Remove from roster'}</button>`:'<button class="btn btn-primary" id="aAddBack">Add to roster</button>'}</div></div>
@@ -4304,7 +4416,7 @@ function renderRunSheet(){
         ${pvR?`<label class="f">Lefts<select id="rLefts">${leftsFor(jOf(r)).map(L=>`<option value="${L}" ${L===r.lefts?'selected':''}>${L}L</option>`).join('')}</select></label>`:''}
         <label class="f">Athlete<select id="rAth">${names.map(x=>`<option ${x===r.athlete?'selected':''}>${esc(x)}</option>`).join('')}</select></label>
         <label class="f">Date<input id="rDate" type="date" value="${ymd(new Date(r.date))}"></label>
-        <div class="f" style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--muted)">Pole<div class="seg fill" id="rPole"><button data-pole="0" aria-pressed="${!r.pole}">No pole</button><button data-pole="1" aria-pressed="${!!r.pole}">Pole</button></div></div>
+        <div class="f" ${hasPoleRuns(S.runs)?'':'hidden'} style="display:${hasPoleRuns(S.runs)?'flex':'none'};flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--muted)">Pole<div class="seg fill" id="rPole"><button data-pole="0" aria-pressed="${!r.pole}">No pole</button><button data-pole="1" aria-pressed="${!!r.pole}">Pole</button></div></div>
       </div>
       <div class="row"><button class="btn" id="rCopy">Copy splits</button><button class="btn btn-danger" id="rDel">${isArmed('sheetdel')?'Tap again to delete':'Delete run'}</button></div>
     </section>`}`;
@@ -4345,21 +4457,20 @@ const SET_ICON={
   help:SICO('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.3a2.6 2.6 0 0 1 5 .9c0 1.8-2.5 2.3-2.5 3.8"/><path d="M12 17.3v.2"/>')};
 function setMenu(){
   return [
-    ['pro', isPro()?'GateCamLive Pro':'Get Pro', isPro()?'Your plan • Restore purchases':(HS240()?'Steps • PRs • 240 fps • Every session':'Steps • PRs • Line snapping • Every session')],
-    ['athletes','Athletes', S.roster.length?`${plural(S.roster.length,'athlete')} • Run-ups for vault, long and triple`:'Add the people you time'],
-    ['data','Your data', `${plural(realRuns().length,'run')} saved • Backup and restore`],
-    ['help','Help', 'Walkthrough • How accurate it is']];
+    ['pro', isPro()?'GateCamLive Pro':'Get Pro', isPro()?'Your plan':HS240()?'Steps, PRs, 240 fps':'Steps, PRs, line snapping'],
+    ['athletes','Athletes', S.roster.length?plural(S.roster.length,'athlete'):'Add who you time'],
+    ['data','Your data', `${plural(realRuns().length,'run')} · backup`],
+    ['help','Help', 'Walkthrough, accuracy']];
 }
 function renderSettings(){
   const M=setMenu(), sec=M.some(m=>m[0]===S.setSec)?S.setSec:null;
   $('setMenu').hidden=!!sec;
-  $('setHead').innerHTML= sec ? `<button class="btn sessback" id="setBack">‹ Settings</button><h1 class="h1 pt" style="margin-top:6px">${M.find(m=>m[0]===sec)[1]}</h1>` : '<h1 class="h1 pt">Settings</h1>';
+  $('setHead').innerHTML= sec ? `<button class="set-back" id="setBack">‹ Settings</button><h1 class="set-h">${M.find(m=>m[0]===sec)[1]}</h1>` : '<h1 class="set-h">Settings</h1>';
   if(!sec){ const dk=isDarkNow();
     // quick switches on top (tap to flip), then one row per page
-    const Q=[['dark',SET_ICON.look,'Dark mode',dk],['snd',SET_ICON.run,'Gate beeps',!!S.sound],['auto',SICO('<path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4"/><rect x="8" y="13" width="8" height="5" rx="1"/>'),'Auto-save',!!S.autoSave]];
-    $('setMenu').innerHTML=`<div class="squick">${Q.map(([k,ic,t,on])=>`<button class="sq${on?' on':''}" data-sq="${k}" aria-pressed="${on}">${ic}<b>${t}</b><span>${on?'On':'Off'}</span></button>`).join('')}</div>
-      <div class="slist">${M.map(([k,t,d])=>`<button class="srow" data-ss-open="${k}">${SET_ICON[k]}<span class="srt"><b>${t}</b><span>${d}</span></span><span class="chev">›</span></button>`).join('')}
-      <button class="srow" data-intro-open>${SICO('<circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l5.5-3.5z" fill="currentColor"/>')}<span class="srt"><b>Watch the walkthrough</b><span>How GateCamLive works, in five quick steps</span></span><span class="chev">›</span></button></div>`; }
+    const Q=[['dark',SICO('<path d="M20 14.5A8.2 8.2 0 1 1 9.5 4a6.6 6.6 0 0 0 10.5 10.5z"/>'),'Dark mode',(S.theme||'system')==='system'?'Following the phone':'Set here',dk],['snd',SET_ICON.run,'Gate beeps','A beep at every gate',!!S.sound],['auto',SICO('<path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4"/><rect x="8" y="13" width="8" height="5" rx="1"/>'),'Auto-save',S.autoSave?'Runs save on their own':'Asks after each run',!!S.autoSave]];
+    $('setMenu').innerHTML=`<div class="sgroup">${Q.map(([k,ic,t,d,on])=>`<button class="srow" data-sq="${k}" role="switch" aria-checked="${on}">${ic}<span class="srt"><b>${t}</b><span>${d}</span></span><i class="sw${on?' on':''}"></i></button>`).join('')}</div>
+      <div class="sgroup">${M.map(([k,t,d])=>`<button class="srow" data-ss-open="${k}">${SET_ICON[k]}<span class="srt"><b>${t}</b><span>${d}</span></span><span class="chev">›</span></button>`).join('')}</div>`; }
   qa('#setPages [data-ss]').forEach(c=>c.hidden=c.dataset.ss!==sec);
   if(sec==='athletes') renderAthletes();
   renderPlan();
@@ -4367,6 +4478,7 @@ function renderSettings(){
   pressed('#autoSeg [data-auto]', b=>(b.dataset.auto==='1')===!!S.autoSave);
   pressed('#sndSeg [data-snd]', b=>(b.dataset.snd==='1')===!!S.sound);
 }
+function setSlide(c){ const v=$('v-settings'); v.classList.remove('set-in','set-out'); void v.offsetWidth; v.classList.add(c); setTimeout(()=>v.classList.remove(c),260); }
 $('btnSettings').onclick=()=>{ S.setSec=null; showTab('settings'); };
 const isDarkNow=()=>S.theme==='dark'||(S.theme!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);
 $('v-settings').addEventListener('click',e=>{ const q=e.target.closest('[data-sq]'); if(!q) return; const k=q.dataset.sq;
@@ -4374,8 +4486,8 @@ $('v-settings').addEventListener('click',e=>{ const q=e.target.closest('[data-sq
   else if(k==='snd'){ S.sound=!S.sound; if(S.sound){ audioInit(); beep(988,.08); } }
   else if(k==='auto'){ S.autoSave=!S.autoSave; toast(S.autoSave?'Runs save on their own, with a few seconds to undo':'You\'ll be asked before each run saves',3000); }
   save(); renderSettings(); });
-$('v-settings').addEventListener('click',e=>{ if(e.target.closest('[data-intro-open]')){ $('introAgain').click(); return; } const o=e.target.closest('[data-ss-open]'); if(o){ S.setSec=o.dataset.ssOpen; save(); renderSettings(); window.scrollTo(0,0); return; }
-  if(e.target.closest('#setBack')){ S.setSec=null; save(); renderSettings(); window.scrollTo(0,0); } });
+$('v-settings').addEventListener('click',e=>{ const o=e.target.closest('[data-ss-open]'); if(o){ S.setSec=o.dataset.ssOpen; save(); renderSettings(); setSlide('set-in'); window.scrollTo(0,0); return; }
+  if(e.target.closest('#setBack')){ S.setSec=null; save(); renderSettings(); setSlide('set-out'); window.scrollTo(0,0); } });
 $('thSeg').onclick=e=>{ const b=e.target.closest('[data-th]'); if(!b) return; S.theme=b.dataset.th; save(); applyTheme(); renderSettings(); };
 $('autoSeg').onclick=e=>{ const b=e.target.closest('[data-auto]'); if(!b) return; S.autoSave=b.dataset.auto==='1'; save(); renderSettings(); };
 $('sndSeg').onclick=e=>{ const b=e.target.closest('[data-snd]'); if(!b) return; S.sound=b.dataset.snd==='1'; save(); renderSettings(); if(S.sound){ audioInit(); beep(988,.08); } };
@@ -5223,7 +5335,7 @@ $('qPresets').onclick=e=>{ const b=e.target.closest('[data-preset],[data-pvp]');
 $('qSrc').onclick=e=>{ const b=e.target.closest('[data-qsrc]'); if(!b) return; const o=$('srcTiles').querySelector(`[data-src="${b.dataset.qsrc}"]`); if(o) o.click(); renderQuick(); };
 $('quickCard').addEventListener('click',e=>{ const b=e.target.closest('[data-qgo]'); if(!b) return; S.wiz=+b.dataset.qgo; save(); renderWiz(); window.scrollTo(0,0); });
 try{ new MutationObserver(()=>renderQuick()).observe($('setupSum'),{childList:true,subtree:true,characterData:true}); }catch(e){}
-['evTiles','jumpSeg'].forEach(id=>{ const el=$(id); if(el) el.addEventListener('click',()=>setTimeout(renderQuick,30)); });
+['evTiles','jumpSeg','poleSeg'].forEach(id=>{ const el=$(id); if(el) el.addEventListener('click',()=>setTimeout(renderQuick,30)); });
 $('wizBack').onclick=()=>{ if((S.wiz||1)<=1){ showTab('home'); return; } S.wiz=1; save(); renderWiz(); window.scrollTo(0,0); };
 $('wizNext').onclick=()=>{ S.wiz=1; save(); renderWiz(); window.scrollTo(0,0); };
 // picking an event is the whole of step 1: go straight on
@@ -5734,12 +5846,11 @@ const ARTR=(N,L)=>{   // L = the timed lane, counted from the far side (0 = fart
 
 const IN_TOP=ARTN(6,1), IN_CAM=ARTR(6,4);
 const IN_SLIDES=[
-  {art:`<div class="in-hero">${IN_LOGO}</div>`, h:`Welcome to <span class="g">GateCamLive</span>`, p:`Turn your phone into timing gates. Splits, top speed and steps, right on the track.`,
-   feats:['Just a phone and a tripod','No sign-up','Works offline'], next:'Show me how', alt:'Skip, I\'ll look around'},
-  {art:IN_TOP[0], k:'1 · Set up', h:'Put the phone on a tripod', p:'Side-on to the lane, every cone in view. That\'s the whole setup.', next:'Next', alt:'Back'},
-  {art:IN_CAM[0], k:'2 · Mark the lane', h:'Tap four points, once', p:'Tap where the lane lines meet your cones. Every split lines up.', next:'Next', alt:'Back'},
-  {art:IN_CAM[1], k:'3 · Time', h:'Tap who\'s running', p:'Pick an athlete and go. Gates fire the instant they cross.', next:'Next', alt:'Back'},
-  {art:IN_ART4, k:'4 · Results', h:'See it. Share it.', p:'Splits, speed and PRs in seconds. Post the clip, then run it back.', next:'Set up my first session', alt:'Look around first'}];
+  {art:`<div class="in-hero">${IN_LOGO}</div>`, h:`<small>Welcome to</small><span class="g">GateCamLive</span>`, p:`Your phone is the timing gate.`, next:'Show me how', alt:'Skip'},
+  {art:IN_TOP[0], k:'1 · Set up', h:'Put the phone on a tripod', p:'Side-on, with every cone in view.', next:'Next', alt:'Back'},
+  {art:IN_CAM[0], k:'2 · Mark the lane', h:'Tap four points', p:'Where the lane lines meet your cones.', next:'Next', alt:'Back'},
+  {art:IN_CAM[1], k:'3 · Time', h:'Tap who\'s running', p:'Each gate times them as they cross.', next:'Next', alt:'Back'},
+  {art:IN_ART4, k:'4 · Results', h:'See it. Share it.', p:'Splits, speed and a clip to post.', next:'Set up my first session', alt:'Look around first'}];
 let inAt=0;
 function openIntro(){
   let el=$('intro');
@@ -5747,7 +5858,7 @@ function openIntro(){
     el.innerHTML=`<div class="in-card"><div class="in-top"><span class="in-dots">${IN_SLIDES.map((_,i)=>`<i data-i="${i}"></i>`).join('')}</span><button class="in-skip" id="inSkip">Skip</button></div>
       <div class="in-stage" id="inStage"><div class="in-slides" id="inSlides">${IN_SLIDES.map((s,i)=>`<section class="in-slide" aria-hidden="${i!==0}">
         <div class="in-art">${s.art}</div>
-        <div class="in-txt">${s.k?`<div class="in-k">${s.k}</div>`:''}<h2 class="in-h">${s.h}</h2><p class="in-p">${s.p}</p>${s.feats?`<div class="in-feats">${s.feats.map(f=>`<span>${f}</span>`).join('')}</div>`:''}</div></section>`).join('')}</div></div>
+        <div class="in-txt">${s.k?`<div class="in-k">${s.k}</div>`:''}<h2 class="in-h">${s.h}</h2><p class="in-p">${s.p}</p></div></section>`).join('')}</div></div>
       <div class="in-nav"><button class="btn-grad" id="inNext"></button><button class="btn-link in-alt" id="inAlt"></button></div></div>`;
     document.body.appendChild(el);
     $('inNext').onclick=()=>{ if(inAt<IN_SLIDES.length-1) introGo(inAt+1); else closeIntro('setup'); };
@@ -5759,7 +5870,7 @@ function openIntro(){
     st.addEventListener('pointerup',e=>{ if(x0==null) return; const dx=e.clientX-x0, dy=e.clientY-y0; x0=null; if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)) introGo(Math.max(0,Math.min(IN_SLIDES.length-1,inAt+(dx<0?1:-1)))); });
     el.addEventListener('keydown',e=>{ if(e.key==='ArrowRight') introGo(Math.min(IN_SLIDES.length-1,inAt+1)); if(e.key==='ArrowLeft') introGo(Math.max(0,inAt-1)); if(e.key==='Escape') closeIntro('home'); });
   }
-  el.hidden=false; el.classList.remove('out'); document.body.classList.add('intro-on'); introGo(0);
+  el.hidden=false; el.classList.remove('out'); document.body.classList.add('intro-on'); barStyle(); introGo(0);
 }
 function introGo(i){
   inAt=i; const s=IN_SLIDES[i];
@@ -5767,7 +5878,7 @@ function introGo(i){
   qa('#inSlides .in-slide').forEach((x,k)=>x.setAttribute('aria-hidden',String(k!==i)));
   qa('#intro .in-dots i').forEach((d,k)=>d.classList.toggle('on',k===i));
   $('inNext').textContent=s.next; $('inAlt').textContent=s.alt;
-  $('inSkip').style.visibility= i===IN_SLIDES.length-1 ? 'hidden' : 'visible';
+  $('inSkip').style.visibility= i===0||i===IN_SLIDES.length-1 ? 'hidden' : 'visible';
   introPlay(i);
 }
 const IN_CALM=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -5793,7 +5904,7 @@ function closeIntro(to){
   inSnd.forEach(clearTimeout); inSnd=[];
   try{ localStorage.setItem(INTRO_KEY,'1'); }catch(e){}
   const el=$('intro'); if(!el) return;
-  el.classList.add('out'); document.body.classList.remove('intro-on');
+  el.classList.add('out'); document.body.classList.remove('intro-on'); barStyle();
   setTimeout(()=>{ el.hidden=true; },300);
   if(to==='setup'){ S.wiz=1; showTab('timer'); } else showTab('home');
 }
