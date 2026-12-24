@@ -891,17 +891,34 @@ body.intro-on{overflow:hidden}
 @keyframes a3run{from{transform:translateX(-230px)}to{transform:translateX(170px)}}
 .in-slide.play .a3-fire,.in-slide.play .a3-t{animation:a3fire .25s ease var(--d) both}
 @keyframes a3fire{from{opacity:0}to{opacity:1}}
-.in-slide.play .a4-pr{animation:a2pop .4s cubic-bezier(.3,1.6,.5,1) 1.85s both}
-.a4-line{stroke-dasharray:1 1}
-.in-slide.play .a4-line{animation:a4draw 1.4s cubic-bezier(.33,1,.68,1) .4s both}
-@keyframes a4draw{0%{stroke-dashoffset:1;opacity:0}4%{opacity:1}100%{stroke-dashoffset:0;opacity:1}}
-.in-slide.play .a4-dot{animation:a2pop .3s ease 1.75s both}
-.in-slide.play .a4-splits{animation:a1fade .5s ease 2.05s both}
-.a4-glow{fill:none;stroke:url(#ing);stroke-width:3;opacity:0}
-.in-slide.play .a4-glow{animation:a4glow 1.1s ease-out 2.5s 2 both}
-@keyframes a4glow{0%{opacity:.9;transform:scale(.9)}100%{opacity:0;transform:scale(1.6)}}
-.in-slide.play .a4-share{animation:a4pulse .5s ease 2.5s 2 both}
-@keyframes a4pulse{0%,100%{transform:none}50%{transform:scale(1.15)}}
+/* step 4 loops every 9 s; standing still (reduced motion) it shows the clip, its time and where it can go */
+.s4-card,.s4-finger,.s4-dim,.s4-done{opacity:0}.s4-run{transform:translateX(262px)}
+.s4-arc{fill:none;stroke:var(--brand-text);stroke-width:2;stroke-dasharray:1 6;stroke-linecap:round;opacity:.7}
+.s4 *{transform-origin:0 0}
+.play .s4 :is(.s4-run,.s4-hit,.s4-time,.s4-btn,.s4-finger,.s4-dim,.s4-done,.s4-card,.s4-arc,.s4-pop,.s4-ok){animation:9s linear infinite both}
+.play .s4 .s4-run{animation-name:s4run}.play .s4 .s4-time{animation-name:s4time}.play .s4 .s4-btn{animation-name:s4btn}.play .s4 .s4-finger{animation-name:s4fin}.play .s4 .s4-dim{animation-name:s4dim}.play .s4 .s4-done{animation-name:s4done}
+.play .s4 .s4-h0{animation-name:s4h0}.play .s4 .s4-h1{animation-name:s4h1}.play .s4 .s4-h2{animation-name:s4h2}.play .s4 .s4-c0{animation-name:s4c0}.play .s4 .s4-c1{animation-name:s4c1}.play .s4 .s4-c2{animation-name:s4c2}.play .s4 .s4-a0{animation-name:s4a0}.play .s4 .s4-a1{animation-name:s4a1}.play .s4 .s4-a2{animation-name:s4a2}.play .s4 .s4-p0{animation-name:s4p0}.play .s4 .s4-p1{animation-name:s4p1}.play .s4 .s4-p2{animation-name:s4p2}.play .s4 .s4-k0{animation-name:s4k0}.play .s4 .s4-k1{animation-name:s4k1}.play .s4 .s4-k2{animation-name:s4k2}
+@keyframes s4run{0%,3%{transform:translateX(-30px)}33%,100%{transform:translateX(350px)}}
+@keyframes s4time{0%,25%{opacity:0;transform:translateY(10px)}28%,97%{opacity:1;transform:none}100%{opacity:0}}
+@keyframes s4btn{0%,41%{transform:none}43%{transform:scale(.8)}46%{transform:scale(1.12)}48%,100%{transform:none}}
+@keyframes s4fin{0%,34%{opacity:0;transform:translate(26px,60px)}37%{opacity:1}41%{opacity:1;transform:none}43%{transform:scale(.72)}46%{opacity:1;transform:none}50%,100%{opacity:0;transform:translate(10px,30px)}}
+@keyframes s4dim{0%,45%{opacity:0}49%,96%{opacity:.8}100%{opacity:0}}
+@keyframes s4done{0%,72%{opacity:0}75%,96%{opacity:1}100%{opacity:0}}
+@keyframes s4h0{0%,11.1%{opacity:0}11.4%,97%{opacity:1}100%{opacity:0}}
+@keyframes s4c0{0%,45%{opacity:0;transform:scale(2.7)}46%{opacity:1;transform:scale(2.7)}51%,53%{opacity:1;transform:scale(1.1);animation-timing-function:cubic-bezier(.5,0,.8,.6)}58%{opacity:1;transform:translate(100px,-62px) rotate(-14deg) scale(.8);animation-timing-function:ease-out}62%{opacity:1;transform:translate(173px,-65px) scale(.3)}63%,100%{opacity:0;transform:translate(173px,-65px) scale(.2)}}
+@keyframes s4a0{0%,53%{opacity:0}58%,96%{opacity:.7}100%{opacity:0}}
+@keyframes s4p0{0%,61%{transform:none}63.5%{transform:scale(1.25)}66%,100%{transform:none}}
+@keyframes s4k0{0%,62%{opacity:0}64%,96%{opacity:1}100%{opacity:0}}
+@keyframes s4h1{0%,18.0%{opacity:0}18.3%,97%{opacity:1}100%{opacity:0}}
+@keyframes s4c1{0%,45%{opacity:0;transform:scale(2.7)}46%{opacity:1;transform:scale(2.7)}51%,58%{opacity:1;transform:scale(1.1);animation-timing-function:cubic-bezier(.5,0,.8,.6)}63%{opacity:1;transform:translate(104px,-22px) rotate(-6deg) scale(.8);animation-timing-function:ease-out}67%{opacity:1;transform:translate(173px,-2px) scale(.3)}68%,100%{opacity:0;transform:translate(173px,-2px) scale(.2)}}
+@keyframes s4a1{0%,58%{opacity:0}63%,96%{opacity:.7}100%{opacity:0}}
+@keyframes s4p1{0%,66%{transform:none}68.5%{transform:scale(1.25)}71%,100%{transform:none}}
+@keyframes s4k1{0%,67%{opacity:0}69%,96%{opacity:1}100%{opacity:0}}
+@keyframes s4h2{0%,25.0%{opacity:0}25.3%,97%{opacity:1}100%{opacity:0}}
+@keyframes s4c2{0%,45%{opacity:0;transform:scale(2.7)}46%{opacity:1;transform:scale(2.7)}51%,63%{opacity:1;transform:scale(1.1);animation-timing-function:cubic-bezier(.5,0,.8,.6)}68%{opacity:1;transform:translate(100px,44px) rotate(12deg) scale(.8);animation-timing-function:ease-out}72%{opacity:1;transform:translate(173px,61px) scale(.3)}73%,100%{opacity:0;transform:translate(173px,61px) scale(.2)}}
+@keyframes s4a2{0%,63%{opacity:0}68%,96%{opacity:.7}100%{opacity:0}}
+@keyframes s4p2{0%,71%{transform:none}73.5%{transform:scale(1.25)}76%,100%{transform:none}}
+@keyframes s4k2{0%,72%{opacity:0}74%,96%{opacity:1}100%{opacity:0}}
 @media (prefers-reduced-motion: reduce){.in-slide.play *{animation:none!important}}
 
 </style>
@@ -5669,16 +5686,6 @@ wheelify(document.body);
 const INTRO_KEY='gatecam.intro';
 const IN_LOGO=`<svg viewBox="0 0 40 40" class="in-logo" aria-hidden="true"><defs><linearGradient id="inlg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F59A5B"/><stop offset=".5" stop-color="#D58FB3"/><stop offset="1" stop-color="#B48BF2"/></linearGradient></defs><rect width="40" height="40" rx="10" fill="url(#inlg)"/><g stroke="#fff" stroke-width="3.2" stroke-linecap="round"><line x1="12" y1="9" x2="12" y2="31"/><line x1="20" y1="9" x2="20" y2="31"/><line x1="28" y1="9" x2="28" y2="31"/></g><circle cx="20" cy="20" r="4.8" fill="#F2B200"/></svg>`;
 const IN_GRAD=`<defs><linearGradient id="ing" x1="0" x2="1"><stop offset="0" stop-color="#F59A5B"/><stop offset=".5" stop-color="#D58FB3"/><stop offset="1" stop-color="#B48BF2"/></linearGradient><linearGradient id="infov" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#B48BF2" stop-opacity=".55"/><stop offset="1" stop-color="#B48BF2" stop-opacity=".06"/></linearGradient></defs>`;
-// 4 · see it, share it
-const IN_ART4=`<svg viewBox="0 0 320 200" aria-hidden="true">${IN_GRAD}<rect class="ia-card" x="1" y="1" width="318" height="198" rx="18"/>
-  <text x="24" y="36" class="ia-cap">FLYING 20 M · AVA</text>
-  <text x="22" y="92" class="ia-big in-count" fill="url(#ing)" data-to="2.04">2.04</text><text x="172" y="92" class="ia-unit">s</text>
-  <g class="a4-pr" style="transform-origin:61px 115px"><rect x="24" y="104" width="74" height="22" rx="11" fill="url(#ing)"/><text x="61" y="119.5" class="ia-chip">NEW PR</text></g>
-  <path d="M24 170 C 70 150, 110 146, 150 142 S 230 136, 296 132" fill="none" stroke="url(#ing)" stroke-width="4" stroke-linecap="round" pathLength="1" class="a4-line"/>
-  <circle cx="296" cy="132" r="5" fill="#fff" class="a4-dot" style="transform-origin:296px 132px"/>
-  <g class="a4-splits"><text x="200" y="74" class="ia-split">10.4 m/s top</text><text x="200" y="94" class="ia-split">1.04 · 1.00</text></g>
-  <circle cx="282" cy="36" r="22" class="a4-glow" style="transform-origin:282px 36px"/>
-  <g class="a4-share" style="transform-origin:282px 36px"><rect x="262" y="16" width="40" height="40" rx="12" class="ia-btn"/><path d="M282 26 v16 M275 33 l7 -7 l7 7 M274 40 v6 h16 v-6" class="ia-share"/></g></svg>`;
 /* ---------- intro pictures: a 6-lane track seen the way a phone on a tripod sees it, the timed lane second from the camera ---------- */
 // Multi-lane versions of intro steps 1-3. N lanes, the timed lane is L (0 = nearest the camera).
 // A side-on camera view like a real phone on a tripod: sky and trees up top, a fence, then the lanes as thin,
@@ -5753,12 +5760,32 @@ const IN_TRIPOD=(()=>{
       <circle cx="108.7" cy="132" r="1.7" fill="#6C6380"/></g>
     <g class="tp-jaw"><rect x="146" y="157" width="28" height="7" rx="2.5" fill="#F59A5B" stroke="#15101C" stroke-width="1.5"/></g></g></svg>`;
 })();
+// step 4: a small demo on a loop. The clip plays with its times on it, a finger taps Share, and the clip flies off to three places.
+const IN_SHARE=(()=>{
+  const C=SCENE(6,4,96,196,'4'), f=C.f, xs=[72,160,248], lab=['0.00','1.04','2.04'], ym=x=>(C.Y(4,x)+C.Y(5,x))/2, feet=ym(0);
+  const scene=`${C.bg}${C.track}`, runner=x=>`<rect x="${x-9}" y="${f(feet-66)}" width="18" height="66" rx="9" fill="#fff"/><circle cx="${x}" cy="${f(feet-76)}" r="8.5" fill="#fff"/>`;
+  const gates=xs.map((x,i)=>`<line x1="${x}" y1="${f(ym(x)-74)}" x2="${x}" y2="${f(ym(x)-30)}" class="ia-gbar"/><g class="s4-hit s4-h${i}"><line x1="${x}" y1="${f(ym(x)-74)}" x2="${x}" y2="${f(ym(x)-30)}" class="ia-gbar hit"/></g>`).join('');
+  const time=`<text x="20" y="54" style="font:800 48px var(--f-disp)" fill="#fff">2.04<tspan dx="5" style="font-size:24px">s</tspan></text>`;
+  const share='<path d="M0 -12v19M-8 -4.5l8 -8l8 8M-11 2v10h22v-10" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>';
+  // the clip as a card: the same picture, centred on 0,0 so it can shrink and fly
+  const card=c=>`<g class="s4-card ${c}"><rect x="-36" y="-23" width="72" height="46" rx="8" fill="#fff"/><g transform="translate(-33.4 -20.4) scale(.2088 .206)"><g clip-path="url(#s4c)">${scene}${runner(262)}${time}</g></g><circle r="8.5" fill="#fff" opacity=".94"/><path d="M-2.6 -4.2v8.4l7 -4.2z" fill="#1D1728"/></g>`;
+  const icon=['<circle r="8" fill="none" stroke-dasharray="4.2 2.6"/><path d="M0 -3.6v7.2M-3.6 0h7.2"/>','<path d="M0 7.4C-9 1.6 -8.4 -6 -3.6 -6.2C-1.4 -6.2 0 -4.4 0 -3.4C0 -4.4 1.4 -6.2 3.6 -6.2C8.4 -6 9 1.6 0 7.4z"/>','<path d="M-8 -6.5h16v10.5h-9.5l-4 4v-4h-2.5z"/>'];
+  const to=[['Story',32],['Post',95],['Message',158]].map(([n,y],i)=>`<path d="M205 ${98+(i-1)*14}Q240 ${i===0?40:i===1?88:166} 260 ${y}" class="s4-arc s4-a${i}"/><g transform="translate(284 ${y})"><g class="s4-pop s4-p${i}"><circle r="18" class="ia-btn"/><g fill="none" stroke="var(--ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${icon[i]}</g></g><g class="s4-ok s4-k${i}"><circle cx="14" cy="-13" r="7.5" fill="url(#ing)"/><path d="M10.8 -13l2.4 2.5l4.2 -4.6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g><text y="31" text-anchor="middle" style="font:700 11px var(--f-body)" fill="var(--ink-2)">${n}</text></g>`).join('');
+  const screen=`<svg viewBox="0 0 320 200"><clipPath id="s4c"><rect x="1" y="1" width="318" height="198" rx="18"/></clipPath><g clip-path="url(#s4c)">${scene}${gates}<g class="s4-run">${runner(0)}</g>
+      ${xs.map((x,i)=>`<g class="s4-hit s4-h${i}"><rect x="${x-27}" y="${f(ym(x)-104)}" width="54" height="26" rx="13" fill="#FFC933"/><text x="${x}" y="${f(ym(x)-85.5)}" class="ia-glab hit" style="font-size:17px">${lab[i]}</text></g>`).join('')}
+      <g class="s4-time">${time}</g>
+      <g transform="translate(284 38)"><g class="s4-btn"><rect x="-24" y="-24" width="48" height="48" rx="15" fill="url(#ing)"/>${share}</g></g>
+      <rect class="s4-dim" x="1" y="1" width="318" height="198" fill="#0D0912"/><g class="s4-done"><text x="160" y="112" text-anchor="middle" style="font:800 34px var(--f-disp)" fill="#fff">Shared</text></g></g></svg>`;
+  return `<svg viewBox="0 0 320 200" class="s4" aria-hidden="true">${IN_GRAD}${to}<g transform="translate(2 28) scale(.69)">${inPhone(screen).replace(/^<svg[^>]*>|<\/svg>$/g,'')}</g>
+    <g transform="translate(111 97)">${[0,1,2].map(i=>card('s4-c'+i)).join('')}</g>
+    <g transform="translate(188 58)"><g class="s4-finger"><circle r="12" fill="#fff" opacity=".45" stroke="#fff" stroke-width="2"/></g></g></svg>`;
+})();
 const IN_SLIDES=[
   {art:`<div class="in-hero">${IN_LOGO}</div>`, h:`<small>Welcome to</small><span class="g">GateCamLive</span>`, p:`Your phone is the timing gate.`, next:'Show me how', alt:''},
   {art:IN_TRIPOD, k:'1 · Set up', h:'Put the phone on a tripod', p:'Side-on, with every cone in view.', next:'Next', alt:'Back'},
   {art:IN_CAM[0], k:'2 · Mark the lane', h:'Tap four points', p:'Where the lane lines meet your cones.', next:'Next', alt:'Back'},
   {art:IN_CAM[1], k:'3 · Time', h:'Tap who\'s running', p:'Each gate times them as they cross.', next:'Next', alt:'Back'},
-  {art:inPhone(IN_ART4), k:'4 · Results', h:'See it. Share it.', p:'Splits, speed and a clip to post.', next:'Set up my first session', alt:'Look around first'}];
+  {art:IN_SHARE, k:'4 · Results', h:'See it. Share it.', p:'A clip with the time on it, ready to post.', next:'Set up my first session', alt:'Look around first'}];
 let inAt=0, introReplay=false;
 function openIntro(replay){
   introReplay=replay===true;
@@ -5805,12 +5832,6 @@ function introPlay(i){
     inSnd.push(setTimeout(()=>beep(660,.06),600));
     g.forEach(t=>inSnd.push(setTimeout(()=>beep(1175,.05),t)));
     inSnd.push(setTimeout(()=>{ beep(880,.09); beep(1320,.14,.13); },Math.max(...g)+250)); }
-  // the time counts up on the results step
-  const c=el.querySelector('.in-count'); if(!c) return;
-  const to=+c.dataset.to, t0=performance.now()+400, dur=1400;
-  const tick=now=>{ if(!el.classList.contains('play')) { c.textContent=to.toFixed(2); return; }
-    const k=Math.max(0,Math.min(1,(now-t0)/dur)), e=1-Math.pow(1-k,3); c.textContent=(to*e).toFixed(2); if(k<1) requestAnimationFrame(tick); };
-  c.textContent='0.00'; requestAnimationFrame(tick);
 }
 function closeIntro(to){
   inSnd.forEach(clearTimeout); inSnd=[];
