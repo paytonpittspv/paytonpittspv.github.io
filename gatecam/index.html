@@ -262,10 +262,10 @@ input[type=range]{accent-color:var(--brand);width:100%;min-height:30px;margin:0}
 .pro-plan{display:grid;gap:3px;align-content:start;text-align:left;padding:14px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface-2);color:var(--ink)}
 .pro-plan b{font-size:15px}.pro-plan span{font-size:17px;font-weight:700}.pro-plan small{color:var(--muted);font-size:12.5px}
 .pro-plan[aria-checked="true"]{border-color:var(--brand);background:var(--brand-soft);box-shadow:inset 0 0 0 1px var(--brand)}
-.pro-cta{width:100%;min-height:56px;font-size:17px}
+.btn-grad.pro-cta{width:100%;min-height:56px;font-size:17px}
 /* narrow phones: big buttons stay on one line */
-@media(max-width:400px){ .btn-grad{letter-spacing:.04em} .wiz-nav .btn-grad{font-size:17px;padding:16px 10px} .pro-cta{font-size:16px;letter-spacing:.03em;white-space:nowrap} .seg.fill>button{font-size:14px} }
-@media(max-width:340px){ .pro-cta{font-size:14px} }
+@media(max-width:400px){ .btn-grad{letter-spacing:.04em} .wiz-nav .btn-grad{font-size:17px;padding:16px 10px} .btn-grad.pro-cta{font-size:16px;letter-spacing:.03em;white-space:nowrap} .seg.fill>button{font-size:14px} }
+@media(max-width:340px){ .btn-grad.pro-cta{font-size:14px} }
 #btnStart{white-space:nowrap;font-size:clamp(15px,4.6vw,19px);letter-spacing:.04em;padding-inline:8px}
 .pro-fine{font-size:12.5px;line-height:1.45;color:var(--muted);margin:10px 0 0}
 .pro-code{display:flex;gap:8px;margin-top:16px}.pro-code .inp{flex:1;min-width:0}
