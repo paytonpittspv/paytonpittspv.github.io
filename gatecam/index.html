@@ -1192,9 +1192,11 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 .live.big .stage{height:auto;background:var(--bg)}
 .dock{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px 12px;padding:14px 16px;background:var(--bg);align-content:center;min-height:0}
 .dk-a,.dk-b{display:flex;gap:10px;min-width:0}
-.dk-m{grid-column:1/-1;grid-row:1;display:flex;align-items:center;gap:16px;min-width:0}
-.dk-t{min-width:0;flex:1}.dk-t b{display:block;font:800 22px/1.15 var(--f-disp);color:var(--ink)}.dk-t span{display:block;margin-top:4px;font-size:16px;line-height:1.35;color:var(--ink-2)}
-.dk-p{display:flex;gap:5px;margin-bottom:10px;max-width:190px}.dk-p u{flex:1;height:5px;border-radius:9px;background:var(--line-2)}.dk-p u.ok{background:#FFC933}.dk-p u.on{background:var(--grad)}
+.live.big .dock{position:relative;padding-top:50px}
+.dk-h{position:absolute;top:14px;left:16px;right:16px;margin:0;font:800 19px/1.15 var(--f-disp);color:var(--ink);text-align:center}
+.dk-m{grid-column:1/-1;grid-row:1;display:flex;align-items:center;justify-content:center;gap:16px;min-width:0}
+.dk-t{min-width:0;flex:0 1 auto}.dk-t b{display:block;font:800 22px/1.15 var(--f-disp);color:var(--ink)}.dk-t span{display:block;margin-top:4px;font-size:16px;line-height:1.35;color:var(--ink-2)}
+.dk-p{display:flex;gap:5px;margin-bottom:10px;width:190px;max-width:100%}.dk-p u{flex:1;height:5px;border-radius:9px;background:var(--line-2)}.dk-p u.ok{background:#FFC933}.dk-p u.on{background:var(--grad)}
 .lanepic{flex:none;display:block;width:132px;height:auto}.lanepic text{font:800 11px var(--f-body);fill:var(--ink)}
 .lanepic .nx{fill:none;stroke:#F59A5B;stroke-width:2;transform-box:fill-box;transform-origin:center;animation:dkNx 1.4s ease-out infinite}
 @keyframes dkNx{from{transform:scale(.7);opacity:1}to{transform:scale(1.9);opacity:0}}
@@ -1216,14 +1218,17 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 @media (min-aspect-ratio:16/10){
   .live.big .lbody{grid-template-columns:minmax(0,var(--picw,80vw)) minmax(168px,1fr);grid-template-rows:minmax(0,1fr)}
   .dock{display:flex;flex-direction:column;align-items:stretch;gap:12px;padding:12px}
-  .dk-a .dbtn.icon{flex:1;width:auto;min-width:0}.dock .dbtn{min-height:46px;padding:0 10px}
-  .dk-m{order:0;flex:1;min-height:0;flex-direction:column;align-items:stretch;justify-content:center;gap:12px}
+  .live.big .dock{padding-top:12px}.dk-a{flex-wrap:wrap;align-items:center;justify-content:space-between}
+  .dk-h{position:static;flex:1;min-width:0;font-size:18px;text-wrap:balance}
+  .dk-a.lens .dk-h{flex:1 0 100%;order:-1}.dk-a.lens .dbtn.icon{flex:1}   /* three buttons: the title gets its own line */
+  .dk-a .dbtn.icon{width:46px;min-width:0}.dock .dbtn{min-height:46px;padding:0 10px}
+  .dk-m{order:0;flex:1;min-height:0;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px}
   .dk-t{flex:none}.dk-t b{font-size:20px}.dk-t span{font-size:15px}
-  .lanepic{width:100%;max-width:210px}
+  .lanepic{width:100%;max-width:230px}.dk-t{width:100%}.dk-p{width:min(190px,100%);min-width:120px;margin-inline:auto}
   .dk-b{flex-direction:column}.dock .dk-b .dbtn{flex:none}.dock .dk-b .dk-go{min-height:58px}
 }
 @media (max-width:380px){.dock{padding:12px;gap:12px 8px}.dk-a,.dk-b{gap:8px}.dock .dbtn.icon{width:46px}.dock .dk-b .dbtn{font-size:15px;padding:0 8px}}
-@media (min-aspect-ratio:16/10) and (max-height:400px){.lanepic{max-width:124px}.dk-m{gap:8px}.dk-t b{font-size:18px}.dk-t span{font-size:14px;margin-top:2px}.dk-p{margin-bottom:7px}.dock{gap:8px;padding:10px}.dock .dbtn{min-height:44px}.dock .dk-b .dk-go{min-height:48px}}
+@media (min-aspect-ratio:16/10) and (max-height:400px){.live.big .dock{padding-top:10px}.dk-h{font-size:15px}.dk-a{gap:6px}.dk-a .dbtn.icon{width:40px}.lanepic{max-width:124px}.dk-m{gap:8px}.dk-t b{font-size:18px}.dk-t span{font-size:14px;margin-top:2px}.dk-p{margin-bottom:7px}.dock{gap:8px;padding:10px}.dock .dbtn{min-height:44px}.dock .dk-b .dk-go{min-height:48px}}
 /* phone on its side while timing: one slim bar, the rest is picture */
 @media (max-height:520px) and (orientation:landscape){
   .live.time .lbar2:has(#fileCtl[hidden]):has(#btnHs[hidden]){display:none}
@@ -1550,7 +1555,7 @@ b.addEventListener('click',go);b.addEventListener('keydown',function(e){if(e.key
     </div>
     <!-- marking the lane: the picture gets the screen, only these buttons stay -->
     <div class="dock" id="dock" hidden>
-            <div class="dk-a"><button class="dbtn icon" id="dkEnd" aria-label="End session"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="dbtn icon" id="dkMore" aria-label="Distances, gates and camera settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button><button class="dbtn icon" id="dkLens" aria-label="Zoom"></button></div>
+            <div class="dk-a"><button class="dbtn icon" id="dkEnd" aria-label="End session"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2 class="dk-h" id="dkH"></h2><button class="dbtn icon" id="dkMore" aria-label="Distances, gates and camera settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button><button class="dbtn icon" id="dkLens" aria-label="Zoom"></button></div>
       <div class="dk-m" id="dkMid" aria-live="polite"></div>
       <div class="dk-b" id="dkBtns"></div>
     </div>
@@ -3126,16 +3131,18 @@ function renderDock(){
   $('dock').hidden=!big; if(!big) return '';
   const lens=qa('#camCtl [data-lens]').filter(b=>!b.disabled), cur=lens.find(b=>b.getAttribute('aria-pressed')==='true');
   $('dkLens').hidden= source!=='camera'||lens.length<2||!!(calMode&&calMode.pts.length); $('dkLens').textContent=cur?cur.textContent:'1×';
+  $('dkEnd').parentElement.classList.toggle('lens',!$('dkLens').hidden);
+  $('dkH').textContent= source!=='none'&&!calMode&&calOn()&&postCal!=='third' ? (isPv()?'Check marks':'Check gates') : isPv()&&!isBoard() ? 'Mark the runway' : 'Mark the lane';
   let b='', mid='';
   const go=(a,t)=>`<button class="dbtn dk-go" data-act="${a}">${t}</button>`, alt=(a,t)=>`<button class="dbtn" data-act="${a}">${t}</button>`;
   // what to do now: a picture of the lane, a short title, one line under it
   const say=(pic,t,d,bar='')=>`${pic}<div class="dk-t">${bar}<b>${t}</b>${d?`<span>${d}</span>`:''}</div>`;
   const ds=S.lines.map(l=>+l.d).sort((x,y)=>x-y), gp=()=>lanePic(9,false,ds);
-  if(source==='none') mid=say(lanePic(0,false),'Mark the lane','Turn the camera on first');
+  if(source==='none') mid=say(lanePic(0,false),'Camera is off','Turn it on to start');
   else if(calMode){ const n=calMode.pts.length, N=calMode.mid?2:4, [t,d]=((calMode.mid?CAL_STEPS_MID:calSteps())[n]||'').split(', ');
     mid=say(lanePic(n,calMode.mid),esc(t||'Done'),d?'Tap the '+esc(d):'',`<i class="dk-p" role="img" aria-label="Point ${Math.min(n+1,N)} of ${N}">${Array.from({length:N},(_,i)=>`<u class="${i<n?'ok':i===n?'on':''}"></u>`).join('')}</i>`);
     if(n) b=alt('calUndo','Undo'); else if(calOn()) b=alt('calCancel','Cancel'); }
-  else if(!calOn()){ mid=say(lanePic(0,false),'Mark the lane','Tap where the lane lines meet your cones'); b=go('calGo','Start marking'); }
+  else if(!calOn()){ mid=say(lanePic(0,false),'4 quick taps','Tap where the lane lines meet your cones'); b=go('calGo','Start marking'); }
   else if(postCal==='third'){ mid=say(gp(),`Cone at ${esc(gLab(ds[0]))}?`,'Mark it too for the best accuracy'); b=alt('goTiming','Skip')+go('calMid','Mark it'); }
   else if(!sessCal){ mid=say(gp(),'Same spot as last time?','Each gate should sit on its cone'); b=alt('calGo','Mark again')+go('keepCal','Start timing'); }
   else { mid=say(gp(),'Lane marked',isPv()&&isBoard()?'Check the board lines up':isPv()?'Check the marks line up':'Check each gate is on its cone'); b=alt('calGo','Redo')+go('goTiming','Start timing'); }
