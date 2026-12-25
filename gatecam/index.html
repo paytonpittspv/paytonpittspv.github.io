@@ -633,6 +633,7 @@ body.live-on .tabbar{display:none}
 .wiz-sum{color:var(--muted);font-size:14px;margin-bottom:12px}
 .wiz-nav{position:sticky;bottom:calc(80px + env(safe-area-inset-bottom,0px));z-index:5;display:grid;grid-template-columns:1fr 2fr;gap:10px;margin-top:14px;padding:10px 0 0;background:linear-gradient(transparent,var(--bg) 30%);max-width:760px}
 .wiz-nav .btn-grad{padding:16px;font-size:19px}
+.film-ok{grid-column:1/-1;margin:0;text-align:center;font-size:14px;line-height:1.35;color:var(--ink-2);text-wrap:balance}
 details.more{margin-top:4px}
 details.more>summary,.chartdet>summary{cursor:pointer;color:var(--brand-text);font-weight:600;font-size:14px;padding:8px 0;list-style:none}
 details.more>summary::before,.chartdet>summary::before{content:'›';display:inline-block;margin-right:8px;transition:transform .15s}
@@ -1398,7 +1399,7 @@ b.addEventListener('click',go);b.addEventListener('keydown',function(e){if(e.key
         <p class="help">Uploaded videos fill in the date they were recorded. All optional.</p>
       </section>
     </div>
-    <div class="wiz-nav"><button class="btn btn-lg" id="wizBack">Back</button><button class="btn btn-primary btn-lg" id="wizNext">Next</button><button class="btn-grad" id="btnStart" hidden>Start session</button></div>
+    <div class="wiz-nav"><p class="film-ok" id="filmOk" hidden>Only film people who said yes. Under 18, get a parent's OK.</p><button class="btn btn-lg" id="wizBack">Back</button><button class="btn btn-primary btn-lg" id="wizNext">Next</button><button class="btn-grad" id="btnStart" hidden>Start session</button></div>
   </section>
 
   <!-- RESULTS -->
@@ -2235,7 +2236,7 @@ $('test').addEventListener('input',e=>{ S.test=e.target.value; save(); $('setupS
 $('test').addEventListener('change',()=>{ if(!S.test.trim()){ S.test=autoTest(); save(); } renderSetup(); });
 $('loc').addEventListener('input',e=>{ S.location=e.target.value; save(); });
 $('sDate').addEventListener('change',e=>{ if(!e.target.value) return; S.sess={date:e.target.value,time:S.sess?.time||'12:00',src:'set by you'}; save(); $('sdSrc').textContent='set by you'; });
-$('btnStart').onclick=()=>{ if(!gateList(S.gen) && S.lines.length<2){ toast('Fix the gates first'); return; } openLive(); };
+$('btnStart').onclick=()=>{ if(!gateList(S.gen) && S.lines.length<2){ toast('Fix the gates first'); return; } try{ localStorage.setItem('gatecam.filmok','1'); }catch(e){} $('filmOk').hidden=true; openLive(); };
 
 function flipDir(){
   if(calOn()){ const p=S.cal.pts; S.cal.pts=[p[2],p[3],p[0],p[1]]; hCache.key=''; }
@@ -5390,7 +5391,7 @@ function renderWiz(){
   $('wizN').textContent='';
   $('wizTitle').textContent=WIZ[n-1];
   $('wizBack').textContent= n===1 ? 'Home' : '‹ Back';
-  $('wizNext').hidden=true; $('btnStart').hidden=false;
+  $('wizNext').hidden=true; $('btnStart').hidden=false; $('filmOk').hidden=!!localStorage.getItem('gatecam.filmok');   // until the first session
   $('v-timer').classList.toggle('subpage',n!==1);
   if(n===2 && !isPv()) $('strip').innerHTML=gateStripSVG();
 }
@@ -5892,7 +5893,7 @@ function openIntro(replay){
       <div class="in-stage" id="inStage"><div class="in-slides" id="inSlides">${IN_SLIDES.map((s,i)=>`<section class="in-slide" aria-hidden="${i!==0}">
         <div class="in-art">${s.art}</div>
         <div class="in-txt">${s.k?`<div class="in-k">${s.k}</div>`:''}<h2 class="in-h">${s.h}</h2><p class="in-p">${s.p}</p></div></section>`).join('')}</div></div>
-      <div class="in-nav"><button class="btn-grad" id="inNext"></button><button class="btn-link in-alt" id="inAlt"></button><p class="in-ok" id="inOk">Made by DAR Sports Lab. By continuing, you agree to the <button data-doc="terms">Terms</button> and <button data-doc="privacy">Privacy Policy</button>.</p></div></div>`;
+      <div class="in-nav"><button class="btn-grad" id="inNext"></button><button class="btn-link in-alt" id="inAlt"></button><p class="in-ok" id="inOk">Made by DAR Sports Lab. By continuing, you confirm you're 13 or older (under 18 with a parent's OK) and agree to the <button data-doc="terms">Terms</button> and <button data-doc="privacy">Privacy Policy</button>.</p></div></div>`;
     document.body.appendChild(el);
     $('inNext').onclick=()=>{ if(inAt<IN_SLIDES.length-1) introGo(inAt+1); else closeIntro('setup'); };
     $('inAlt').onclick=()=>{ if(inAt===IN_SLIDES.length-1) closeIntro('home'); else introGo(inAt-1); };
