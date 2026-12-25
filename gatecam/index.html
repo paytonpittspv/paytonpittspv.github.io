@@ -689,7 +689,7 @@ details[open].more>summary::before,.chartdet[open]>summary::before{transform:rot
 #setHead{margin:0 0 14px;padding:6px 6px 0}
 #setHead .set-h{margin:0;font:700 32px/1.1 var(--f-body);letter-spacing:-.01em;color:var(--ink);overflow-wrap:anywhere}
 #setHead .set-back{display:inline-flex;align-items:center;min-height:40px;margin:-8px 0 2px;padding:0 12px 0 0;border:0;background:none;color:var(--brand-text);font:600 17px/1 var(--f-body);cursor:pointer}
-#docSheet{z-index:200}a.srow{text-decoration:none;color:inherit}.abt{text-align:center;margin-top:4px}
+#docSheet{z-index:9100}a.srow{text-decoration:none;color:inherit}.abt{text-align:center;margin-top:4px}
 .doc{font-size:16px;line-height:1.6;overflow-wrap:anywhere}.doc h1{font:800 30px/1.1 var(--f-disp);margin:4px 0}.doc h2{font-size:18px;margin:24px 0 4px}.doc p,.doc li{margin:6px 0}.doc ul{padding-left:20px;margin:6px 0}.doc a{color:var(--brand-text)}.doc .m{color:var(--muted);font-size:14px}.doc pre{white-space:pre-wrap;font:13px/1.5 var(--f-body);color:var(--ink-2)}
 .sgroup{background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-bottom:14px}
 .sgroup>*+*{border-top:1px solid var(--line)!important}
@@ -817,8 +817,10 @@ body.intro-on{overflow:hidden}
 .in-nav{display:grid;gap:4px;padding-top:12px}
 .in-nav .btn-grad:focus:not(:focus-visible){outline:none}
 .in-nav .btn-grad{font-size:clamp(16px,4.4vw,18px);padding:15px 12px;white-space:nowrap}
+.in-alt[hidden],.in-ok[hidden]{display:none}
+.in-ok{margin:0;min-height:44px;display:block;text-align:center;font-size:13.5px;line-height:1.5;color:var(--muted);text-wrap:balance;padding-top:6px}.in-ok button{background:none;border:0;padding:6px 0;margin:-6px 0;font:inherit;font-weight:700;color:var(--ink-2);text-decoration:underline}
 .in-alt{justify-self:center;min-height:44px;font-size:15px;text-decoration:none;color:var(--muted)}
-@media (max-height:700px){ .in-art>svg{max-height:22vh} .in-h{margin-bottom:6px} .in-nav .btn-grad{padding:15px 12px} }
+@media (max-height:700px){ .in-hero{padding:0} .in-slide{gap:12px} .in-art>svg{max-height:22vh} .in-h{margin-bottom:6px} .in-nav .btn-grad{padding:15px 12px} }
 @media (prefers-reduced-motion: reduce){ .in-slides,.intro{transition:none} .in-card{animation:none} }
 /* phones held sideways: picture left, words right, one slim button row */
 @media (orientation:landscape) and (max-height:600px){
@@ -837,6 +839,7 @@ body.intro-on{overflow:hidden}
   .in-nav{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:16px;padding-top:6px}
   .in-nav .btn-grad{order:2;padding:13px 12px;font-size:16px}
   .in-alt{order:1}
+  .intro.first .in-nav{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}.in-ok{order:1;text-align:left;font-size:13px;min-height:0;padding:0}
 }
 .intro.first #inNext{background:linear-gradient(100deg,#F59A5B,#D58FB3 25%,#B48BF2 50%,#D58FB3 75%,#F59A5B) 0 0/200% 100%;animation:inFlow 3.6s linear infinite,inPulse 1.8s ease-in-out infinite}
 @keyframes inFlow{to{background-position:-200% 0}}
@@ -5889,7 +5892,7 @@ function openIntro(replay){
       <div class="in-stage" id="inStage"><div class="in-slides" id="inSlides">${IN_SLIDES.map((s,i)=>`<section class="in-slide" aria-hidden="${i!==0}">
         <div class="in-art">${s.art}</div>
         <div class="in-txt">${s.k?`<div class="in-k">${s.k}</div>`:''}<h2 class="in-h">${s.h}</h2><p class="in-p">${s.p}</p></div></section>`).join('')}</div></div>
-      <div class="in-nav"><button class="btn-grad" id="inNext"></button><button class="btn-link in-alt" id="inAlt"></button></div></div>`;
+      <div class="in-nav"><button class="btn-grad" id="inNext"></button><button class="btn-link in-alt" id="inAlt"></button><p class="in-ok" id="inOk">Made by DAR Sports Lab. By continuing, you agree to the <button data-doc="terms">Terms</button> and <button data-doc="privacy">Privacy Policy</button>.</p></div></div>`;
     document.body.appendChild(el);
     $('inNext').onclick=()=>{ if(inAt<IN_SLIDES.length-1) introGo(inAt+1); else closeIntro('setup'); };
     $('inAlt').onclick=()=>{ if(inAt===IN_SLIDES.length-1) closeIntro('home'); else introGo(inAt-1); };
@@ -5908,7 +5911,7 @@ function introGo(i){
   qa('#inSlides .in-slide').forEach((x,k)=>x.setAttribute('aria-hidden',String(k!==i)));
   qa('#intro .in-dots i').forEach((d,k)=>d.classList.toggle('on',k===i));
   $('inNext').textContent=s.next; $('inAlt').textContent=s.alt;
-  $('inAlt').style.visibility= s.alt ? 'visible' : 'hidden';
+  $('inAlt').hidden=!s.alt; $('inOk').hidden=i!==0;
   // the first time, people see all the steps; Skip is only there when it's replayed from Settings
   $('inSkip').style.visibility= !introReplay||i===IN_SLIDES.length-1 ? 'hidden' : 'visible';
   $('intro').classList.toggle('first',i===0);
