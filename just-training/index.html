@@ -203,6 +203,8 @@ header h1{white-space:nowrap;font-size:clamp(20px,6vw,24px)}
 .cread .pl b{font-size:22px;color:var(--ink);font-variant-numeric:tabular-nums}
 #cmpChart svg{touch-action:pan-y;cursor:crosshair;user-select:none;-webkit-user-select:none}#cmpChart{user-select:none;-webkit-user-select:none}
 .cscroll{flex-wrap:nowrap;overflow-x:auto;margin:0 calc(-1*max(5vw,16px)) 10px;padding:0 max(5vw,16px) 2px;scrollbar-width:none}.cscroll::-webkit-scrollbar{display:none}.cscroll .chip{flex:none}
+.undo.mall{color:var(--pink);font-weight:800}
+#v-target .crow>*,#v-clock .crow>*{white-space:nowrap;padding:0 10px}
 .verdict{text-align:center;font-size:22px;font-weight:800;margin-top:10px;min-height:30px}
 @media(min-width:700px){.metrics{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
@@ -255,7 +257,7 @@ header h1{white-space:nowrap;font-size:clamp(20px,6vw,24px)}
   <div class="first" id="bFirst"></div>
   <div id="bPlayers"></div>
   <div class="ghost" id="bBtns"><button class="plus mk" data-bh="1">Bull!</button><button class="plus ms" data-bh="0">Miss</button></div>
-  <div class="crow"><button class="undo" id="bUndo">Undo</button><button class="undo" id="bPass">Next player</button></div>
+  <div class="crow"><button class="undo" id="bUndo">Undo</button><button class="undo mall" id="bMiss">Missed all 5</button><button class="undo" id="bPass">Next player</button></div>
   <div hidden><div class="nums" id="nums"></div><div class="timer" id="t2">10:00</div><button data-tgo="t2"></button><button data-treset="t2"></button>
    <b id="tH"></b><span id="tN"></span><span id="tT"></span><p id="tOther"></p><button id="tUndo"></button><button data-tap="1"></button><button data-tap="0"></button></div>
 </section>
@@ -280,7 +282,7 @@ header h1{white-space:nowrap;font-size:clamp(20px,6vw,24px)}
   <div class="first" id="cFirst"></div>
   <div id="cPlayers"></div>
   <div class="ghost" id="cBtns"><button class="plus mk" data-ch="1">Hit <span id="cOn">1</span></button><button class="plus ms" data-ch="0">Miss</button></div>
-  <div class="crow"><button class="undo" id="cUndo">Undo</button><button class="undo" id="cPass">Next player</button></div>
+  <div class="crow"><button class="undo" id="cUndo">Undo</button><button class="undo mall" id="cMiss">Missed all 5</button><button class="undo" id="cPass">Next player</button></div>
 </section>
 
 <!-- 301 -->
@@ -543,7 +545,7 @@ function gPaint(g,x){if(!g)return;const clk=x==='c',p=g.order[g.t],multi=g.order
      <div class="on">${fin?`Done in ${g.done[id]} darts`:clk?`On ${h+1}`:`${h} of ${g.goal} bulls`}</div>
      <div class="strip" style="grid-template-columns:repeat(${g.goal},minmax(0,1fr))">${[...Array(g.goal)].map((_,k)=>`<i class="${k<h?'y':k===h&&!fin?'n':''}">${k+1}</i>`).join('')}</div></div>`}).join('');
   if(clk)$('cOn').textContent=L.length&&g.done[p]==null?g.hits[p]+1:'';
-  $(x+'Btns').hidden=!L.length;$(x+'Pass').hidden=!multi||!L.length;$(x+'Undo').hidden=!g.hist.length;setDock()}
+  $(x+'Btns').hidden=!L.length;$(x+'Pass').hidden=!multi||!L.length;$(x+'Miss').hidden=!L.length;$(x+'Miss').textContent=g.inTurn?`Miss rest (${PER-g.inTurn})`:`Missed all ${PER}`;$(x+'Undo').hidden=!g.hist.length;setDock()}
 const paintClock=()=>gPaint(G,'c'),paintBull=()=>gPaint(BG,'b');
 let firstPick=null;
 document.addEventListener('click',e=>{const b=e.target.closest('[data-first]');if(!b)return;const [x,id]=b.dataset.first.split(':');const g=x==='c'?G:x==='x'?X:BG;if(!g)return;
@@ -553,6 +555,9 @@ document.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>{gDart(G,+b.data
 document.querySelectorAll('[data-bh]').forEach(b=>b.onclick=()=>{gDart(BG,+b.dataset.bh);paintBull()});
 const gUndo=(g,set)=>{const h=g.hist.pop();if(!h)return;const o=JSON.parse(h);o.hist=g.hist;set(o)};
 $('cUndo').onclick=()=>{gUndo(G,o=>G=o);paintClock()};$('bUndo').onclick=()=>{gUndo(BG,o=>BG=o);paintBull()};
+function gMissRest(g){const p=g.order[g.t];if(!p||g.done[p]!=null)return;g.hist.push(snap(g));const n=PER-g.inTurn;g.darts[p]+=n;
+  if(g.order.length>1)gNext(g);else{g.inTurn=0;g.round++}}
+$('bMiss').onclick=()=>{if(BG){gMissRest(BG);paintBull()}};$('cMiss').onclick=()=>{if(G){gMissRest(G);paintClock()}};
 $('cPass').onclick=()=>{G.hist.push(snap(G));gNext(G);paintClock()};$('bPass').onclick=()=>{BG.hist.push(snap(BG));gNext(BG);paintBull()};
 
 /* 301: 3 darts a visit, count down, bust resets the visit */
