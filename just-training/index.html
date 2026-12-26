@@ -205,6 +205,17 @@ header h1{white-space:nowrap;font-size:clamp(20px,6vw,24px)}
 .cscroll{flex-wrap:nowrap;overflow-x:auto;margin:0 calc(-1*max(5vw,16px)) 10px;padding:0 max(5vw,16px) 2px;scrollbar-width:none}.cscroll::-webkit-scrollbar{display:none}.cscroll .chip{flex:none}
 .undo.mall{color:var(--pink);font-weight:800}
 #v-target .crow>*,#v-clock .crow>*{white-space:nowrap;padding:0 10px}
+.prog{display:block;font-style:normal;font-weight:800;font-size:13px;color:var(--pink);margin-top:2px}
+.hero b{font-size:clamp(24px,7vw,30px)}
+#v-home .board,#v-phome .board{width:clamp(70px,20vw,120px)}
+#v-home .hero,#v-phome .hero{margin:0 0 10px}
+#v-home .steps,#v-phome .steps{gap:8px}
+.step{grid-template-columns:36px minmax(0,1fr) 44px;padding:9px 12px;gap:10px}
+.step .n{width:36px;height:36px;font-size:16px}
+.step b{font-size:16px}.step span{font-size:13px;line-height:1.3;display:block}
+.step .watch{width:44px;padding:0;justify-content:center;font-size:0;gap:0}
+.step .watch::before{margin-left:3px}
+@media(min-width:700px){.step{grid-template-columns:44px minmax(0,1fr) auto;padding:12px 14px}.step .n{width:44px;height:44px}.step .watch{width:auto;padding:0 14px;font-size:14px;gap:7px}}
 .verdict{text-align:center;font-size:22px;font-weight:800;margin-top:10px;min-height:30px}
 @media(min-width:700px){.metrics{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
@@ -221,7 +232,7 @@ header h1{white-space:nowrap;font-size:clamp(20px,6vw,24px)}
 <!-- HOME -->
 <section class="view" id="v-home">
   <div class="hero">
-    <div><b>Today's darts</b><p id="homeSub">About 20 minutes. Three steps.</p></div>
+    <div><b>Darts</b><p id="homeSub">Tap a game, or Start for all four.</p></div>
     <svg class="board" viewBox="0 0 200 200" aria-hidden="true">
       <circle cx="100" cy="100" r="96" fill="#16121f"/>
       <g id="wedges"></g>
@@ -232,10 +243,10 @@ header h1{white-space:nowrap;font-size:clamp(20px,6vw,24px)}
     </svg>
   </div>
   <div class="steps">
-    <div class="step"><div class="n" style="background:var(--blue)">1</div><div><b>Warm up</b><span>Easy throws. Loosen the arm. 2 min.</span></div><button class="watch" data-demo="dwarm">Watch</button></div>
+    <div class="step"><div class="n" style="background:var(--blue)">1</div><div><b>Warm up</b><span>Easy throws, 2 min.</span></div><button class="watch" data-demo="dwarm">Watch</button></div>
     <div class="step"><div class="n" style="background:var(--purple)">2</div><div><b>Bullseye to 10</b><span>Hit 10 bulls. Fewest darts wins.</span></div><button class="watch" data-demo="dtarget">Watch</button></div>
-    <div class="step"><div class="n" style="background:var(--pink)">3</div><div><b>Around the Clock</b><span>Hit 1, then 2… all the way to 20.</span></div><button class="watch" data-demo="dclock">Watch</button></div>
-    <div class="step"><div class="n" style="background:var(--ink)">4</div><div><b>301</b><span>Count down from 301. Log every treble.</span></div><button class="watch" data-demo="d301">Watch</button></div>
+    <div class="step"><div class="n" style="background:var(--pink)">3</div><div><b>Around the Clock</b><span>Hit 1 to 20 in order.</span></div><button class="watch" data-demo="dclock">Watch</button></div>
+    <div class="step"><div class="n" style="background:var(--ink)">4</div><div><b>301</b><span>Count down to 0. Logs trebles.</span></div><button class="watch" data-demo="d301">Watch</button></div>
   </div>
   <div class="who-slot"></div>
 </section>
@@ -310,7 +321,7 @@ header h1{white-space:nowrap;font-size:clamp(20px,6vw,24px)}
 <!-- POOL HOME -->
 <section class="view" id="v-phome" hidden>
   <div class="hero">
-    <div><b>Today's pool</b><p id="pHomeSub">About 45 minutes. Three steps.</p></div>
+    <div><b>Pool</b><p id="pHomeSub">Tap a drill, or Start for all three.</p></div>
     <svg class="board" viewBox="0 0 200 200" aria-hidden="true">
       <rect x="6" y="40" width="188" height="120" rx="16" fill="#3a2414"/>
       <rect x="18" y="52" width="164" height="96" rx="6" fill="#1e8bff"/>
@@ -408,7 +419,7 @@ header h1{white-space:nowrap;font-size:clamp(20px,6vw,24px)}
 <div class="dock" id="dock"><button class="big" id="go">Start training</button></div>
 
 <nav>
-  <button id="tabTrain" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>Train</button>
+  <button id="tabTrain" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>Home</button>
   <button id="tabCmp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Compare</button>
   <button id="tabLog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>My log</button>
 </nav>
@@ -614,7 +625,7 @@ function setDock(){saveLive();
     phome:'Start training',pwarm:'Next: long shots',plong:'Next: Ghost',ghost:'Save today',pdone:'See my log'}[stage];
   g.disabled=(stage==='x301'&&!(G&&Object.values(G.darts).some(Boolean))&&!(BG&&Object.values(BG.darts).some(Boolean))&&!(X&&Object.values(X.darts).some(Boolean)))||stage==='ghost'&&!picked.some(p=>S(p).racks.length||S(p).shots.length);g.style.opacity=g.disabled?.45:1;
   let back=$('back');
-  if(!['home','done','phome','pdone'].includes(stage)){if(!back){back=document.createElement('button');back.id='back';back.className='big alt';back.textContent='Back';back.style.flex='0 0 30%';d.prepend(back);back.onclick=goBack}}
+  if(!['home','done','phome','pdone'].includes(stage)){if(!back){back=document.createElement('button');back.id='back';back.className='big alt';back.textContent='Home';back.style.flex='0 0 30%';d.prepend(back);back.onclick=goBack}}
   else if(back)back.remove();
   let sg=$('sg');const games=['target','clock','x301','plong','ghost'];
   if(games.includes(stage)){if(!sg){sg=document.createElement('button');sg.id='sg';sg.className='big alt sg';sg.textContent='Save game';$('back').after(sg);sg.onclick=()=>saveGame(stage)}
@@ -623,7 +634,7 @@ function setDock(){saveLive();
   d.classList.toggle('three',!!$('sg'));
 }
 function goStage(s){stage=s;show(s);setDock();
-  paintPT();if(s==='home'||s==='phome')renderWho();
+  paintPT();if(s==='home'||s==='phome'){renderWho();markHome()}
   if(s==='target'){if(!BG||BG.order.slice().sort().join()!==picked.slice().sort().join())BG=newG(10);paintBull()}
   if(s==='target2'){const tp=S().taps;if(tp.length){S().thrown=tp.length;S().hits=tp.filter(t=>t.m).length;S().touched=true}
     if(!wThrown){wThrown=wheel($('wThrown'),0,300,S().thrown,1,updRate);wHits=wheel($('wHits'),0,300,S().hits,1,updRate)}else{wThrown.set(S().thrown);wHits.set(S().hits)}setTimeout(updRate,150);$('tgtName').textContent=Object.keys(numsOf()).length>1?'all numbers':nName(target)}
@@ -634,7 +645,7 @@ function goStage(s){stage=s;show(s);setDock();
 }
 document.addEventListener('click',e=>{const st=e.target.closest('#v-home .step,#v-phome .step');if(!st||e.target.closest('[data-demo]'))return;
   const i=[...st.parentElement.children].indexOf(st);goStage((sport==='pool'?['pwarm','plong','ghost']:['warm','target','clock','x301'])[i])});
-function goBack(){const i=flow.indexOf(stage);if(i>0)goStage(flow[i-1])}
+function goBack(){goStage(flow[0])}
 $('go').onclick=()=>{
   if(tab!=='train'){setTab('train');goStage(flow[1]);return}
   if(stage==='x301'){finish();return}
@@ -766,10 +777,10 @@ $('list').onclick=e=>{const b=e.target.closest('[data-del]');if(!b)return;const 
 
 function setTab(t){tab=t;$('tabTrain').classList.toggle('on',t==='train');$('tabLog').classList.toggle('on',t==='log');$('tabCmp').classList.toggle('on',t==='cmp');
   if(t==='cmp'){show('cmp');renderCmp()}else if(t==='log'){renderLog();show('log')}else{if(stage==='done'||stage==='pdone')stage=flow[0];show(stage);renderWho();paintPT();if(stage==='ghost')paintGhost();if(stage==='plong')paintLong()}setDock()}
-$('tabTrain').onclick=()=>setTab('train');$('tabCmp').onclick=()=>setTab('cmp');$('tabLog').onclick=()=>setTab('log');
+$('tabTrain').onclick=()=>{if(tab==='train')goStage(flow[0]);else{setTab('train');if(stage!==flow[0])goStage(flow[0])}};$('tabCmp').onclick=()=>setTab('cmp');$('tabLog').onclick=()=>setTab('log');
 
-if(darts(players[0].id).at(-1)?.date===today())$('homeSub').textContent='Already trained today. Another round is fine.';
-if(pools(players[0].id).at(-1)?.date===today())$('pHomeSub').textContent='Already played today. Another set is fine.';
+if(darts(players[0].id).at(-1)?.date===today())$('homeSub').textContent='Trained today already. Tap a game for more.';
+if(pools(players[0].id).at(-1)?.date===today())$('pHomeSub').textContent='Played today already. Tap a drill for more.';
 /* ===== demos ===== */
 const NUMS=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];
 const NS='http://www.w3.org/2000/svg';
@@ -1034,6 +1045,14 @@ function saveGame(k){if(!gameHas(k))return;let id=Date.now();const msg=[],base=p
       if(k==='plong'&&x.shots.length){const L=lt(p);log.push({id:id++,p,date:today(),sport:'pool',race,me:0,gh:0,won:false,ls:L.s,lst:L.st,la:L.a,lat:L.at});msg.push(`${pname(p)} long shots ${L.s+L.a}/${L.st+L.at}`);x.shots=[]}
       if(k==='ghost'&&x.racks.length){const t=tally(p);log.push({id:id++,p,date:today(),sport:'pool',race,me:t.me,gh:t.gh,won:t.me>=race,ls:0,lst:0,la:0,lat:0});msg.push(`${pname(p)} ${t.me}–${t.gh} vs ghost`);x.racks=[]}})}
   save();goStage(k);toast('Saved: '+msg.join(' · '))}
+
+/* home: show games in progress */
+function markHome(){const any=g=>!!g&&Object.values(g.darts).some(Boolean);
+  const info=sport==='pool'?[null,picked.some(p=>S(p).shots.length)?'In progress':'',picked.some(p=>S(p).racks.length)?'In progress':'']
+    :[null,any(BG)?`In progress · round ${BG.round}`:'',any(G)?`In progress · round ${G.round}`:'',any(X)?`In progress · round ${X.round}`:''];
+  const box=$(sport==='pool'?'v-phome':'v-home');
+  box.querySelectorAll('.step').forEach((st,i)=>{let t=st.querySelector('.prog');const m=info[i];
+    if(m){if(!t){t=document.createElement('em');t.className='prog';st.children[1].appendChild(t)}t.textContent=m}else if(t)t.remove()})}
 document.addEventListener('gesturestart',e=>e.preventDefault());
 setSport(sport);
 loadLive();liveReady=true;saveLive();
