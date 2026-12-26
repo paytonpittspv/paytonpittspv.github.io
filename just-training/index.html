@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#140f24">
-<title>Just Training</title>
+<title>Dart Training</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="apple-mobile-web-app-title" content="Just Training">
+<meta name="apple-mobile-web-app-title" content="Dart Training">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700;800&display=swap" rel="stylesheet">
@@ -234,7 +234,7 @@ header h1{white-space:nowrap;font-size:clamp(20px,6vw,24px)}
 <body>
 <header>
 <img class="logo" src="icon-192.png" alt="" width="30" height="30" style="border-radius:8px">
-<h1>Just Training</h1>
+<h1>Dart Training</h1>
 <div class="seg" role="tablist" hidden><button data-sp="darts" class="on">Darts</button><button data-sp="pool">Pool</button></div>
 </header>
 
@@ -1040,7 +1040,7 @@ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().th
 $('bkSave').onclick=()=>{
   const data={app:'just-training',v:1,saved:new Date().toISOString(),players,log};
   const blob=new Blob([JSON.stringify(data)],{type:'application/json'});
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`just-training-backup-${today()}.json`;document.body.appendChild(a);a.click();
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`dart-training-backup-${today()}.json`;document.body.appendChild(a);a.click();
   setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
   $('bkMsg').textContent=`Backup file saved to Downloads: ${log.length} sessions, ${players.length} players.`};
 $('bkLoad').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
@@ -1051,7 +1051,7 @@ $('bkLoad').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f
     for(const s of d.log){if(s&&s.id&&s.date&&!have.has(s.p+'|'+s.id)){log.push(s);ns++}}
     log.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.id-b.id);savePl();save();renderWho();renderLog();
     $('bkMsg').textContent=`Restored ${ns} session${ns===1?'':'s'}${np?` and ${np} player${np===1?'':'s'}`:''}. Nothing was overwritten.`}
-  catch(err){$('bkMsg').textContent='That file isn’t a Just Training backup.'}};
+  catch(err){$('bkMsg').textContent='That file isn’t a Dart Training backup.'}};
 
 /* keep a game in progress if the app is closed */
 const LIVE=KEY+'.live';let liveReady=false;

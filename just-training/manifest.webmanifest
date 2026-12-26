@@ -1,7 +1,7 @@
 {
-  "name": "Just Training",
-  "short_name": "Just Training",
-  "description": "Darts and pool training games and logs.",
+  "name": "Dart Training",
+  "short_name": "Dart Training",
+  "description": "Darts training games and logs.",
   "id": "./",
   "start_url": "./",
   "scope": "./",
