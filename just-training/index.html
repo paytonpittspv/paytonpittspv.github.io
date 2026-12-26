@@ -216,6 +216,7 @@ header h1{white-space:nowrap;font-size:clamp(20px,6vw,24px)}
 .step .watch{width:44px;padding:0;justify-content:center;font-size:0;gap:0}
 .step .watch::before{margin-left:3px}
 @media(min-width:700px){.step{grid-template-columns:44px minmax(0,1fr) auto;padding:12px 14px}.step .n{width:44px;height:44px}.step .watch{width:auto;padding:0 14px;font-size:14px;gap:7px}}
+@media(max-width:380px){.cread{padding:6px 10px;min-height:0}.cread .pl b{font-size:19px}.cread .pl div{font-size:13px}#cmpTitle{margin-top:10px}}
 .verdict{text-align:center;font-size:22px;font-weight:800;margin-top:10px;min-height:30px}
 @media(min-width:700px){.metrics{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
@@ -587,6 +588,7 @@ function xDart(n,m){const p=X.order[X.t];if(X.done[p]!=null)return;X.hist.push(J
   X.left[p]=nl;X.scored[p]+=pts;
   if(nl===0){X.done[p]=X.darts[p];X.rank.push(p);X.msg=`${pname(p)} checks out in ${X.darts[p]} darts!`;xEnd();return}
   if(X.vis.length>=3){if(X.order.length>1)xEnd();else{X.vis=[];X.round++;X.visStart=X.left[p]}}}
+const avg5x=id=>{const v=darts(id).filter(s=>s.x301&&s.x301.darts>=3).slice(-5).map(s=>s.x301.avg);return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length):null};
 function paintX(){if(!X)return;const p=X.order[X.t],multi=X.order.length>1,L=xLive(),fresh=!Object.values(X.darts).some(Boolean);
   $('xFirst').hidden=!(multi&&fresh);if(multi&&fresh)$('xFirst').innerHTML=`<span>Who goes first?</span>${X.order.map((id,i)=>`<button class="chip${i===0?' on':''}" data-first="x:${esc(id)}">${esc(pname(id))}</button>`).join('')}`;
   $('xRound').textContent=X.round;
@@ -594,7 +596,7 @@ function paintX(){if(!X)return;const p=X.order[X.t],multi=X.order.length>1,L=xLi
   $('xPlayers').innerHTML=X.order.map(id=>{const fin=X.done[id]!=null,d=X.darts[id],avg=d?Math.round(X.scored[id]/d*3):0;
     return `<div class="xp${id===p&&L.length&&!fin?' act':''}"><b>${multi?esc(pname(id)):'You'}${fin?' · '+(X.rank.indexOf(id)===0?'Winner':'Out'):''}</b>
      <span class="left${fin?' won':''}">${fin?'Out in '+X.done[id]:X.left[id]}</span>
-     <small>${d} darts · avg ${avg} · <b style="font-size:13px;color:var(--pink)">${X.tre[id]} treble${X.tre[id]===1?'':'s'}</b></small>
+     <small>${d} darts · avg ${avg}${avg5x(id)!=null?` (5-game ${avg5x(id)})`:''} · <b style="font-size:13px;color:var(--pink)">${X.tre[id]} treble${X.tre[id]===1?'':'s'}</b></small>
      ${id===p&&X.vis.length&&!fin?`<span class="vis">${X.vis.map(esc).join('  ')}</span>`:''}</div>`}).join('');
   document.querySelectorAll('[data-mod]').forEach(b=>b.classList.toggle('on',+b.dataset.mod===xMod));
   const bull=document.querySelector('[data-xn="25"]');if(bull)bull.disabled=xMod===3;
@@ -621,8 +623,8 @@ function show(id){document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!==
 function setDock(){saveLive();
   const d=$('dock'),g=$('go');d.hidden=false;
   if(tab!=='train'){g.textContent='Start training';$('back')?.remove();$('sg')?.remove();d.classList.remove('three');g.disabled=false;g.style.opacity=1;return}
-  g.textContent={home:'Start training',warm:'Next: bullseye',target:'Next: Clock',target2:'Next step',clock:'Next: 301',x301:'Save today',done:'See my log',
-    phome:'Start training',pwarm:'Next: long shots',plong:'Next: Ghost',ghost:'Save today',pdone:'See my log'}[stage];
+  g.textContent={home:'Start training',warm:'Next: bullseye',target:'Next: Clock',target2:'Next step',clock:'Next: 301',x301:'Save today',done:'See results',
+    phome:'Start training',pwarm:'Next: long shots',plong:'Next: Ghost',ghost:'Save today',pdone:'See results'}[stage];
   g.disabled=(stage==='x301'&&!(G&&Object.values(G.darts).some(Boolean))&&!(BG&&Object.values(BG.darts).some(Boolean))&&!(X&&Object.values(X.darts).some(Boolean)))||stage==='ghost'&&!picked.some(p=>S(p).racks.length||S(p).shots.length);g.style.opacity=g.disabled?.45:1;
   let back=$('back');
   if(!['home','done','phome','pdone'].includes(stage)){if(!back){back=document.createElement('button');back.id='back';back.className='big alt';back.textContent='Home';back.style.flex='0 0 30%';d.prepend(back);back.onclick=goBack}}
@@ -650,10 +652,10 @@ $('go').onclick=()=>{
   if(tab!=='train'){setTab('train');goStage(flow[1]);return}
   if(stage==='x301'){finish();return}
   if(stage==='ghost'){if(picked.some(p=>S(p).racks.length||S(p).shots.length))finishPool();return}
-  if(stage==='done'||stage==='pdone'){setTab('log');return}
+  if(stage==='done'||stage==='pdone'){setTab('cmp');return}
   goStage(flow[flow.indexOf(stage)+1]);
 };
-function finish(){
+function finish(){focusGame(X&&Object.values(X.darts).some(Boolean)?'x301':G&&Object.values(G.darts).some(Boolean)?'clock':BG&&Object.values(BG.darts).some(Boolean)?'target':null);
   stopT('t1');stopT('t2');const id0=Date.now();const res=[];
   picked.forEach((p,i)=>{const prevBest=bestClock(p),pb10=bestBull(p),g=G&&G.darts[p]>0,bg=BG&&BG.darts[p]>0,xg=X&&X.darts[p]>0;if(!g&&!bg&&!xg)return;
     const r={id:id0+i,p,date:today(),target:25,thrown:bg?BG.darts[p]:0,hits:bg?BG.hits[p]:0,clock:g&&G.done[p]!=null?G.done[p]:null};
@@ -683,7 +685,7 @@ function finish(){
 }
 const resRows=rows=>`<div class="list" style="grid-column:1/-1">${rows.map(([n,v,sub])=>`<div class="row"><div><b>${esc(n)}: ${esc(v)}</b><span>${esc(sub)}</span></div></div>`).join('')}</div>`;
 const poolBest=p=>{const q=pools(p);return q.length?Math.max(...q.map(s=>s.me)):null};
-function finishPool(){
+function finishPool(){focusGame(picked.some(p=>S(p).racks.length)?'ghost':picked.some(p=>S(p).shots.length)?'plong':null);
   stopT('t3');const id0=Date.now();const res=[];
   picked.forEach((p,i)=>{const t=tally(p),L=lt(p),pb=poolBest(p);if(!t.me&&!t.gh&&!L.st&&!L.at)return;
     const r={id:id0+i,p,date:today(),sport:'pool',race,me:t.me,gh:t.gh,won:t.me>=race,ls:L.s,lst:L.st,la:L.a,lat:L.at};log.push(r);res.push({r,pb})});
@@ -944,23 +946,32 @@ function cmpMetrics(){
     {k:'won',label:'Sets won',unit:'sets won',total:true,low:false,pts:p=>pools(p).map(s=>[s.date,s.won?1:0])},
     {k:'long',label:'Long shots',unit:'% made',low:false,pts:p=>pools(p).filter(s=>(s.lst||0)+(s.lat||0)).map(s=>[s.date,Math.round(((s.ls||0)+(s.la||0))/((s.lst||0)+(s.lat||0))*100)])}];
   const nums=new Set();darts().forEach(s=>s.nums&&Object.keys(s.nums).forEach(k=>nums.add(k)));
-  const ms=[{k:'clock',label:'Round the clock',unit:'darts to finish',low:true,pts:p=>darts(p).filter(s=>s.clock).map(s=>[s.date,s.clock])},{k:'b10',label:'Bulls to 10',unit:'darts to 10 bulls',low:true,pts:p=>darts(p).filter(s=>s.bull10).map(s=>[s.date,s.bull10])},{k:'x3',label:'301 trebles',unit:'trebles in a 301 game',low:false,pts:p=>darts(p).filter(s=>s.x301).map(s=>[s.date,s.x301.tre])},{k:'xo',label:'301 checkout',unit:'darts to check out of 301',low:true,pts:p=>darts(p).filter(s=>s.x301&&s.x301.out).map(s=>[s.date,s.x301.out])},{k:'xa',label:'301 average',unit:'3-dart average',low:false,pts:p=>darts(p).filter(s=>s.x301).map(s=>[s.date,s.x301.avg])}];
+  const ms=[{k:'clock',label:'Round the clock',unit:'darts to finish',low:true,pts:p=>darts(p).filter(s=>s.clock).map(s=>[s.date,s.clock])},{k:'b10',label:'Bulls to 10',unit:'darts to 10 bulls',low:true,pts:p=>darts(p).filter(s=>s.bull10).map(s=>[s.date,s.bull10])},{k:'x3',label:'301 trebles',unit:'trebles per game',avg5:1,low:false,pts:p=>darts(p).filter(s=>s.x301).map(s=>[s.date,s.x301.tre])},{k:'xo',label:'301 checkout',unit:'darts to check out',avg5:1,low:true,pts:p=>darts(p).filter(s=>s.x301&&s.x301.out).map(s=>[s.date,s.x301.out])},{k:'xa',label:'301 average',unit:'3-dart average',avg5:1,low:false,pts:p=>darts(p).filter(s=>s.x301&&s.x301.darts>=3).map(s=>[s.date,s.x301.avg])}];
   [...nums].sort((a,b)=>(a==='25')-(b==='25')||a-b).forEach(n=>ms.push({k:'n'+n,label:n==='25'?'Bulls':n+'s',unit:(n==='25'?'bulls':n+'s')+' hit',low:false,pts:p=>darts(p).filter(s=>s.nums&&s.nums[n]).map(s=>[s.date,s.nums[n].h])}));
   return ms}
 function renderCmp(){
   const ms=cmpMetrics();if(!ms.some(m=>m.k===cmpKey))cmpKey=ms[0].k;const M=ms.find(m=>m.k===cmpKey);
   $('cmpChips').innerHTML=ms.map(m=>`<button class="chip${m.k===cmpKey?' on':''}" data-cmp="${m.k}">${esc(m.label)}</button>`).join('');
-  const rows=players.map(p=>{const pts=M.pts(p.id);if(!pts.length)return null;const v=pts.map(x=>x[1]);
+  {const on=$('cmpChips').querySelector('.on'),box=$('cmpChips');if(on)box.scrollLeft=Math.max(0,on.offsetLeft-box.clientWidth/2+on.offsetWidth/2)}
+  const mean=a=>Math.round(a.reduce((x,y)=>x+y,0)/a.length*10)/10;
+  const rows=players.map(p=>{const raw=M.pts(p.id);if(!raw.length)return null;const v=raw.map(x=>x[1]);
+    if(M.avg5){const roll=raw.map((x,i)=>[x[0],mean(v.slice(Math.max(0,i-4),i+1))]);const top=M.low?Math.min(...v):Math.max(...v);
+      return {p,pts:roll,raw,best:mean(v.slice(-5)),prev:v.length>5?mean(v.slice(-10,-5)):null,top,last:v.at(-1),n:v.length}}
     const best=M.total?v.reduce((a,b)=>a+b,0):M.low?Math.min(...v):Math.max(...v),last=v.at(-1),first=v[0];
-    return {p,pts,best,last,first,n:v.length}}).filter(Boolean);
+    return {p,pts:raw,raw,best,last,first,n:v.length}}).filter(Boolean);
   rows.sort((a,b)=>M.low?a.best-b.best:b.best-a.best);
-  $('cmpBoard').innerHTML=rows.length?rows.map((r,i)=>{const d=r.n>1?(M.low?r.first-r.last:r.last-r.first):0;
+  $('cmpBoard').innerHTML=rows.length?rows.map((r,i)=>{
+    if(M.avg5){const d=r.prev==null?null:Math.round((M.low?r.prev-r.best:r.best-r.prev)*10)/10;
+      const tr=`best <b>${esc(r.top)}</b> · ${d==null?`${r.n} game${r.n===1?'':'s'}`:d>0?`<span class="better">▲ ${d} vs previous 5</span>`:d<0?`▼ ${-d} vs previous 5`:'same as previous 5'}`;
+      return `<div class="lb${i===0&&rows.length>1?' top1':''}"><span class="rk">${i+1}</span><span class="nm"><i style="background:${pcol(r.p.id)}"></i>${esc(r.p.name)}</span>
+      <span class="bv">${esc(r.best)}</span><span class="st">${tr}</span></div>`}
+    const d=r.n>1?(M.low?r.first-r.last:r.last-r.first):0;
     const tr=M.total?`${r.n} played`:r.n>1?(d>0?`<span class="better">▲ ${d} better</span>`:d<0?`▼ ${-d} worse`:'same as first'):'first one';
     return `<div class="lb${i===0&&rows.length>1?' top1':''}"><span class="rk">${i+1}</span><span class="nm"><i style="background:${pcol(r.p.id)}"></i>${esc(r.p.name)}</span>
       <span class="bv">${esc(r.best)}</span><span class="st">${M.total?'':`last <b>${esc(r.last)}</b> · `}${tr}</span></div>`}).join('')
     :'<p class="empty">No scores for this yet. Log a session and it shows up here.</p>';
-  $('cmpNote').textContent=rows.length?`${M.total?'Total':'Best'} ${M.unit} · ${M.low?'lower':'higher'} is better`:'';
-  $('cmpTitle').textContent=rows.length?(M.low?'Progress (up = fewer darts)':'Progress (up = better)'):'';
+  $('cmpNote').textContent=rows.length?(M.avg5?`Average of last 5 games · ${M.low?'lower':'higher'} is better`:`${M.total?'Total':'Best'} ${M.unit} · ${M.low?'lower':'higher'} is better`):'';
+  $('cmpTitle').textContent=rows.length?(M.avg5?'5-game average over time':M.low?'Progress (up = fewer darts)':'Progress (up = better)'):'';
   drawCmp(rows,M)}
 let cmpSel=null;
 function drawCmp(rows,M){const box=$('cmpChart');
@@ -974,7 +985,7 @@ function drawCmp(rows,M){const box=$('cmpChart');
   const fd=(d,o={month:'short',day:'numeric'})=>{const [y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd).toLocaleDateString(undefined,o)};
   g+=`<text x="${L}" y="${H-6}" font-size="11" fill="var(--soft)">${esc(fd(dates[0]))}</text>`;if(dates.length>1)g+=`<text x="${W-R}" y="${H-6}" text-anchor="end" font-size="11" fill="var(--soft)">${esc(fd(dates.at(-1)))}</text>`;
   g+=`<line id="scrubL" x1="0" x2="0" y1="${T-4}" y2="${H-B+2}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="3 3" opacity=".6"/>`;
-  const per=rows.map(r=>{const byDay={},games={};for(const [d,v] of r.pts){(games[d]||(games[d]=[])).push(v);byDay[d]=byDay[d]==null?v:M.total?byDay[d]+v:M.low?Math.min(byDay[d],v):Math.max(byDay[d],v)}return {r,byDay,games,c:pcol(r.p.id)}});
+  const per=rows.map(r=>{const byDay={},games={};for(const [d,v] of r.raw)(games[d]||(games[d]=[])).push(v);for(const [d,v] of r.pts){byDay[d]=byDay[d]==null||M.avg5?v:M.total?byDay[d]+v:M.low?Math.min(byDay[d],v):Math.max(byDay[d],v)}return {r,byDay,games,c:pcol(r.p.id)}});
   for(const q of per){const ds=Object.keys(q.byDay).sort();
     g+=`<polyline fill="none" stroke="${q.c}" stroke-width="3" stroke-linejoin="round" points="${ds.map(d=>X(d)+','+Y(q.byDay[d])).join(' ')}"/>`;
     g+=ds.map(d=>`<circle cx="${X(d)}" cy="${Y(q.byDay[d])}" r="4.5" fill="${q.c}" stroke="var(--bg)" stroke-width="2"/>`).join('')}
@@ -984,8 +995,8 @@ function drawCmp(rows,M){const box=$('cmpChart');
   const pick=d=>{cmpSel=d;const x=X(d);const l=$('scrubL');l.setAttribute('x1',x);l.setAttribute('x2',x);
     per.forEach((q,i)=>{const c=$('scrubD'+i);if(q.byDay[d]==null){c.setAttribute('visibility','hidden');return}c.setAttribute('cx',x);c.setAttribute('cy',Y(q.byDay[d]));c.setAttribute('visibility','visible')});
     const n=per.reduce((a,q)=>a+((q.games[d]||[]).length),0);
-    $('cRead').innerHTML=`<div class="dt">${esc(fd(d,{weekday:'short',month:'short',day:'numeric'}))}<span>${n} game${n===1?'':'s'} · ${M.total?'total':'best'} shown</span></div><div class="pl">${per.map(q=>{const gs=q.games[d];
-      return `<div><i style="background:${q.c}"></i>${esc(q.r.p.name)} ${gs?`<b>${esc(q.byDay[d])}</b>${gs.length>1&&!M.total?` (${gs.map(esc).join(', ')})`:''}`:'<span>no game</span>'}</div>`}).join('')}</div>`};
+    $('cRead').innerHTML=`<div class="dt">${esc(fd(d,{weekday:'short',month:'short',day:'numeric'}))}<span>${n} game${n===1?'':'s'} · ${M.avg5?'5-game avg':M.total?'total':'best'} shown</span></div><div class="pl">${per.map(q=>{const gs=q.games[d];
+      return `<div><i style="background:${q.c}"></i>${esc(q.r.p.name)} ${gs?`<b>${esc(q.byDay[d])}</b>${(gs.length>1&&!M.total)||M.avg5?` (${M.avg5?'games: ':''}${gs.map(esc).join(', ')})`:''}`:'<span>no game</span>'}</div>`}).join('')}</div>`};
   const at=e=>{const bb=svg.getBoundingClientRect();const x=(e.clientX-bb.left)*W/bb.width;let best=dates[0],bd=1e9;for(const d of dates){const dd=Math.abs(X(d)-x);if(dd<bd){bd=dd;best=d}}return best};
   let down=false;
   svg.addEventListener('pointerdown',e=>{down=true;try{svg.setPointerCapture(e.pointerId)}catch(_){ }pick(at(e))});
@@ -1034,7 +1045,9 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 function gameHas(k){const any=g=>!!g&&Object.values(g.darts).some(Boolean);
   return k==='target'?any(BG):k==='clock'?any(G):k==='x301'?any(X):k==='plong'?picked.some(p=>S(p).shots.length):k==='ghost'?picked.some(p=>S(p).racks.length):false}
 function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toast._t);toast._t=setTimeout(()=>{t.hidden=true},4000)}
-function saveGame(k){if(!gameHas(k))return;let id=Date.now();const msg=[],base=p=>({id:id++,p,date:today(),target:20,thrown:0,hits:0,clock:null});
+const CMPFOR={target:'b10',clock:'clock',x301:'xa',plong:'long',ghost:'racks'};
+function focusGame(k){if(!k)return;cmpKey=CMPFOR[k]||cmpKey;if(k==='target')logChart='b10';else if(k==='clock')logChart='clock'}
+function saveGame(k){if(!gameHas(k))return;focusGame(k);let id=Date.now();const msg=[],base=p=>({id:id++,p,date:today(),target:20,thrown:0,hits:0,clock:null});
   if(k==='target'){BG.order.forEach(p=>{if(!BG.darts[p])return;const r=Object.assign(base(p),{target:25,thrown:BG.darts[p],hits:BG.hits[p],nums:{25:{h:BG.hits[p],t:BG.darts[p]}}});
       if(BG.done[p]!=null)r.bull10=BG.done[p];log.push(r);msg.push(`${pname(p)} ${r.bull10?'10 bulls in '+r.bull10+' darts':r.hits+' bulls in '+r.thrown+' darts'}`)});BG=newG(10)}
   if(k==='clock'){G.order.forEach(p=>{if(!G.darts[p])return;const r=base(p);if(G.done[p]!=null)r.clock=G.done[p];else{r.reached=G.hits[p];r.cdarts=G.darts[p]}
