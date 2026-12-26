@@ -79,7 +79,7 @@ mask-image:linear-gradient(transparent,#000 35%,#000 65%,transparent);-webkit-ma
 .m small{display:block;font-size:13px;font-weight:700;margin-top:4px}
 .better{color:var(--good)}
 .say{background:linear-gradient(100deg,color-mix(in srgb,var(--pink) 14%,transparent),color-mix(in srgb,var(--blue) 14%,transparent));border-radius:16px;padding:12px 14px;margin-bottom:14px;font-weight:700}
-.chart{display:flex;align-items:flex-end;gap:4px;height:110px;padding:8px 0;border-bottom:1px solid var(--line);margin-bottom:6px}
+.chart{margin:4px 0 2px}
 .chart div{flex:1;border-radius:6px 6px 0 0;background:linear-gradient(var(--purple),var(--blue));min-height:4px}
 .chart div.best{background:linear-gradient(var(--pink),var(--purple))}
 .list{display:grid;gap:8px;margin-top:12px}
@@ -162,8 +162,9 @@ header h1{white-space:nowrap;font-size:clamp(20px,6vw,24px)}
 .lb .rk{grid-row:1/3;font-weight:800;color:var(--soft);font-size:18px}
 .lb .nm{font-weight:800;font-size:17px;display:flex;align-items:center;gap:8px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .lb .nm i{width:12px;height:12px;border-radius:50%;flex:none}
+.lb .bv small{display:block;font-size:11px;font-weight:700;color:var(--soft);text-align:right;margin-top:2px;letter-spacing:0}
 .lb .bv{grid-row:1/3;grid-column:3;font-size:32px;font-weight:800;line-height:1;text-align:right;font-variant-numeric:tabular-nums}
-.lb .st{grid-column:2;text-align:left;font-size:13px;font-weight:700;color:var(--soft);line-height:1.3;white-space:nowrap}
+.lb .st{grid-column:2;text-align:left;font-size:13px;font-weight:700;color:var(--soft);line-height:1.3;white-space:normal}
 .lb .st b{color:var(--ink)}
 .lb.top1 .bv{color:var(--pink)}
 .cmpnote{color:var(--soft);font-size:14px;margin:2px 0 6px}
@@ -217,6 +218,14 @@ header h1{white-space:nowrap;font-size:clamp(20px,6vw,24px)}
 .step .watch::before{margin-left:3px}
 @media(min-width:700px){.step{grid-template-columns:44px minmax(0,1fr) auto;padding:12px 14px}.step .n{width:44px;height:44px}.step .watch{width:auto;padding:0 14px;font-size:14px;gap:7px}}
 @media(max-width:380px){.cread{padding:6px 10px;min-height:0}.cread .pl b{font-size:19px}.cread .pl div{font-size:13px}#cmpTitle{margin-top:10px}}
+.say.sb{padding:10px 14px}
+.sbg{display:grid;align-items:center;gap:4px 10px}
+.sbh{font-size:13px;font-weight:700;color:var(--soft)}
+.sbh.nm{display:flex;align-items:center;justify-content:flex-end;gap:6px;font-size:16px;font-weight:800;color:var(--ink);overflow:hidden;white-space:nowrap}
+.sbh.nm i{width:10px;height:10px;border-radius:50%;flex:none}
+.sbn{font-size:16px;font-weight:800}
+.sbv{font-size:30px;font-weight:800;text-align:right;line-height:1.15;font-variant-numeric:tabular-nums}
+.sbv.lead{color:var(--pink)}
 .verdict{text-align:center;font-size:22px;font-weight:800;margin-top:10px;min-height:30px}
 @media(min-width:700px){.metrics{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
@@ -734,6 +743,25 @@ function board(kind){if(players.length<2)return '';
   return one(id=>{const q=pools(id);return q.length?q.filter(s=>s.won).length:null},'Sets won vs ghost: ',0)}
 let logChart='clock';
 document.addEventListener('click',e=>{const c=e.target.closest('[data-lchart]');if(c){logChart=c.dataset.lchart;renderLog()}});
+function drawLog(pts,best){const box=$('chart');if(!pts.length){box.innerHTML='';return}
+  const W=Math.max(260,box.clientWidth||320),H=150,L=14,R=14,T=24,B=22;const v=pts.map(p=>p[1]);
+  let lo=Math.min(...v),hi=Math.max(...v);if(lo===hi){lo-=5;hi+=5}const pad=(hi-lo)*.15;lo-=pad;hi+=pad;
+  const X=i=>pts.length<2?W/2:L+(W-L-R)*i/(pts.length-1),Y=x=>T+(H-T-B)*(x-lo)/(hi-lo); // fewer darts sit higher
+  const md=d=>{const [,m,dd]=d.split('-').map(Number);return m+'/'+dd};
+  const avg=v.slice(-5).reduce((a,b)=>a+b,0)/Math.min(5,v.length),ay=Y(avg);
+  let g=`<line x1="${L}" x2="${W-R}" y1="${ay}" y2="${ay}" stroke="var(--soft)" stroke-dasharray="4 4" opacity=".7"/><text x="${L}" y="${ay+14}" text-anchor="start" font-size="11" font-weight="700" fill="var(--soft)">last 5 avg ${Math.round(avg)}</text>`;
+  g+=`<polyline fill="none" stroke="var(--purple)" stroke-width="3" stroke-linejoin="round" points="${pts.map((p,i)=>X(i)+','+Y(p[1])).join(' ')}"/>`;
+  pts.forEach((p,i)=>{const isB=p[1]===best,x=X(i),y=Y(p[1]);
+    g+=`<circle cx="${x}" cy="${y}" r="${isB?6:4.5}" fill="${isB?'var(--pink)':'var(--purple)'}" stroke="var(--bg)" stroke-width="2"/>`;
+    g+=`<text x="${x}" y="${y-10}" text-anchor="middle" font-size="13" font-weight="800" fill="${isB?'var(--pink)':'var(--ink)'}">${esc(p[1])}</text>`;
+    if(pts.length<=7||i%2===pts.length%2||i===pts.length-1)g+=`<text x="${x}" y="${H-5}" text-anchor="middle" font-size="11" fill="var(--soft)">${esc(md(p[0]))}</text>`});
+  box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="display:block;width:100%;height:auto;overflow:visible">${g}</svg>`}
+function scoreboard(){if(players.length<2)return '';
+  const games=[['Round the clock',bestClock],['Bulls to 10',bestBull]];
+  const who=players.filter(p=>games.some(([,f])=>f(p.id)!=null));if(who.length<2)return '';
+  const rows=games.map(([n,f])=>{const v=who.map(p=>f(p.id));const ok=v.filter(x=>x!=null);if(!ok.length)return '';const top=Math.min(...ok);
+    return `<div class="sbn">${n}</div>${v.map(x=>`<div class="sbv${x===top&&ok.length>1?' lead':''}">${x??'–'}</div>`).join('')}`}).join('');
+  return `<div class="sbg" style="grid-template-columns:minmax(0,1.4fr) repeat(${who.length},minmax(0,1fr))"><div class="sbh">Best · fewest darts</div>${who.map(p=>`<div class="sbh nm"><i style="background:${pcol(p.id)}"></i>${esc(p.name)}</div>`).join('')}${rows}</div>`}
 function renderLog(){
   logChips();
   if(sport==='pool'){renderPoolLog();return}
@@ -743,11 +771,12 @@ function renderLog(){
   const L=darts(logP);
   $('logM').innerHTML=metricHTML(logP);
   const st=streak(logP);
-  $('say').textContent=board('darts')||(!L.length?'No sessions yet. Tap Start training to log the first one.':
+  const sb=scoreboard();$('say').classList.toggle('sb',!!sb);
+  if(sb)$('say').innerHTML=sb;else $('say').textContent=(!L.length?'No sessions yet. Tap Start training to log the first one.':
     st>=3?`${st} days in a row. That's how you get unstoppable.`:L.at(-1).date===today()?'Done for today. Same time tomorrow.':'Ready for today? About 20 minutes.');
-  const recent=L.filter(s=>s[ck]).slice(-20),mx=Math.max(...recent.map(s=>s[ck]),1),b=ck==='clock'?bestClock(logP):bestBull(logP);
-  $('chart').innerHTML=recent.map(s=>`<div class="${s[ck]===b?'best':''}" style="height:${s[ck]/mx*100}%"></div>`).join('');
-  $('chart').hidden=!recent.length;
+  const recent=L.filter(s=>s[ck]).slice(-10),b=ck==='clock'?bestClock(logP):bestBull(logP);
+  $('chart').hidden=!recent.length;drawLog(recent.map(s=>[s.date,s[ck]]),b);
+  $('chartNote').textContent=recent.length?`Darts used, last ${recent.length} game${recent.length===1?'':'s'}. Higher on the chart = fewer darts. Pink = your best.`:'';
   $('list').innerHTML=L.length?L.slice().reverse().map(s=>`<div class="row"><div><b>${esc(fmtDate(s.date))} · ${s.clock?esc(s.clock)+' darts round':s.reached!=null?'Reached '+esc(s.reached)+' in '+esc(s.cdarts)+' darts':s.bull10?'10 bulls in '+esc(s.bull10)+' darts':s.x301?'301':'Target practice'}</b>
     <span>${[s.x301?`301: ${s.x301.out?'out in '+esc(s.x301.out)+' darts':esc(s.x301.left)+' left'}, ${esc(s.x301.tre)} trebles, avg ${esc(s.x301.avg)}`:'',s.clock&&s.bull10?'10 bulls in '+esc(s.bull10)+' darts':'',s.nums?Object.keys(s.nums).map(k=>`${esc(nName(k))}: ${esc(s.nums[k].h)}${s.nums[k].t?' of '+esc(s.nums[k].t):' hits'}`).join(' · '):s.thrown?`Target ${s.target===25?'Bull':esc(s.target)}: ${esc(s.hits)} of ${esc(s.thrown)}`:''].filter(Boolean).join(' · ')}</span></div><button class="x" data-del="${esc(s.id)}" aria-label="Delete">×</button></div>`).join(''):'<p class="empty">Sessions will show up here.</p>';
 }
@@ -946,8 +975,8 @@ function cmpMetrics(){
     {k:'won',label:'Sets won',unit:'sets won',total:true,low:false,pts:p=>pools(p).map(s=>[s.date,s.won?1:0])},
     {k:'long',label:'Long shots',unit:'% made',low:false,pts:p=>pools(p).filter(s=>(s.lst||0)+(s.lat||0)).map(s=>[s.date,Math.round(((s.ls||0)+(s.la||0))/((s.lst||0)+(s.lat||0))*100)])}];
   const nums=new Set();darts().forEach(s=>s.nums&&Object.keys(s.nums).forEach(k=>nums.add(k)));
-  const ms=[{k:'clock',label:'Round the clock',unit:'darts to finish',low:true,pts:p=>darts(p).filter(s=>s.clock).map(s=>[s.date,s.clock])},{k:'b10',label:'Bulls to 10',unit:'darts to 10 bulls',low:true,pts:p=>darts(p).filter(s=>s.bull10).map(s=>[s.date,s.bull10])},{k:'x3',label:'301 trebles',unit:'trebles per game',avg5:1,low:false,pts:p=>darts(p).filter(s=>s.x301).map(s=>[s.date,s.x301.tre])},{k:'xo',label:'301 checkout',unit:'darts to check out',avg5:1,low:true,pts:p=>darts(p).filter(s=>s.x301&&s.x301.out).map(s=>[s.date,s.x301.out])},{k:'xa',label:'301 average',unit:'3-dart average',avg5:1,low:false,pts:p=>darts(p).filter(s=>s.x301&&s.x301.darts>=3).map(s=>[s.date,s.x301.avg])}];
-  [...nums].sort((a,b)=>(a==='25')-(b==='25')||a-b).forEach(n=>ms.push({k:'n'+n,label:n==='25'?'Bulls':n+'s',unit:(n==='25'?'bulls':n+'s')+' hit',low:false,pts:p=>darts(p).filter(s=>s.nums&&s.nums[n]).map(s=>[s.date,s.nums[n].h])}));
+  const ms=[{k:'clock',label:'Round the clock',unit:'darts to finish',avg5:1,low:true,pts:p=>darts(p).filter(s=>s.clock).map(s=>[s.date,s.clock])},{k:'b10',label:'Bulls to 10',unit:'darts to 10 bulls',avg5:1,low:true,pts:p=>darts(p).filter(s=>s.bull10).map(s=>[s.date,s.bull10])},{k:'x3',label:'301 trebles',unit:'trebles per game',avg5:1,low:false,pts:p=>darts(p).filter(s=>s.x301).map(s=>[s.date,s.x301.tre])},{k:'xo',label:'301 checkout',unit:'darts to check out',avg5:1,low:true,pts:p=>darts(p).filter(s=>s.x301&&s.x301.out).map(s=>[s.date,s.x301.out])},{k:'xa',label:'301 average',unit:'3-dart average',avg5:1,low:false,pts:p=>darts(p).filter(s=>s.x301&&s.x301.darts>=3).map(s=>[s.date,s.x301.avg])}];
+  [...nums].sort((a,b)=>(a==='25')-(b==='25')||a-b).forEach(n=>ms.push({k:'n'+n,label:n==='25'?'Bulls':n+'s',unit:(n==='25'?'bulls':n+'s')+' hit',avg5:1,low:false,pts:p=>darts(p).filter(s=>s.nums&&s.nums[n]).map(s=>[s.date,s.nums[n].h])}));
   return ms}
 function renderCmp(){
   const ms=cmpMetrics();if(!ms.some(m=>m.k===cmpKey))cmpKey=ms[0].k;const M=ms.find(m=>m.k===cmpKey);
@@ -962,15 +991,15 @@ function renderCmp(){
   rows.sort((a,b)=>M.low?a.best-b.best:b.best-a.best);
   $('cmpBoard').innerHTML=rows.length?rows.map((r,i)=>{
     if(M.avg5){const d=r.prev==null?null:Math.round((M.low?r.prev-r.best:r.best-r.prev)*10)/10;
-      const tr=`best <b>${esc(r.top)}</b> · ${d==null?`${r.n} game${r.n===1?'':'s'}`:d>0?`<span class="better">▲ ${d} vs previous 5</span>`:d<0?`▼ ${-d} vs previous 5`:'same as previous 5'}`;
+      const tr=`best <b>${esc(r.top)}</b> · last game <b>${esc(r.last)}</b>`;
       return `<div class="lb${i===0&&rows.length>1?' top1':''}"><span class="rk">${i+1}</span><span class="nm"><i style="background:${pcol(r.p.id)}"></i>${esc(r.p.name)}</span>
-      <span class="bv">${esc(r.best)}</span><span class="st">${tr}</span></div>`}
+      <span class="bv">${esc(r.best)}<small>last ${Math.min(5,r.n)} avg${d==null?'':d>0?` <span class="better">▲${d}</span>`:d<0?` ▼${-d}`:''}</small></span><span class="st">${tr}</span></div>`}
     const d=r.n>1?(M.low?r.first-r.last:r.last-r.first):0;
     const tr=M.total?`${r.n} played`:r.n>1?(d>0?`<span class="better">▲ ${d} better</span>`:d<0?`▼ ${-d} worse`:'same as first'):'first one';
     return `<div class="lb${i===0&&rows.length>1?' top1':''}"><span class="rk">${i+1}</span><span class="nm"><i style="background:${pcol(r.p.id)}"></i>${esc(r.p.name)}</span>
       <span class="bv">${esc(r.best)}</span><span class="st">${M.total?'':`last <b>${esc(r.last)}</b> · `}${tr}</span></div>`}).join('')
     :'<p class="empty">No scores for this yet. Log a session and it shows up here.</p>';
-  $('cmpNote').textContent=rows.length?(M.avg5?`Average of last 5 games · ${M.low?'lower':'higher'} is better`:`${M.total?'Total':'Best'} ${M.unit} · ${M.low?'lower':'higher'} is better`):'';
+  $('cmpNote').textContent=rows.length?(M.avg5?`Big number = average of last 5 games · ${M.low?'lower':'higher'} is better`:`${M.total?'Total':'Best'} ${M.unit} · ${M.low?'lower':'higher'} is better`):'';
   $('cmpTitle').textContent=rows.length?(M.avg5?'5-game average over time':M.low?'Progress (up = fewer darts)':'Progress (up = better)'):'';
   drawCmp(rows,M)}
 let cmpSel=null;
