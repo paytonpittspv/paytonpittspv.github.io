@@ -94,6 +94,13 @@ html{-webkit-text-size-adjust:100%}
 body{background:var(--bg);color:var(--ink);font:16px/1.45 var(--f-body);-webkit-tap-highlight-color:transparent;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 56px}
 body.live-on{overflow:hidden}
+.turnit:not([hidden]){position:absolute;inset:0;z-index:60;background:#18121F;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:24px;text-align:center}
+.turnit svg{width:min(56vw,260px);height:auto}.turnit h2{margin:0;font:800 clamp(24px,7vw,34px)/1.15 var(--f-disp)}.turnit .dbtn{min-height:52px;padding:0 24px;font-size:17px;margin-top:6px;color:#fff;background:#2A2139;border-color:#5E5079}
+.ti-ph{transform-origin:100px 100px;animation:tiTurn 2.6s ease-in-out infinite}
+.turnit.soon{animation:tiSoon .2s .8s both}/* the app is already turning the screen: only show this if that didn't work */
+@keyframes tiSoon{from{opacity:0}}
+@keyframes tiTurn{0%,18%{transform:none}55%,88%{transform:rotate(90deg)}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){.ti-ph{animation:none;transform:rotate(90deg)}}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:21;background:var(--bg)}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -547,7 +554,7 @@ details.fix .frow{display:grid;grid-template-columns:52px 1fr auto;gap:8px;align
 @media(max-width:560px){.editgrid{grid-template-columns:1fr}}
 
 .toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 14px);transform:translateX(-50%);z-index:100;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:999px;font-weight:600;font-size:15px;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:calc(100% - 32px);text-align:center}
-body.live-on .toast{top:calc(env(safe-area-inset-top,0px) + 132px)}
+body.live-on .toast{top:calc(env(safe-area-inset-top,0px) + 132px);pointer-events:none}body:has(#live.big:not([hidden])) .toast{top:calc(env(safe-area-inset-top,0px) + 10px)}body:has(#live.big.widepic:not([hidden])) .toast{left:33%;max-width:60%}
 .sheet-panel.wide{width:min(1060px,100%)}
 .donebar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;background:var(--brand-soft);border:1.5px solid var(--brand);border-radius:var(--r);padding:14px 16px;margin-bottom:14px;font-size:16px}
 .donebar>div{flex:1;min-width:220px}
@@ -936,20 +943,23 @@ body.intro-on{overflow:hidden}
 <div id="ageGate" role="alertdialog" aria-modal="true" aria-labelledby="ageT" hidden><div><h2 id="ageT">GateCamLive is for ages 13 and up</h2><p>Ask a parent, guardian or coach to time you on their own device.</p></div></div>
 <div id="splash" aria-hidden="true"><div class="sp-in"><svg viewBox="0 0 40 40"><defs><linearGradient id="splg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F59A5B"/><stop offset=".5" stop-color="#D58FB3"/><stop offset="1" stop-color="#B48BF2"/></linearGradient></defs><rect width="40" height="40" rx="10" fill="url(#splg)"/><clipPath id="lgc1"><rect width="40" height="40" rx="10"/></clipPath><g clip-path="url(#lgc1)"><g class="lg-bars" stroke-width="3.2" stroke-linecap="round"><line class="lg-b1" x1="12" y1="9" x2="12" y2="31"/><line class="lg-b2" x1="20" y1="9" x2="20" y2="31"/><line class="lg-b3" x1="28" y1="9" x2="28" y2="31"/></g><circle class="lg-dot" cx="20" cy="20" r="4.8" fill="#F2B200"/></g></svg><div class="sp-name">GateCam<span>Live</span></div></div></div>
 <style>
-#splash{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding-bottom:14vh;box-sizing:border-box;background:var(--bg,#18121F);transition:opacity .45s ease,visibility .45s;touch-action:none}
+#splash{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding-bottom:14vh;box-sizing:border-box;background:#18121F;transition:opacity .3s ease .16s,visibility .46s;touch-action:none}
 #splash.out{opacity:0;visibility:hidden}
+/* the logo leaves first, so it never sits on top of the home screen */
+#splash.out .sp-in{animation:spOut .16s ease both}
+@keyframes spOut{to{opacity:0}}
 #ageGate:not([hidden]){position:fixed;inset:0;z-index:9990;display:grid;place-items:center;padding:24px;box-sizing:border-box;background:var(--bg,#18121F);color:var(--ink,#F3EEF9);text-align:center}
 #ageGate div{max-width:420px}#ageGate h2{font:800 28px/1.15 "Figtree",system-ui,sans-serif;margin:0 0 12px}#ageGate p{font:500 17px/1.5 "Figtree",system-ui,sans-serif;margin:0;color:var(--muted,#B7ADC8)}
 #splash .sp-in{display:grid;justify-items:center;gap:18px;padding:70px 80px;margin:-70px -80px;overflow:visible;animation:spIn .7s cubic-bezier(.2,.9,.25,1.2) both}
 #splash svg{width:104px;height:104px;border-radius:24px;box-shadow:0 18px 50px rgba(180,139,242,.35)}
-#splash .sp-name{font:800 34px/1 "Figtree",system-ui,-apple-system,sans-serif;letter-spacing:-.01em;color:var(--ink,#F3EEF9);animation:spIn .7s .12s cubic-bezier(.2,.9,.25,1.2) both}
+#splash .sp-name{font:800 34px/1 "Figtree",system-ui,-apple-system,sans-serif;letter-spacing:-.01em;color:#F3EEF9;animation:spIn .7s .12s cubic-bezier(.2,.9,.25,1.2) both}
 #splash .sp-name span{background:linear-gradient(90deg,#F59A5B,#D58FB3,#B48BF2);-webkit-background-clip:text;background-clip:text;color:transparent}
 @keyframes spIn{from{opacity:0;transform:translateY(10px) scale(.92)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){#splash .sp-in,#splash .sp-name{animation:none}#splash{transition:none}}
+@media (prefers-reduced-motion:reduce){#splash .sp-in,#splash .sp-name,#splash.out .sp-in{animation:none}#splash{transition:none}}
 @media print{#splash{display:none!important}}
 </style>
 <script>/* brief loading screen: at least 0.9 s, gone by 2.5 s at most */
-(function(){var t0=Date.now(),done=false;function hide(){if(done)return;done=true;var e=document.getElementById('splash');if(!e)return;e.classList.add('out');setTimeout(function(){e.remove()},500)}
+(function(){var t0=Date.now(),done=false;function hide(){if(done)return;done=true;var e=document.getElementById('splash');if(!e)return;e.classList.add('out');document.dispatchEvent(new Event('splashout'));setTimeout(function(){e.remove()},500)}
 function ready(){setTimeout(hide,Math.max(0,900-(Date.now()-t0)))}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ready);else ready();setTimeout(hide,2500);})();</script>
 <style id="logoanim">
@@ -1199,7 +1209,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 .live.big .dock{position:relative;padding-top:50px}
 .dk-h{position:absolute;top:14px;left:16px;right:16px;margin:0;font:800 19px/1.15 var(--f-disp);color:var(--ink);text-align:center}
 .dk-m{grid-column:1/-1;grid-row:1;display:flex;align-items:center;justify-content:center;gap:16px;min-width:0}
-.dk-t{min-width:0;flex:0 1 auto}.dk-t b{display:block;font:800 22px/1.15 var(--f-disp);color:var(--ink)}.dk-t span{display:block;margin-top:4px;font-size:16px;line-height:1.35;color:var(--ink-2)}
+.dk-t{min-width:0;flex:0 1 auto}.dk-t b{display:block;font:800 22px/1.15 var(--f-disp);color:var(--ink)}.dk-t span{display:block;margin-top:4px;font-size:16px;line-height:1.35;color:var(--ink-2)}@media (orientation:landscape) and (max-height:345px){.live.big.widepic .lanepic{max-width:84px}}.dk-t em{display:block;font-style:normal;font-size:.9em;color:var(--muted)}
 .dk-p{display:flex;gap:5px;margin-bottom:10px;width:190px;max-width:100%}.dk-p u{flex:1;height:5px;border-radius:9px;background:var(--line-2)}.dk-p u.ok{background:#FFC933}.dk-p u.on{background:var(--grad)}
 .lanepic{flex:none;display:block;width:132px;height:auto}.lanepic text{font:800 11px var(--f-body);fill:var(--ink)}
 .lanepic .nx{fill:none;stroke:#F59A5B;stroke-width:2;transform-box:fill-box;transform-origin:center;animation:dkNx 1.4s ease-out infinite}
@@ -1525,6 +1535,13 @@ b.addEventListener('click',go);b.addEventListener('keydown',function(e){if(e.key
 
 <!-- LIVE SESSION -->
 <div class="live align" id="live" hidden>
+  <div class="turnit" id="turnIt" role="alertdialog" aria-labelledby="turnT" hidden>
+    <svg viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="trg" x1="0" x2="1"><stop offset="0" stop-color="#F59A5B"/><stop offset=".5" stop-color="#D58FB3"/><stop offset="1" stop-color="#B48BF2"/></linearGradient></defs>
+      <g fill="none" stroke="url(#trg)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M128 17A87 87 0 0 1 183 72"/><path d="M168 66l16 8l7 -16"/></g>
+      <g class="ti-ph"><path d="M69 24h19M95 24h10" stroke="#fff" stroke-width="4" stroke-linecap="round"/><rect x="62" y="28" width="76" height="144" rx="15" fill="#0D0912" stroke="#fff" stroke-width="4"/>
+        <g transform="translate(100 100) rotate(-90)"><rect x="-61" y="-31" width="122" height="62" rx="8" fill="#3E5238"/><rect x="-61" y="-4" width="122" height="24" fill="#C25039"/><path d="M-61 -4H61M-61 8H61M-61 20H61" stroke="#fff" stroke-width="1.6"/><path d="M-40 -4l-5 10h10zM0 -4l-5 10h10zM40 -4l-5 10h10z" fill="#F59A5B" transform="translate(0 15)"/></g></g></svg>
+    <h2 id="turnT">Turn your phone sideways</h2><button class="dbtn" id="turnX">End session</button>
+  </div>
   <div class="lbar">
     <button class="dbtn" id="lvEnd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg><span id="lvEndText">End session</span><span class="endshort">End</span></button>
     <div class="lv-ev" id="lvEv"></div>
@@ -1809,11 +1826,12 @@ function applyTheme(){
 const darkMQ=matchMedia('(prefers-color-scheme: dark)');
 function barStyle(){
   const B=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.SystemBars; if(!B||!B.setStyle) return;
-  const t=S.theme||'system', dark= document.body.classList.contains('intro-on') || t==='dark' || (t==='system'&&darkMQ.matches);
+  const t=S.theme||'system', dark= document.body.classList.contains('intro-on') || !!document.querySelector('#splash:not(.out)') || t==='dark' || (t==='system'&&darkMQ.matches);
   try{ const p=B.setStyle({style:dark?'DARK':'LIGHT'}); p&&p.catch&&p.catch(()=>{}); }catch(e){}
 }
 darkMQ.addEventListener('change',barStyle);
 // phone app: a live session uses the whole screen, clock and battery included; swipe from the edge to see them
+document.addEventListener('splashout',barStyle);
 function hideBars(on){ const B=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.SystemBars; try{ const p=B&&B.hide&&(on?B.hide({}):B.show({})); p&&p.catch&&p.catch(()=>{}); }catch(e){} if(!on) barStyle(); }
 // two-tap confirmation for destructive buttons
 const armedBtns=new Map();
@@ -2556,7 +2574,6 @@ function draw(){
       }
       ctx.restore();
     }
-    if(editing) calPts().forEach(p=>{ const r=(q,c)=>{ ctx.fillStyle=c; ctx.beginPath(); ctx.arc(p.x*W,p.y*H,q*u*tk,0,Math.PI*2); ctx.fill(); }; r(8.5,'rgba(12,8,18,.65)'); r(6.6,'#fff'); r(3.2,'#7451C2'); });
   }
   ctx.font=`700 ${fs}px "Figtree",system-ui,sans-serif`; ctx.textAlign='center';
   const g=currentGates(), cum=Object.fromEntries(g.map(x=>[x.d,x.t]));
@@ -2586,6 +2603,8 @@ function draw(){
     }
     if(armed && st){ const lv=Math.min(1,st.level/0.5), bx=sg.xb*W+8, by=sg.yb*H; ctx.fillStyle='rgba(255,255,255,.25)'; ctx.fillRect(bx,by-50,6,50); ctx.fillStyle=lv>TRIG/0.5?'#FF453A':'#fff'; ctx.fillRect(bx,by-50*lv,6,50*lv); }
   }
+  // the corner dots go on top of the gates, big enough to see and hold
+  if(!calMode && editing && calOn()) calPts().forEach((p,i)=>{ const r=(q,c)=>{ ctx.fillStyle=c; ctx.beginPath(); ctx.arc(p.x*W,p.y*H,q*u*(i===dragCal?1.1:.78),0,Math.PI*2); ctx.fill(); }; r(8.5,'rgba(12,8,18,.65)'); r(6.6,'#fff'); r(3.4,'#7451C2'); });
   if(calMode){
     ctx.fillStyle='rgba(0,0,0,.12)'; ctx.fillRect(0,0,W,H);
     if(calPlace){ const px=calPlace.x*W, py=calPlace.y*H, r=22; ctx.beginPath(); ctx.moveTo(px-r,py); ctx.lineTo(px+r,py); ctx.moveTo(px,py-r); ctx.lineTo(px,py+r);
@@ -2593,7 +2612,7 @@ function draw(){
     if(calPlace && calSnap){ const q=calSnap; ctx.beginPath(); ctx.moveTo(q.x0*W,q.y0*H); ctx.lineTo(q.x1*W,q.y1*H); ctx.strokeStyle='rgba(0,0,0,.55)'; ctx.lineWidth=6; ctx.stroke(); ctx.strokeStyle='#5BE49B'; ctx.lineWidth=3; ctx.stroke();
       ctx.beginPath(); ctx.arc(q.x*W,q.y*H,8,0,Math.PI*2); ctx.lineWidth=3; ctx.strokeStyle='#5BE49B'; ctx.stroke(); }
     // a small dot on the exact spot, and its number clear of it: near points below, far points above
-    calMode.pts.forEach((p,i)=>{ const x=p.x*W, y=p.y*H, ty=y+(i%2?-24:24)*u, o=(X,Y,r,c)=>{ ctx.fillStyle=c; ctx.beginPath(); ctx.arc(X,Y,r*u,0,Math.PI*2); ctx.fill(); };
+    calMode.pts.forEach((p,i)=>{ const held=i===calMove, x=p.x*W, y=p.y*H, ty=y+(i%2?-1:1)*(held?34:24)*u, o=(X,Y,r,c)=>{ ctx.fillStyle=c; ctx.beginPath(); ctx.arc(X,Y,r*u*(held&&Y===ty?1.5:1),0,Math.PI*2); ctx.fill(); };
       ctx.strokeStyle='#FFC933'; ctx.lineWidth=2*u; ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x,ty); ctx.stroke();
       o(x,y,5.5,'rgba(12,8,18,.7)'); o(x,y,3.8,'#FFC933'); o(x,ty,13,'rgba(12,8,18,.6)'); o(x,ty,11.5,'#FFC933'); ctx.fillStyle='#1E1600'; ctx.font=`800 ${Math.round(14*u)}px "Figtree",system-ui,sans-serif`; ctx.fillText(String(i+1),x,ty+5*u); });
   }
@@ -2635,17 +2654,42 @@ function drawLoupe(W){
 
 /* ---------- touch: perspective points, gate lines (Align only) ---------- */
 let loupe=null, calPlace=null, dragId=null, dragMode=null, dragCal=-1, anchor=null;
-// perspective points move slower than the finger (about a third), so a big slide makes a small, exact adjustment
+// a dot follows a quick slide one to one, and a slow one at a third of the finger's speed, for the last exact bit
 const FINE=0.33;
+function finger(e,fx,fy,r){
+  const a=anchor, t=e.timeStamp, dx=fx-a.fx, dy=fy-a.fy, v=Math.hypot(dx*r.width,dy*r.height)/Math.max(4,t-a.t);   // screen px per ms
+  a.g+=(FINE+(1-FINE)*Math.min(1,Math.max(0,(v-.1)/.16))-a.g)*.6;
+  a.x=clamp01(a.x+dx*a.g); a.y=clamp01(a.y+dy*a.g); a.fx=fx; a.fy=fy; a.t=t; a.far=Math.max(a.far,Math.hypot((a.x-a.x0)*r.width,(a.y-a.y0)*r.height));
+  return {x:a.x,y:a.y};
+}
+const hold=(e,fx,fy,p)=>({fx,fy,x:p.x,y:p.y,x0:p.x,y0:p.y,g:1,t:e.timeStamp,far:0});
+// touching a placed dot (or its number) picks it up; a new one never lands on top of it.
+// The far line can sit only a few px above the near one, so right after a near point a touch just above it is the next point
+let calMove=-1;
+function dotAt(fx,fy,r){
+  const u=Math.max(1,r.width/(cv.width||r.width)); let bi=-1, bd=1;
+  calMode.pts.forEach((p,i)=>{ const x=p.x*r.width, y=p.y*r.height, X=fx*r.width, Y=fy*r.height, next=i===calMode.pts.length-1&&i%2===0&&Y<y-3, d=Math.min(Math.hypot(X-x,Y-y)/(next?9:24), Math.hypot(X-x,Y-(y+(i%2?-24:24)*u))/18); if(d<bd){ bd=d; bi=i; } });
+  return bi;
+}
+// near line, far line at the first cone, then at the last: '' when they can be a lane seen from the side
+function laneBad(p){
+  if(!p||p.length<4) return '';
+  if(Math.abs((p[0].x+p[1].x)-(p[2].x+p[3].x))/2<.05) return 'close';
+  if(Math.min(Math.abs(p[0].y-p[1].y),Math.abs(p[2].y-p[3].y))<.006) return 'thin';
+  const q=[p[0],p[2],p[3],p[1]], c=q.map((a,i)=>{ const b=q[(i+1)%4], d=q[(i+2)%4]; return (b.x-a.x)*(d.y-b.y)-(b.y-a.y)*(d.x-b.x); });
+  return c.every(v=>v>1e-6)||c.every(v=>v<-1e-6) ? '' : 'crossed';
+}
+const BAD_T={close:'Cones too close',crossed:'Lines are crossed',thin:'Lane too thin'};
 const evPos = e => { const r=cv.getBoundingClientRect(); return {fx:(e.clientX-r.left)/r.width, fy:(e.clientY-r.top)/r.height, r}; };
 const clamp01 = v => Math.min(.995,Math.max(.005,v));
 cv.addEventListener('pointerdown',e=>{
   if(liveMode!=='align') return;
   const {fx,fy,r}=evPos(e);
-  if(calMode){ calPlace={x:fx,y:fy}; anchor={fx,fy,x:fx,y:fy}; loupe={x:fx,y:fy}; calSnap=null; snapSoon(); cv.setPointerCapture(e.pointerId); return; }
+  if(calMode){ calMove=dotAt(fx,fy,r); if(calMove<0 && calMode.pts.length>=(calMode.mid?2:4)) return;
+    const p= calMove<0 ? {x:fx,y:fy} : {...calMode.pts[calMove]}; calPlace=p; anchor=hold(e,fx,fy,p); loupe={...p}; calSnap=null; if(calMove<0) snapSoon(); cv.setPointerCapture(e.pointerId); return; }
   if(calOn()){
     const cp=calPts(); let bi=-1,bd=Infinity; cp.forEach((p,i)=>{ const d=Math.hypot((p.x-fx)*r.width,(p.y-fy)*r.height); if(d<bd){bd=d;bi=i;} });
-    if(bd<34){ dragCal=bi; anchor={fx,fy,x:cp[bi].x,y:cp[bi].y}; loupe={x:cp[bi].x,y:cp[bi].y}; cv.setPointerCapture(e.pointerId); }
+    if(bd<34){ dragCal=bi; anchor=hold(e,fx,fy,cp[bi]); loupe={x:cp[bi].x,y:cp[bi].y}; cv.setPointerCapture(e.pointerId); }
     return;
   }
   const H=r.height, k=r.height/cv.height, ph=(Math.max(14,Math.round(cv.width/58))+12)*k;
@@ -2658,9 +2702,9 @@ cv.addEventListener('pointerdown',e=>{
   if(best && bd<30){ loupe={x:fx,y:fy}; dragId=best.id; dragMode=mode; cv.setPointerCapture(e.pointerId); }
 });
 cv.addEventListener('pointermove',e=>{
-  const {fx,fy}=evPos(e);
-  if(calPlace){ calPlace={x:clamp01(anchor.x+(fx-anchor.fx)*FINE),y:clamp01(anchor.y+(fy-anchor.fy)*FINE)}; loupe={...calPlace}; snapSoon(); return; }
-  if(dragCal>=0){ const p={x:clamp01(anchor.x+(fx-anchor.fx)*FINE),y:clamp01(anchor.y+(fy-anchor.fy)*FINE)}; if(dragCal<4) S.cal.pts[dragCal]=p; else S.cal.mid.pts[dragCal-4]=p; loupe={...p}; resetBg(); return; }
+  const {fx,fy,r}=evPos(e);
+  if(calPlace){ calPlace=finger(e,fx,fy,r); if(calMove>=0) calMode.pts[calMove]={...calPlace}; loupe={...calPlace}; if(calMove<0) snapSoon(); return; }
+  if(dragCal>=0){ const p=finger(e,fx,fy,r); if(dragCal<4) S.cal.pts[dragCal]=p; else S.cal.mid.pts[dragCal-4]=p; loupe={...p}; resetBg(); return; }
   if(!dragId) return;
   loupe={x:clamp01(fx),y:clamp01(fy)};
   const l=S.lines.find(x=>x.id===dragId); if(!l) return; const xt=l.xt??l.x;
@@ -2671,7 +2715,22 @@ cv.addEventListener('pointermove',e=>{
 });
 const endDrag=e=>{
   loupe=null;
-  if(calPlace){ const p=calPlace; calPlace=null; calSnap=null; if(calMode && e.type==='pointerup'){ let q=null; try{ q=snapOn()?snapToLine(p.x,p.y):null; }catch(err){} calTap(p.x,q?q.y:p.y); } return; }
+  if(calPlace){
+    const p=calPlace, i=calMove; calPlace=null; calSnap=null; calMove=-1; if(!calMode) return;
+    const back=()=>{ if(i>=0) calMode.pts[i]={x:anchor.x0,y:anchor.y0}; };
+    if(e.type!=='pointerup') return back();
+    if(i>=0 && anchor.far<2)return back();
+    let q=null; try{ q=snapOn()&&i<0?snapToLine(p.x,p.y):null; }catch(err){}   // a dot moved by hand stays exactly where it's put
+    // the far line must not click onto the line the near dot is already on
+    const n=calMode.pts.length, near=i<0&&n%2?calMode.pts[n-1]:null; if(q && near && Math.abs(q.y-near.y)<.5*Math.abs(p.y-near.y)) q=null;
+    const at={x:p.x,y:q?q.y:p.y}; if(i>=0){ calMode.pts[i]=at; if(calMode.pts.length===4) calDone(); } else calTap(at.x,at.y);
+    return;
+  }
+  if(dragCal>=0 && dragCal<4 && S.cal){   // a dot dragged somewhere that can't be a lane goes back
+    const now=S.cal.pts, was=now.map((q,i)=>i===dragCal?{x:anchor.x0,y:anchor.y0}:q), side=q=>Math.sign(q[0].x+q[1].x-q[2].x-q[3].x); hCache.key='';
+    if(!laneBad(was) && (laneBad(now)||side(now)!==side(was)||!getH())){ S.cal.pts=was; hCache.key=''; toast("That spot doesn't fit the lane, so the dot went back.",2800); }
+    resetBg(); renderStageMsg();
+  }
   if(dragId||dragCal>=0){ dragId=null; dragCal=-1; save(); }
 };
 cv.addEventListener('pointerup',endDrag); cv.addEventListener('pointercancel',endDrag);
@@ -2707,7 +2766,7 @@ function renderCal(){
       </div>
       ${isPv()&&isBoard()?`<div class="boardpic">${BOARD_PIC}</div><p class="help">1–2: the far cone at each runway edge (tape it back from the foul line). 3–4: both ends of the foul line, the board's pit edge. Then check the gold board sits on the real one.</p>`:''}${isPv()&&!isBoard()?'<p class="help">Use the takeoff marks painted on the runway: tap where the 15 ft mark meets each lane line, then the 9 ft mark. Use other marks or cones if you like; just change the numbers. The box never has to be in the picture.</p>':''}
       <ol class="calsteps">${calSteps().map((t,i)=>`<li class="${i<n?'ok':i===n?'now':''}">${t}</li>`).join('')}</ol>
-      <ul class="callist"><li>Pause on a clear frame</li><li>Hold, slide the crosshair onto the spot, lift</li><li>${!isPro()?'Pro: taps click onto the painted line.':snapOn()?'It clicks onto the painted line (green).':'Clicking onto lines is off.'} <button class="btn-link" id="calSnapT">${!isPro()?'See Pro':snapOn()?'Turn off':'Turn on'}</button></li></ul>
+      <ul class="callist"><li>Pause on a clear frame</li><li>Hold, slide the crosshair onto the spot, lift</li><li>Drag a dot to move it</li><li>${!isPro()?'Pro: taps click onto the painted line.':snapOn()?'It clicks onto the painted line (green).':'Clicking onto lines is off.'} <button class="btn-link" id="calSnapT">${!isPro()?'See Pro':snapOn()?'Turn off':'Turn on'}</button></li></ul>
       <div class="row"><button class="btn" id="calUndo" ${n?'':'disabled'}>Undo point</button><button class="btn" id="calCancel">Cancel</button></div>`;
   }else if(calOn()){
     h=`<div class="okline">Perspective fixed</div>
@@ -2758,6 +2817,9 @@ function startMid(){
 }
 function calTap(fx,fy){
   calMode.pts.push({x:fx,y:fy});
+  calDone();
+}
+function calDone(){
   if(calMode.mid){
     if(calMode.pts.length<2){ renderCal(); renderStageMsg(); syncFsUndo(); return; }
     const c=calMode;
@@ -2770,13 +2832,16 @@ function calTap(fx,fy){
   if(calMode.pts.length===4){
     const c=calMode;
     if(!(c.b>c.a)){ toast(isPv()?`The far cone has to be farther from the ${refW()} than the near one`:'The last cone has to be farther than the first cone'); c.pts.pop(); renderCal(); renderStageMsg(); return; }
+    // the near line is always the lower one in the picture, whichever was tapped first
+    for(const i of [0,2]) if(c.pts[i].y<c.pts[i+1].y-.004) [c.pts[i],c.pts[i+1]]=[c.pts[i+1],c.pts[i]];
+    if(laneBad(c.pts)){ renderCal(); renderStageMsg(); syncFsUndo(); return; }   // the dots stay, ready to drag
     // the first pair (first cone / far takeoff mark) must be on the side the athlete runs in from,
     // so gates always land on the run-up side even if the marks were tapped in the other order
     const ax=(c.pts[0].x+c.pts[1].x)/2, bx=(c.pts[2].x+c.pts[3].x)/2, fromLeft=S.dir!=='rtl';
     let swapped=false; if((ax>bx)===fromLeft && Math.abs(ax-bx)>0.01){ c.pts=[c.pts[2],c.pts[3],c.pts[0],c.pts[1]]; swapped=true; }
     const prev=S.cal; S.cal={a:c.a,b:c.b,lw:c.lw,pts:c.pts}; calMode=null; hCache.key='';
     if(isPv()) S.pvCalFt=[r1(-c.a),r1(-c.b)];
-    if(!getH()){ S.cal=prev; hCache.key=''; toast("Those points don't form a lane. Try again, in order."); renderCal(); renderStageMsg(); return; }
+    if(!getH()){ S.cal=prev; hCache.key=''; calMode={...c}; toast("Those points don't form a lane. Drag the dots onto your cones."); renderCal(); renderStageMsg(); return; }
     save(); resetBg(); /* full-screen marking already says what to check */ if(swapped||!bigAlign()) toast((swapped?(isPv()?`Perspective fixed. The ${uLen(-c.a)} mark is on the run-up side, so I used it that way.`:'Perspective fixed. The first cone is on the start side, so I used it that way.'):(isPv()&&isBoard()?'Perspective fixed. Check the gold board sits on the real board.':'Perspective fixed.'))+' Hold any corner dot to fine-tune, then tap Done.',5200); beep(988,.08);
     sessCal=true;
     // jumps with gates far past the marks: offer the third cone first; otherwise straight to timing
@@ -3026,6 +3091,27 @@ $('srcSeg').onclick=e=>{
 /* =========================================================
    Live session
    ========================================================= */
+/* Marking and timing with the camera are sideways only. The app turns the screen by itself, even with rotation lock on;
+   where a device doesn't allow that (a browser, some tablets) a full screen asks for the turn and nothing under it works. */
+const uprightMQ=matchMedia('(orientation:portrait) and (pointer:coarse)');
+const needSide=()=>liveOpen && S.src==='camera';
+let sideOn=false;
+function holdSide(on){
+  const P=HS.plugin();
+  if(P){ try{ const p=P.sideways({on}); p&&p.catch&&p.catch(()=>{}); }catch(e){} return; }
+  try{ const o=screen.orientation; if(on){ const p=o&&o.lock&&o.lock('landscape'); p&&p.catch&&p.catch(()=>{}); } else o&&o.unlock&&o.unlock(); }catch(e){}
+}
+function syncSide(){
+  const need=needSide(); if(need!==sideOn){ sideOn=need; holdSide(need); }
+  const up=need && uprightMQ.matches, was=!$('turnIt').hidden; $('turnIt').hidden=!up; $('turnIt').classList.toggle('soon',!!HS.plugin());
+  if(up && !was){   // points tapped and times taken before the turn don't fit the turned picture
+    if(calMode) startCalOver();
+    if(timingOn){ armed=false; timingOn=false; resetDetection(); renderLive(); toast('Timing stopped. The phone was turned.',3200); }
+  }
+}
+function startCalOver(){ calMode=null; calPlace=null; loupe=null; renderCal(); renderStageMsg(); syncFsUndo(); waitForPicture(); }
+uprightMQ.addEventListener('change',syncSide);
+$('turnX').onclick=()=>endSession(true);
 function openLive(){
   audioInit();
   alignMore=false; liveOpen=true; hideBars(true); S.sid=uid(); S.sidStart=Date.now(); save();
@@ -3034,10 +3120,13 @@ function openLive(){
   sessCal=false; postCal=null;
   resetDetection(); updTrig(); renderLive(); keepAwake(true);
   if(S.src==='camera') startCamera();
-  // as soon as there's a picture: no perspective yet -> start marking right away; a saved one -> ask to keep it
+  waitForPicture();
+}
+// as soon as there's a picture: no perspective yet -> start marking right away; a saved one -> ask to keep it
+function waitForPicture(){
   clearInterval(autoCalT);
   autoCalT=setInterval(()=>{ if(!liveOpen){ clearInterval(autoCalT); return; }
-    if(liveMode!=='align'||calMode||source==='none') return;
+    if(liveMode!=='align'||calMode||source==='none'||!$('turnIt').hidden) return;
     clearInterval(autoCalT);
     if(!calOn()){ $('railAlign').querySelector('.rtabs button')?.click(); startCal(); } else renderStageMsg();
   },300);
@@ -3049,7 +3138,7 @@ function endSession(force){
   armedBtns.delete('end'); $('lvEndText').textContent='End session'; { const sh=document.querySelector('#lvEnd .endshort'); if(sh) sh.textContent='End'; } $('lvEnd').classList.remove('arm');
   armed=false; timingOn=false; calMode=null; calPlace=null; loupe=null; justSaved=null;
   stopCamera(); unloadVideo(); source='none'; resetDetection(); setFs(false);
-  liveOpen=false; hideBars(false); $('live').hidden=true; document.body.classList.remove('live-on'); keepAwake(false);
+  liveOpen=false; syncSide(); hideBars(false); $('live').hidden=true; document.body.classList.remove('live-on'); keepAwake(false);
   const mine=S.runs.filter(r=>r.sid===S.sid);
   if(mine.length && !force){ S.res.day=ymd(new Date(mine[0].date)); S.res.open=true; S.res.ev='all'; S.res.pole='all'; save(); showTab('results'); $('resDone').hidden=false; toast(`Session ended · ${plural(mine.length,'run')} saved`); }
   else showTab(S.tab==='timer'?'home':S.tab);
@@ -3059,6 +3148,7 @@ function setLiveMode(m){
   if(m===liveMode) return;
   if(m==='align'){ if(armed){ armed=false; resetDetection(); } timingOn=false; if(source==='file') vid.pause(); }
   if(m==='time' && !calOn()){ toast('Fix the perspective first'); if(!calMode) startCal(); renderLive(); return; }
+  if(m==='time' && laneBad(S.cal.pts)){ toast('Drag the dots onto your cones first'); renderLive(); return; }
   if(m==='time'){ sessCal=true; postCal=null; }
   if(m==='time' && calMode){ calMode=null; calPlace=null; }
   liveMode=m; renderLive();
@@ -3071,6 +3161,7 @@ function renderLiveHead(){
 }
 function renderLive(){
   if(!liveOpen) return;
+  syncSide();
   const L=$('live'); L.classList.toggle('time',liveMode==='time'); L.classList.toggle('align',liveMode==='align');
   pressed('#lvMode [data-lm]', b=>b.dataset.lm===liveMode);
   renderLiveHead();
@@ -3143,13 +3234,14 @@ function renderDock(){
   const say=(pic,t,d,bar='')=>`${pic}<div class="dk-t">${bar}<b>${t}</b>${d?`<span>${d}</span>`:''}</div>`;
   const ds=S.lines.map(l=>+l.d).sort((x,y)=>x-y), gp=()=>lanePic(9,false,ds);
   if(source==='none') mid=say(lanePic(0,false),'Camera is off','Turn it on to start');
-  else if(calMode){ const n=calMode.pts.length, N=calMode.mid?2:4, [t,d]=((calMode.mid?CAL_STEPS_MID:calSteps())[n]||'').split(', ');
-    mid=say(lanePic(n,calMode.mid),esc(t||'Done'),d?'Tap the '+esc(d):'',`<i class="dk-p" role="img" aria-label="Point ${Math.min(n+1,N)} of ${N}">${Array.from({length:N},(_,i)=>`<u class="${i<n?'ok':i===n?'on':''}"></u>`).join('')}</i>`);
+  else if(calMode){ const n=calMode.pts.length, N=calMode.mid?2:4, bad=n===4, [t,d]=bad?[BAD_T[laneBad(calMode.pts)]||'Not a lane yet']:((calMode.mid?CAL_STEPS_MID:calSteps())[n]||'').split(', ');
+    mid=say(lanePic(n,calMode.mid),esc(t||'Done'),bad?'Drag the dots onto your cones<em>&nbsp;</em>':(d?'Tap the '+esc(d):'')+`<em>${n?'Drag a dot to move it':'&nbsp;'}</em>`,`<i class="dk-p" role="img" aria-label="Point ${Math.min(n+1,N)} of ${N}">${Array.from({length:N},(_,i)=>`<u class="${i<n?'ok':i===n?'on':''}"></u>`).join('')}</i>`);
     if(n) b=alt('calUndo','Undo'); else if(calOn()) b=alt('calCancel','Cancel'); }
   else if(!calOn()){ mid=say(lanePic(0,false),'4 quick taps','Tap where the lane lines meet your cones'); b=go('calGo','Start marking'); }
+  else if(laneBad(S.cal.pts)){ mid=say(gp(),BAD_T[laneBad(S.cal.pts)],'Drag the dots onto your cones'); b=alt('calGo','Start over'); }
   else if(postCal==='third'){ mid=say(gp(),`Cone at ${esc(gLab(ds[0]))}?`,'Mark it too for the best accuracy'); b=alt('goTiming','Skip')+go('calMid','Mark it'); }
   else if(!sessCal){ mid=say(gp(),'Same spot as last time?','Each gate should sit on its cone'); b=alt('calGo','Mark again')+go('keepCal','Start timing'); }
-  else { mid=say(gp(),'Lane marked',isPv()&&isBoard()?'Check the board lines up':isPv()?'Check the marks line up':'Check each gate is on its cone'); b=alt('calGo','Redo')+go('goTiming','Start timing'); }
+  else { mid=say(gp(),'Lane marked',isPv()&&isBoard()?'Board off? Drag a dot':isPv()?'Mark off? Drag a dot':'Gate off? Drag a dot'); b=alt('calGo','Start over')+go('goTiming','Start timing'); }
   if($('dkMid').innerHTML!==mid) $('dkMid').innerHTML=mid;
   $('dkBtns').innerHTML=b; return '';
 }
@@ -3158,7 +3250,7 @@ function renderStageMsg(){
   const m=$('stageMsg'); let h='', center=false;
   if(calMode){
     const n=calMode.pts.length;
-    h=`<div><b><span class="n">${n+1}/${calMode.mid?2:4}</span>${(calMode.mid?CAL_STEPS_MID:calSteps())[n]}</b></div>
+    h=`<div><b><span class="n">${Math.min(n+1,calMode.mid?2:4)}/${calMode.mid?2:4}</span>${(calMode.mid?CAL_STEPS_MID:calSteps())[n]||'Drag the dots onto your cones'}</b></div>
        <span class="rowi"><button class="dbtn" data-act="calUndo" ${n?'':'disabled'}>Undo</button><button class="dbtn" data-act="calCancel">Cancel</button></span>`;
   }else if(source==='none'){
     center=true;

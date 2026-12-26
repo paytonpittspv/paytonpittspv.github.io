@@ -13,7 +13,7 @@ import Photos
 /// JS: Capacitor.Plugins.GCLCamera
 ///   info()   -> { available, maxFps, lenses: { wide, ultra } }
 ///   record({ fps, lens: 'wide' | 'ultra', maxSec }) -> { path, webPath, fps, width, height, fov, pitch, roll, gravity }
-///   focus({ lock, lens }), share({ b64, name, mime, save }) and print({ name })
+///   focus({ lock, lens }), share({ b64, name, mime, save }), print({ name }) and sideways({ on })
 @objc(GCLCameraPlugin)
 public class GCLCameraPlugin: CAPPlugin, CAPBridgedPlugin {
     public let identifier = "GCLCameraPlugin"
@@ -23,8 +23,34 @@ public class GCLCameraPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "record", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "focus", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "share", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "print", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "print", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "sideways", returnType: CAPPluginReturnPromise)
     ]
+    private var usualOrientations: [Int]?
+
+    /// Hold the screen sideways, either way up, while the camera is marking or timing. Works with rotation lock on.
+    /// An iPad may refuse; the web app then asks for the turn itself.
+    @objc func sideways(_ call: CAPPluginCall) {
+        let on = call.getBool("on") ?? false
+        DispatchQueue.main.async {
+            guard let vc = self.bridge?.viewController as? CAPBridgeViewController else { call.reject("No screen to turn"); return }
+            if on {
+                if self.usualOrientations == nil { self.usualOrientations = vc.supportedOrientations }
+                vc.supportedOrientations = [UIInterfaceOrientation.landscapeLeft.rawValue, UIInterfaceOrientation.landscapeRight.rawValue]
+            } else if let usual = self.usualOrientations {
+                vc.supportedOrientations = usual
+                self.usualOrientations = nil
+            }
+            // the bridge sits inside a SwiftUI window, so the window's own root is the one UIKit asks
+            let root = vc.view.window?.rootViewController ?? vc
+            root.setNeedsUpdateOfSupportedInterfaceOrientations()
+            vc.setNeedsUpdateOfSupportedInterfaceOrientations()
+            if on, let scene = vc.view.window?.windowScene {
+                scene.requestGeometryUpdate(.iOS(interfaceOrientations: .landscape)) { _ in }
+            }
+            call.resolve()
+        }
+    }
 
     /// Print the page on screen (window.print() does nothing inside an app). Resolves when the print sheet closes.
     @objc func print(_ call: CAPPluginCall) {

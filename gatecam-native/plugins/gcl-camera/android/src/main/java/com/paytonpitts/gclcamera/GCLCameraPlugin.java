@@ -5,6 +5,7 @@ import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.ActivityInfo;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -45,6 +46,7 @@ import java.io.OutputStream;
  *   share({ b64, name, mime, save }) -> { completed } or { saved: true }
  *   print({ name }) -> {} once the print screen closes
  *   keepAwake({ on })
+ *   sideways({ on })
  *   age() -> { status, lower?, upper? }
  */
 @CapacitorPlugin(name = "GCLCamera")
@@ -225,6 +227,18 @@ public class GCLCameraPlugin extends Plugin {
         getActivity().runOnUiThread(() -> {
             if (on) getActivity().getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
             else getActivity().getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            call.resolve();
+        });
+    }
+
+    /** Hold the screen sideways, either way up, while the camera is marking or timing. Works with rotation lock on. */
+    @PluginMethod
+    public void sideways(PluginCall call) {
+        boolean on = Boolean.TRUE.equals(call.getBoolean("on", false));
+        getActivity().runOnUiThread(() -> {
+            getActivity().setRequestedOrientation(
+                on ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE : ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+            );
             call.resolve();
         });
     }
