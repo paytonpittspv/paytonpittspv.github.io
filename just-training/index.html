@@ -226,7 +226,7 @@ header h1{white-space:nowrap;font-size:clamp(20px,6vw,24px)}
 <header>
 <img class="logo" src="icon-192.png" alt="" width="30" height="30" style="border-radius:8px">
 <h1>Just Training</h1>
-<div class="seg" role="tablist"><button data-sp="darts" class="on">Darts</button><button data-sp="pool">Pool</button></div>
+<div class="seg" role="tablist" hidden><button data-sp="darts" class="on">Darts</button><button data-sp="pool">Pool</button></div>
 </header>
 
 <main>
@@ -477,7 +477,7 @@ paintNums();
 
 /* session state */
 let sport='darts';
-try{if(localStorage.getItem(KEY+'.sport')==='pool')sport='pool'}catch(e){}
+/* pool section is switched off: the app is darts only (pool data stays stored) */
 const darts=p=>log.filter(s=>s.sport!=='pool'&&(!p||s.p===p));
 const pools=p=>log.filter(s=>s.sport==='pool'&&(!p||s.p===p));
 let wThrown,wHits,wClock;
@@ -1036,7 +1036,7 @@ function loadLive(){try{
   if(!Array.isArray(d.picked)||!d.picked.length||!d.picked.every(id=>players.some(p=>p.id===id)))return false;
   picked=d.picked;curP=d.curP;for(const k in sess)delete sess[k];Object.assign(sess,d.sess||{});
   G=d.G;BG=d.BG;X=d.X;race=d.race||7;firstPick=d.firstPick||null;
-  setSport(d.sport==='pool'?'pool':'darts');setTab('train');if(flow.includes(d.stage))goStage(d.stage);renderWho();
+  setSport('darts');setTab('train');if(flow.includes(d.stage))goStage(d.stage);renderWho();
   const t=$('toast');t.textContent='Picked up your game where you left off.';t.hidden=false;setTimeout(()=>{t.hidden=true},3500);return true}catch(e){return false}}
 addEventListener('pagehide',saveLive);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveLive()});
