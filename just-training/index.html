@@ -228,6 +228,15 @@ header h1{white-space:nowrap;font-size:clamp(20px,6vw,24px)}
 .sbv.lead{color:var(--pink)}
 .cread .pl .pg{flex-wrap:wrap;row-gap:0}
 .cread .pl .pg small{flex-basis:100%;padding-left:16px;font-size:12px;font-weight:700;color:var(--soft)}
+.avgbox{background:var(--card);border-radius:14px;padding:8px 12px;margin-top:8px}
+.avgbox .ah{font-size:13px;font-weight:800;color:var(--soft);margin-bottom:2px}
+.avgbox .ah span{font-weight:700}
+.avgbox .ars{display:flex;flex-wrap:wrap;gap:2px 18px}
+.avgbox .ar{display:flex;gap:6px;align-items:baseline;min-width:0}
+.avgbox .ar span{display:flex;align-items:center;gap:6px;font-weight:800;font-size:15px;overflow:hidden;white-space:nowrap}
+.avgbox .ar i{width:10px;height:10px;border-radius:50%;flex:none}
+.avgbox .ar b{font-size:22px;font-variant-numeric:tabular-nums}
+.avgbox .ar small{font-size:12px;font-weight:800;color:var(--soft)}.avgbox .ar small.better{color:var(--good)}
 .verdict{text-align:center;font-size:22px;font-weight:800;margin-top:10px;min-height:30px}
 @media(min-width:700px){.metrics{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
@@ -404,6 +413,7 @@ header h1{white-space:nowrap;font-size:clamp(20px,6vw,24px)}
   <p class="cmpnote" id="cmpNote"></p>
   <h3 id="cmpTitle"></h3>
   <div id="cmpChart"></div>
+  <div id="cmpAvg"></div>
 </section>
 
 <section class="view" id="v-log" hidden>
@@ -977,7 +987,7 @@ function cmpMetrics(){
     {k:'won',label:'Sets won',unit:'sets won',total:true,low:false,pts:p=>pools(p).map(s=>[s.date,s.won?1:0])},
     {k:'long',label:'Long shots',unit:'% made',low:false,pts:p=>pools(p).filter(s=>(s.lst||0)+(s.lat||0)).map(s=>[s.date,Math.round(((s.ls||0)+(s.la||0))/((s.lst||0)+(s.lat||0))*100)])}];
   const nums=new Set();darts().forEach(s=>s.nums&&Object.keys(s.nums).forEach(k=>nums.add(k)));
-  const ms=[{k:'clock',label:'Round the clock',unit:'darts to finish',avg5:1,low:true,pts:p=>darts(p).filter(s=>s.clock).map(s=>[s.date,s.clock])},{k:'b10',label:'Bulls to 10',unit:'darts to 10 bulls',avg5:1,low:true,pts:p=>darts(p).filter(s=>s.bull10).map(s=>[s.date,s.bull10])},{k:'x3',label:'301 trebles',unit:'trebles per game',avg5:1,low:false,pts:p=>darts(p).filter(s=>s.x301).map(s=>[s.date,s.x301.tre])},{k:'xo',label:'301 checkout',unit:'darts to check out',avg5:1,low:true,pts:p=>darts(p).filter(s=>s.x301&&s.x301.out).map(s=>[s.date,s.x301.out])},{k:'xa',label:'301 average',unit:'3-dart average',avg5:1,low:false,pts:p=>darts(p).filter(s=>s.x301&&s.x301.darts>=3).map(s=>[s.date,s.x301.avg])}];
+  const ms=[{k:'clock',label:'Round the clock',unit:'darts to finish',avg5:1,low:true,pts:p=>darts(p).filter(s=>s.clock).map(s=>[s.date,s.clock])},{k:'b10',label:'Bulls to 10',unit:'darts to 10 bulls',avg5:1,low:true,pts:p=>darts(p).filter(s=>s.bull10).map(s=>[s.date,s.bull10])},{k:'xw',label:'301 wins',unit:'301 matches won',total:true,low:false,pts:p=>darts(p).filter(s=>s.x301).map(s=>[s.date,s.x301.won?1:0])},{k:'x3',label:'301 trebles',unit:'trebles per game',avg5:1,low:false,pts:p=>darts(p).filter(s=>s.x301).map(s=>[s.date,s.x301.tre])},{k:'xo',label:'301 checkout',unit:'darts to check out',avg5:1,low:true,pts:p=>darts(p).filter(s=>s.x301&&s.x301.out).map(s=>[s.date,s.x301.out])},{k:'xa',label:'301 average',unit:'3-dart average',avg5:1,low:false,pts:p=>darts(p).filter(s=>s.x301&&s.x301.darts>=3).map(s=>[s.date,s.x301.avg])}];
   [...nums].sort((a,b)=>(a==='25')-(b==='25')||a-b).forEach(n=>ms.push({k:'n'+n,label:n==='25'?'Bulls':n+'s',unit:(n==='25'?'bulls':n+'s')+' hit',avg5:1,low:false,pts:p=>darts(p).filter(s=>s.nums&&s.nums[n]).map(s=>[s.date,s.nums[n].h])}));
   return ms}
 function renderCmp(){
@@ -986,37 +996,39 @@ function renderCmp(){
   {const on=$('cmpChips').querySelector('.on'),box=$('cmpChips');if(on)box.scrollLeft=Math.max(0,on.offsetLeft-box.clientWidth/2+on.offsetWidth/2)}
   const mean=a=>Math.round(a.reduce((x,y)=>x+y,0)/a.length*10)/10;
   const rows=players.map(p=>{const raw=M.pts(p.id);if(!raw.length)return null;const v=raw.map(x=>x[1]);
-    if(M.avg5){const roll=raw.map((x,i)=>[x[0],mean(v.slice(Math.max(0,i-4),i+1))]);const top=M.low?Math.min(...v):Math.max(...v);
-      return {p,pts:roll,raw,best:mean(v.slice(-5)),prev:v.length>5?mean(v.slice(-10,-5)):null,top,last:v.at(-1),n:v.length}}
+    if(M.avg5){const top=M.low?Math.min(...v):Math.max(...v);
+      return {p,pts:raw,raw,best:v.at(-1),avg:mean(v.slice(-5)),prev:v.length>5?mean(v.slice(-10,-5)):null,top,last:v.at(-1),n:v.length}}
     const best=M.total?v.reduce((a,b)=>a+b,0):M.low?Math.min(...v):Math.max(...v),last=v.at(-1),first=v[0];
     return {p,pts:raw,raw,best,last,first,n:v.length}}).filter(Boolean);
   rows.sort((a,b)=>M.low?a.best-b.best:b.best-a.best);
   $('cmpBoard').innerHTML=rows.length?rows.map((r,i)=>{
-    if(M.avg5){const d=r.prev==null?null:Math.round((M.low?r.prev-r.best:r.best-r.prev)*10)/10;
-      const tr=`best <b>${esc(r.top)}</b> · last game <b>${esc(r.last)}</b>`;
+    if(M.avg5){const pr=r.raw.length>1?r.raw.at(-2)[1]:null,d=pr==null?null:(M.low?pr-r.last:r.last-pr);
+      const tr=`best <b>${esc(r.top)}</b>${pr==null?'':` · previous <b>${esc(pr)}</b>`}`;
       return `<div class="lb${i===0&&rows.length>1?' top1':''}"><span class="rk">${i+1}</span><span class="nm"><i style="background:${pcol(r.p.id)}"></i>${esc(r.p.name)}</span>
-      <span class="bv">${esc(r.best)}<small>last ${Math.min(5,r.n)} avg${d==null?'':d>0?` <span class="better">▲${d}</span>`:d<0?` ▼${-d}`:''}</small></span><span class="st">${tr}</span></div>`}
+      <span class="bv">${esc(r.best)}<small>latest game${d==null||d===0?'':d>0?` <span class="better">▲${d}</span>`:` ▼${-d}`}</small></span><span class="st">${tr}</span></div>`}
     const d=r.n>1?(M.low?r.first-r.last:r.last-r.first):0;
-    const tr=M.total?`${r.n} played`:r.n>1?(d>0?`<span class="better">▲ ${d} better</span>`:d<0?`▼ ${-d} worse`:'same as first'):'first one';
+    const tr=M.total?`won ${r.best} of ${r.n} played`:r.n>1?(d>0?`<span class="better">▲ ${d} better</span>`:d<0?`▼ ${-d} worse`:'same as first'):'first one';
     return `<div class="lb${i===0&&rows.length>1?' top1':''}"><span class="rk">${i+1}</span><span class="nm"><i style="background:${pcol(r.p.id)}"></i>${esc(r.p.name)}</span>
       <span class="bv">${esc(r.best)}</span><span class="st">${M.total?'':`last <b>${esc(r.last)}</b> · `}${tr}</span></div>`}).join('')
     :'<p class="empty">No scores for this yet. Log a session and it shows up here.</p>';
-  $('cmpNote').textContent=rows.length?(M.avg5?`Big number = average of last 5 games · ${M.low?'lower':'higher'} is better`:`${M.total?'Total':'Best'} ${M.unit} · ${M.low?'lower':'higher'} is better`):'';
-  $('cmpTitle').textContent=rows.length?(M.avg5?'5-game average over time':M.low?'Progress (up = fewer darts)':'Progress (up = better)'):'';
-  drawCmp(rows,M)}
+  $('cmpNote').textContent=rows.length?(M.avg5?'':`${M.total?'Total':'Best'} ${M.unit} · ${M.low?'lower':'higher'} is better`):'';
+  $('cmpTitle').textContent=rows.length?(M.total?'All-time total':M.avg5?(M.low?'Every game · up = fewer darts':'Every game · up = better'):M.low?'Progress (up = fewer darts)':'Progress (up = better)'):'';
+  drawCmp(rows,M);
+  $('cmpAvg').innerHTML=M.avg5&&rows.length?`<div class="avgbox"><div class="ah">5-game average <span>· ▲ vs the 5 before</span></div><div class="ars">${rows.slice().sort((a,b)=>M.low?a.avg-b.avg:b.avg-a.avg).map(r=>{const d=r.prev==null?null:Math.round((M.low?r.prev-r.avg:r.avg-r.prev)*10)/10;
+    return `<div class="ar"><span><i style="background:${pcol(r.p.id)}"></i>${esc(r.p.name)}</span><b>${esc(r.avg)}</b>${d==null||d===0?'':d>0?`<small class="better">▲${d}</small>`:`<small>▼${-d}</small>`}</div>`}).join('')}</div></div>`:''}
 let cmpSel=null;
 function drawCmp(rows,M){const box=$('cmpChart');
   if(!rows.length){box.innerHTML='';return}
-  const W=Math.max(260,box.clientWidth||320),H=innerHeight<800?118:innerHeight<900?135:200,L=34,R=12,T=10,B=26;
+  const W=Math.max(260,box.clientWidth||320),H=innerHeight<800?104:innerHeight<900?135:200,L=34,R=12,T=10,B=26;
   const dates=[...new Set(rows.flatMap(r=>r.pts.map(x=>x[0])))].sort();
-  const all=rows.flatMap(r=>r.pts.map(x=>x[1]));let mn=Math.min(...all),mx=Math.max(...all);const step=Math.max(1,Math.ceil((mx-mn+2)/3));let lo=Math.max(0,Math.floor((mn-1)/step)*step),hi=lo+step*3;while(hi<mx+1){hi+=step}
+  const per=rows.map(r=>{const byDay={},games={};for(const [d,v] of r.raw)(games[d]||(games[d]=[])).push(v);for(const [d,v] of r.pts){byDay[d]=byDay[d]==null||M.avg5?v:M.total?byDay[d]+v:M.low?Math.min(byDay[d],v):Math.max(byDay[d],v)}if(M.total){let run=0;for(const d of Object.keys(byDay).sort()){run+=byDay[d];byDay[d]=run}}return {r,byDay,games,c:pcol(r.p.id)}});
+  const all=per.flatMap(q=>Object.values(q.byDay));let mn=Math.min(...all),mx=Math.max(...all);const step=Math.max(1,Math.ceil((mx-mn+2)/3));let lo=Math.max(0,Math.floor((mn-1)/step)*step),hi=lo+step*3;while(hi<mx+1){hi+=step}
   const X=d=>dates.length<2?L+(W-L-R)/2:L+(W-L-R)*dates.indexOf(d)/(dates.length-1);
   const Y=v=>T+(H-T-B)*(M.low?(v-lo)/(hi-lo):(hi-v)/(hi-lo));
   let g='';for(let v=lo;v<=hi;v+=step){const y=Y(v);g+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${L-6}" y="${y+4}" text-anchor="end" font-size="11" fill="var(--soft)">${Math.round(v)}</text>`}
   const fd=(d,o={month:'short',day:'numeric'})=>{const [y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd).toLocaleDateString(undefined,o)};
   g+=`<text x="${L}" y="${H-6}" font-size="11" fill="var(--soft)">${esc(fd(dates[0]))}</text>`;if(dates.length>1)g+=`<text x="${W-R}" y="${H-6}" text-anchor="end" font-size="11" fill="var(--soft)">${esc(fd(dates.at(-1)))}</text>`;
   g+=`<line id="scrubL" x1="0" x2="0" y1="${T-4}" y2="${H-B+2}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="3 3" opacity=".6"/>`;
-  const per=rows.map(r=>{const byDay={},games={};for(const [d,v] of r.raw)(games[d]||(games[d]=[])).push(v);for(const [d,v] of r.pts){byDay[d]=byDay[d]==null||M.avg5?v:M.total?byDay[d]+v:M.low?Math.min(byDay[d],v):Math.max(byDay[d],v)}return {r,byDay,games,c:pcol(r.p.id)}});
   for(const q of per){const ds=Object.keys(q.byDay).sort();
     g+=`<polyline fill="none" stroke="${q.c}" stroke-width="3" stroke-linejoin="round" points="${ds.map(d=>X(d)+','+Y(q.byDay[d])).join(' ')}"/>`;
     g+=ds.map(d=>`<circle cx="${X(d)}" cy="${Y(q.byDay[d])}" r="4.5" fill="${q.c}" stroke="var(--bg)" stroke-width="2"/>`).join('')}
@@ -1026,8 +1038,8 @@ function drawCmp(rows,M){const box=$('cmpChart');
   const pick=d=>{cmpSel=d;const x=X(d);const l=$('scrubL');l.setAttribute('x1',x);l.setAttribute('x2',x);
     per.forEach((q,i)=>{const c=$('scrubD'+i);if(q.byDay[d]==null){c.setAttribute('visibility','hidden');return}c.setAttribute('cx',x);c.setAttribute('cy',Y(q.byDay[d]));c.setAttribute('visibility','visible')});
     const n=per.reduce((a,q)=>a+((q.games[d]||[]).length),0);
-    $('cRead').innerHTML=`<div class="dt">${esc(fd(d,{weekday:'short',month:'short',day:'numeric'}))}<span>${n} game${n===1?'':'s'} · ${M.avg5?'latest game shown':M.total?'total':'best'}</span></div><div class="pl">${per.map(q=>{const gs=q.games[d];
-      if(M.avg5)return `<div class="pg"><i style="background:${q.c}"></i>${esc(q.r.p.name)} ${gs?`<b>${esc(gs.at(-1))}</b><small>5-game avg ${esc(q.byDay[d])}${gs.length>1?` · earlier: ${gs.slice(0,-1).map(esc).join(', ')}`:''}</small>`:'<span>no game</span>'}</div>`;
+    $('cRead').innerHTML=`<div class="dt">${esc(fd(d,{weekday:'short',month:'short',day:'numeric'}))}<span>${n} game${n===1?'':'s'} · ${M.avg5?'latest game shown':M.total?'total so far':'best'}</span></div><div class="pl">${per.map(q=>{const gs=q.games[d];
+      if(M.avg5)return `<div class="pg"><i style="background:${q.c}"></i>${esc(q.r.p.name)} ${gs?`<b>${esc(gs.at(-1))}</b>${gs.length>1?`<small>earlier that day: ${gs.slice(0,-1).map(esc).join(', ')}</small>`:''}`:'<span>no game</span>'}</div>`;
       return `<div><i style="background:${q.c}"></i>${esc(q.r.p.name)} ${gs?`<b>${esc(q.byDay[d])}</b>${gs.length>1&&!M.total?` (${gs.map(esc).join(', ')})`:''}`:'<span>no game</span>'}</div>`}).join('')}</div>`};
   const at=e=>{const bb=svg.getBoundingClientRect();const x=(e.clientX-bb.left)*W/bb.width;let best=dates[0],bd=1e9;for(const d of dates){const dd=Math.abs(X(d)-x);if(dd<bd){bd=dd;best=d}}return best};
   let down=false;
@@ -1077,7 +1089,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 function gameHas(k){const any=g=>!!g&&Object.values(g.darts).some(Boolean);
   return k==='target'?any(BG):k==='clock'?any(G):k==='x301'?any(X):k==='plong'?picked.some(p=>S(p).shots.length):k==='ghost'?picked.some(p=>S(p).racks.length):false}
 function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toast._t);toast._t=setTimeout(()=>{t.hidden=true},4000)}
-const CMPFOR={target:'b10',clock:'clock',x301:'xa',plong:'long',ghost:'racks'};
+const CMPFOR={target:'b10',clock:'clock',x301:'xw',plong:'long',ghost:'racks'};
 function focusGame(k){if(!k)return;cmpKey=CMPFOR[k]||cmpKey;if(k==='target')logChart='b10';else if(k==='clock')logChart='clock'}
 function saveGame(k){if(!gameHas(k))return;focusGame(k);let id=Date.now();const msg=[],base=p=>({id:id++,p,date:today(),target:20,thrown:0,hits:0,clock:null});
   if(k==='target'){BG.order.forEach(p=>{if(!BG.darts[p])return;const r=Object.assign(base(p),{target:25,thrown:BG.darts[p],hits:BG.hits[p],nums:{25:{h:BG.hits[p],t:BG.darts[p]}}});
