@@ -1,0 +1,48 @@
+# Opens the GateCamLive store build on a pretend Android phone and checks what only a real app can show:
+# the screen turns sideways by itself, the clock hides, and the camera comes back after leaving the app.
+name: GateCamLive phone check
+on:
+  push:
+    branches: ["claude/android-phone-check"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  phone:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: npm ci && npm run sync
+        working-directory: gatecam-native
+        env: { GCL_STORE_BUILD: "1" }
+      - name: Skip the welcome screens in this check only
+        run: |
+          python3 - <<'P'
+          p='gatecam-native/android/app/src/main/assets/public/index.html'; s=open(p).read()
+          assert '<head>' in s; open(p,'w').write(s.replace('<head>',"<head><script>localStorage.setItem('gatecam.intro','1')</script>",1))
+          P
+      - run: ./gradlew assembleRelease --no-daemon
+        working-directory: gatecam-native/android
+      - name: Sign with a throwaway key
+        run: |
+          keytool -genkeypair -keystore /tmp/t.jks -storepass throwaway -alias t -keyalg RSA -validity 2 -dname CN=test
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          $BT/zipalign -f 4 gatecam-native/android/app/build/outputs/apk/release/app-release-unsigned.apk /tmp/a.apk
+          $BT/apksigner sign --ks /tmp/t.jks --ks-pass pass:throwaway --out /tmp/app.apk /tmp/a.apk
+      - run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back virtualscene
+          script: python3 .github/scripts/gatecam_phone_check.py
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: phone-check, path: /tmp/shots, retention-days: 7 }
