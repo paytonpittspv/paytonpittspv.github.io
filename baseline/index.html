@@ -140,7 +140,7 @@ h2{font-family:var(--display);font-stretch:88%;font-weight:800;font-size:20px;ma
 @media (prefers-color-scheme: light){:root:not([data-theme="dark"]) .logo.d{display:none}:root:not([data-theme="dark"]) .logo.l{display:block}}
 :root[data-theme="light"] .logo.d{display:none}:root[data-theme="light"] .logo.l{display:block}
 .hero{display:flex;flex-direction:column;gap:6px}
-.hero .lede{color:var(--muted);font-size:15px;margin:0}
+.hero .lede{color:var(--muted);font-size:15px;margin:0}.intro{position:relative;margin-top:8px;padding:12px 44px 12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card)}.introx{position:absolute;top:6px;right:6px;width:36px;height:36px;border:0;border-radius:18px;background:transparent;color:var(--muted);display:grid;place-items:center;cursor:pointer}.introx svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}.introx:active{background:var(--line)}
 .bign{font-family:var(--display);font-weight:800;font-size:clamp(54px,17vw,80px);line-height:.92;font-variant-numeric:tabular-nums}
 .bign small{font-size:.36em;color:var(--muted);margin-left:6px;font-weight:700}
 .meter{height:10px;border-radius:5px;background:var(--track);overflow:hidden}
@@ -1226,7 +1226,7 @@ function nextCard(){
 function homeView(){
   var pg=PROGRAMS.filter(function(p){return p.id===S.program;})[0];
   var h='<div class="hero"><div class="herotop"><img class="logo d" src="dar-logo-dark.svg" alt="DAR Sports Lab"><img class="logo l" src="dar-logo-light.svg" alt="DAR Sports Lab" aria-hidden="true">'+cog()+'</div>'
-    +'<h1 style="margin-top:10px">Baseline Testing</h1><p class="lede">Baseline tests for every event group: sprints, hurdles, jumps, throws, distance and vault. Record each trial on a wheel and print a sheet for each athlete.</p></div>';
+    +'<h1 style="margin-top:10px">Baseline Testing</h1>'+(P.introOff?'':'<div class="intro"><p class="lede">Baseline tests for every event group: sprints, hurdles, jumps, throws, distance and vault. Record each trial on a wheel and print a sheet for each athlete.</p><button class="introx" data-act="introX" aria-label="Hide this explanation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>')+'</div>';
   h+='<div class="seg full" role="group" aria-label="Who is using the app"><button data-act="role" data-id="coach" class="'+(P.role!=='athlete'?'on':'')+'">I\'m a coach</button><button data-act="role" data-id="athlete" class="'+(P.role==='athlete'?'on':'')+'">I\'m an athlete</button></div>';
   if(P.role==='athlete') return h+athleteHome();
   var planned=S.roster.length*TESTS.length*PL(), rec=totalRecorded(), pct=planned?Math.round(rec/planned*100):0;
@@ -1441,6 +1441,7 @@ function onClick(e){
   else if(act==='pDist'){ P.dist=id; P.unitsSet=true; savePrefs(); render(); }
   else if(act==='pSpeed'){ P.speed=id; P.unitsSet=true; savePrefs(); render(); }
   else if(act==='role'){ P.role=id; savePrefs(); render(); }
+  else if(act==='introX'){ P.introOff=true; savePrefs(); render(); }
   else if(act==='me'){ P.me=id; savePrefs(); render(); }
   else if(act==='mySheet'){ ui.repAth=P.me; location.hash='#report'; }
   else if(act==='dark'){ setTheme(isDark()?'light':'dark'); render(); }
