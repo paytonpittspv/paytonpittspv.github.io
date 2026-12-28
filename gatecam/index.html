@@ -3043,6 +3043,7 @@ async function wakeCamera(){
   camBusy++;
   const cut=camAway||armed;
   if(armed){ armed=false; camRecDrop(); resetDetection(); }
+  toast('Restarting the camera…',4000);
   try{ await openCamera(); if(!liveOpen||S.src!=='camera'){ stopCamera(); return; } resetBg();
     toast(cut?'Run stopped. Check your cones line up.':'Camera is back. Check your cones line up.',4200);
     renderLive();
