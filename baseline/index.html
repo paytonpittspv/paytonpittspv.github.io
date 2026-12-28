@@ -363,7 +363,7 @@ th,td{padding:6px 8px;text-align:left;border-bottom:1px solid var(--line)}
 @media (min-width:700px){ .shprev img,.shprev.story img{max-height:70vh} .shacts{position:static;border-top:0;margin:0;padding:0} }
 .shside .field{flex:none}
 </style></head><body>
-<div id="app"></div><script id="seed" type="application/json">{"v":1,"updatedAt":0,"date":"","location":"","roster":[],"results":{},"cur":{"test":"bj","ath":null}}</script><script id="appjs">
+<div id="app"></div><script id="seed" type="application/json">{"v":1,"updatedAt":0,"date":"","location":"","roster":[],"results":{},"cur":{"test":"bj","ath":null}}</script><script src="account.js"></script><script id="appjs">
 "use strict";
 var HEAD = '<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Baseline Testing</title>';
 var LS_KEY = 'vault-baseline-v1', THEME_KEY = 'vault-baseline-theme', PREF_KEY = 'vault-baseline-prefs', DEMO_KEY = 'vault-baseline-demo';
@@ -648,7 +648,70 @@ function parseGateCam(text){
 function persist(){
   S.updatedAt=Date.now();
   try{ localStorage.setItem(lsKey(), JSON.stringify(S)); }catch(e){}
+  if(ACCT) ACCT.changed();
 }
+/* ---------- DAR account (account.js): the same team, results and schedule on every device ----------
+   Each athlete, each trial and the testing setup is its own piece, so two people can test at two stations and both
+   sets of results end up in the account. Units and the dark mode switch stay with the device. */
+var ACCT = (typeof window!=='undefined'&&STANDALONE&&window.DARAccount)||null;
+var SETUP_KEYS = ['tests','planned','program','preset','schedule','date','location'];
+/* Every trial gets an id. It's made from the trial itself, so the same backup restored on two devices matches up. */
+function trialIds(){
+  Object.keys(S.results).forEach(function(aid){ Object.keys(S.results[aid]||{}).forEach(function(tid){
+    var used={}, list=S.results[aid][tid]||[]; list.forEach(function(tr){ if(tr.id) used[tr.id]=1; });
+    list.forEach(function(tr){ if(tr.id) return;
+      var base='t'+(tr.ts||0).toString(36)+'-'+String(tr.v).replace(/[^0-9]/g,'').slice(0,12), n=0, id=base; while(used[id]) id=base+'-'+(++n);
+      used[id]=1; tr.id=id; });
+  }); });
+}
+function setupTouched(){ return !!(S.location||S.program||S.preset||(S.planned&&S.planned.length)||(S.schedule&&JSON.stringify(S.schedule).length>2)||(S.tests||[]).join()!=='bj,acc10,fly'||S.roster.length); }
+function acctRead(){
+  var o={}; trialIds();
+  S.roster.forEach(function(a,i){ var c={}; for(var k in a) c[k]=a[k]; c.n=i; o['ath/'+a.id]=c; });
+  Object.keys(S.results).forEach(function(aid){ Object.keys(S.results[aid]||{}).forEach(function(tid){ (S.results[aid][tid]||[]).forEach(function(tr){ o['trial/'+aid+'/'+tid+'/'+tr.id]=tr; }); }); });
+  if(setupTouched()){ var st={}; SETUP_KEYS.forEach(function(k){ if(S[k]!=null) st[k]=S[k]; }); o.setup=st; }
+  return o;
+}
+function acctWrite(ch){
+  var before=S.roster.slice(), curName=(athById(S.cur.ath)||{}).name;
+  Object.keys(ch).forEach(function(k){
+    var v=ch[k], p=k.split('/');
+    if(k==='setup'){ if(v) SETUP_KEYS.forEach(function(x){ if(v[x]!=null) S[x]=v[x]; else if(x!=='tests'&&x!=='date') delete S[x]; }); }
+    else if(p[0]==='ath'){
+      S.roster=S.roster.filter(function(a){ return a.id!==p[1]; });
+      if(v){ var a={}; for(var q in v) a[q]=v[q]; S.roster.push(a); }
+    } else if(p[0]==='trial'){
+      var r=S.results[p[1]]||(S.results[p[1]]={}), id=p.slice(3).join('/'), l=(r[p[2]]||[]).filter(function(t){ return t.id!==id; });
+      if(v) l.push(v); l.sort(function(x,y){ return (x.ts||0)-(y.ts||0)||(x.id<y.id?-1:1); });
+      if(l.length) r[p[2]]=l; else delete r[p[2]];
+    }
+  });
+  /* the testing order: as the account has it, then whoever is only on this device */
+  S.roster.forEach(function(a){ if(a.n==null) for(var i=0;i<before.length;i++) if(before[i].id===a.id) a.n=i+0.5; });
+  S.roster.sort(function(a,b){ return a.n-b.n||(a.id<b.id?-1:1); });
+  /* the same name typed in on two devices is one athlete: every device keeps the same id (first in order) */
+  var first={}, moved={};
+  S.roster.forEach(function(a){ delete a.n; var n=normName(a.name); if(n&&(!first[n]||a.id<first[n])) first[n]=a.id; });
+  before.concat(S.roster).forEach(function(a){ var n=normName(a.name), f=first[n]; if(f&&f!==a.id&&(!athById(a.id)||normName(athById(a.id).name)===n)) moved[a.id]=f; });
+  Object.keys(moved).forEach(function(id){
+    var from=S.results[id], to=S.results[moved[id]]||(S.results[moved[id]]={});
+    if(from){ Object.keys(from).forEach(function(t){ var have={}; (to[t]||[]).forEach(function(x){ have[x.id]=1; }); to[t]=(to[t]||[]).concat(from[t].filter(function(x){ return !have[x.id]; })).sort(function(x,y){ return (x.ts||0)-(y.ts||0); }); }); delete S.results[id]; }
+    if(S.cur.ath===id) S.cur.ath=moved[id]; if(P.me===id){ P.me=moved[id]; savePrefs(); }
+  });
+  S.roster=S.roster.filter(function(a){ return !moved[a.id]; });
+  if(!S.location) S.location='';
+  syncTests(); if(!athById(S.cur.ath)) S.cur.ath=S.roster.length?S.roster[0].id:null;
+  persist();
+  if(!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'')) render();
+}
+function acctInit(){
+  if(!ACCT) return;
+  ACCT.init({app:'baseline',name:'Baseline Testing',read:acctRead,write:acctWrite,
+    busy:function(){ return !!(ui.edit||ui.share||ui.imp); },   /* a trial being fixed is known by its place in the list */
+    theme:function(){ return isDark()?'dark':'light'; },
+    onStatus:function(){ var n=document.getElementById('acctSub'); if(n) n.textContent=acctLine(); }});
+}
+function acctLine(){ var s=ACCT.status(); return s.on?s.email+' · '+s.text:s.text; }
 function load(){
   var seed={}; try{ seed=JSON.parse(document.getElementById('seed').textContent); }catch(e){}
   SEED_AT=seed.updatedAt||0;
@@ -1012,6 +1075,7 @@ function slCard(){
 
 /* ---------- views ---------- */
 var ICONS = {
+  account:'<circle cx="12" cy="8.2" r="3.7"/><path d="M4.8 20c.6-3.9 3.4-6 7.2-6s6.6 2.1 7.2 6"/>',
   home:'<path d="M4 11l8-7 8 7M6 9.5V20h12V9.5M10 20v-5h4v5"/>',
   settings:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
   look:'<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/>',
@@ -1226,7 +1290,7 @@ function settingsView(){
   }
   if(sub==='data'){
     h+=settingsHead('Backup and data',1);
-    h+='<div class="card"><div class="hint">'+(STANDALONE?'Results save on this device right away and the app works with no wifi. They live only in this browser, so '+(HOMEAPP?'share a backup to Files or to yourself':'download a backup')+' after practice. Athlete names are never stored on the website.':'Every result saves on this device right away, even with no wifi. Back up to the page when you have a connection.')+'</div><div class="row">'
+    h+='<div class="card"><div class="hint">'+(STANDALONE?'Results save on this device right away and the app works with no wifi. '+(ACCT&&ACCT.status().on?'They\'re in your DAR account too. You can still ':'They live only in this browser unless you sign in to a DAR account, so ')+''+(HOMEAPP?'share a backup to Files or to yourself':'download a backup')+' after practice. Athlete names are never stored on the website.':'Every result saves on this device right away, even with no wifi. Back up to the page when you have a connection.')+'</div><div class="row">'
       +(STANDALONE?'<label class="btn" for="bkFile">Restore a backup</label><input id="bkFile" class="hidefile" type="file" accept=".json,.txt,application/json,text/plain">':'')
       +'<button class="btn" data-act="dlCsv">'+(HOMEAPP?'Share CSV':'Download CSV')+'</button>'
       +'<button class="btn danger" data-act="reset">'+(ui.confirm==='reset'?'Tap again to erase all results':'Erase all results')+'</button></div>'+msgHTML()+'</div>';
@@ -1236,6 +1300,7 @@ function settingsView(){
   var dk=isDark();
   h+='<button type="button" class="mrow" role="switch" aria-checked="'+dk+'" data-act="dark"><span class="ib ic-purple"><svg viewBox="0 0 24 24" aria-hidden="true">'+ICONS.look+'</svg></span><span class="mt"><b>Dark mode</b><span>'+(th==='auto'?'Following your phone for now':dk?'On':'Off')+'</span></span><span class="switch'+(dk?' on':'')+'" aria-hidden="true"><i></i></span></button>';
   h+='<div class="menu">'
+    +(ACCT?mrow({act:'account',icon:'account',c:'ic-blue',label:'DAR account',sub:'<span id="acctSub">'+esc(acctLine())+'</span>'}):'')
     +mrow({href:'#settings/athletes',icon:'athletes',c:'ic-pink',label:'Athletes',sub:S.roster.length?S.roster.length+' athletes · '+S.roster.slice(0,2).map(function(a){return esc(a.name.split(' ')[0]);}).join(', ')+(S.roster.length>2?'…':''):'Add your team'})
     +mrow({href:'#settings/session',icon:'session',c:'ic-purple',label:'Session',sub:esc(niceDate(S.date))+(S.location?' · '+esc(S.location):'')})
     +mrow({href:'#settings/units',icon:'units',c:'ic-blue',label:'Units',sub:(P.dist==='imperial'?'Feet and inches':'Meters')+' · '+(P.speed==='kmh'?'km/h':P.speed==='ms'?'m/s':'mph')+' · enter in '+(P.entry==='fi'?'ft and in':'cm')})
@@ -1394,6 +1459,7 @@ function onClick(e){
   else if(act==='impCancel'){ ui.imp=null; render(); }
   else if(act==='up'||act==='down'){ var i=S.roster.indexOf(athById(id)), j=i+(act==='up'?-1:1); if(i>=0&&j>=0&&j<S.roster.length){ var tmp=S.roster[i]; S.roster[i]=S.roster[j]; S.roster[j]=tmp; persist(); render(); } }
   else if(act==='rm'){ if(ui.confirm!=='rm'+id){ ui.confirm='rm'+id; render(); return; } ui.confirm=null; S.roster=S.roster.filter(function(a){return a.id!==id;}); delete S.results[id]; if(S.cur.ath===id) S.cur.ath=S.roster.length?S.roster[0].id:null; persist(); render(); }
+  else if(act==='account'){ ACCT.open(); }
   else if(act==='reset'){ if(ui.confirm!=='reset'){ ui.confirm='reset'; render(); return; } ui.confirm=null; S.results={}; ui.wv.entry=null; setMsg('ok','All results erased.'); persist(); render(); }
   else if(act==='publish'){ doPublish(); }
   else if(act==='copy'){ var txt=resultsText(); try{ navigator.clipboard.writeText(txt).then(function(){ setMsg('ok','Results copied.'); render(); },function(){ setMsg('warn','Copy is blocked in this view.'); render(); }); }catch(err){ setMsg('warn','Copy is blocked in this view.'); render(); } }
@@ -1678,7 +1744,7 @@ function route(){
   render(); window.scrollTo(0,0);
 }
 function init(){
-  loadPrefs(); load();
+  loadPrefs(); load(); acctInit();
   document.addEventListener('click',onClick);
   document.addEventListener('submit',onSubmit);
   document.addEventListener('change',onChange);

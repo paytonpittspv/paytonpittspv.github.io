@@ -1,6 +1,6 @@
 // Baseline Testing offline support: keeps a copy of the app, its fonts and logos on the device so it opens with no signal.
-const VERSION='baseline-2026-12-25b';
-const CORE=['./','./index.html','./manifest.webmanifest','./icon.svg','./icon-180.png','./icon-512.png',
+const VERSION='baseline-2026-12-28a';
+const CORE=['./','./index.html','./account.js','./manifest.webmanifest','./icon.svg','./icon-180.png','./icon-512.png',
   './dar-mark.svg','./dar-logo-dark.svg','./dar-logo-light.svg',
   './fonts/BarlowCondensed-Bold.woff','./fonts/BarlowCondensed-ExtraBold.woff',
   './fonts/figtree-latin-400-normal.woff2','./fonts/figtree-latin-600-normal.woff2','./fonts/figtree-latin-700-normal.woff2','./fonts/figtree-latin-800-normal.woff2'];
