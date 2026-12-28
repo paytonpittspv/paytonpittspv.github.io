@@ -140,7 +140,7 @@ h2{font-family:var(--display);font-stretch:88%;font-weight:800;font-size:20px;ma
 @media (prefers-color-scheme: light){:root:not([data-theme="dark"]) .logo.d{display:none}:root:not([data-theme="dark"]) .logo.l{display:block}}
 :root[data-theme="light"] .logo.d{display:none}:root[data-theme="light"] .logo.l{display:block}
 .hero{display:flex;flex-direction:column;gap:6px}
-.hero .lede{color:var(--muted);font-size:15px;margin:0}.intro{position:relative;margin-top:8px;padding:12px 44px 12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card)}.introx{position:absolute;top:6px;right:6px;width:36px;height:36px;border:0;border-radius:18px;background:transparent;color:var(--muted);display:grid;place-items:center;cursor:pointer}.introx svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}.introx:active{background:var(--line)}.banner.closable{position:relative;padding-right:48px}.banner.closable .introx{color:inherit}
+.hero .lede{color:var(--muted);font-size:15px;margin:0}.intro{position:relative;margin-top:8px;padding:12px 44px 12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card)}.introx{position:absolute;top:6px;right:6px;width:36px;height:36px;border:0;border-radius:18px;background:transparent;color:var(--muted);display:grid;place-items:center;cursor:pointer}.introx svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}.introx:active{background:var(--line)}.today{gap:0}.step{display:flex;gap:14px;padding:14px 0;border-top:1px solid var(--line);opacity:.55}.step:first-of-type{border-top:0}.step.on,.step.done{opacity:1}.sn{flex:none;width:32px;height:32px;border-radius:16px;display:grid;place-items:center;font:800 18px/1 var(--display,'Barlow Condensed'),sans-serif;background:var(--card2);color:var(--muted)}.step.on .sn{background:var(--purple,#8b5cf6);color:#fff}.step.done .sn{background:var(--card2);color:var(--purple,#8b5cf6)}.sn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.sb{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}.sb>b{font-size:17px}.sb>span{color:var(--muted);font-size:15px}.sb a{color:var(--purple,#8b5cf6);font-weight:700;text-decoration:none}.addmany{display:flex;flex-direction:column;gap:8px}.addmany textarea{width:100%;box-sizing:border-box;font-family:inherit;font-size:16px;line-height:1.4;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical}.qprog{display:flex;flex-wrap:wrap;gap:8px}.qprog .btn{flex:1 1 40%;text-decoration:none;text-align:center}.bign.sm{font-size:44px}.linkb{background:none;border:0;padding:0;color:var(--purple,#8b5cf6);font:inherit;font-weight:700;cursor:pointer}.hint.center{text-align:center}.fbtn{display:flex;align-items:center;justify-content:space-between;width:100%;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font-family:inherit;font-weight:700;font-size:16px;cursor:pointer}.fbtn svg{width:20px;height:20px;fill:none;stroke:var(--muted);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.banner.closable{position:relative;padding-right:48px}.banner.closable .introx{color:inherit}
 .bign{font-family:var(--display);font-weight:800;font-size:clamp(54px,17vw,80px);line-height:.92;font-variant-numeric:tabular-nums}
 .bign small{font-size:.36em;color:var(--muted);margin-left:6px;font-weight:700}
 .meter{height:10px;border-radius:5px;background:var(--track);overflow:hidden}
@@ -654,7 +654,7 @@ function persist(){
    Each athlete, each trial and the testing setup is its own piece, so two people can test at two stations and both
    sets of results end up in the account. Units and the dark mode switch stay with the device. */
 var ACCT = (typeof window!=='undefined'&&STANDALONE&&window.DARAccount)||null;
-var SETUP_KEYS = ['tests','planned','program','preset','schedule','date','location'];
+var SETUP_KEYS = ['tests','testsSet','planned','program','preset','schedule','date','location'];
 /* Every trial gets an id. It's made from the trial itself, so the same backup restored on two devices matches up. */
 function trialIds(){
   Object.keys(S.results).forEach(function(aid){ Object.keys(S.results[aid]||{}).forEach(function(tid){
@@ -1004,7 +1004,10 @@ function scheduleView(){
   if(up.length) h+='<div><div class="eyebrow" style="margin-bottom:6px">Coming up</div><div class="slist">'+up.map(function(e){ var dd=daysTo(e.date);
     return '<div class="srow3"><div class="dchip"><b>'+dOf(e.date).getDate()+'</b><span>'+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][dOf(e.date).getMonth()]+'</span></div><div class="sl"><b>'+esc(e.label||'Testing day')+'</b><span class="small muted">'+esc(progName(e.program))+' · '+(dd===0?'today':dd===1?'tomorrow':'in '+dd+' days')+'</span></div></div>'; }).join('')+'</div></div>';
   if(up.length||ui.msg) h+='<div class="hint">Your phone\'s calendar then alerts you at 7 PM the evening before and 7 AM on each testing day. Tap it again after changing dates.</div>'+msgHTML();
-  h+='<div><div class="eyebrow" style="margin-bottom:6px">Season presets</div><div class="progs">'+Object.keys(PRESETS).map(function(k){ var p=PRESETS[k], on=S.preset===k;
+  var openS=ui.showPresets||!up.length;
+  h+='<button class="fbtn" data-act="fold" data-id="showPresets" aria-expanded="'+openS+'">Season presets<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(openS?'M6 15l6-6 6 6':'M6 9l6 6 6-6')+'"/></svg></button>';
+  if(!openS) return h;
+  h+='<div><div class="progs">'+Object.keys(PRESETS).map(function(k){ var p=PRESETS[k], on=S.preset===k;
     return '<div class="prog'+(on?' on':'')+'"><div class="ph"><b>'+esc(p.name)+'</b><span class="pill">'+p.days.length+' days a year</span></div><div class="hint">'+esc(p.desc)+'</div>'
       +'<div class="pt">'+presetDays(k).map(function(e){ return '<span>'+esc(niceDate(e.date).replace(/, \d{4}$/,'').replace(/^\w+, /,''))+'</span>'; }).join('')+'</div>'
       +(on?'<div class="msg ok">In use</div>':'<button class="btn dark" data-act="preset" data-id="'+k+'">Use this schedule</button>')+'</div>'; }).join('')+'</div></div>';
@@ -1155,13 +1158,17 @@ function testsView(){
     +'<button class="btn sm" data-act="tup" data-id="'+t.id+'" aria-label="Move '+esc(t.short)+' up"'+(i===0?' disabled':'')+'>↑</button><button class="btn sm" data-act="tdown" data-id="'+t.id+'" aria-label="Move '+esc(t.short)+' down"'+(i===TESTS.length-1?' disabled':'')+'>↓</button><button class="btn sm danger" data-act="trm" data-id="'+t.id+'" aria-label="Remove '+esc(t.short)+'">✕</button></div>'; }).join('')+'</div>';
   else h+='<div class="hint">Type a test below, or start from a program.</div>';
   h+='<div class="tsearch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><input id="tSearch" type="text" placeholder="Add a test: type broad, 30 m, throw, mile…" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Add a test" aria-controls="tSug"></div><div id="tSug" class="tsug" role="listbox"></div>';
-  h+='<div class="hint">Removing a test only hides it. Any results already saved come back if you add it again.</div>'+msgHTML()+'</div>';
-  h+='<div><div class="eyebrow" style="margin-bottom:6px">Programs · swipe for more</div><div class="progs">'+PROGRAMS.map(function(p){
+  h+=msgHTML()+'</div>';
+  var openP=ui.showProgs||!TESTS.length;
+  h+='<button class="fbtn" data-act="fold" data-id="showProgs" aria-expanded="'+openP+'">Start from a program<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(openP?'M6 15l6-6 6 6':'M6 9l6 6 6-6')+'"/></svg></button>';
+  if(openP) h+='<div><div class="progs">'+PROGRAMS.map(function(p){
     var cur=S.program===p.id&&p.tests.join()===S.tests.join();
     return '<div class="prog'+(cur?' on':'')+'"><div class="ph"><b>'+esc(p.name)+'</b><span class="pill">'+esc(p.time)+'</span></div><div class="hint">'+esc(p.desc)+'</div>'
       +'<div class="pt">'+p.tests.map(function(id){ return '<span><i class="key k-'+LIB[id].color+'"></i>'+esc(LIB[id].short)+'</span>'; }).join('')+'<span class="mut">'+p.planned+' trials each</span></div>'
       +(cur?'<div class="msg ok">In use today</div>':'<button class="btn dark" data-act="prog" data-id="'+p.id+'">Use this program</button>')+'</div>';
   }).join('')+'</div></div>';
+  h+='<button class="fbtn" data-act="fold" data-id="showAll" aria-expanded="'+!!ui.showAll+'">Browse all tests<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(ui.showAll?'M6 15l6-6 6 6':'M6 9l6 6 6-6')+'"/></svg></button>';
+  if(!ui.showAll) return h;
   var cats=[]; LIB_ORDER.forEach(function(id){ if(cats.indexOf(LIB[id].cat)<0) cats.push(LIB[id].cat); });
   h+='<div class="card"><div class="eyebrow">Add a test</div>'+cats.map(function(c){
     var list=LIB_ORDER.filter(function(id){ return LIB[id].cat===c; });
@@ -1227,24 +1234,21 @@ function homeView(){
   var pg=PROGRAMS.filter(function(p){return p.id===S.program;})[0];
   var h='<div class="hero"><div class="herotop"><img class="logo d" src="dar-logo-dark.svg" alt="DAR Sports Lab"><img class="logo l" src="dar-logo-light.svg" alt="DAR Sports Lab" aria-hidden="true">'+cog()+'</div>'
     +'<h1 style="margin-top:10px">Baseline Testing</h1>'+(P.introOff?'':'<div class="intro"><p class="lede">Baseline tests for every event group: sprints, hurdles, jumps, throws, distance and vault. Record each trial on a wheel and print a sheet for each athlete.</p><button class="introx" data-act="introX" aria-label="Hide this explanation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>')+'</div>';
-  h+='<div class="seg full" role="group" aria-label="Who is using the app"><button data-act="role" data-id="coach" class="'+(P.role!=='athlete'?'on':'')+'">I\'m a coach</button><button data-act="role" data-id="athlete" class="'+(P.role==='athlete'?'on':'')+'">I\'m an athlete</button></div>';
-  if(P.role==='athlete') return h+athleteHome();
+  if(P.role==='athlete') return h+'<div class="hint">Viewing as an athlete. <button class="linkb" data-act="role" data-id="coach">Switch to coach</button></div>'+athleteHome();
   var planned=S.roster.length*TESTS.length*PL(), rec=totalRecorded(), pct=planned?Math.round(rec/planned*100):0;
-  h+='<div class="card"><div class="eyebrow">Today · '+esc(niceDate(S.date))+'</div><div class="bign">'+rec+'<small>of '+planned+' trials</small></div><div class="meter" role="img" aria-label="'+pct+' percent done"><i style="width:'+pct+'%"></i></div>'
-    +'<div class="hint">'+(pg?esc(pg.name)+' · ':'')+S.roster.length+' athlete'+(S.roster.length===1?'':'s')+' · '+PL()+' trial'+(PL()===1?'':'s')+' per test</div>'
-    +(TESTS.length?'<div class="tchips">'+TESTS.map(function(t){ return '<span><i class="key k-'+t.color+'"></i>'+esc(t.short)+' '+countDone(t.id)+'/'+(S.roster.length*PL())+'</span>'; }).join('')+'</div>':'')+'</div>';
-  h+=nextCard();
-  var steps=[
-    {href:'#settings/athletes',icon:'athletes',c:'ic-pink',done:S.roster.length>0,label:'Add your athletes',sub:S.roster.length?S.roster.length+' on the roster':'Names in the order they will test'},
-    {href:'#tests',icon:'tests',c:'ic-purple',done:TESTS.length>0,label:'Pick today\'s tests',sub:TESTS.length?(pg?pg.name+' · ':'')+TESTS.map(function(t){return t.short;}).join(', '):'Or start from a ready-made program'},
-    {href:'#settings/units',icon:'units',c:'ic-blue',done:!!P.unitsSet,label:'Choose your units',sub:(P.dist==='imperial'?'Feet and inches':'Meters')+' · '+(P.speed==='kmh'?'km/h':P.speed==='ms'?'m/s':'mph')+' · enter in '+(P.entry==='fi'?'ft and in':'cm')},
-    {href:'#record',icon:'play',c:'ic-pink',done:rec>0,label:'Record the first trial',sub:rec?rec+' trials in so far':'Spin the wheel, tap Save'}
-  ];
-  var left=steps.filter(function(s){return !s.done;}).length;
-  h+='<div><div class="eyebrow" style="margin-bottom:8px">'+(left?'Get set up · '+(4-left)+' of 4 done':'All set · ready to test')+'</div><div class="menu">'+steps.map(mrow).join('')+'</div></div>';
-  h+='<div><div class="eyebrow" style="margin-bottom:8px">More</div><div class="menu">'
-    +mrow({href:'#import',icon:'gate',c:'ic-blue',label:'Import from GateCamLive',sub:'Bring in fly runs with gate splits'})
-    +mrow({href:'#report',icon:'print',c:'ic-purple',label:'Print the report',sub:'A sheet per athlete, with charts'})+'</div></div>';
+  var s1=S.roster.length>0, s2=s1&&TESTS.length>0&&(S.testsSet||rec>0);
+  function step(n,done,on,title,body){ return '<div class="step'+(done?' done':'')+(on?' on':'')+'"><span class="sn">'+(done?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>':n)+'</span><div class="sb"><b>'+title+'</b>'+body+'</div></div>'; }
+  h+='<div class="card today"><div class="eyebrow">Today · '+esc(niceDate(S.date))+'</div>';
+  h+=step(1,s1,!s1,'Your team',s1?'<span>'+S.roster.length+' athlete'+(S.roster.length===1?'':'s')+' · <a href="#settings/athletes">Edit</a></span>'
+     :'<form id="addMany" class="addmany"><textarea id="manyNames" rows="4" placeholder="Type names, one per line" aria-label="Athlete names, one per line"></textarea><button class="btn dark" type="submit">Add athletes</button></form>');
+  var qp=['general','sprints','jumps','throws'];
+  h+=step(2,s2,s1&&!s2,'Today\'s tests',s2?'<span>'+esc(pg?pg.name+': ':'')+esc(TESTS.map(function(t){return t.short;}).join(', '))+' · '+PL()+' trial'+(PL()===1?'':'s')+' each · <a href="#tests">Change</a></span>'
+     :s1?'<span>Pick a program. You can change the tests after.</span><div class="qprog">'+qp.map(function(id){ var p=PROGRAMS.filter(function(x){return x.id===id;})[0]; return p?'<button class="btn" data-act="prog" data-id="'+p.id+'">'+esc(p.name)+'</button>':''; }).join('')+'<a class="btn" href="#tests">More…</a></div>'
+     :'<span>After your team is in.</span>');
+  h+=step(3,s2&&rec>=planned&&planned>0,s2,'Test and log',s2?(rec?'<div class="bign sm">'+rec+'<small>of '+planned+' trials</small></div><div class="meter" role="img" aria-label="'+pct+' percent done"><i style="width:'+pct+'%"></i></div>':'<span>Tap Start testing. The app calls who is up next.</span>'):'<span>Spin the wheel for each trial and tap Save.</span>');
+  h+='</div>';
+  if(upcoming().length) h+=nextCard();
+  h+='<div class="hint center">Athlete? <button class="linkb" data-act="role" data-id="athlete">See your own marks</button></div>';
   return h;
 }
 function athleteHome(){
@@ -1314,9 +1318,9 @@ function dock(){
   var b='';
   if(ui.view==='home'){
     if(P.role==='athlete'){ if(athById(P.me)) b='<button class="btn pri" data-act="mySheet">See my full sheet</button>'; }
-    else if(!S.roster.length) b='<a class="btn pri" href="#settings/athletes">Add athletes</a>';
-    else if(!TESTS.length) b='<a class="btn pri" href="#tests">Pick today\'s tests</a>';
-    else b='<a class="btn pri" href="#record">'+(totalRecorded()?'Keep recording':'Start recording')+'</a>';
+    else if(!S.roster.length) b='';
+    else if(!TESTS.length||!(S.testsSet||totalRecorded())) b='';
+    else { var pl=S.roster.length*TESTS.length*PL(), rc=totalRecorded(); b=rc>=pl&&pl>0?'<a class="btn pri" href="#report">See results</a>':'<a class="btn pri" href="#record">'+(rc?'Keep testing':'Start testing')+'</a>'; }
   } else if(ui.view==='tests'){
     if(TESTS.length) b='<a class="btn pri" href="#record">Start with '+esc(TESTS[0].short)+'</a>';
   } else if(ui.view==='record'){
@@ -1421,8 +1425,8 @@ function onClick(e){
   if(act==='test'){ S.cur.test=id; S.cur.ath=nextAthlete(id,null); ui.msg=null; if(sl.res){ var sw=sl.res.who&&matchAthlete(sl.res.who); if(sw) S.cur.ath=sw; sl.res.used=null; ui.wv.entry=null; slPick(); } persist(); render(); }
   else if(act==='ath'){ S.cur.ath=id; ui.msg=null; persist(); render(); }
   else if(act==='save'){ saveEntry(); }
-  else if(act==='tadd'){ if(S.tests.indexOf(id)<0) S.tests.push(id); S.program=null; syncTests(); setMsg('ok',LIB[id].short+' added.'); persist(); var fromSearch=!!el.closest('#tSug'); render(); if(fromSearch){ var ts=document.getElementById('tSearch'); if(ts) ts.focus(); } }
-  else if(act==='trm'){ S.tests=S.tests.filter(function(x){return x!==id;}); S.program=null; syncTests(); ui.wv.entry=null; setMsg('ok',LIB[id].short+' removed from today.'); persist(); render(); }
+  else if(act==='tadd'){ if(S.tests.indexOf(id)<0) S.tests.push(id); S.program=null; S.testsSet=true; syncTests(); setMsg('ok',LIB[id].short+' added.'); persist(); var fromSearch=!!el.closest('#tSug'); render(); if(fromSearch){ var ts=document.getElementById('tSearch'); if(ts) ts.focus(); } }
+  else if(act==='trm'){ S.tests=S.tests.filter(function(x){return x!==id;}); S.program=null; S.testsSet=true; syncTests(); ui.wv.entry=null; setMsg('ok',LIB[id].short+' removed from today.'); persist(); render(); }
   else if(act==='tup'||act==='tdown'){ var ti=S.tests.indexOf(id), tj=ti+(act==='tup'?-1:1); if(ti>=0&&tj>=0&&tj<S.tests.length){ S.tests[ti]=S.tests[tj]; S.tests[tj]=id; syncTests(); persist(); render(); } }
   else if(act==='planned'){ S.planned=Math.max(1,Math.min(6,PL()+(+id))); ui.msg=null; persist(); render(); }
   else if(act==='calMove'){ var nm=ui.calM+(+id); ui.calY+=Math.floor(nm/12); ui.calM=((nm%12)+12)%12; render(); }
@@ -1431,16 +1435,17 @@ function onClick(e){
   else if(act==='schedDel'){ S.schedule=sched().filter(function(e){return e.date!==id;}); S.preset=null; ui.calPick=null; persist(); render(); }
   else if(act==='preset'){ var past=sched().filter(function(e){return e.date<todayIso();}); S.schedule=past.concat(presetDays(id)); S.preset=id; ui.calY=null; setMsg('ok',PRESETS[id].name+' schedule is set. Tap the bell on the calendar to get phone reminders.'); persist(); render(); }
   else if(act==='schedIcs'){ saveFile('baseline-testing-days.ics',icsText()); }
-  else if(act==='schedStart'){ var e0=sched().filter(function(e){return e.date===id;})[0], pg=e0&&PROGRAMS.filter(function(p){return p.id===e0.program;})[0]; S.date=id; if(pg){ S.tests=pg.tests.slice(); S.planned=pg.planned; S.program=pg.id; syncTests(); S.cur.test=S.tests[0]; } ui.wv.entry=null; persist(); location.hash='#record'; }
+  else if(act==='schedStart'){ var e0=sched().filter(function(e){return e.date===id;})[0], pg=e0&&PROGRAMS.filter(function(p){return p.id===e0.program;})[0]; S.date=id; if(pg){ S.tests=pg.tests.slice(); S.planned=pg.planned; S.program=pg.id; S.testsSet=true; syncTests(); S.cur.test=S.tests[0]; } ui.wv.entry=null; persist(); location.hash='#record'; }
   else if(act==='slGo'){ slStart(); render(); }
   else if(act==='slEnd'){ slStop(); sl.res=null; render(); }
   else if(act==='slUse'){ var o=sl.res&&sl.res.opts[+id]; if(o){ entryState().v=o.v; sl.res.used=o.label; render(); } }
-  else if(act==='prog'){ var pg=PROGRAMS.filter(function(p){return p.id===id;})[0]; if(pg){ S.tests=pg.tests.slice(); S.planned=pg.planned; S.program=pg.id; syncTests(); S.cur.test=S.tests[0]; ui.wv.entry=null; setMsg('ok',pg.name+' is set for today.'); persist(); render(); } }
+  else if(act==='prog'){ var pg=PROGRAMS.filter(function(p){return p.id===id;})[0]; if(pg){ S.tests=pg.tests.slice(); S.planned=pg.planned; S.program=pg.id; S.testsSet=true; syncTests(); S.cur.test=S.tests[0]; ui.wv.entry=null; setMsg('ok',pg.name+' is set for today.'); persist(); render(); } }
   else if(act==='saveEdit'){ saveEdit(); }
   else if(act==='unit'||act==='pEntry'){ P.entry=id; if(act==='pEntry') P.unitsSet=true; savePrefs(); render(); }
   else if(act==='pDist'){ P.dist=id; P.unitsSet=true; savePrefs(); render(); }
   else if(act==='pSpeed'){ P.speed=id; P.unitsSet=true; savePrefs(); render(); }
   else if(act==='role'){ P.role=id; savePrefs(); render(); }
+  else if(act==='fold'){ ui[id]=!(ui[id]||(id==='showProgs'&&!TESTS.length)||(id==='showPresets'&&!upcoming().length)); render(); }
   else if(act==='introX'){ P.introOff=true; savePrefs(); render(); }
   else if(act==='exX'){ P.exOff=true; savePrefs(); render(); }
   else if(act==='me'){ P.me=id; savePrefs(); render(); }
@@ -1718,6 +1723,8 @@ function doPublish(){
 }
 function onSubmit(e){
   e.preventDefault();
+  if(e.target.id==='addMany'){ var tx=(document.getElementById('manyNames').value||'').split(/\n|,/).map(function(x){return x.trim();}).filter(Boolean), k=0;
+    tx.forEach(function(nm){ var id='a'+Date.now().toString(36)+(k++); S.roster.push({id:id,name:nm}); if(!S.cur.ath) S.cur.ath=id; }); if(tx.length){ persist(); render(); } }
   if(e.target.id==='addForm'){ var nm=document.getElementById('addName').value.trim(); if(nm){ var id='a'+Date.now().toString(36); S.roster.push({id:id,name:nm}); if(!S.cur.ath) S.cur.ath=id; persist(); render(); var f=document.getElementById('addName'); if(f) f.focus(); } }
 }
 function onInput(e){
