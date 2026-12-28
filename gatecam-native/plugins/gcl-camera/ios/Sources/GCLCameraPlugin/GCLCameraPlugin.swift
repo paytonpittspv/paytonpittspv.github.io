@@ -4,6 +4,9 @@ import AVFoundation
 import CoreMotion
 import UIKit
 import Photos
+#if canImport(DeclaredAgeRange)
+import DeclaredAgeRange
+#endif
 
 /// GateCamLive high-speed camera.
 /// The web camera inside the app stops at about 60 fps. This plugin opens its own camera screen,
@@ -13,7 +16,8 @@ import Photos
 /// JS: Capacitor.Plugins.GCLCamera
 ///   info()   -> { available, maxFps, lenses: { wide, ultra } }
 ///   record({ fps, lens: 'wide' | 'ultra', maxSec }) -> { path, webPath, fps, width, height, fov, pitch, roll, gravity }
-///   focus({ lock, lens }), share({ b64, name, mime, save }), print({ name }) sideways({ on }) and buzz()
+///   focus({ lock, lens }), share({ b64, name, mime, save }), print({ name }) sideways({ on }), buzz()
+///   age()    -> { status, lower?, upper? }
 @objc(GCLCameraPlugin)
 public class GCLCameraPlugin: CAPPlugin, CAPBridgedPlugin {
     public let identifier = "GCLCameraPlugin"
@@ -25,7 +29,8 @@ public class GCLCameraPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "share", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "print", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "sideways", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "buzz", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "buzz", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "age", returnType: CAPPluginReturnPromise)
     ]
     private var usualOrientations: [Int]?
 
@@ -35,6 +40,46 @@ public class GCLCameraPlugin: CAPPlugin, CAPBridgedPlugin {
             UIImpactFeedbackGenerator(style: .medium).impactOccurred()
             call.resolve()
         }
+    }
+
+    /// The user's age range from Apple, asked for only where the law makes apps ask (Texas and others).
+    /// status: 'none' (no law applies here, or an iOS too old to say), 'shared' or 'notShared'.
+    /// Nothing is saved here, and the web app keeps the answer in memory only.
+    @objc func age(_ call: CAPPluginCall) {
+        #if canImport(DeclaredAgeRange)
+        guard #available(iOS 26.2, *) else { call.resolve(["status": "none"]); return }
+        Task { @MainActor in
+            do {
+                let service = AgeRangeService.shared
+                let mustAsk: Bool
+                if #available(iOS 26.4, *) {
+                    mustAsk = try await service.requiredRegulatoryFeatures.contains(.declaredAgeRangeRequired)
+                } else {
+                    mustAsk = try await service.isEligibleForAgeFeatures
+                }
+                guard mustAsk else { call.resolve(["status": "none"]); return }
+                guard let vc = self.bridge?.viewController else { call.reject("Age check unavailable"); return }
+                switch try await service.requestAgeRange(ageGates: 13, 16, 18, in: vc) {
+                case let .sharing(range):
+                    var out: [String: Any] = ["status": "shared"]
+                    if let lower = range.lowerBound { out["lower"] = lower }
+                    if let upper = range.upperBound {
+                        // no lower bound means under the first gate, whether Apple writes that range's top as 12 or 13
+                        out["upper"] = range.lowerBound == nil && upper == 13 ? 12 : upper
+                    }
+                    call.resolve(out)
+                case .declinedSharing:
+                    call.resolve(["status": "notShared"])
+                @unknown default:
+                    call.resolve(["status": "notShared"])
+                }
+            } catch {
+                call.reject("Age check unavailable", nil, error)
+            }
+        }
+        #else
+        call.resolve(["status": "none"])
+        #endif
     }
 
     /// Hold the screen sideways, either way up, while the camera is marking or timing. Works with rotation lock on.
