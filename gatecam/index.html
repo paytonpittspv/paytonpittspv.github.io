@@ -1070,7 +1070,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 .rtabs button{font-size:14px;padding:0 8px}
 .rs-off{display:none!important}
 .runcard{background:var(--surface);border-radius:var(--r);box-shadow:inset 5px 0 0 var(--line-2)}
-.lv-cta{position:sticky;bottom:0;z-index:4;margin-top:auto;padding:14px 0 calc(14px + env(safe-area-inset-bottom,0px));background:linear-gradient(rgba(0,0,0,0),var(--bg) 26%)}
+.lv-cta{position:sticky;bottom:0;z-index:4;margin-top:auto;padding:14px 0;background:linear-gradient(rgba(0,0,0,0),var(--bg) 26%)}
 .lv-cta .btn-grad{padding:18px;font-size:20px}
 .btn-timing{background:var(--grad);border-radius:18px;font:800 21px/1 var(--f-disp);letter-spacing:.08em;min-height:60px;text-shadow:0 1px 2px rgba(0,0,0,.25);box-shadow:0 8px 22px rgba(180,139,242,.25)}
 .btn-timing.on{background:var(--rec);box-shadow:0 8px 22px rgba(224,38,43,.3)}
@@ -1104,7 +1104,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   #lvEndText{display:none!important}#lvEnd .endshort{display:inline!important}
   .rail{padding:8px 10px 0}.rail>div{gap:8px}.rsec{padding:12px}
   .rhead{display:none}
-  .lv-cta{padding:8px 0 calc(8px + env(safe-area-inset-bottom,0px))}
+  .lv-cta{padding:8px 0}
   .lv-cta .btn-grad,.btn-timing{padding:12px;min-height:48px;font-size:18px}
   .live .abtn{min-height:46px;padding:5px 10px}
   .fpschip .fx{display:none}
@@ -1273,7 +1273,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 .abtn .two{display:flex;flex-wrap:wrap;gap:0 8px}.abtn .two>span{opacity:1!important;white-space:nowrap}
 /* timing sideways: one slim bar, the rest is picture */
 @media (orientation:landscape){
-  .live.time .lbar2:has(#fileCtl[hidden]):has(#btnHs[hidden]){display:none}
+  .live.time .lbar2:has(#fileCtl[hidden]){display:none}
   .live.time .lbar2 #srcSeg,.live.time .lbar2 #btnCam,.live.time .lbar2 .lensSeg{display:none}
 }
 /* a phone on its side has little height, so "saved" is one line and the next athlete is right under it */
@@ -1286,6 +1286,29 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   .live .runcard.saved .row{gap:6px;flex-wrap:nowrap;flex:none}.live .runcard.saved .btn{flex:none;min-height:40px;padding:0 10px;font-size:13px}
   .live .rtabs button{min-height:34px;padding-block:4px}
 }
+/* timing sideways: the names and results get the whole height; the slim bar sits over the picture only */
+.live.tall{grid-template-columns:minmax(0,min(var(--picw,80vw),100% - var(--rail))) minmax(0,1fr)}
+.live.tall .lbar{grid-area:1/1;z-index:2}.live.tall .lbody{grid-area:1/1/-1/-1}.live.tall .stage{margin-top:var(--barh,52px)}
+.live:not(.time) .lbar #btnHs,.live:has(#camCtl[hidden]) .lbar #btnHs{display:none}
+@media (orientation:landscape) and (max-width:760px){.live.tall #lvEv{display:none}.live.tall .lbar{justify-content:space-between}}
+@media (orientation:landscape) and (max-height:520px){.live .rail{padding-top:8px}}
+/* a picked name can't be missed: solid, ticked, and the others step back */
+.live .abtn[aria-pressed="true"]:not(.rec),.fs-ath button[aria-pressed="true"]{background:#7451C2;border-color:#C4A6FF;color:#fff;box-shadow:0 0 0 2px #C4A6FF}
+.live .abtn[aria-pressed="true"]:not(.rec) span{color:#fff;opacity:1}.live .agrid.picked .abtn[aria-pressed="false"]{opacity:.62}
+.abtn .upn{display:inline-flex;align-items:center;gap:5px;font-weight:800;font-size:13px}.abtn .upn::before{content:"";width:12px;height:7px;border:solid currentColor;border-width:0 0 2.6px 2.6px;transform:translateY(-2px) rotate(-45deg)}
+.live .abtn.rec[aria-pressed="true"]{background:#C4231B;border-color:#FF453A;color:#fff}.live .abtn.rec[aria-pressed="true"] span{color:#fff;opacity:.9}
+body:has(#live.tall:not([hidden])) .toast{left:33%;max-width:60%;top:calc(env(safe-area-inset-top,0px) + 62px)}
+.abtn.pop{animation:abPop .32s cubic-bezier(.3,1.6,.5,1)}@keyframes abPop{0%{transform:scale(.9)}60%{transform:scale(1.06)}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){.abtn.pop{animation:none}}
+/* the gates on the Check gates screen: tap the number to change it, × to take it away */
+.dk-g{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;width:100%;max-height:100%;overflow-y:auto;scrollbar-width:none}
+.gchip{display:inline-flex;align-items:center;min-height:44px;border:1.5px solid var(--line-2);border-radius:12px;background:var(--surface-2);color:var(--ink);overflow:hidden}
+.gchip .wpick,.gchip .unit{display:flex;align-items:center;min-height:42px;width:auto;border:0;background:none;color:inherit;font-size:16px;gap:3px}.gchip .wpick{padding:0 4px 0 12px}
+.gchip button[data-del]{align-self:stretch;min-width:34px;border:0;background:none;color:var(--muted);font-size:20px;line-height:1}
+.gchip:not(:has([data-del])) .wpick{padding-right:12px}
+.dk-b.three{flex-flow:row wrap!important}.dock .dk-b.three .dbtn{flex:1 1 40%;padding:0 4px}.dock .dk-b.three .dk-go{flex:1 0 100%}
+@media (orientation:landscape) and (max-width:800px){.live{--panel:196px}.dk-g{gap:6px}.gchip .wpick{padding-left:9px}.gchip button[data-del]{min-width:30px}.dock .dk-b.three .dbtn:not(.dk-go){font-size:14px}}
+.live.big .dk-m:has(.dk-g){justify-content:center}
 #calBox .calin .unit{min-width:0}
 @media print{#live{display:none!important}}
 </style>
@@ -1683,7 +1706,7 @@ b.addEventListener('click',go);b.addEventListener('keydown',function(e){if(e.key
 var st=$('status'),stage=$('stage');if(st&&stage)stage.appendChild(st);var fc=$('fpsChip');if(fc&&stage)stage.appendChild(fc);
 function pin(btn,rail){if(!btn||!rail)return;var w=document.createElement('div');w.className='lv-cta';w.appendChild(btn);rail.appendChild(w)}
 var g=$('goTime');if(g){g.className='btn-grad';pin(g,$('railAlign'))}
-pin($('btnTiming'),$('railTime'));var sv=document.createElement('button');sv.className='btn-grad';sv.id='lvSave';sv.hidden=true;var bt=$('btnTiming');if(bt&&bt.parentNode)bt.parentNode.appendChild(sv);
+pin($('btnTiming'),$('railTime'));var hs=$('btnHs'),lf=$('lvFs');if(hs&&lf)lf.parentNode.insertBefore(hs,lf);var sv=document.createElement('button');sv.className='btn-grad';sv.id='lvSave';sv.hidden=true;var bt=$('btnTiming');if(bt&&bt.parentNode)bt.parentNode.appendChild(sv);
 function tabs(rail,key){if(!rail)return;var secs=[].filter.call(rail.children,function(e){return e.classList.contains('rsec')});if(secs.length<2)return;
   var bar=document.createElement('div');bar.className='seg fill rtabs';
   secs.forEach(function(sec,k){var t=sec.querySelector('.rsec-h h3');var b=document.createElement('button');b.type='button';b.textContent=(t?t.textContent:'').replace(/^\s*\d+\s*·\s*/,'');b.addEventListener('click',function(){show(k)});bar.appendChild(b)});
@@ -1887,6 +1910,8 @@ const isArmed = key => !!armedBtns.get(key);
 /* ---------- sounds & screen ---------- */
 let actx=null;
 function audioInit(){ try{ actx=actx||new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==='suspended') actx.resume(); }catch(e){} }
+// a short buzz you can feel: Android and the web through vibrate, iPhone through the app (iPads have no buzzer)
+function buzz(ms=18){ try{ if(Store.platform()==='ios'){ const p=HS.plugin(); p&&p.buzz&&p.buzz({}).catch(()=>{}); } else navigator.vibrate&&navigator.vibrate(ms); }catch(e){} }
 function beep(f=880,d=0.08,when=0){
   if(!S.sound||!actx) return;
   try{
@@ -2365,7 +2390,7 @@ let TRIG=0.09;
 const updTrig = () => { TRIG = 0.15 - S.sens*0.0012; };
 
 function processFrame(mediaTime){
-  if(!armed || !vid.videoWidth) return;
+  if(!armed || !vid.videoWidth || camSideways()) return;
   if(mediaTime===lastMedia) return;
   if(lastMedia>=0){ const d=mediaTime-lastMedia; if(d>0 && d<0.2){ frameDts.push(d); if(frameDts.length>90) frameDts.shift(); } }
   lastMedia=mediaTime;
@@ -2378,8 +2403,7 @@ function processFrame(mediaTime){
   // the last one, that start was a false alarm and the run waits for the first gate again.
   const order=[...S.lines].sort((a,b)=>a.d-b.d), started=order.some(l=>det[l.id]&&(det[l.id].active||det[l.id].done));
   if(started && lastGateAt!=null && mediaTime-lastGateAt>3*(S.slow||1) && Object.keys(crossings).length<S.lines.length){
-    for(const l of order){ const st=det[l.id]; if(st){ st.active=false; st.done=false; st.samples=[]; } }
-    crossings={}; lastGateAt=null; setStatus(); renderRunCard();
+    falseStart();
   }
   for(const l of S.lines){
     const st=det[l.id]||(det[l.id]={bg:null,warm:0,active:false,samples:[],below:0,done:false,level:0});
@@ -2423,6 +2447,7 @@ function processFrame(mediaTime){
     st.prev=[mediaTime,frac];
   }
 }
+function falseStart(){ for(const l of S.lines){ const st=det[l.id]; if(st){ st.active=false; st.done=false; st.samples=[]; } } crossings={}; lastGateAt=null; setStatus(); renderRunCard(); }
 function finalize(l,st){
   // Torso time, finer than one frame: find the moments the strip became half covered and stopped being
   // half covered by interpolating between frames, and take the middle. Falls back to the weighted centre.
@@ -2436,11 +2461,14 @@ function finalize(l,st){
   let w=0,tw=0; for(const [t,f] of sm) if(f>=half){ w+=f; tw+=t*f; }
   crossings[l.id]= (up!=null && down!=null && down>up) ? (up+down)/2 : (w ? tw/w : sm[0][0]);
   st.active=false; st.done=true; st.samples=[];
+  // nobody reaches a gate before the one ahead of it: a bumped phone or a light change set them off, so wait for the real run
+  const t=[...S.lines].sort((a,b)=>a.d-b.d).map(x=>crossings[x.id]).filter(x=>x!=null);
+  if(t.some((x,i)=>i&&x-t[i-1]<.02*(S.slow||1))){ falseStart(); toast('Gates went off together. Still waiting for the run.',3200); return; }
   beep(1175,.05);
   if(Object.keys(crossings).length>=S.lines.length) onRunComplete();
   else { setStatus(); renderRunCard(); }
 }
-function finalizeOpen(){ for(const l of S.lines){ const st=det[l.id]; if(st&&st.active&&st.samples.length) finalize(l,st); } }
+function finalizeOpen(){ for(const l of [...S.lines].sort((a,b)=>a.d-b.d)){ const st=det[l.id]; if(st&&st.active&&st.samples.length) finalize(l,st); } }
 
 let lastRvfc=0, rvfcId=null;
 const hasRvfc='requestVideoFrameCallback' in HTMLVideoElement.prototype;
@@ -2554,13 +2582,20 @@ function gateSeg(l){
 
 /* ---------- drawing ---------- */
 let fitKey='';
+// after leaving the app or a quick turn, a phone can hand back an upright picture on a sideways screen. Never squeeze it in:
+// hide it and open the camera again. If the camera really only gives that shape, use it after a few tries
+let sideTries=0;
+const camSideways=()=>source==='camera' && sideTries<4 && vid.videoHeight>vid.videoWidth && innerWidth>innerHeight;
 function fitCanvas(){
+  if(camSideways()) return;
   const w=vid.videoWidth||1280, h=vid.videoHeight||720, sc=Math.min(1,1280/w), W=Math.round(w*sc), H=Math.round(h*sc);
   if(cv.width!==W||cv.height!==H){ cv.width=W; cv.height=H; }
 }
 function fitStage(){
-  const st=$('stage'), lb=st.parentElement, pw=Math.ceil(lb.clientHeight*cv.width/cv.height)+'px', ph=Math.ceil(lb.clientWidth*cv.height/cv.width)+'px';
-  if(lb.dataset.p!==pw+ph){ lb.dataset.p=pw+ph; lb.style.setProperty('--picw',pw); lb.style.setProperty('--pich',ph); }
+  const st=$('stage'), lb=st.parentElement, L=$('live'), tall=L.classList.contains('time')&&!L.classList.contains('fs')&&innerWidth>innerHeight&&$('fileCtl').hidden, bar=tall?L.querySelector('.lbar').offsetHeight:0;
+  L.classList.toggle('tall',tall); L.style.setProperty('--barh',bar+'px');
+  const pw=Math.ceil((lb.clientHeight-bar)*cv.width/cv.height)+'px', ph=Math.ceil(lb.clientWidth*cv.height/cv.width)+'px';
+  if(lb.dataset.p!==pw+ph){ lb.dataset.p=pw+ph; L.style.setProperty('--picw',pw); lb.style.setProperty('--pich',ph); }
   const w=st.clientWidth, h=st.clientHeight, key=`${w}x${h}x${cv.width}x${cv.height}`;
   if(key===fitKey||!w||!h) return; fitKey=key;
   const s=Math.min(w/cv.width,h/cv.height);
@@ -2581,7 +2616,7 @@ function draw(){
   if(!liveOpen) return;
   tickFallback(); fitCanvas(); fitStage();
   const W=cv.width, H=cv.height, cal=calOn() && !calMode, editing=liveMode==='align';
-  if(source!=='none' && vid.readyState>=2) ctx.drawImage(vid,0,0,W,H); else drawPlaceholder(W,H);
+  if(source!=='none' && vid.readyState>=2 && !camSideways()) ctx.drawImage(vid,0,0,W,H); else drawPlaceholder(W,H);
   if(loupe) grabLoupe(W,H);
   const u=Math.max(1,W/(parseFloat(cv.style.width)||W)), fs=Math.max(14,Math.round(W/58),editing?Math.round(15*u):0), ph=Math.round(fs*1.55);
   if(!cal && editing && !calMode){
@@ -2918,33 +2953,35 @@ function renderLines(){
   pressed('#dirSeg2 [data-dir]', b=>b.dataset.dir===S.dir);
   $('unitSeg2').hidden=!isPv(); pressed('#unitSeg2 [data-un]', b=>b.dataset.un===uTag());
 }
-$('lines').addEventListener('input',e=>{
+const gateInput=e=>{
   const id=e.target.dataset.d; if(!id) return;
   const l=S.lines.find(x=>x.id===id); let v=parseFloat(e.target.value); if(!l||!isFinite(v)) return; if(isPv()) v=-Math.abs(uIn(v)); else v=rin(v);
-  l.d=v; if(det[l.id]) det[l.id].bg=null; syncGenFromLines(); autoName(); save(); renderLiveHead();
-});
-$('lines').addEventListener('change',()=>renderLines());
-function redistribute(span){
-  const n=S.lines.length; if(n<2) return;
-  S.lines.sort((a,b)=>a.d-b.d);
-  S.lines.forEach((l,i)=>{ l.d=r1(span.d0+(span.d1-span.d0)*i/(n-1)); if(!calOn()){ l.x=span.x0+(span.x1-span.x0)*i/(n-1); l.xt=null; } });
-  armed=false; resetDetection(); syncGenFromLines(); autoName(); save(); renderAlign(); renderLiveHead(); setStatus();
+  if(S.lines.some(x=>x!==l&&Math.abs(x.d-v)<.05)){ toast('There is already a gate there'); return; }
+  l.d=v; gatesChanged();
+};
+for(const id of ['lines','dkMid']){ $(id).addEventListener('input',gateInput); $(id).addEventListener('change',()=>{ renderLines(); $('dkMid').innerHTML=''; renderDock(); }); }
+function gatesChanged(){
+  armed=false; resetDetection();
+  if(S.mode==='fly' && !flyPairExists()) S.fly=setupLen();
+  syncGenFromLines(); autoName(); save(); renderAlign(); renderLiveHead(); renderDock(); setStatus();
 }
-function currentSpan(){
-  const s=[...S.lines].sort((a,b)=>a.d-b.d), f=s[0], l=s[s.length-1];
-  if(calOn() && !isPv()) return {d0:S.cal.a, d1:S.cal.b};
-  return {d0:+f.d, d1:+l.d, x0:f.x, x1:l.x};
-}
-$('lines').addEventListener('click',e=>{
-  const id=e.target.closest('[data-del]')?.dataset.del; if(!id) return;
-  if(S.lines.length<=2){ toast('Keep at least two gates'); return; }
-  { const span=currentSpan(); S.lines=S.lines.filter(l=>l.id!==id); delete det[id]; redistribute(span); renderLines(); }
-});
-$('btnAdd').onclick=()=>{
+// a new gate goes in the middle of the widest gap; the others stay exactly where they are
+function addGate(){
   if(S.lines.length>=13){ toast('13 gates is the most'); return; }
   if(isPv() && S.lines.length>=8){ toast('8 gates is the most for the vault'); return; }
-  const span=currentSpan(); S.lines.push({id:uid(),d:span.d1,x:span.x1??.5}); redistribute(span);
-};
+  const g=[...S.lines].sort((a,b)=>a.d-b.d); let k=0; for(let i=1;i<g.length-1;i++) if(g[i+1].d-g[i].d>g[k+1].d-g[k].d+1e-6) k=i;
+  const a=g[k], b=g[k+1], d=r1((+a.d+ +b.d)/2);
+  if(d<=+a.d||d>=+b.d){ toast('No room for another gate'); return; }
+  S.lines.push({id:uid(),d,x:(a.x+b.x)/2}); buzz(12); gatesChanged(); toast(`Gate added at ${gLab(d)}. Tap it to change.`,3200);
+}
+function dropGate(id){
+  if(S.lines.length<=2){ toast('Keep at least two gates'); return; }
+  const l=S.lines.find(x=>x.id===id); if(!l) return;
+  S.lines=S.lines.filter(x=>x!==l); delete det[id]; buzz(12); gatesChanged(); toast(`${gLab(l.d)} gate removed`,2200);
+}
+const dropTap=e=>{ const id=e.target.closest('[data-del]')?.dataset.del; if(id) dropGate(id); };
+$('lines').addEventListener('click',dropTap); $('dkMid').addEventListener('click',dropTap);
+$('btnAdd').onclick=addGate;
 $('btnSpread').onclick=()=>{
   const s=[...S.lines].sort((a,b)=>a.d-b.d), n=s.length;
   s.forEach((l,i)=>{ const f=i/(n-1); l.x=0.15+0.70*(S.dir==='rtl'?1-f:f); l.xt=null; if(det[l.id]) det[l.id].bg=null; });
@@ -2998,8 +3035,8 @@ function syncLensUI(){
   const want=S.lens||'1';
   qa('.lensSeg [data-lens]').forEach(b=>{ b.setAttribute('aria-pressed',String(b.dataset.lens===want)); b.disabled = source==='camera' && b.dataset.lens==='0.5' && !lensIds['0.5']; });
 }
-let camInfo=null, camT=-1, camAt=0, camBusy=0, camAway=false;
-async function openCamera(){ camBusy++; try{ await openCam(); }finally{ camBusy--; camT=-1; camAt=performance.now(); } }
+let camInfo=null, camT=-1, camAt=0, camOpenAt=0, camBusy=0, camAway=false;
+async function openCamera(){ camBusy++; try{ await openCam(); }finally{ camBusy--; camT=-1; camAt=camOpenAt=performance.now(); } }
 async function openCam(){
   const want=S.lens||'1', dev= lensIds[want] ? {deviceId:{exact:lensIds[want]}} : {facingMode:'environment'};
   if(stream){ stream.getTracks().forEach(t=>t.stop()); stream=null; }
@@ -3052,9 +3089,12 @@ async function wakeCamera(){
 }
 setInterval(()=>{
   const now=performance.now();
-  if(!liveOpen||source!=='camera'||camBusy||document.hidden){ camAt=now; return; }
+  if(!liveOpen||source!=='camera'||camBusy||document.hidden||innerWidth<innerHeight&&uprightMQ.matches){ camAt=now; return; }
   const tr=stream&&stream.getVideoTracks()[0], dead=!tr||tr.readyState==='ended';
   const f=hasRvfc?lastRvfc:vid.currentTime;
+  const side=camSideways();
+  if(side && now-camOpenAt>900){ sideTries++; wakeCamera(); return; }
+  if(!side && sideTries<4) sideTries=0;
   if(f!==camT && !dead){ camT=f; camAt=now; return; }
   if(dead || now-camAt>(tr.muted?900:2500)) wakeCamera();
 },500);
@@ -3209,7 +3249,7 @@ window.addEventListener('resize',()=>{ if(!$('turnIt').hidden) turnText(); });
 $('turnX').onclick=()=>{ resetDetection(); endSession(false); };   // saved runs stay, and open like after any session
 function openLive(){
   audioInit();
-  alignMore=false; liveOpen=true; hideBars(true); S.sid=uid(); S.sidStart=Date.now(); save();
+  alignMore=false; liveOpen=true; sideTries=0; hideBars(true); S.sid=uid(); S.sidStart=Date.now(); save();
   $('live').hidden=false; document.body.classList.add('live-on');
   liveMode='align'; timingOn=false; armed=false; justSaved=null; camErr=false; calMode=null; fitKey='';
   sessCal=false; postCal=null;
@@ -3297,7 +3337,7 @@ function setStatus(){
   const k=t.indexOf(' · '); $('statusText').innerHTML= k<0 ? esc(t) : `${esc(t.slice(0,k))}<span class="st-x"> · ${esc(t.slice(k+3))}</span>`;
   $('live').classList.toggle('rec',ph==='rec');
   const on=timingOn||armed;
-  $('btnTiming').classList.toggle('on',on); $('btnTimingText').textContent= on ? 'Stop timing' : 'Start timing';
+  $('btnTiming').classList.toggle('on',on); $('btnTimingText').textContent= on ? 'Stop timing' : S.athlete ? `Start · ${S.athlete.split(' ')[0]}` : 'Start timing';
   { const sv=$('lvSave'), dn=ph==='done'; if(sv){ sv.hidden=!dn; sv.disabled=!S.athlete; sv.textContent=S.athlete?`Save · ${S.athlete.split(' ')[0]}`:'Tap who ran first'; } $('btnTiming').hidden=dn; $('live').classList.toggle('isdone',dn); }
   const ft=$('fsTiming'); ft.textContent= on ? 'Stop timing' : 'Start timing'; ft.classList.toggle('danger',on); ft.classList.toggle('primary',!on);
   ft.hidden = liveMode!=='time';
@@ -3316,6 +3356,7 @@ function lanePic(n,mid,gates){
   else g=C.map(([x])=>cone(m(fx(x)),F,1.5)+cone(m(x),N,1.9)).join('')+P.map(([x,y],i)=>i<n?`<circle cx="${x}" cy="${y}" r="8" fill="#FFC933"/><text x="${x}" y="${y+3.8}" text-anchor="middle" style="fill:#1E1600">${i+1}</text>`:i===n?`<circle class="nx" cx="${x}" cy="${y}" r="9"/><circle cx="${x}" cy="${y}" r="6.5" fill="#fff" stroke="#F59A5B" stroke-width="3"/>`:`<circle cx="${x}" cy="${y}" r="4.5" fill="var(--bg)" stroke="var(--muted)" stroke-width="1.8"/>`).join('');
   return `<svg class="lanepic" viewBox="0 ${gates?4:2} 160 ${gates?80:72}" aria-hidden="true"><path d="M22 ${F}H138L156 ${N}H4z" fill="#A8432E"/><path d="M22 ${F}H138M4 ${N}H156" stroke="#fff" stroke-width="2.4"/>${g}</svg>`;
 }
+let dkLast='';
 function renderDock(){
   const big=bigAlign(), L=$('live'); if(L.classList.contains('big')!==big){ L.classList.toggle('big',big); fitKey=''; }
   $('dock').hidden=!big; if(!big) return '';
@@ -3326,8 +3367,9 @@ function renderDock(){
   let b='', mid='';
   const go=(a,t)=>`<button class="dbtn dk-go" data-act="${a}">${t}</button>`, alt=(a,t)=>`<button class="dbtn" data-act="${a}">${t}</button>`;
   // what to do now: a picture of the lane, a short title, one line under it
-  const say=(pic,t,d,bar='')=>`${pic}<div class="dk-t">${bar}<b>${t}</b>${d?`<span>${d}</span>`:''}</div>`;
+  const say=(pic,t,d,bar='')=>`${pic}<div class="dk-t">${bar}${t?`<b>${t}</b>`:''}${d?`<span>${d}</span>`:''}</div>`;
   const ds=S.lines.map(l=>+l.d).sort((x,y)=>x-y), gp=()=>lanePic(9,false,ds);
+  const gates=()=>`<div class="dk-g">${[...S.lines].sort((a,b)=>a.d-b.d).map((l,i)=>`<span class="gchip"><span class="unit" data-u="${isPv()?uTag():rU()}"><input class="inp" type="number" step="any" data-d="${l.id}" id="d-k${l.id}" value="${isPv()?uNum(-l.d):rd(l.d)}" aria-label="Gate ${i+1} distance"></span>${S.lines.length>2?`<button type="button" data-del="${l.id}" aria-label="Remove gate ${i+1}">×</button>`:''}</span>`).join('')}</div>`, plus=()=>alt('addGate','+ Gate');
   if(source==='none') mid=say(lanePic(0,false),'Camera is off','Turn it on to start');
   else if(calMode){ const n=calMode.pts.length, N=calMode.mid?2:4, bad=n===4, [t,d]=bad?[BAD_T[laneBad(calMode.pts)]||'Not a lane yet']:((calMode.mid?CAL_STEPS_MID:calSteps())[n]||'').split(', ');
     mid=say(lanePic(n,calMode.mid),esc(t||'Done'),bad?'Drag the dots onto your cones<em>&nbsp;</em>':(d?'Tap the '+esc(d):'')+`<em>${n?'Drag a dot to move it':'&nbsp;'}</em>`,`<i class="dk-p" role="img" aria-label="Point ${Math.min(n+1,N)} of ${N}">${Array.from({length:N},(_,i)=>`<u class="${i<n?'ok':i===n?'on':''}"></u>`).join('')}</i>`);
@@ -3335,10 +3377,10 @@ function renderDock(){
   else if(!calOn()){ mid=say(lanePic(0,false),'4 quick taps','Tap where the lane lines meet your cones'); b=go('calGo','Start marking'); }
   else if(laneBad(S.cal.pts)){ mid=say(gp(),BAD_T[laneBad(S.cal.pts)],'Drag the dots onto your cones'); b=alt('calGo','Start over'); }
   else if(postCal==='third'){ mid=say(gp(),`Cone at ${esc(gLab(ds[0]))}?`,'Mark it too for the best accuracy'); b=alt('goTiming','Skip')+go('calMid','Mark it'); }
-  else if(!sessCal){ mid=say(gp(),'Same spot as last time?','Each gate should sit on its cone'); b=alt('calGo','Mark again')+go('keepCal','Start timing'); }
-  else { mid=say(gp(),'Lane marked',isPv()&&isBoard()?'Board off? Drag a dot':isPv()?'Mark off? Drag a dot':'Gate off? Drag a dot'); b=alt('calGo','Start over')+go('goTiming','Start timing'); }
-  if($('dkMid').innerHTML!==mid) $('dkMid').innerHTML=mid;
-  $('dkBtns').innerHTML=b; return '';
+  else if(!sessCal){ mid=say(gates(),'Same spot as last time?','Each gate should sit on its cone'); b=alt('calGo','Mark again')+plus()+go('keepCal','Start timing'); }
+  else { mid=say(gates(),'',isPv()&&isBoard()?'Board off? Drag a dot':isPv()?'Mark off? Drag a dot':'Gate off? Drag a dot'); b=alt('calGo','Start over')+plus()+go('goTiming','Start timing'); }
+  if(dkLast!==mid||!$('dkMid').firstChild){ dkLast=mid; $('dkMid').innerHTML=mid; }
+  $('dkBtns').innerHTML=b; $('dkBtns').classList.toggle('three',b.includes('addGate')); return '';
 }
 function renderStageMsg(){
   renderDock();
@@ -3392,6 +3434,7 @@ function stageAct(a){
   else if(a==='calGo'){ $('railAlign').querySelector('.rtabs button')?.click(); startCal(); }
   else if(a==='calMid'){ $('railAlign').querySelector('.rtabs button')?.click(); postCal=null; startMid(); }
   else if(a==='goTiming'||a==='keepCal'){ goTiming(); }
+  else if(a==='addGate') addGate();
   else if(a==='calIntroOk'){ if(calMode) calMode.intro=false; renderStageMsg(); }
   else if(a==='calCancel'){ calMode=null; renderCal(); renderStageMsg(); syncFsUndo(); }
   else if(a==='calUndo'){ calMode.pts.pop(); renderCal(); renderStageMsg(); syncFsUndo(); }
@@ -3430,7 +3473,7 @@ function onRunComplete(){
   // keep watching a moment longer so the takeoff step is in
   if(stp && stp.rec){ stp.stopAt=(stp.lastT>0?stp.lastT:0)+0.7*(S.slow||1); }
   else if(source==='file') vid.pause();
-  beep(880,.09); beep(1320,.14,.13);
+  beep(880,.09); beep(1320,.14,.13); buzz(40);
   if(S.autoSave && S.athlete && currentGates().length>=2){ if(stp && stp.rec){ stepAutoSave=true; setStatus(); renderTime(); return; } saveRun(); return; }
   setStatus(); renderTime();
 }
@@ -3599,6 +3642,7 @@ function todayStats(){
   }
   return c;
 }
+let popAth='';
 function renderAgrid(){
   { const h=$('ahint'); if(h) h.innerHTML= isPro() ? 'Running order: hold a name and drag to move it. After each save the next athlete loads.' : `Free has room for ${PRO_CFG.freeAthletes} athletes. <button class="btn-link" style="font-size:12.5px;padding:0" data-pro="roster">Pro</button> adds your whole team, a running order and auto-loading the next athlete.`; }
   const c=todayStats(), ph=phase();
@@ -3606,15 +3650,17 @@ function renderAgrid(){
     const o=c[n], on=n===S.athlete, ord=isPro()?`<i class="ord">${k+1}</i>`:'';
     if(isPv()){ const L=on?S.pvL:defaultLefts(n), ru=runupOf(n,L);
       return `<button class="abtn ${on&&ph==='rec'?'rec':''}" data-ath="${esc(n)}" aria-pressed="${on}">${ord}<b>${esc(shortName(n))}</b><span class="num">${L}L${ru?' · '+fmtRun(ru):' · no run-up set'}${o?` · ${o.n} today${o.best!=null?' · '+f2(o.best)+' m/s':''}`:''}</span></button>`; }
-    return `<button class="abtn ${on&&ph==='rec'?'rec':''}" data-ath="${esc(n)}" aria-pressed="${on}">${ord}<b>${esc(shortName(n))}</b><span class="num two">${o?`${o.best!=null?`<span>Best ${f2(o.best)}</span>`:''}<span>${plural(o.n,'run')}</span>`:'No runs yet'}</span></button>`;
+    return `<button class="abtn ${on&&ph==='rec'?'rec':''}" data-ath="${esc(n)}" aria-pressed="${on}">${ord}<b>${esc(shortName(n))}</b><span class="num two">${on&&ph!=='rec'?'<span class="upn">Up next</span>':o?`${o.best!=null?`<span>Best ${f2(o.best)}</span>`:''}<span>${plural(o.n,'run')}</span>`:'No runs yet'}</span></button>`;
   }).join('') : '<div class="empty" style="grid-column:1/-1">Add your athletes below. Their names become big buttons here.</div>';
+  $('agrid').classList.toggle('picked',S.roster.includes(S.athlete));
+  if(popAth){ const b=[...$('agrid').children].find(x=>x.dataset.ath===popAth); if(b) b.classList.add('pop'); popAth=''; }
 }
 function pickAthlete(name){
+  buzz(25); popAth=name;
   const ph=phase();
   if(isPv() && ph!=='rec' && ph!=='done') S.pvL=defaultLefts(name); // each vaulter starts on the lefts they used last
   if(ph==='rec'||ph==='done'){ S.athlete=name; save(); renderTime(); setStatus(); renderFsAth(); return; }
   justSaved=null;
-  if(S.athlete===name && !timingOn){ S.athlete=''; save(); renderTime(); renderFsAth(); return; }
   S.athlete=name; save();
   if(timingOn && liveMode==='time') tryStartRun(); else { renderTime(); setStatus(); renderStageMsg(); renderFsAth(); }
 }
@@ -3629,7 +3675,7 @@ $('agrid').onclick=e=>{ const b=e.target.closest('[data-ath]'); if(b) pickAthlet
     const r=btn.getBoundingClientRect(), gh=btn.cloneNode(true);
     gh.classList.add('aghost'); Object.assign(gh.style,{position:'fixed',left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',zIndex:80,pointerEvents:'none',margin:0});
     document.body.appendChild(gh); btn.classList.add('dragsrc'); G.classList.add('dragging');
-    drag={el:btn, gh, dx:x-r.left, dy:y-r.top}; try{ navigator.vibrate&&navigator.vibrate(12); }catch(e){}
+    drag={el:btn, gh, dx:x-r.left, dy:y-r.top}; buzz(12);
   }
   function move(x,y){
     if(!drag) return; drag.gh.style.left=(x-drag.dx)+'px'; drag.gh.style.top=(y-drag.dy)+'px';
