@@ -100,6 +100,7 @@ body.live-on{overflow:hidden}
 .turnit.soon{animation:tiSoon .2s .8s both}/* the app is already turning the screen: only show this if that didn't work */
 @keyframes tiSoon{from{opacity:0}}
 @keyframes tiTurn{0%,18%{transform:none}55%,88%{transform:rotate(90deg)}100%{transform:none}}
+.turnit .ti-tab,.turnit.tab .ti-ph:not(.ti-tab),.turnit.wide svg{display:none}.turnit.tab .ti-tab{display:inline}
 @media (prefers-reduced-motion:reduce){.ti-ph{animation:none;transform:rotate(90deg)}}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:21;background:var(--bg)}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -536,6 +537,7 @@ details.fix .frow{display:grid;grid-template-columns:52px 1fr auto;gap:8px;align
 
 /* run report */
 .report{display:flex;flex-direction:column;gap:16px}
+.report h1.rt{background:none;border:0;padding:0}
 .report .rt{font:800 clamp(38px,6vw,56px)/.95 var(--f-disp);letter-spacing:.005em;text-transform:uppercase;overflow-wrap:anywhere}
 .report .meta{color:var(--muted);font-size:17px;margin-top:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .rtiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -648,9 +650,12 @@ details[open].more>summary::before,.chartdet[open]>summary::before{transform:rot
 /* results */
 .resacts{display:flex;gap:10px;align-items:center;margin:0 0 10px;flex-wrap:wrap}
 /* session board */
-#v-results .pagehead{margin-bottom:6px}
+@media (max-width:380px){.sesstop,.sesstop .resacts{gap:6px}.sesstop .btn{padding-inline:12px;column-gap:6px}}
+#v-results .pagehead{padding-block:12px 0}#v-results #sessTop:not([hidden])+.pagehead{padding-top:4px}
+#v-results #resBody{gap:12px}#v-results #resBody>.card{margin-bottom:0}#v-results .sess-ath{gap:8px}#v-results .sr-list,#v-results .sa-best{margin-top:0}#v-results .sr-list{padding-top:4px}
+.demobar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 8px 8px 14px;border:1.5px dashed var(--line-2);border-radius:14px;font-size:14px;line-height:1.3;color:var(--muted)}.demobar b{color:var(--ink)}.demobar .btn{flex:none}
 /* the page scrolls inside body, which already starts below the clock, so 0 is right under it */
-.sess-who{position:sticky;top:0;z-index:5;display:flex;gap:8px;padding:8px 16px 10px;margin:0 -16px 6px;background:var(--bg);overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
+.sess-who{position:sticky;top:0;z-index:5;display:flex;gap:8px;padding:8px 16px;margin:-4px -16px;background:var(--bg);overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
 .sess-who::-webkit-scrollbar{display:none}
 .sess-who>*{flex:none}
 .sess-who [aria-current="true"]{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
@@ -742,8 +747,7 @@ details[open].more>summary::before,.chartdet[open]>summary::before{transform:rot
 .sh-fmt{margin:4px 0 12px}
 .sh-prev{display:flex;justify-content:center}.sh-prev img{display:block;max-width:100%;max-height:52vh;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
 .sh-acts{margin-top:14px;gap:10px}.sh-acts>*{flex:1}
-.sesstop{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}.sesstop .sessback{margin:0}.sesstop .resacts{margin:0;flex-wrap:nowrap}#sessActs{display:flex}
-#v-results .sessback{margin-bottom:6px}
+.sesstop{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-block:14px 6px}.sesstop .sessback{margin:0}.sesstop .resacts{margin:0;flex-wrap:nowrap}#sessActs{display:flex}
 .sessrow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:12px;width:100%;text-align:left;cursor:pointer;font:inherit;color:var(--ink);margin-bottom:10px}
 .sessrow .sr-l{display:flex;flex-direction:column;gap:3px;min-width:0}.sessrow .sr-l b{font:800 18px/1.2 var(--f-disp)}
 .sessrow .m{font-size:13px;line-height:1.35;color:var(--muted);overflow-wrap:anywhere}
@@ -1145,7 +1149,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 #v-timer:not(.subpage) #evTiles .tile span{display:none}
 #v-timer:not(.subpage) #evTiles .tile b{font-size:17px!important}
 #v-timer:not(.subpage) #evTiles .tile svg{width:34px;height:22px}
-#v-timer:not(.subpage) #poleSeg,#v-timer:not(.subpage) #jumpSeg{margin-top:10px}
+#v-timer:not(.subpage) #poleSeg,#v-timer:not(.subpage) #jumpSeg{margin-block:10px}
 #v-timer:not(.subpage) [data-step="1"].card{padding:0!important;background:none!important;border:0!important;box-shadow:none!important}
 #v-timer:not(.subpage) [data-step="1"] .card-t,#v-timer:not(.subpage) #poleSegH,#v-timer:not(.subpage) #poleHelp,#v-timer:not(.subpage) #pvHelp,#v-timer:not(.subpage) [data-step="1"] .evhow,#v-timer:not(.subpage) #setupSum{display:none!important}
 #qSrc button{min-height:38px}
@@ -1229,8 +1233,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   .live.big.widepic .dk-t{flex:none}.live.big.widepic .dk-p{margin-inline:auto;width:190px}
   .live.big.widepic .lanepic{width:min(250px,62vw)}
 }
-@media (min-aspect-ratio:16/10){
-  .live.big .lbody{grid-template-columns:minmax(0,var(--picw,80vw)) minmax(168px,1fr);grid-template-rows:minmax(0,1fr)}
+@media (orientation:landscape){
+  .live.big .lbody{grid-template-columns:minmax(0,min(var(--picw,80vw),100% - var(--panel))) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
   .dock{display:flex;flex-direction:column;align-items:stretch;gap:12px;padding:12px}
   .live.big .dock{padding-top:12px}.dk-a{flex-wrap:wrap;align-items:center;justify-content:space-between}
   .dk-h{position:static;flex:1;min-width:0;font-size:18px;text-wrap:balance}
@@ -1242,11 +1246,45 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   .dk-b{flex-direction:column}.dock .dk-b .dbtn{flex:none}.dock .dk-b .dk-go{min-height:58px}
 }
 @media (max-width:380px){.dock{padding:12px;gap:12px 8px}.dk-a,.dk-b{gap:8px}.dock .dbtn.icon{width:46px}.dock .dk-b .dbtn{font-size:15px;padding:0 8px}}
-@media (min-aspect-ratio:16/10) and (max-height:400px){.live.big .dock{padding-top:10px}.dk-h{font-size:15px}.dk-a{gap:6px}.dk-a .dbtn.icon{width:40px}.lanepic{max-width:124px}.dk-m{gap:8px}.dk-t b{font-size:18px}.dk-t span{font-size:14px;margin-top:2px}.dk-p{margin-bottom:7px}.dock{gap:8px;padding:10px}.dock .dbtn{min-height:44px}.dock .dk-b .dk-go{min-height:48px}}
-/* phone on its side while timing: one slim bar, the rest is picture */
-@media (max-height:520px) and (orientation:landscape){
+@media (orientation:landscape) and (max-height:400px){.live.big .dock{padding-top:10px}.dk-h{font-size:15px}.dk-a{gap:6px}.dk-a .dbtn.icon{width:40px}.lanepic{max-width:124px}.dk-m{gap:8px}.dk-t b{font-size:18px}.dk-t span{font-size:14px;margin-top:2px}.dk-p{margin-bottom:7px}.dock{gap:8px;padding:10px}.dock .dbtn{min-height:44px}.dock .dk-b .dk-go{min-height:48px}}
+/* iPad on its side: the same layout with a wider panel and bigger words */
+.live{--panel:168px;--rail:clamp(250px,31vw,340px)}
+@media (orientation:landscape) and (min-height:600px){
+  .live{--panel:clamp(260px,27vw,340px);--rail:clamp(290px,27vw,340px)}
+  .live.big .dock{padding:20px;gap:18px}.dk-h{font-size:22px}.dk-a .dbtn.icon{width:52px}
+  .dk-m{gap:20px}.lanepic{max-width:260px}.dk-t b{font-size:26px}.dk-t span{font-size:18px}
+  .dock .dbtn{min-height:54px;font-size:17px}.dock .dk-b .dk-go{min-height:66px;font-size:20px}
+}
+/* timing and the full Align panel: the picture keeps its own shape and the panel takes the rest, like marking */
+.live:not(.big):not(.fs) .stage{height:auto;background:var(--bg)}
+.live:not(.big):not(.fs) .lbody{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,min(var(--pich,46vh),50vh)) minmax(0,1fr)}
+@media (orientation:landscape){
+  .live:not(.big):not(.fs) .lbody{grid-template-columns:minmax(0,min(var(--picw,80vw),100% - var(--rail))) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+  .live:not(.big):not(.fs) .rail{border-left:0;border-top:0}
+}
+/* what sits on the picture keeps to the picture, also when there's room around it */
+.stage .status{left:calc(10px + var(--px,0px));bottom:calc(10px + var(--py,0px));max-width:calc(100% - 20px - 2*var(--px,0px))}
+.stage .fpschip{right:calc(10px + var(--px,0px));top:calc(10px + var(--py,0px))}
+.live.big .stage .fpschip{right:calc(10px + var(--px,0px));bottom:calc(10px + var(--py,0px))}
+.live.rec .stage::after{inset:var(--py,0px) var(--px,0px)}
+.live .agrid{grid-template-columns:repeat(auto-fill,minmax(min(112px,100%),1fr))}
+.live .abtn{padding-right:12px}.live .abtn:has(.ord) b{padding-right:20px}
+.runcard .ln{margin-left:.28em}.runcard .btn{column-gap:0}.rc-name.sv{display:flex;flex-wrap:wrap;gap:0 .4em}.rc-name.sv .num{text-transform:none}
+.abtn .two{display:flex;flex-wrap:wrap;gap:0 8px}.abtn .two>span{opacity:1!important;white-space:nowrap}
+/* timing sideways: one slim bar, the rest is picture */
+@media (orientation:landscape){
   .live.time .lbar2:has(#fileCtl[hidden]):has(#btnHs[hidden]){display:none}
   .live.time .lbar2 #srcSeg,.live.time .lbar2 #btnCam,.live.time .lbar2 .lensSeg{display:none}
+}
+/* a phone on its side has little height, so "saved" is one line and the next athlete is right under it */
+@media (orientation:landscape) and (max-height:520px){
+  .live .runcard{padding:10px 12px 10px 16px;gap:8px}.live .runcard .rc-k,.live .runcard .ln{display:none}   /* the picture already says Recording, Saved */
+  .live .runcard .rc-name{font-size:22px}.live .runcard .rc-name.nm-xl{font-size:17px}
+  .live .runcard.saved{flex-direction:row;align-items:center;justify-content:space-between;padding:6px 6px 6px 14px}
+  .live .runcard.saved :is(.rc-sub,.rc-pr.locked){display:none}.live .runcard.saved .rc-name{font-size:18px}
+  .live .runcard.saved:has(.rc-pr:not(.locked)){flex-wrap:wrap}
+  .live .runcard.saved .row{gap:6px;flex-wrap:nowrap;flex:none}.live .runcard.saved .btn{flex:none;min-height:40px;padding:0 10px;font-size:13px}
+  .live .rtabs button{min-height:34px;padding-block:4px}
 }
 #calBox .calin .unit{min-width:0}
 @media print{#live{display:none!important}}
@@ -1317,9 +1355,11 @@ b.addEventListener('click',go);b.addEventListener('keydown',function(e){if(e.key
         function sync(){var pv=[].some.call(G.querySelectorAll('[data-ev]'),function(b){return b.getAttribute('aria-pressed')==='true'});
           G.hidden=!(open||pv); J.setAttribute('aria-pressed',String(open||pv));
           [].forEach.call(document.querySelectorAll('#evTiles .tiles [data-ev]'),function(b){b.classList.toggle('dim',open&&!pv)});document.getElementById('evTiles').classList.toggle('jopen',open&&!pv);}
-        J.addEventListener('click',function(){open=!open||[].some.call(G.querySelectorAll('[data-ev]'),function(b){return b.getAttribute('aria-pressed')==='true'});sync()});
+        // always lands on a real jump (the last one used, or Vault), so Start session never times a sprint from here
+        J.addEventListener('click',function(){var bs=[].slice.call(G.querySelectorAll('[data-ev]'));if(bs.some(function(b){return b.getAttribute('aria-pressed')==='true'}))return;
+          var k='pv';try{k=localStorage.getItem('gcl.jump')||k}catch(e){}(bs.filter(function(b){return b.dataset.ev===k})[0]||bs[0]).click()});
         [].forEach.call(document.querySelectorAll('#evTiles .tiles [data-ev]'),function(b){b.addEventListener('click',function(){open=false;setTimeout(sync)})});
-        G.addEventListener('click',function(){open=false;setTimeout(sync)});
+        G.addEventListener('click',function(e){var b=e.target.closest('[data-ev]');if(b)try{localStorage.setItem('gcl.jump',b.dataset.ev)}catch(x){}open=false;setTimeout(sync)});
         new MutationObserver(sync).observe(G,{subtree:true,attributes:true,attributeFilter:['aria-pressed']});sync();})();</script>
         <div class="field-h" id="poleSegH">Pole run type</div>
         <div class="seg seg-brand fill" id="poleSeg"><button data-pm="fly">Fly</button><button data-pm="sprint">Sprint</button></div>
@@ -1403,7 +1443,7 @@ b.addEventListener('click',go);b.addEventListener('keydown',function(e){if(e.key
         <h2 class="card-t"><span class="n">4</span>Details</h2>
         <div class="gen2">
           <label class="f">Test name<input id="test" placeholder="Flying 20 m"></label>
-          <label class="f">Location<input id="loc" placeholder="USF track"></label>
+          <label class="f">Location<input id="loc" placeholder="Your track"></label>
           <label class="f"><span>Session date · <span id="sdSrc" style="font-weight:500">today</span></span><input id="sDate" type="date"></label>
         </div>
         <p class="help">Uploaded videos fill in the date they were recorded. All optional.</p>
@@ -1431,7 +1471,7 @@ b.addEventListener('click',go);b.addEventListener('keydown',function(e){if(e.key
       <div><b>Practice finished.</b> The full report has rankings and where each athlete's speed peaked.</div>
       <button class="btn btn-primary btn-lg" id="resDoneOpen">Open practice report</button>
     </div>
-    <div class="resacts"><button class="btn btn-primary" id="resReport">Print report</button>
+    <div class="resacts"><button class="btn btn-primary" id="resReport">Report</button>
       <details class="menu"><summary class="btn" aria-label="More: copy or export">•••</summary><div class="menu-p"><button class="btn" id="resCopy">Copy results</button><button class="btn" id="resCsv">Export CSV<span class="protag">Pro</span></button></div></details></div>
     <div class="hscroll" id="resFilters">
       <div class="seg" id="resEv"><button data-v="all">All</button><button data-v="fly">Fly</button><button data-v="sprint">Sprint</button><button data-v="pv">Jumps</button></div>
@@ -1539,8 +1579,10 @@ b.addEventListener('click',go);b.addEventListener('keydown',function(e){if(e.key
     <svg viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="trg" x1="0" x2="1"><stop offset="0" stop-color="#F59A5B"/><stop offset=".5" stop-color="#D58FB3"/><stop offset="1" stop-color="#B48BF2"/></linearGradient></defs>
       <g fill="none" stroke="url(#trg)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M128 17A87 87 0 0 1 183 72"/><path d="M168 66l16 8l7 -16"/></g>
       <g class="ti-ph"><path d="M69 24h19M95 24h10" stroke="#fff" stroke-width="4" stroke-linecap="round"/><rect x="62" y="28" width="76" height="144" rx="15" fill="#0D0912" stroke="#fff" stroke-width="4"/>
-        <g transform="translate(100 100) rotate(-90)"><rect x="-61" y="-31" width="122" height="62" rx="8" fill="#3E5238"/><rect x="-61" y="-4" width="122" height="24" fill="#C25039"/><path d="M-61 -4H61M-61 8H61M-61 20H61" stroke="#fff" stroke-width="1.6"/><path d="M-40 -4l-5 10h10zM0 -4l-5 10h10zM40 -4l-5 10h10z" fill="#F59A5B" transform="translate(0 15)"/></g></g></svg>
-    <h2 id="turnT">Turn your phone sideways</h2><button class="dbtn" id="turnX">End session</button>
+        <g transform="translate(100 100) rotate(-90)"><rect x="-61" y="-31" width="122" height="62" rx="8" fill="#3E5238"/><rect x="-61" y="-4" width="122" height="24" fill="#C25039"/><path d="M-61 -4H61M-61 8H61M-61 20H61" stroke="#fff" stroke-width="1.6"/><path d="M-40 -4l-5 10h10zM0 -4l-5 10h10zM40 -4l-5 10h10z" fill="#F59A5B" transform="translate(0 15)"/></g></g>
+      <g class="ti-ph ti-tab"><rect x="49" y="31" width="102" height="138" rx="13" fill="#0D0912" stroke="#fff" stroke-width="4"/>
+        <g transform="translate(100 100) rotate(-90)"><rect x="-59" y="-41" width="118" height="82" rx="5" fill="#3E5238"/><rect x="-59" y="-2" width="118" height="30" fill="#C25039"/><path d="M-59 -2H59M-59 13H59M-59 28H59" stroke="#fff" stroke-width="1.6"/><path d="M-40 13l-6 12h12zM0 13l-6 12h12zM40 13l-6 12h12z" fill="#F59A5B" transform="translate(0 8)"/></g></g></svg>
+    <h2 id="turnT">Turn your phone sideways</h2><button class="dbtn" id="turnX">Close camera</button>
   </div>
   <div class="lbar">
     <button class="dbtn" id="lvEnd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg><span id="lvEndText">End session</span><span class="endshort">End</span></button>
@@ -1931,7 +1973,7 @@ document.addEventListener('click',e=>{
   if(e.target.closest('[data-demo="load"]')) loadDemo();
   else if(e.target.closest('[data-demo="remove"]')) removeDemo();
 });
-const demoBanner = () => hasDemo() ? `<div class="emptycard" style="padding:12px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;text-align:left"><span class="help" style="margin:0">You're looking at a sample session with made-up athletes.</span><button class="btn" data-demo="remove">Remove sample data</button></div>` : '';
+const demoBanner = () => hasDemo() ? `<div class="demobar"><span><b>Sample session.</b> Made-up athletes.</span><button class="btn btn-sm" data-demo="remove">Remove</button></div>` : '';
 const runLen = r => r.gates.length>1 ? r1(r.gates[r.gates.length-1].d-r.gates[0].d) : 0;
 const evName = (mode,fly,len,unit) => { const ft=unit==='ft', L=v=>ft?`${r1(v/0.3048)} ft`:`${v} m`; return mode==='sprint' ? `${L(len)} sprint` : mode==='pv' ? 'Pole vault' : `Flying ${fly?L(fly):'–'}`; };
 const runEv = r => r.mode==='pv' ? `${JUMPS[jOf(r)].name} · ${r.lefts||'?'}L` : evName(r.mode, r.fly, runLen(r), r.unit);
@@ -2523,7 +2565,8 @@ function fitStage(){
   if(key===fitKey||!w||!h) return; fitKey=key;
   const s=Math.min(w/cv.width,h/cv.height);
   $('live').classList.toggle('widepic',cv.width>cv.height);
-  cv.style.width=Math.floor(cv.width*s)+'px'; cv.style.height=Math.floor(cv.height*s)+'px';
+  const cw=Math.floor(cv.width*s), ch=Math.floor(cv.height*s); cv.style.width=cw+'px'; cv.style.height=ch+'px';
+  st.style.setProperty('--px',Math.floor((w-cw)/2)+'px'); st.style.setProperty('--py',Math.floor((h-ch)/2)+'px');
 }
 function drawPlaceholder(W,H){
   const g=ctx.createLinearGradient(0,0,0,H); g.addColorStop(0,'#16202D'); g.addColorStop(1,'#080C12');
@@ -3017,8 +3060,8 @@ function loadVideo(f,hs){
     vid.onloadeddata=null; source='file'; fitKey=''; trim={in:0,out:null}; vid.currentTime=0; resetDetection();
     hsRep=!!hs;
     if(hs){ fileCue=false; renderLive();
-      if(liveMode==='time' && S.athlete){ vid.play().catch(()=>{ fileCue=true; renderLive(); }); toast(`${hs.fps} fps rep recorded. Timing it now.`,3000); }
-      else toast(liveMode==='time'?`${hs.fps} fps rep recorded. Pick who ran, then press play.`:`${hs.fps} fps rep recorded. Pause on a clear frame to align.`,3600);
+      if(liveMode==='time' && S.athlete){ vid.play().catch(()=>{ fileCue=true; renderLive(); }); toast(`${hs.fps} fps run recorded. Timing it now.`,3000); }
+      else toast(liveMode==='time'?`${hs.fps} fps run recorded. Pick who ran, then press play.`:`${hs.fps} fps run recorded. Pause on a clear frame to align.`,3600);
       return; }
     // wait for a tap so a shaky start can be trimmed off before timing
     fileCue = liveMode==='time' && timingOn && !!S.athlete;
@@ -3093,7 +3136,13 @@ $('srcSeg').onclick=e=>{
    ========================================================= */
 /* Marking and timing with the camera are sideways only. The app turns the screen by itself, even with rotation lock on;
    where a device doesn't allow that (a browser, some tablets) a full screen asks for the turn and nothing under it works. */
-const uprightMQ=matchMedia('(orientation:portrait) and (pointer:coarse)');
+const uprightMQ=matchMedia('(orientation:portrait) and (any-pointer:coarse)');
+const isTablet=()=>Math.min(screen.width,screen.height)>=600;
+const devWord=()=>!isTablet()?'phone':/iPad|Macintosh/.test(navigator.userAgent)?'iPad':'tablet';
+// a tablet app can also be a tall, narrow window on a screen that's already sideways: turning wouldn't help there
+const screenIsWide=()=>{ const o=screen.orientation; return o&&o.type?o.type.startsWith('landscape'):Math.abs(window.orientation||0)===90; };
+function turnText(){ const wide=isTablet()&&screenIsWide(), T=$('turnIt'); T.classList.toggle('tab',isTablet()); T.classList.toggle('wide',wide);
+  $('turnT').textContent=wide?'Make the window wider':`Turn your ${devWord()} sideways`; }
 const needSide=()=>liveOpen && S.src==='camera';
 let sideOn=false;
 function holdSide(on){
@@ -3103,15 +3152,16 @@ function holdSide(on){
 }
 function syncSide(){
   const need=needSide(); if(need!==sideOn){ sideOn=need; holdSide(need); }
-  const up=need && uprightMQ.matches, was=!$('turnIt').hidden; $('turnIt').hidden=!up; $('turnIt').classList.toggle('soon',!!HS.plugin());
+  const up=need && uprightMQ.matches, was=!$('turnIt').hidden; $('turnIt').hidden=!up; $('turnIt').classList.toggle('soon',!!HS.plugin()); if(up) turnText();
   if(up && !was){   // points tapped and times taken before the turn don't fit the turned picture
     if(calMode) startCalOver();
-    if(timingOn){ armed=false; timingOn=false; resetDetection(); renderLive(); toast('Timing stopped. The phone was turned.',3200); }
+    if(timingOn){ armed=false; timingOn=false; resetDetection(); renderLive(); toast('Timing stopped. The '+devWord()+' was turned.',3200); }
   }
 }
 function startCalOver(){ calMode=null; calPlace=null; loupe=null; renderCal(); renderStageMsg(); syncFsUndo(); waitForPicture(); }
 uprightMQ.addEventListener('change',syncSide);
-$('turnX').onclick=()=>endSession(true);
+window.addEventListener('resize',()=>{ if(!$('turnIt').hidden) turnText(); });
+$('turnX').onclick=()=>{ resetDetection(); endSession(false); };   // saved runs stay, and open like after any session
 function openLive(){
   audioInit();
   alignMore=false; liveOpen=true; hideBars(true); S.sid=uid(); S.sidStart=Date.now(); save();
@@ -3438,6 +3488,7 @@ function nbspText(n){
 new MutationObserver(ms=>{ for(const m of ms) m.addedNodes.forEach(nbspText); }).observe(document.body,{childList:true,subtree:true});
 nbspText(document.body);
 const shortName = n => n.length>16 && n.includes(' ') ? n.split(' ')[0]+' '+n.split(' ').slice(-1)[0][0]+'.' : n;
+let cardPh='';
 function renderRunCard(){
   const ph=phase(), c=$('runCard'), who=S.athlete;
   c.className='runcard '+ph+(justSaved&&ph!=='saved'?' hassaved':'');
@@ -3473,9 +3524,10 @@ function renderRunCard(){
       <div class="row"><button class="btn btn-primary btn-lg" data-rc="save" ${who?'':'disabled'}>Save${who?' · '+esc(who.split(' ')[0]):''}</button><button class="btn btn-lg" data-rc="discard">${timingOn&&who&&source==='camera'?'Discard · re-run':timingOn&&who&&source==='file'?'Discard · try again':'Discard'}</button></div>
       ${source==='file'?fixGatesHTML():''}`;
   }
-  else if(ph==='saved') h=`<div class="rc-k"><i></i>Saved</div><div class="rc-name">${esc(shortName(justSaved.name))} · <span class="num">${justSaved.txt}</span></div>${prHTML(justSaved)}<div class="rc-sub">${timingOn?'Tap the next athlete to record their run.':'Tap Start timing to record more runs.'}</div><div class="row"><button class="btn" data-rc="undo">Undo save</button>${clipBtnHTML(justSaved.id)}</div>`;
+  else if(ph==='saved') h=`<div class="rc-k"><i></i>Saved</div><div class="rc-name sv"><span>${esc(justSaved.name.split(' ')[0])}<span class="ln">${esc(shortName(justSaved.name).split(' ').slice(1).join(' '))}</span></span> <span class="num">${justSaved.txt}</span></div>${prHTML(justSaved)}<div class="rc-sub">${timingOn?'Tap the next athlete to record their run.':'Tap Start timing to record more runs.'}</div><div class="row"><button class="btn" data-rc="undo">Undo<span class="ln">save</span></button>${clipBtnHTML(justSaved.id).replace("Share clip",`Share<span class="ln">clip</span>`)}</div>`;
   if(justSaved && ph!=='saved') h=`<div class="rc-saved"><span>Saved · <b>${esc(justSaved.name.split(' ')[0])}</b> · <span class="num">${justSaved.txt}</span>${justSaved.pr?' <span class="prchip">New PR</span>':''}</span><span class="row" style="gap:6px;flex-wrap:nowrap">${hasClip(justSaved.id)?`<button class="btn btn-sm" data-clip="${justSaved.id}">Clip</button>`:''}<button class="btn btn-sm" data-rc="undo">Undo</button></span></div>`+h;
   c.innerHTML=h; fitNames(c);
+  if(ph!==cardPh){ cardPh=ph; if(ph==='rec'||ph==='done'||ph==='saved') $('rail').scrollTop=0; }   // the new time is always on screen
 }
 $('runCard').addEventListener('toggle',e=>{ if(e.target.matches('details.fix')) fixOpen=e.target.open; },true);
 $('runCard').onclick=e=>{
@@ -3509,7 +3561,7 @@ function renderAgrid(){
     const o=c[n], on=n===S.athlete, ord=isPro()?`<i class="ord">${k+1}</i>`:'';
     if(isPv()){ const L=on?S.pvL:defaultLefts(n), ru=runupOf(n,L);
       return `<button class="abtn ${on&&ph==='rec'?'rec':''}" data-ath="${esc(n)}" aria-pressed="${on}">${ord}<b>${esc(shortName(n))}</b><span class="num">${L}L${ru?' · '+fmtRun(ru):' · no run-up set'}${o?` · ${o.n} today${o.best!=null?' · '+f2(o.best)+' m/s':''}`:''}</span></button>`; }
-    return `<button class="abtn ${on&&ph==='rec'?'rec':''}" data-ath="${esc(n)}" aria-pressed="${on}">${ord}<b>${esc(shortName(n))}</b><span class="num">${o?`${o.n} today${o.best!=null?' · best '+f2(o.best):''}`:'No runs today'}</span></button>`;
+    return `<button class="abtn ${on&&ph==='rec'?'rec':''}" data-ath="${esc(n)}" aria-pressed="${on}">${ord}<b>${esc(shortName(n))}</b><span class="num two">${o?`${o.best!=null?`<span>Best ${f2(o.best)}</span>`:''}<span>${plural(o.n,'run')}</span>`:'No runs yet'}</span></button>`;
   }).join('') : '<div class="empty" style="grid-column:1/-1">Add your athletes below. Their names become big buttons here.</div>';
 }
 function pickAthlete(name){
@@ -4117,12 +4169,12 @@ function renderResults(){
   const i=days.indexOf(S.res.day); $('dayPrev').disabled=i>=days.length-1; $('dayNext').disabled=i<=0;
   $('resPole').hidden=!hasPoleRuns(dayRuns(S.res.day));
   pressed('#resEv [data-v]', b=>b.dataset.v===S.res.ev); pressed('#resPole [data-v]', b=>b.dataset.v===S.res.pole);
-  $('resReport').innerHTML='Print report'+proTag();
+  $('resReport').innerHTML='Report'+proTag();
   const dr=dayRuns(S.res.day), d=new Date(S.res.day+'T12:00:00');
   const isToday=ymd(new Date())===S.res.day; $('resTitle').textContent= d.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
   const locs=[...new Set(dr.map(r=>r.location).filter(Boolean))];
-  $('resSub').textContent=`${isToday?'Today':d.getFullYear()}${locs.length?' · '+locs.join(', '):''} · ${plural(new Set(dr.map(r=>r.athlete)).size,'athlete')} · ${plural(dr.length,'rep')}`;
-  if(!isPro() && !dayRecent(S.res.day)){ $('resBody').innerHTML=proLockCard('history','This session is in your history',`Free shows ${FREE_SESS_TXT()}. This day's ${plural(dr.length,'run')} are saved and come back the moment Pro is on. Export CSV still works.`); return; }
+  $('resSub').textContent=`${isToday?'Today':d.getFullYear()}${locs.length?' · '+locs.join(', '):''} · ${plural(new Set(dr.map(r=>r.athlete)).size,'athlete')} · ${plural(dr.length,'run')}`;
+  if(!dayOpen(S.res.day,dr)){ $('resBody').innerHTML=proLockCard('history','This session is in your history',`Free shows ${FREE_SESS_TXT()}. This day's ${plural(dr.length,'run')} are saved and come back the moment Pro is on. Export CSV still works.`); return; }
   // a session is a results board, not analysis: every athlete's reps in order, numbers first. Charts live in Analytics.
   $('resBody').innerHTML = demoBanner() + sessBoardHTML(dr);
 }
@@ -4134,7 +4186,7 @@ function sessListRender(days,all){
     const dr=all.filter(r=>ymd(new Date(r.date))===k), who=[...new Set(dr.map(r=>r.athlete))];
     const evs=[...new Set(dr.map(r=>r.mode==='pv'?JUMPS[jOf(r)].name:runEv(r)))];
     let top=null; for(const r of dr){ const a=headline(r).a; if(a&&a.top&&(!top||a.top.v>top.v)) top={v:a.top.v,who:r.athlete}; }
-    const locked=!isPro() && !dayRecent(k), locs=[...new Set(dr.map(r=>r.location).filter(Boolean))];
+    const locked=!dayOpen(k,dr), locs=[...new Set(dr.map(r=>r.location).filter(Boolean))];
     return `<button class="card sessrow" data-day="${k}"><span class="sr-l"><b>${esc(dayLabel(k))}${locked?proTag():''}</b>
       <span class="m">${plural(dr.length,'run')} · ${who.length===1?esc(who[0]):plural(who.length,'athlete')}${locs.length?' · '+esc(locs[0]):''}</span>
       <span class="m">${esc(evs.length>3?evs.slice(0,3).join(' · ')+' …':evs.join(' · '))}</span></span>
@@ -4181,8 +4233,8 @@ function sessBoardHTML(dr){
   return chips+who.map((n,i)=>{
     const rs=rs0.filter(r=>r.athlete===n), B=sessBests(rs), bestIds=new Set(Object.values(B).map(x=>x.r.id));
     const bl=Object.values(B).sort((x,y)=>rs.filter(r=>runKey(r)===runKey(y.r)).length-rs.filter(r=>runKey(r)===runKey(x.r)).length).slice(0,2)
-      .map(x=>`best ${esc(isPvR(x.r)?`${JUMPS[jOf(x.r)].short} ${x.r.lefts||''}L`:runEv(x.r).replace(/^Flying /,'').replace(/ sprint$/,'')+(x.r.mode!=='sprint'&&!isPvR(x.r)?' fly':''))}${x.r.pole&&!isPvR(x.r)?' (pole)':''} <b>${x.m.txt} ${x.m.u}</b>`).join(' · ');
-    return `<section class="card sess-ath" id="sa-${i}"><div class="sa-top"><h2 class="sa-name">${esc(n)}</h2><span class="sa-n">${plural(rs.length,'rep')}</span></div>${bl?`<div class="sa-best">${bl}</div>`:''}
+      .map((x,k)=>`${k?'best':'Best'} ${esc(isPvR(x.r)?`${JUMPS[jOf(x.r)].short} ${x.r.lefts||''}L`:runEv(x.r).replace(/^Flying /,'').replace(/ sprint$/,'')+(x.r.mode!=='sprint'&&!isPvR(x.r)?' fly':''))}${x.r.pole&&!isPvR(x.r)?' (pole)':''} <b>${x.m.txt} ${x.m.u}</b>`).join(' · ');
+    return `<section class="card sess-ath" id="sa-${i}"><div class="sa-top"><h2 class="sa-name">${esc(n)}</h2><span class="sa-n">${plural(rs.length,'run')}</span></div>${bl?`<div class="sa-best">${bl}</div>`:''}
       <div class="sr-list">${rs.map((r,k)=>{ const H=headline(r), m=repMain(r,H), open=sessOpenRep===r.id, best=bestIds.has(r.id)&&rs.filter(x=>runKey(x)===runKey(r)).length>1;
         return `<div class="sr${open?' open':''}"><button class="sr-row" data-srep="${r.id}" aria-expanded="${open}"><span class="sr-n">${k+1}</span><span class="sr-mid"><b class="num">${m?m.txt:'–'}<small>${m?m.u:''}</small></b><em>${esc(repSub(r,H))}</em></span><span class="sr-t">${best?'<i class="sr-best">BEST</i>':''}<span>${fmtTime(r.date)}</span></span><span class="sr-ch" aria-hidden="true">›</span></button>${open?repTiles(r):''}</div>`; }).join('')}</div></section>`;
   }).join('');
@@ -4190,7 +4242,7 @@ function sessBoardHTML(dr){
 // a one-rep report: the same numbers on a clean page, ready to print or share
 function repReportHTML(r){
   const H=headline(r), m=repMain(r,H);
-  return `<div class="rp-head"><div><div class="rp-k">GateCamLive · rep report</div><h2>${esc(r.athlete)}</h2><div class="rp-sub">${esc(runEv(r))}${r.pole&&!isPvR(r)?' · pole':''} · ${fmtDate(r.date,{weekday:'short',month:'short',day:'numeric',year:'numeric'})} · ${fmtTime(r.date)}${r.location?' · '+esc(r.location):''}</div></div>
+  return `<div class="rp-head"><div><div class="rp-k">GateCamLive · run report</div><h2>${esc(r.athlete)}</h2><div class="rp-sub">${esc(runEv(r))}${r.pole&&!isPvR(r)?' · pole':''} · ${fmtDate(r.date,{weekday:'short',month:'short',day:'numeric',year:'numeric'})} · ${fmtTime(r.date)}${r.location?' · '+esc(r.location):''}</div></div>
     <div class="rp-big num">${m?m.txt:'–'}<small>${m?m.u:''}</small></div></div>${repTiles(r).replace(/<div class="row sr-acts">[\s\S]*?<\/div>/,'')}`;
 }
 // vault approaches, one card per lefts count, ranked by approach speed
@@ -4235,7 +4287,7 @@ $('resBack').onclick=()=>{ S.res.open=false; save(); renderResults(); window.scr
 $('resBody').onclick=e=>{
   const sj=e.target.closest('[data-sajump]'); if(sj){ const t=document.getElementById(sj.dataset.sajump); if(t) t.scrollIntoView({behavior:'smooth',block:'start'}); return; }
   const sr=e.target.closest('[data-srep]'); if(sr){ const id=sr.dataset.srep; sessOpenRep= sessOpenRep===id ? null : id; renderResults(); const el=document.querySelector(`[data-srep="${id}"]`); if(el&&sessOpenRep){ const b=el.getBoundingClientRect(); if(b.top<90) window.scrollBy({top:b.top-100,behavior:'smooth'}); } return; }
-  const rr=e.target.closest('[data-reprep]'); if(rr){ const run=S.runs.find(x=>x.id===rr.dataset.reprep); if(run){ $('reportBody').innerHTML=`<div class="rprep">${repReportHTML(run)}</div>`; $('rpT').textContent='Rep report'; $('rpSave').hidden=true; $('rpPrint').hidden=inClaude(); openSheet('reportSheet'); } return; }
+  const rr=e.target.closest('[data-reprep]'); if(rr){ const run=S.runs.find(x=>x.id===rr.dataset.reprep); if(run){ $('reportBody').innerHTML=`<div class="rprep">${repReportHTML(run)}</div>`; $('rpT').textContent='Run report'; $('rpSave').hidden=true; $('rpPrint').hidden=inClaude(); openSheet('reportSheet'); } return; }
   const sd=e.target.closest('[data-day]'); if(sd){ S.res.day=sd.dataset.day; S.res.open=true; S.res.ev='all'; S.res.pole='all'; save(); renderResults(); window.scrollTo(0,0); return; }
   const hb=e.target.closest('[data-hide]'); if(hb){ const k=hb.dataset.hide; resHidden.has(k)?resHidden.delete(k):resHidden.add(k); renderResults(); return; }
   const dl=e.target.closest('[data-delrun]'); if(dl){ const id=dl.dataset.delrun; confirmTap('rd'+id,()=>{ S.runs=S.runs.filter(r=>r.id!==id); save(); renderResults(); toast('Run deleted from Results and Athletes'); },renderResults); return; }
@@ -4345,12 +4397,12 @@ function takeawaysHTML(n,runs,t,{t0,t1}){
   // consistency on the latest day
   const last=items.filter(x=>x.d===days[days.length-1]);
   if(last.length>=3){ const v=last.map(x=>x.v), sp=Math.max(...v)-Math.min(...v);
-    L.push(sp<=(t.low?0.04:0.15) ? `Very consistent on ${fmtDate(last[0].r.date,{month:'short',day:'numeric'})}: all ${last.length} reps within ${fmt(sp)} of each other.` : `Reps on ${fmtDate(last[0].r.date,{month:'short',day:'numeric'})} spread over ${fmt(sp)}, so one or two were well off the best.`); }
+    L.push(sp<=(t.low?0.04:0.15) ? `Very consistent on ${fmtDate(last[0].r.date,{month:'short',day:'numeric'})}: all ${last.length} runs within ${fmt(sp)} of each other.` : `Runs on ${fmtDate(last[0].r.date,{month:'short',day:'numeric'})} spread over ${fmt(sp)}, so one or two were well off the best.`); }
   // where they are fastest, and whether they fade at the end
   const runsT=t.runs.filter(r=>r.mode!=='pv'); const bestRun=items.reduce((b,x)=>!b||better(x.v,b.v)?x:b,null);
   if(bestRun&&bestRun.r.mode!=='pv'){ const a=headline(bestRun.r).a, sp=a.splits||[];
     if(a.top&&sp.length>1){ const lastS=sp[sp.length-1], drop=(a.top.v-lastS.v)/a.top.v*100;
-      L.push(`Fastest between ${rSeg(a.top.a,a.top.b)} on the best rep, at ${f1(a.top.v)} m/s (${f1(a.top.v*MPS2MPH)} mph).`);
+      L.push(`Fastest between ${rSeg(a.top.a,a.top.b)} on the best run, at ${f1(a.top.v)} m/s (${f1(a.top.v*MPS2MPH)} mph).`);
       if(lastS!==a.top&&drop>=2.5) L.push(`Slows ${drop.toFixed(0)}% by the last split (${rSeg(lastS.a,lastS.b)}), so speed endurance is worth some work.`);
       else if(lastS===a.top) L.push(`Still speeding up at the last gate, so a longer zone might show an even higher top speed.`); } }
   if(t.k.startsWith('pv|')){ const st=sprintTop(n); if(st&&bestRun) L.push(`Carries ${Math.round(bestRun.v/st*100)}% of the best sprint speed (${f1(st)} m/s) into the end of the run-up.`); }
@@ -4392,7 +4444,7 @@ function topOf(runs){ let t=null; for(const r of runs){ const a=headline(r).a; i
 function renderAthletes(){
   const withRuns=[...new Set(realRuns().map(r=>r.athlete))], others=withRuns.filter(n=>!S.roster.includes(n)).sort(), allN=S.roster.concat(others);
   const ex=S.runs.find(r=>r.example);
-  $('athSub').textContent=`${plural(S.roster.length,'athlete')} on the roster · ${plural(realRuns().length,'saved run')}`;
+  $('athSub').textContent=[allN.length&&plural(allN.length,'athlete'),realRuns().length&&plural(realRuns().length,'run')].filter(Boolean).join(' · ');
   if(!(S.ath.sel==='__ex'&&ex) && !allN.includes(S.ath.sel)) S.ath.sel=allN[0]||null;
   const row=n=>{ const rs=runsOf(n), t=topOf(rs); return `<button class="arow" data-sel="${esc(n)}" aria-current="${S.ath.sel===n}"><b>${esc(n)}</b><span class="t num">${t?f1(t.v)+'<small class="muted" style="font:600 12px var(--f-body)"> m/s</small>':''}</span><span class="c">${rs.length?`${plural(rs.length,'run')} · last ${fmtDate(rs[0].date)}`:'No runs yet'}</span></button>`; };
   let h = S.roster.length ? S.roster.map(row).join('') : '<div class="empty">No athletes yet. Add names above, or paste a whole list.<br><button class="btn" data-demo="load" style="margin-top:10px">See a sample session</button></div>';
@@ -4401,13 +4453,14 @@ function renderAthletes(){
   if(ex) h+=`<div class="eyebrow">Reference</div><button class="arow" data-sel="__ex" aria-current="${S.ath.sel==='__ex'}"><b>Pro Example</b><span class="t num">${f1(headline(ex).a.top?.v)}<small class="muted" style="font:600 12px var(--f-body)"> m/s</small></span><span class="c">${esc(runEv(ex))} · a sample run to compare against</span></button>`;
   $('alist').innerHTML=h;
   $('anAth').innerHTML=allN.map(n=>`<button class="chip" data-ach="${esc(n)}" aria-pressed="${S.ath.sel===n}">${esc(n)}</button>`).join('')+(ex?`<button class="chip" data-ach="__ex" aria-pressed="${S.ath.sel==='__ex'}">Pro Example</button>`:'');
+  $('anAth').hidden=!allN.length;
   renderProfile();
   athLayout();
 }
 function renderProfile(){
   const n=S.ath.sel, box=$('aprof');
-  if(n==='__ex'){ const ex=S.runs.find(r=>r.example); box.innerHTML=`<div class="card"><div class="eyebrow">Reference</div><h2 class="h1" style="font-size:clamp(32px,4vw,44px)">Pro Example</h2><p class="help">An elite flying 20 m for comparison. It stays out of your rankings and results.</p><div class="row"><button class="btn btn-primary" data-open="${ex.id}">Open the run report</button></div></div>`; return; }
-  if(!n){ box.innerHTML=`<div class="emptycard"><b>No athletes yet</b><p class="help">Add each athlete once. On the timing screen their names become big buttons, and their numbers show up here.</p><button class="btn btn-primary" data-setgo="athletes">Add athletes</button></div>`; return; }
+  if(n==='__ex'&&!$('anAth').hidden){ const ex=S.runs.find(r=>r.example); box.innerHTML=`<div class="card"><div class="eyebrow">Reference</div><h2 class="h1" style="font-size:clamp(32px,4vw,44px)">Pro Example</h2><p class="help">An elite flying 20 m for comparison. It stays out of your rankings and results.</p><div class="row"><button class="btn btn-primary" data-open="${ex.id}">Open the run report</button></div></div>`; return; }
+  if(!n||(n==='__ex'&&$('anAth').hidden)){ const ex=S.runs.find(r=>r.example); box.innerHTML=`<div class="emptycard"><b>No athletes yet</b><p class="help">Add each athlete once. On the timing screen their names become big buttons, and their numbers show up here.</p><div class="row" style="justify-content:center"><button class="btn btn-primary" data-setgo="athletes">Add athletes</button>${ex?`<button class="btn" data-open="${ex.id}">See a pro example</button>`:''}</div></div>`; return; }
   const allRuns=runsOf(n), runs=isPro()?allRuns:allRuns.filter(proRecent), hiddenRuns=allRuns.length-runs.length, onRoster=S.roster.includes(n);
   const bestBy={}; for(const r of runs){ if(r.mode==='pv') continue; const H=headline(r); if(H.t==null) continue; const k=runKey(r); if(!bestBy[k]||H.t<bestBy[k].t) bestBy[k]={t:H.t,r}; }
   const cnt={}; runs.forEach(r=>{ if(r.mode==='pv') return; const k=runKey(r); cnt[k]=(cnt[k]||0)+1; });
@@ -4417,12 +4470,12 @@ function renderProfile(){
   // Analytics reads top to bottom: numbers (lead card, personal bests), then words (takeaways), then charts and the full lists
   const T=anTests(runs), tt=T.find(x=>x.k===S.ath.test)||T[0];
   // personal bests first, then the chosen test (its chips, best / latest / difference, the bars)
-  let h=prCardHTML(n,allRuns);
+  let h=isPro()?prCardHTML(n,allRuns):'';
   h+=anLeadHTML(n,runs);
   h+=takeawaysHTML(n,runs,tt,{t0,t1});
   // charts
-  if(!isPro() && new Set(allRuns.map(r=>ymd(new Date(r.date)))).size>1) h+=proLockCard('trends','Progress by day',`See ${esc(n.split(' ')[0])}'s best, session by session${hiddenRuns?`, plus ${plural(hiddenRuns,'older run')}`:''}.`);
-  else if(tt) h+=trendCardHTML(tt,box);
+  const trendLock=!isPro() && new Set(allRuns.map(r=>ymd(new Date(r.date)))).size>1;
+  if(tt && !trendLock) h+=trendCardHTML(tt,box);
   // vault: best approach for each lefts count, and the run-ups
   const pvr=runs.filter(r=>r.mode==='pv'), st=sprintTop(n);
   if(pvr.length){
@@ -4442,6 +4495,9 @@ function renderProfile(){
       <div class="toolbar"><div class="seg" id="aEv">${[['all','All'],['fly','Fly'],['sprint','Sprint'],['pv','Jumps']].map(([v,l])=>`<button data-v="${v}" aria-pressed="${ev===v}">${l}</button>`).join('')}</div>
       ${hp?`<div class="seg" id="aPole">${[['all','Any'],['0','No pole'],['1','Pole']].map(([v,l])=>`<button data-v="${v}" aria-pressed="${pl===v}">${l}</button>`).join('')}</div>`:''}</div></div>
     <div>${list.length?list.map(r=>{ const H=headline(r); return `<button class="hrow" data-open="${r.id}"><span class="n"><b>${esc(runEv(r))}</b> ${poleBadge(r.pole)}<span class="m">${fmtDate(r.date,{weekday:'short',month:'short',day:'numeric'})} · ${fmtTime(r.date)}${r.location?' · '+esc(r.location):''}</span></span><span class="v num">top ${f1(H.a.top?.v)} m/s</span><span class="t num">${resText(r,H)}</span></button>`; }).join(''):'<div class="empty">No runs match.</div>'}</div></div>`;
+  // Pro comes after everything that's free, as one card
+  if(trendLock) h+=proLockCard('trends','Personal bests and progress',`${esc(n.split(' ')[0])}'s best in every event, session by session.`);
+  else if(!isPro()) h+=prCardHTML(n,allRuns);
   h+=`<div class="card amanage"><div class="gh"><div style="min-width:0"><div class="eyebrow">${onRoster?'Athlete':'Not on the roster'}</div><h2 class="card-t">${esc(n)}</h2></div>
       <div class="toolbar">${renaming?'':'<button class="btn" id="aRename">Rename</button>'}${onRoster?`<button class="btn btn-danger" id="aRemove">${isArmed('rm')?'Tap again to remove':'Remove from roster'}</button>`:'<button class="btn btn-primary" id="aAddBack">Add to roster</button>'}</div></div>
     ${renaming?`<form class="addath" id="aRenameForm"><input id="aRenameName" value="${esc(n)}" aria-label="New name" autocomplete="off"><button class="btn btn-primary">Save</button><button class="btn" type="button" id="aRenameCancel">Cancel</button></form>`:''}</div>`;
@@ -4553,7 +4609,7 @@ function renderRunSheet(){
       <div class="rtile"><div class="l">Top speed</div><div class="val num">${f1(a.top?.v)}<span>m/s</span></div><div class="sm num">${f1(a.top?a.top.v*MPS2MPH:null)} mph · ±${f1(vErr)} m/s</div></div>
     </div>
     ${!pvR&&r.steps?sprintStepsHTML(sprintStepM(r.steps.c),r.steps.fps):''}
-    <div><div class="gh"><span class="field-h" style="font-size:16px">Speed over distance</span><span class="legend2"><span class="lg" style="cursor:default"><i style="background:var(--chart)"></i>Speed</span></span></div>
+    <div><div class="gh"><span class="field-h" style="font-size:16px">Speed over distance</span></div>
       <div class="chartbox">${chartHtml}</div></div>
     <div><div class="field-h" style="font-size:16px;margin-bottom:2px">Splits</div>
       ${a.splits.map(s=>`<div class="sp num"><span>${segLab(s.a,s.b,pvR)}</span><span class="v">${f1(s.v)} m/s</span><span class="t">${f2(s.dt)} s</span></div>`).join('')}
@@ -5016,6 +5072,7 @@ function freeDaySet(){
 }
 const dayRecent = day => day>=ymd(new Date()) || freeDaySet().has(day);
 const proRecent = r => r.demo || r.example || dayRecent(ymd(new Date(r.date)));
+const dayOpen = (day,rs) => isPro() || dayRecent(day) || rs.every(r=>r.demo||r.example);   // sample days are never locked
 const FREE_SESS_TXT = () => `the last ${PRO_CFG.freeSessions} training days`;
 const rosterCount = () => S.roster.filter(n=>!DEMO_ATHLETES.some(([d])=>d===n)).length;
 
@@ -5336,7 +5393,7 @@ const PRO_FEATS=[
   ['Your whole team','Unlimited athletes and an automatic running order.'],
   ['PRs and compare','A New PR moment, and any two runs side by side.'],
   ['Pro clips','Square and landscape, with a live speed curve.'],
-  ['Pro camera', HS240() ? '240 fps reps, and perspective taps that click onto the lines.' : 'Perspective taps that click onto the lines, and 240 fps reps in the iPhone and iPad app.'],
+  ['Pro camera', HS240() ? '240 fps runs, and perspective taps that click onto the lines.' : 'Perspective taps that click onto the lines, and 240 fps runs in the iPhone and iPad app.'],
   ['Reports and full history','Practice reports, CSV export and every session.']];
 let proPlan='annual', proWhy='settings', proBusy=false, proMsg='';
 let proCodeOpen=false;
@@ -5632,7 +5689,7 @@ function shCard(){
   if(T==='sess'){ const dr=dayRuns(it); if(!dr.length) return null; const cnt={}; dr.forEach(r=>cnt[anKey(r)]=(cnt[anKey(r)]||0)+1); const k=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];
     const t=anTests(dr.filter(r=>anKey(r)===k))[0], by={}; for(const r of dr.filter(x=>anKey(x)===k)){ const v=t.pick(r); if(v==null) continue; if(!by[r.athlete]||(t.low?v<by[r.athlete]:v>by[r.athlete])) by[r.athlete]=v; }
     const rows=Object.entries(by).map(([n,v])=>({n,v})).sort((a,b)=>t.low?a.v-b.v:b.v-a.v).slice(0,8), top=rows[0].v;
-    return {label:'Session', name:new Date(it+'T12:00:00').toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'}), event:`${t.name} · ${plural(dr.length,'rep')} · ${plural(new Set(dr.map(r=>r.athlete)).size,'athlete')}`, rows:rows.map(x=>({n:x.n,v:t.fmt(x.v),u:t.u,w:t.low?top/x.v:x.v/top})), date:''}; }
+    return {label:'Session', name:new Date(it+'T12:00:00').toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'}), event:`${t.name} · ${plural(dr.length,'run')} · ${plural(new Set(dr.map(r=>r.athlete)).size,'athlete')}`, rows:rows.map(x=>({n:x.n,v:t.fmt(x.v),u:t.u,w:t.low?top/x.v:x.v/top})), date:''}; }
   return null;
 }
 // draw the card onto a canvas, in the app's colours
@@ -5678,7 +5735,7 @@ function shDraw(card,fmt){
 function renderShare(){
   const b=$('shareBody'), runs=shRuns(); let h='';
   if(SH.step==='type'){
-    const opts=[['pb','A personal best','Their best ever, big and bold'],['time','A time','Any rep, with its splits'],['cmp','A leaderboard','Everyone\'s best on one test'],['sess','A session','The day\'s results in one card']];
+    const opts=[['pb','A personal best','Their best ever, big and bold'],['time','A time','Any run, with its splits'],['cmp','A leaderboard','Everyone\'s best on one test'],['sess','A session','The day\'s results in one card']];
     h=`<h2 class="sh-q">What do you want to share?</h2><div class="sh-types">${opts.map(([k,t,d])=>`<button class="sh-type" data-sht="${k}"><b>${t}</b><span>${d}</span></button>`).join('')}</div>`;
   } else if(SH.step==='pick'){
     const back=`<button class="btn sessback" data-shback>‹ Back</button>`, who=[...new Set(runs.map(r=>r.athlete))];
@@ -5690,7 +5747,7 @@ function renderShare(){
     } else if(SH.type==='cmp'){ const T=shTests();
       h=back+`<h2 class="sh-q">Which test?</h2>`+(T.length?`<div class="sh-list">${T.map(t=>`<button class="sh-item" data-shit="${esc(t.k)}"><span><b>${esc(t.name)}</b><em>${plural(new Set(t.all.map(r=>r.athlete)).size,'athlete')} · ${plural(t.all.length,'rep')}</em></span><span class="chev">›</span></button>`).join('')}</div>`:'<p class="help">Time at least two athletes on the same test to make a leaderboard.</p>');
     } else { const D=shDays();
-      h=back+`<h2 class="sh-q">Which session?</h2><div class="sh-list">${D.map(d=>{ const dr=dayRuns(d); return `<button class="sh-item" data-shit="${d}"><span><b>${esc(dayLabel(d))}</b><em>${plural(dr.length,'rep')} · ${plural(new Set(dr.map(r=>r.athlete)).size,'athlete')}</em></span><span class="chev">›</span></button>`; }).join('')}</div>`; }
+      h=back+`<h2 class="sh-q">Which session?</h2><div class="sh-list">${D.map(d=>{ const dr=dayRuns(d); return `<button class="sh-item" data-shit="${d}"><span><b>${esc(dayLabel(d))}</b><em>${plural(dr.length,'run')} · ${plural(new Set(dr.map(r=>r.athlete)).size,'athlete')}</em></span><span class="chev">›</span></button>`; }).join('')}</div>`; }
   } else {
     const card=shCard(); if(!card){ SH.step='pick'; return renderShare(); }
     const cv=shDraw(card,SH.fmt); SH.canvas=cv;
