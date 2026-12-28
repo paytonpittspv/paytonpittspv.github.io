@@ -2743,14 +2743,14 @@ const hold=(e,fx,fy,p)=>({fx,fy,x:p.x,y:p.y,x0:p.x,y0:p.y,g:1,t:e.timeStamp,far:
 // touching a placed dot (or its number) picks it up; a new one never lands on top of it.
 // The far line can sit only a few px above the near one, so right after a near point a touch just above it is the next point
 let calMove=-1;
-// where a dot's number sits, from the dot: never above it, or the finger holding the number would hide the dot.
-// Near dots hang theirs below; far dots push theirs out to the side, clear of the near dot just under them
+// where a dot's number sits, from the dot: never straight above it, or the finger holding the number would hide the dot.
+// Near dots hang theirs below; far dots lift theirs up and out to the side, so a finger down at the lane covers neither
 function numOff(pts,i,W,H,u){
   const p=pts[i], x=p.x*W, y=p.y*H, m=16*u;
   if(i%2===0) return y+34*u<H-m ? [0,34*u] : [(x<W/2?1:-1)*46*u,0];
   const a=pts[i<2?2:0]; let s= a&&Math.abs(a.x-p.x)>.05 ? Math.sign(p.x-a.x) : (p.x<.5?-1:1);
-  if(x+s*46*u<m||x+s*46*u>W-m) s=-s;
-  return [s*46*u, y+12*u<H-m?12*u:0];
+  if(x+s*60*u<m||x+s*60*u>W-m) s=-s;
+  return [s*60*u, y-44*u>m?-44*u:0];
 }
 function dotAt(fx,fy,r){
   const u=Math.max(1,r.width/(cv.width||r.width)); let bi=-1, bd=1;
