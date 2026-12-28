@@ -99,9 +99,9 @@ body.live-on{overflow:hidden}
 .ti-ph{transform-origin:100px 100px;animation:tiTurn 2.6s ease-in-out infinite}
 .turnit.soon{animation:tiSoon .2s .8s both}/* the app is already turning the screen: only show this if that didn't work */
 @keyframes tiSoon{from{opacity:0}}
-@keyframes tiTurn{0%,18%{transform:none}55%,88%{transform:rotate(90deg)}100%{transform:none}}
+@keyframes tiTurn{0%,18%{transform:none}55%,88%{transform:rotate(-90deg)}100%{transform:none}}
 .turnit .ti-tab,.turnit.tab .ti-ph:not(.ti-tab),.turnit.wide svg{display:none}.turnit.tab .ti-tab{display:inline}
-@media (prefers-reduced-motion:reduce){.ti-ph{animation:none;transform:rotate(90deg)}}
+@media (prefers-reduced-motion:reduce){.ti-ph{animation:none;transform:rotate(-90deg)}}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:21;background:var(--bg)}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -1577,11 +1577,11 @@ b.addEventListener('click',go);b.addEventListener('keydown',function(e){if(e.key
 <div class="live align" id="live" hidden>
   <div class="turnit" id="turnIt" role="alertdialog" aria-labelledby="turnT" hidden>
     <svg viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="trg" x1="0" x2="1"><stop offset="0" stop-color="#F59A5B"/><stop offset=".5" stop-color="#D58FB3"/><stop offset="1" stop-color="#B48BF2"/></linearGradient></defs>
-      <g fill="none" stroke="url(#trg)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M128 17A87 87 0 0 1 183 72"/><path d="M168 66l16 8l7 -16"/></g>
-      <g class="ti-ph"><path d="M69 24h19M95 24h10" stroke="#fff" stroke-width="4" stroke-linecap="round"/><rect x="62" y="28" width="76" height="144" rx="15" fill="#0D0912" stroke="#fff" stroke-width="4"/>
-        <g transform="translate(100 100) rotate(-90)"><rect x="-61" y="-31" width="122" height="62" rx="8" fill="#3E5238"/><rect x="-61" y="-4" width="122" height="24" fill="#C25039"/><path d="M-61 -4H61M-61 8H61M-61 20H61" stroke="#fff" stroke-width="1.6"/><path d="M-40 -4l-5 10h10zM0 -4l-5 10h10zM40 -4l-5 10h10z" fill="#F59A5B" transform="translate(0 15)"/></g></g>
+      <g transform="matrix(-1 0 0 1 200 0)" fill="none" stroke="url(#trg)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M128 17A87 87 0 0 1 183 72"/><path d="M168 66l16 8l7 -16"/></g>
+      <g class="ti-ph"><path d="M142 66v19M142 92v10" stroke="#fff" stroke-width="4" stroke-linecap="round"/><rect x="62" y="28" width="76" height="144" rx="15" fill="#0D0912" stroke="#fff" stroke-width="4"/>
+        <g transform="translate(100 100) rotate(90)"><rect x="-61" y="-31" width="122" height="62" rx="8" fill="#3E5238"/><rect x="-61" y="-4" width="122" height="24" fill="#C25039"/><path d="M-61 -4H61M-61 8H61M-61 20H61" stroke="#fff" stroke-width="1.6"/><path d="M-40 -4l-5 10h10zM0 -4l-5 10h10zM40 -4l-5 10h10z" fill="#F59A5B" transform="translate(0 15)"/></g></g>
       <g class="ti-ph ti-tab"><rect x="49" y="31" width="102" height="138" rx="13" fill="#0D0912" stroke="#fff" stroke-width="4"/>
-        <g transform="translate(100 100) rotate(-90)"><rect x="-59" y="-41" width="118" height="82" rx="5" fill="#3E5238"/><rect x="-59" y="-2" width="118" height="30" fill="#C25039"/><path d="M-59 -2H59M-59 13H59M-59 28H59" stroke="#fff" stroke-width="1.6"/><path d="M-40 13l-6 12h12zM0 13l-6 12h12zM40 13l-6 12h12z" fill="#F59A5B" transform="translate(0 8)"/></g></g></svg>
+        <g transform="translate(100 100) rotate(90)"><rect x="-59" y="-41" width="118" height="82" rx="5" fill="#3E5238"/><rect x="-59" y="-2" width="118" height="30" fill="#C25039"/><path d="M-59 -2H59M-59 13H59M-59 28H59" stroke="#fff" stroke-width="1.6"/><path d="M-40 13l-6 12h12zM0 13l-6 12h12zM40 13l-6 12h12z" fill="#F59A5B" transform="translate(0 8)"/></g></g></svg>
     <h2 id="turnT">Turn your phone sideways</h2><button class="dbtn" id="turnX">Close camera</button>
   </div>
   <div class="lbar">
@@ -3144,11 +3144,16 @@ const screenIsWide=()=>{ const o=screen.orientation; return o&&o.type?o.type.sta
 function turnText(){ const wide=isTablet()&&screenIsWide(), T=$('turnIt'); T.classList.toggle('tab',isTablet()); T.classList.toggle('wide',wide);
   $('turnT').textContent=wide?'Make the window wider':`Turn your ${devWord()} sideways`; }
 const needSide=()=>liveOpen && S.src==='camera';
-let sideOn=false;
+let sideOn=false, sideFs=false;
 function holdSide(on){
   const P=HS.plugin();
   if(P){ try{ const p=P.sideways({on}); p&&p.catch&&p.catch(()=>{}); }catch(e){} return; }
-  try{ const o=screen.orientation; if(on){ const p=o&&o.lock&&o.lock('landscape'); p&&p.catch&&p.catch(()=>{}); } else o&&o.unlock&&o.unlock(); }catch(e){}
+  // Android browsers and the home screen copy only turn the screen while the page is full screen
+  const D=document, E=D.documentElement, o=screen.orientation, lock=()=>{ try{ const p=o&&o.lock&&o.lock('landscape'); p&&p.catch&&p.catch(()=>{}); }catch(e){} };
+  try{
+    if(on){ if(/Android/.test(navigator.userAgent) && E.requestFullscreen && !D.fullscreenElement){ sideFs=true; E.requestFullscreen().then(()=>{ if(sideOn) lock(); else if(D.fullscreenElement) D.exitFullscreen().catch(()=>{}); },()=>{ sideFs=false; }); } else lock(); }
+    else { o&&o.unlock&&o.unlock(); if(sideFs){ sideFs=false; if(D.fullscreenElement) D.exitFullscreen().catch(()=>{}); } }
+  }catch(e){}
 }
 function syncSide(){
   const need=needSide(); if(need!==sideOn){ sideOn=need; holdSide(need); }
@@ -3645,7 +3650,7 @@ function setFs(on){
   const L=$('live'); L.classList.toggle('fs',on); fitKey='';
   try{
     if(on && !document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(()=>{});
-    else if(!on && document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(()=>{});
+    else if(!on && !sideFs && document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(()=>{});
   }catch(e){}
   renderFsAth(); setStatus(); syncFsUndo();
 }
