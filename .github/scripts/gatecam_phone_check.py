@@ -23,7 +23,7 @@ def nodes():
 
 def tap(what):
     for text, rid, b in nodes():
-        if rid.endswith(what) or text.strip().lower() == what.lower():
+        if rid.endswith(what) or text.lower().startswith(what.lower()):
             sh("input", "tap", str((b[0] + b[2]) // 2), str((b[1] + b[3]) // 2))
             return True
     print("NOT FOUND", what, [t for t, _, _ in nodes() if t][:40])
@@ -46,13 +46,13 @@ sh("pm", "grant", PKG, "android.permission.CAMERA")
 sh("am", "start", "-n", f"{PKG}/.MainActivity")
 time.sleep(15)
 state("1-home")
-tap("tabNew"); time.sleep(3)
-state("2-new")
-ok = tap("btnStart"); time.sleep(10)
+ok = tap("Start flying"); time.sleep(10)
 rot = state("3-session")
 sh("input", "keyevent", "HOME"); time.sleep(20)
 sh("am", "start", "-n", f"{PKG}/.MainActivity"); time.sleep(8)
 state("4-back")
+tap("Close camera") or tap("dkEnd") or tap("End session"); time.sleep(4)
+state("5-closed")
 print("\nWebView", sh("dumpsys", "webviewupdate")[:300])
 print(subprocess.run("adb logcat -d | grep -iE 'capacitor|chromium.*(console|error)|AndroidRuntime|gclcamera' | tail -60", shell=True, capture_output=True, text=True).stdout)
 sys.exit(0 if ok and re.search("90|270|=1|=3", rot) else 1)
