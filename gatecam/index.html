@@ -1159,6 +1159,9 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   #quickCard{gap:7px}
   #v-timer:not(.subpage) .wiz-head .wiz-t{font-size:28px}
 }
+.live:has(.stage.nopic) .status{display:none}
+.stage-msg.nopic{transform:translateX(-50%);top:auto!important;bottom:calc(12px + var(--py,0px));flex-direction:column;text-align:center;gap:8px}
+.stage.nopic canvas{pointer-events:none}
 .stage-msg.calprompt.low{top:auto!important;bottom:12px;transform:translateX(-50%)}
 .stage-msg.calprompt .rowi{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 /* placing perspective points: a slim label on the video, taps go straight through to the picture */
@@ -2588,7 +2591,8 @@ let sideTries=0;
 const camSideways=()=>source==='camera' && sideTries<4 && vid.videoHeight>vid.videoWidth && innerWidth>innerHeight;
 function fitCanvas(){
   if(camSideways()) return;
-  const w=vid.videoWidth||1280, h=vid.videoHeight||720, sc=Math.min(1,1280/w), W=Math.round(w*sc), H=Math.round(h*sc);
+  // with no camera or video on, the example picture keeps the normal shape, whatever the last picture was
+  const none=source==='none', w=!none&&vid.videoWidth||1280, h=!none&&vid.videoHeight||720, sc=Math.min(1,1280/w), W=Math.round(w*sc), H=Math.round(h*sc);
   if(cv.width!==W||cv.height!==H){ cv.width=W; cv.height=H; }
 }
 function fitStage(){
@@ -2603,12 +2607,16 @@ function fitStage(){
   const cw=Math.floor(cv.width*s), ch=Math.floor(cv.height*s); cv.style.width=cw+'px'; cv.style.height=ch+'px';
   st.style.setProperty('--px',Math.floor((w-cw)/2)+'px'); st.style.setProperty('--py',Math.floor((h-ch)/2)+'px');
 }
+// no picture from the camera: the drawn track from the walkthrough stands in for it, cones and all
+let samplePic=null;
 function drawPlaceholder(W,H){
-  const g=ctx.createLinearGradient(0,0,0,H); g.addColorStop(0,'#16202D'); g.addColorStop(1,'#080C12');
-  ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
-  ctx.fillStyle='#6E2E22'; ctx.beginPath(); ctx.moveTo(0,H*.58); ctx.lineTo(W,H*.58); ctx.lineTo(W,H); ctx.lineTo(0,H); ctx.fill();
-  ctx.strokeStyle='rgba(255,255,255,.5)'; ctx.lineWidth=2;
-  for(const y of [.58,.69,.82,.97]){ ctx.beginPath(); ctx.moveTo(0,H*y); ctx.lineTo(W,H*y); ctx.stroke(); }
+  if(!samplePic){
+    const N=6, L=4, T=SCENE(N,L,76,150,'s'), cone=(x,k)=>{ const y=T.Y(k,x), z=.7+.45*k/N; return `<path d="M${x} ${T.f(y-9*z)}l${T.f(-5*z)} ${T.f(9*z)}h${T.f(10*z)}z" fill="#F59A5B"/>`; };
+    samplePic=new Image();
+    samplePic.src='data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 320 180"><style>.ia-track{fill:#A8432E}.ia-lane{stroke:#fff;fill:none}</style>${T.bg.replaceAll('#2C3330','#2F5A3C').replace('#26302E','#24452F')}${T.track.replace('#33402F','#3E6B3C')}${[72,160,248].map(x=>cone(x,L)+cone(x,L+1)).join('')}<rect x="8" y="8" width="52" height="16" rx="8" fill="#0C0812" fill-opacity=".72"/><text x="34" y="19" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="700" font-size="9.5" fill="#fff">Example</text></svg>`);
+  }
+  ctx.fillStyle='#3E6B3C'; ctx.fillRect(0,0,W,H);
+  if(samplePic.complete&&samplePic.naturalWidth){ const k=Math.max(W/1280,H/720); ctx.drawImage(samplePic,(W-1280*k)/2,(H-720*k)/2,1280*k,720*k); }
 }
 function roundRect(x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
 function draw(){
@@ -2616,7 +2624,9 @@ function draw(){
   if(!liveOpen) return;
   tickFallback(); fitCanvas(); fitStage();
   const W=cv.width, H=cv.height, cal=calOn() && !calMode, editing=liveMode==='align';
-  if(source!=='none' && vid.readyState>=2 && !camSideways()) ctx.drawImage(vid,0,0,W,H); else drawPlaceholder(W,H);
+  if(source==='none'||camSideways()){ drawPlaceholder(W,H); return; }   // no gates or dots on a picture that isn't real
+  if(vid.readyState<2) return;                                          // between frames: leave the last one up
+  ctx.drawImage(vid,0,0,W,H);
   if(loupe) grabLoupe(W,H);
   const u=Math.max(1,W/(parseFloat(cv.style.width)||W)), fs=Math.max(14,Math.round(W/58),editing?Math.round(15*u):0), ph=Math.round(fs*1.55);
   if(!cal && editing && !calMode){
@@ -3057,7 +3067,19 @@ function syncLensUI(){
   qa('.lensSeg [data-lens]').forEach(b=>{ b.setAttribute('aria-pressed',String(b.dataset.lens===want)); b.disabled = source==='camera' && b.dataset.lens==='0.5' && !lensIds['0.5']; });
 }
 let camInfo=null, camT=-1, camAt=0, camOpenAt=0, camBusy=0, camAway=false;
-async function openCamera(){ camBusy++; try{ await openCam(); }finally{ camBusy--; camT=-1; camAt=camOpenAt=performance.now(); } }
+// a camera that is still shutting down, or busy in another app, often opens on the second or third ask
+async function openCamera(){ camBusy++; try{
+  for(let i=0;;i++){
+    try{ await openCam(); break; }
+    catch(e){
+      const n=String(e&&e.name), want=S.lens||'1';
+      if(/Overconstrained|NotFound/.test(n)&&lensIds[want]){ delete lensIds[want]; continue; }   // that lens is gone: take the phone's own pick
+      if(i>2||!liveOpen||/NotAllowed|NotFound|Security/.test(n)) throw e;
+      await new Promise(r=>setTimeout(r,500*(i+1)));
+      if(!liveOpen) throw e;
+    }
+  }
+}finally{ camBusy--; camT=-1; camAt=camOpenAt=performance.now(); } }
 async function openCam(){
   const want=S.lens||'1', dev= lensIds[want] ? {deviceId:{exact:lensIds[want]}} : {facingMode:'environment'};
   if(stream){ stream.getTracks().forEach(t=>t.stop()); stream=null; }
@@ -3086,14 +3108,15 @@ async function startCamera(){
   if(!navigator.mediaDevices?.getUserMedia){ camBlocked(); return; }
   try{
     unloadVideo();
-    await openCamera(); await findLenses();
+    const opening=openCamera(); renderStageMsg();
+    await opening; if(!liveOpen){ stopCamera(); return; } await findLenses();
     const want=S.lens||'1';
     if(lensIds[want]){ const cur=stream.getVideoTracks()[0]?.getSettings?.().deviceId; if(cur!==lensIds[want]) await openCamera(); }
     else if(want==='0.5') toast("This device doesn't offer the 0.5× lens to the browser, so the 1× lens is on.",4200);
     S.src='camera'; setSessionDate(new Date(),'recorded today'); fitKey='';
     resetDetection(); renderLive();
     if(liveMode==='time' && timingOn && S.athlete) startRun();
-  }catch(err){ camBlocked(); }
+  }catch(err){ camBlocked(err); }
 }
 /* Phones shut the camera off when you leave the app, and the last frame stays up looking like a live picture. So while a
    session is open, no new frames means open the camera again. The cones stay; a run being timed can't be trusted and stops. */
@@ -3105,8 +3128,8 @@ async function wakeCamera(){
   try{ await openCamera(); if(!liveOpen||S.src!=='camera'){ stopCamera(); return; } resetBg();
     toast(cut?'Run stopped. Check your cones line up.':'Camera is back. Check your cones line up.',4200);
     renderLive();
-  }catch(e){ if(liveOpen) camBlocked(); }
-  finally{ camBusy--; camAway=false; }
+  }catch(e){ if(liveOpen) camBlocked(e); }
+  finally{ camBusy--; camAway=false; if(source==='none') renderStageMsg(); }
 }
 setInterval(()=>{
   const now=performance.now();
@@ -3125,7 +3148,16 @@ document.addEventListener('visibilitychange',()=>{
   hideBars(true); if(sideOn) holdSide(true);
   setTimeout(()=>{ if(camAway && !camBusy && source==='camera'){ camAway=false; toast('Run stopped. You left the app.',3200); } },4000);   // the camera itself kept going
 });
-function camBlocked(){ camErr=true; source='none'; renderLive(); }
+// camErr: 'denied' (the phone won't let the app use the camera) or 'failed'. Coming back to the app tries again
+function camBlocked(e){ stopCamera(); camErr=/NotAllowed|Security/.test(String(e&&e.name))?'denied':'failed'; errAway=false; source='none'; if(liveOpen){ hideBars(true); renderLive(); } }
+let errAway=false;
+document.addEventListener('visibilitychange',()=>{ if(!liveOpen||!camErr||source!=='none') return; if(document.hidden) errAway=true; else if(errAway){ errAway=false; if(S.src==='camera'&&!camBusy) startCamera(); } });
+// what the screen says while there's no picture: [title, one line, button, what it does]
+const noPic=()=> S.src==='file' ? ['No video yet','Load one filmed from the tripod','Upload video','upload']
+  : camBusy ? ['Starting the camera','One moment']
+  : camErr==='denied' ? ['Camera access is off','Allow the camera for GateCamLive in your phone\'s settings','Try again','cam']
+  : camErr ? ['Camera didn\'t start','Close other apps using the camera','Try again','cam']
+  : ['Camera is off','Turn it on to start','Turn on camera','cam'];
 function stopCamera(){
   camRecDrop(); focusSync(false);
   if(stream){ stream.getTracks().forEach(t=>t.stop()); stream=null; }
@@ -3390,7 +3422,7 @@ function renderDock(){
   // what to do now: a picture of the lane, a short title, one line under it
   const say=(pic,t,d,bar='')=>`${pic}<div class="dk-t">${bar}${t?`<b>${t}</b>`:''}${d?`<span>${d}</span>`:''}</div>`;
   const ds=S.lines.map(l=>+l.d).sort((x,y)=>x-y), gp=()=>lanePic(9,false,ds);
-  if(source==='none') mid=say(lanePic(0,false),'Camera is off','Turn it on to start');
+  if(source==='none'){ const [t,d,bt,a]=noPic(); mid=say(lanePic(0,false),t,d); if(bt) b=go(a,bt); }
   else if(calMode){ const n=calMode.pts.length, N=calMode.mid?2:4, bad=n===4, [t,d]=bad?[BAD_T[laneBad(calMode.pts)]||'Not a lane yet']:((calMode.mid?CAL_STEPS_MID:calSteps())[n]||'').split(', ');
     mid=say(lanePic(n,calMode.mid),esc(t||'Done'),bad?'Drag the dots onto your cones<em>&nbsp;</em>':(d?'Tap the '+esc(d):'')+`<em>${n?'Drag a dot to move it':'&nbsp;'}</em>`,`<i class="dk-p" role="img" aria-label="Point ${Math.min(n+1,N)} of ${N}">${Array.from({length:N},(_,i)=>`<u class="${i<n?'ok':i===n?'on':''}"></u>`).join('')}</i>`);
     if(n) b=alt('calUndo','Undo'); else if(calOn()) b=alt('calCancel','Cancel'); }
@@ -3410,17 +3442,10 @@ function renderStageMsg(){
     h=`<div><b><span class="n">${Math.min(n+1,calMode.mid?2:4)}/${calMode.mid?2:4}</span>${(calMode.mid?CAL_STEPS_MID:calSteps())[n]||'Drag the dots onto your cones'}</b></div>
        <span class="rowi"><button class="dbtn" data-act="calUndo" ${n?'':'disabled'}>Undo</button><button class="dbtn" data-act="calCancel">Cancel</button></span>`;
   }else if(source==='none'){
-    center=true;
-    if(S.src==='camera'){
-      h= camErr
-        ? `<b>Camera not available</b><p>The browser blocked the camera. In Claude, the camera is always blocked; open GateCamLive from your own web link to use it. You can upload a video instead.</p><span class="rowi"><button class="dbtn primary" data-act="cam">Try again</button><button class="dbtn" data-act="upload">Upload video</button></span>`
-        : `<b>Camera is off</b><p>Point it across the lane so every cone is in the picture, then lock exposure.</p><span class="rowi"><button class="dbtn primary" data-act="cam">Turn on camera</button></span>`;
-    }else{
-      const who=liveMode==='time'&&S.athlete;
-      h=`<b>${who?`Upload ${esc(S.athlete)}'s run`:'No video loaded'}</b><p>${liveMode==='time'?(who?'Timing starts as soon as it loads.':'Pick who ran, then upload their video.'):'Load a clip filmed from the tripod to line up the gates.'}</p><span class="rowi"><button class="dbtn primary" data-act="upload">Upload video</button></span>`;
-    }
+    const [t,d,bt,a]=noPic(), who=liveMode==='time'&&S.athlete&&S.src==='file';
+    h=`<b>${who?`Upload ${esc(S.athlete)}'s run`:t}</b><p>${who?'Timing starts as soon as it loads':d}</p>${bt?`<span class="rowi"><button class="dbtn primary" data-act="${a}">${bt}</button></span>`:''}`;
   }
-  const big=bigAlign()&&source!=='none'; if(big) h='';   // the panel beside the picture says it
+  const big=bigAlign(); if(big) h='';   // the panel beside the picture says it
   let low=false;
   if(calMode && calMode.intro && !calMode.pts.length){
     center=true;
@@ -3439,7 +3464,7 @@ function renderStageMsg(){
     h=`<b>Fix the perspective</b><p>Mark the lane at two ${isPv()&&!isBoard()?'runway marks':'cones'} so every gate sits at its true distance. Timing stays off until it's done.</p><span class="rowi"><button class="dbtn primary" data-act="calGo">Fix perspective</button></span>`;
   }
   { const g=$('goTime'); if(g){ g.textContent= !calOn() ? 'Fix perspective first' : sessCal ? 'Done · Time runs' : 'Keep · Time runs'; g.classList.toggle('needcal',!calOn()); } }
-  m.hidden=!h; m.classList.toggle('center',center); const calIntro=!!(calMode&&calMode.intro&&!calMode.pts.length); m.classList.toggle('calmsg',!!calMode&&!calIntro); m.classList.toggle('calprompt',(!calMode||calIntro)&&center&&source!=='none'&&liveMode==='align'); m.classList.toggle('low',low); m.innerHTML=h; $('live').classList.toggle('calon',!!calMode);
+  m.hidden=!h; m.classList.toggle('center',center); m.classList.toggle('nopic',source==='none'); $('stage').classList.toggle('nopic',source==='none'); const calIntro=!!(calMode&&calMode.intro&&!calMode.pts.length); m.classList.toggle('calmsg',!!calMode&&!calIntro); m.classList.toggle('calprompt',(!calMode||calIntro)&&center&&source!=='none'&&liveMode==='align'); m.classList.toggle('low',low); m.innerHTML=h; $('live').classList.toggle('calon',!!calMode);
 }
 $('dock').onclick=e=>{ const b=e.target.closest('[data-act]'); if(b) stageAct(b.dataset.act); };
 $('dkEnd').onclick=()=>{ endSession(false); $('dkEnd').classList.toggle('arm',!!isArmed('end')); };
