@@ -41,13 +41,14 @@ EVENTS
 • Pole vault, long jump and triple jump approaches
 
 FREE
-• Timing for every event
+• Timing for every event, with up to 3 gates
 • Shareable video clips
 • Up to 3 athletes
 • Results from your last 3 training days
 • Backups
 
 GATECAMLIVE PRO
+• Up to 8 gates in a run
 • Steps: length, rate and contact
 • Takeoff and board position in the jumps
 • Unlimited athletes and full history

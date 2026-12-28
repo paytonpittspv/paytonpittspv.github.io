@@ -12,6 +12,7 @@
 //   DARAccount.changed()   call after every save
 //   DARAccount.open()      the account sheet
 //   DARAccount.fetchAll(app)  everything the account has for one app, as { "run/abc": {...} }
+//   The first time an app is opened with internet it offers the account by itself, once, with a Skip button (welcome).
 //   DARAccount.status()    { on, email, text, todo } for the app's settings row
 //
 // The app works exactly as before with nobody signed in or no internet: it saves on the device, and this compares what
@@ -20,7 +21,7 @@
 (function (root) {
 "use strict";
 const API = "https://darsportslab.com/api/account/", SITE = "darsportslab.com/account";
-const KEY = "dar.account", LAST = "dar.account.last.", PEND = "dar.account.code";
+const KEY = "dar.account", LAST = "dar.account.last.", PEND = "dar.account.code", ASKED = "dar.account.asked";
 
 // ---------------- comparing and merging ----------------
 const isObj = (v) => !!v && typeof v === "object" && !Array.isArray(v);
@@ -212,7 +213,8 @@ function status() {
 }
 
 // ---------------- the sheet ----------------
-let el = null, step = "", note = "", wait = false, ask = "", typed = { email: "", code: "" };
+let el = null, step = "", note = "", wait = false, first = false,   // first: offered by the app itself, not opened by the person
+   ask = "", typed = { email: "", code: "" };
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const CSS = `#dar-acct{position:fixed;inset:0;z-index:9999;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.55);font-family:Figtree,-apple-system,system-ui,sans-serif;--c:#191927;--f:#0e0e1a;--l:#34344a;--t:#fff;--m:#b4b4c8;--a:#22b8ff;--at:#0e0e1a;--w:#ffb547;--r:#ff7a70}
 #dar-acct.light{--c:#fff;--f:#f3f3f8;--l:#d9d9e4;--t:#14141f;--m:#5a5a6e;--a:#0b6fae;--at:#fff;--w:#8a5200;--r:#b3261e}
@@ -226,15 +228,17 @@ const CSS = `#dar-acct{position:fixed;inset:0;z-index:9999;display:flex;align-it
 #dar-acct button.x{width:44px;min-height:44px;padding:0;flex:none;font-size:22px;line-height:1}#dar-acct button:disabled{opacity:.55}
 #dar-acct label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;color:var(--t)}
 #dar-acct input{font:inherit;font-size:18px;height:54px;padding:0 14px;border-radius:14px;border:1px solid var(--l);background:var(--f);color:var(--t);width:100%}#dar-acct input.c{font-size:30px;font-weight:800;letter-spacing:.3em;text-align:center}
-#dar-acct .n{color:var(--w);font-weight:600;font-size:15px}#dar-acct .k{background:var(--f);border:1px solid var(--l);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:4px}#dar-acct form{display:flex;flex-direction:column;gap:14px;margin:0}`;
+#dar-acct .n{color:var(--w);font-weight:600;font-size:15px}#dar-acct .k{background:var(--f);border:1px solid var(--l);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:4px}#dar-acct p.s{font-size:13px;text-align:center}#dar-acct a{color:inherit}#dar-acct form{display:flex;flex-direction:column;gap:14px;margin:0}`;
 const ERR = { email: "That doesn't look like an email address.", code: "That code isn't right. Check the newest email.", expired: "That code has run out. Send a new one.", "slow down": "Too many tries. Wait a little, then try again.", busy: "We can't send more codes today. Try again tomorrow.", confirm: "That didn't match." };
 const errText = (e) => (e.offline ? "No internet right now. On the device's own Wi-Fi there isn't any: sign in on your normal Wi-Fi or mobile data. You only do it once." : ERR[e.code] || "That didn't work. Try again in a minute.");
 function html() {
-  const head = (t) => `<div class="da-h"><h2>${t}</h2><button class="x" data-da="close" aria-label="Close">\u00d7</button></div>`, n = note ? `<div class="n" role="status">${esc(note)}</div>` : "", dis = wait ? " disabled" : "";
+  const head = (t) => `<div class="da-h"><h2>${t}</h2>${first && step !== "code" ? "" : '<button class="x" data-da="close" aria-label="Close">\u00d7</button>'}</div>`, n = note ? `<div class="n" role="status">${esc(note)}</div>` : "", dis = wait ? " disabled" : "";
   if (!secure()) return head("DAR account") + `<p>Open the app from its secure address to sign in. In Settings, set up the secure address, then save that one to your home screen.</p>`;
-  if (step === "code") return head("Check your email") + `<p>We sent a 6-digit code to <b>${esc(typed.email)}</b>. It can take a minute, and it may be in junk.</p><form data-da="login"><label>Code<input class="c" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" value="${esc(typed.code)}"></label>${n}<button class="p"${dis}>${wait ? "Checking" : "Sign in"}</button></form><button class="q" data-da="back"${dis}>Use another email or send a new code</button>`;
+  // wording Payton approved Dec 28: few words, nothing that scares people off
+  if (step === "code") return head("Enter the code") + `<p>Sent to <b>${esc(typed.email)}</b>. Only needed once.</p><form data-da="login"><input class="c" name="code" aria-label="6-digit code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" value="${esc(typed.code)}">${n}<button class="p"${dis}>${wait ? "Checking" : "Continue"}</button></form><button class="q" data-da="back"${dis}>Send a new code</button>`;
   if (step === "switch") return head("Add these results?") + `<p>This device has results from <b>${esc((ls.get(LAST + C.app) || {}).email)}</b>. Signing in adds them to <b>${esc(typed.email)}</b> too.</p>${n}<button class="p" data-da="switch-yes">Add them and sign in</button><button data-da="switch-no">Cancel</button>`;
-  if (!auth) return head("Your DAR account") + `<p>One free account for SpeedLiDAR, LaneVISION and Baseline Testing. Record on one device, see it on the others.</p><form data-da="send"><label>Email<input name="email" type="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="254" value="${esc(typed.email)}"></label>${n}<button class="p"${dis}>${wait ? "Sending" : "Email me a code"}</button></form><p>No password. The app keeps working without an account. Results already on this device are added to it. <a href="https://darsportslab.com/policies#privacy" target="_blank" rel="noopener" style="color:inherit">Privacy</a></p>`;
+  if (!auth) return head("Keep your results") + `<p>Free. See them on any device.</p><form data-da="send"><input name="email" type="email" aria-label="Email" placeholder="Email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="254" value="${esc(typed.email)}">${n}<button class="p"${dis}>${wait ? "Sending" : "Continue"}</button></form>${first ? '<button class="q" data-da="close">Not now</button>' : ""}<p class="s"><a href="https://darsportslab.com/policies#privacy" target="_blank" rel="noopener">Privacy</a></p>`;
+  if (step === "done") return head("You're in") + `<button class="p" data-da="close">Done</button>`;
   if (step === "delete") return head("Delete your account?") + `<p>This removes your account and every result in it, for all DAR apps, right away. It can't be undone. Results already on your devices stay there.</p><form data-da="delete"><label>Type your email to confirm<input name="email" type="email" autocapitalize="off" autocomplete="off" spellcheck="false"></label>${n}<button class="r"${dis}>${wait ? "Deleting" : "Delete my account"}</button></form><button data-da="home">Keep it</button>`;
   const s = status();
   return head("Your DAR account") + `<div class="k"><b>${esc(auth.email)}</b>${C.app ? `<p>${esc(s.text)}</p>` : ""}</div>`
@@ -251,8 +255,9 @@ function paint() {
   el.firstChild.innerHTML = shown = h;
   if (at) { const i = el.querySelector(`input[name="${at[0]}"]`); if (i) { i.value = at[1]; i.focus(); } }
 }
-function open() {
+function open(self) {
   if (el) return;
+  first = self === true;
   const p = ls.get(PEND); note = ""; ask = ""; wait = false;
   // reading the email can close the app on a phone: come back to typing the code
   if (!auth && p && Date.now() - p.at < 600000) { typed = { email: p.email, code: "" }; step = "code"; } else step = "";
@@ -261,9 +266,22 @@ function open() {
   // the apps listen for taps and typing on the whole page: these aren't for them
   for (const ev of ["click", "input", "change", "submit", "keydown", "pointerdown", "touchstart"]) el.addEventListener(ev, (e) => { e.stopPropagation(); if (ev === "click") click(e); if (ev === "submit") { e.preventDefault(); send(e.target); } if (ev === "keydown" && e.key === "Escape") close(); }, { passive: ev === "touchstart" });
   document.body.appendChild(el); paint();
-  const i = el.querySelector("input") || el.querySelector("button"); if (i) i.focus();
+  const i = first ? null : el.querySelector("input") || el.querySelector("button"); if (i) i.focus();   // no keyboard over an offer nobody asked for
 }
-function close() { if (el) el.remove(); el = null; }
+function close() {
+  if (el && !wait) { const p = ls.get(PEND); if (p) ls.set(PEND, Object.assign(p, { shut: 1 })); ls.set(ASKED, 1); }
+  if (el) el.remove(); el = null; first = false;
+}
+// Offers the account the first time the app is opened. Only where signing in can work: with internet (a device's own
+// Wi-Fi has none) and not in the middle of something. Otherwise it waits for the next time the app is opened.
+async function welcome() {
+  const p = ls.get(PEND), typing = p && !p.shut && Date.now() - p.at < 600000;   // the app was closed to read the email
+  const no = () => auth || el || !secure() || document.hidden || (C.busy && C.busy()) || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || "");
+  if ((ls.get(ASKED) && !typing) || no()) return;
+  const t = Date.now();
+  try { await post("sync", { app: C.app }); } catch (e) { if (e.status !== 401) return; }   // "signed out" is the answer that says it's reachable
+  if (Date.now() - t < 4000 && !no()) open(true);
+}
 const go = (s, n) => { step = s; note = n || ""; ask = ""; wait = false; paint(); const i = el && el.querySelector("input"); if (i) i.focus(); };
 async function send(form) {
   if (wait) return;
@@ -283,10 +301,10 @@ async function send(form) {
   } catch (e) { wait = false; note = errText(e); paint(); }
 }
 let hold = null;
-function enter(r) { auth = { token: r.token, user: r.user, email: r.email }; ls.set(KEY, auth); hold = null; M = null; setState("idle", { at: 0, held: 0 }); if (C.app) { go(""); sync(); } else close(); }
+function enter(r) { auth = { token: r.token, user: r.user, email: r.email }; ls.set(KEY, auth); hold = null; M = null; setState("idle", { at: 0, held: 0 }); if (C.app) { go("done"); sync(); } else close(); }
 function forget() { auth = null; M = null; ls.set(KEY, null); clearTimeout(timer); setState("idle", { at: 0, held: 0 }); }
 async function click(e) {
-  if (e.target === el) { close(); return; }
+  if (e.target === el) { if (!first) close(); return; }
   const b = e.target.closest("button[data-da]"); if (!b) return;
   const a = b.dataset.da;
   if (a === "close") close();
@@ -317,6 +335,7 @@ const API_OUT = {
       // another app at the same address signed in or out
       root.addEventListener("storage", (e) => { if (e.key !== KEY) return; const a = ls.get(KEY); if ((a && a.token) === (auth && auth.token)) return; auth = a; M = null; setState("idle", { at: 0, held: 0 }); sync(); });
       setInterval(() => { if (!document.hidden && !fails) sync(); }, 60000);
+      if (c.app) setTimeout(welcome, 900);
     }
     later(2500);
   },
@@ -326,7 +345,7 @@ const API_OUT = {
     catch (e) { if (e.status === 401) { auth = null; ls.set(KEY, null); setState("out"); } throw e; }
     return o;
   },
-  changed() { if (auth) later(4000); }, sync, open, close, status,
+  changed() { if (auth) later(4000); }, sync, open: () => open(), close, status,
   _test: { merge, hash, canon },
 };
 root.DARAccount = API_OUT;
