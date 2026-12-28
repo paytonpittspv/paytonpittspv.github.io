@@ -2647,17 +2647,18 @@ function draw(){
     if(armed && st){ const lv=Math.min(1,st.level/0.5), bx=sg.xb*W+8, by=sg.yb*H; ctx.fillStyle='rgba(255,255,255,.25)'; ctx.fillRect(bx,by-50,6,50); ctx.fillStyle=lv>TRIG/0.5?'#FF453A':'#fff'; ctx.fillRect(bx,by-50*lv,6,50*lv); }
   }
   // the corner dots go on top of the gates, big enough to see and hold
-  if(!calMode && editing && calOn()) calPts().forEach((p,i)=>{ const r=(q,c)=>{ ctx.fillStyle=c; ctx.beginPath(); ctx.arc(p.x*W,p.y*H,q*u*(i===dragCal?1.1:.78),0,Math.PI*2); ctx.fill(); }; r(8.5,'rgba(12,8,18,.65)'); r(6.6,'#fff'); r(3.4,'#7451C2'); });
+  const numDot=(p,i,held)=>{ const x=p.x*W, y=p.y*H, [ax,ay]=numOff(calMode?calMode.pts:S.cal.pts,i,W,H,u), tx=x+ax, ty=y+ay, o=(X,Y,r,c)=>{ ctx.fillStyle=c; ctx.beginPath(); ctx.arc(X,Y,r*u,0,Math.PI*2); ctx.fill(); }, k=held?1.35:1;
+    ctx.strokeStyle='#FFC933'; ctx.lineWidth=2*u; ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(tx,ty); ctx.stroke();
+    o(x,y,5.5,'rgba(12,8,18,.7)'); o(x,y,3.8,'#FFC933'); o(tx,ty,13*k,'rgba(12,8,18,.6)'); o(tx,ty,11.5*k,'#FFC933'); ctx.fillStyle='#1E1600'; ctx.font=`800 ${Math.round(14*u)}px "Figtree",system-ui,sans-serif`; ctx.textAlign='center'; ctx.fillText(String(i+1),tx,ty+5*u); };
+  if(!calMode && editing && calOn()) calPts().forEach((p,i)=>{ if(i<4) return numDot(p,i,i===dragCal); const r=(q,c)=>{ ctx.fillStyle=c; ctx.beginPath(); ctx.arc(p.x*W,p.y*H,q*u*(i===dragCal?1.1:.78),0,Math.PI*2); ctx.fill(); }; r(8.5,'rgba(12,8,18,.65)'); r(6.6,'#fff'); r(3.4,'#7451C2'); });
   if(calMode){
     ctx.fillStyle='rgba(0,0,0,.12)'; ctx.fillRect(0,0,W,H);
     if(calPlace){ const px=calPlace.x*W, py=calPlace.y*H, r=22; ctx.beginPath(); ctx.moveTo(px-r,py); ctx.lineTo(px+r,py); ctx.moveTo(px,py-r); ctx.lineTo(px,py+r);
       ctx.strokeStyle='rgba(0,0,0,.7)'; ctx.lineWidth=4; ctx.stroke(); ctx.strokeStyle='#FFC933'; ctx.lineWidth=2; ctx.stroke(); }
     if(calPlace && calSnap){ const q=calSnap; ctx.beginPath(); ctx.moveTo(q.x0*W,q.y0*H); ctx.lineTo(q.x1*W,q.y1*H); ctx.strokeStyle='rgba(0,0,0,.55)'; ctx.lineWidth=6; ctx.stroke(); ctx.strokeStyle='#5BE49B'; ctx.lineWidth=3; ctx.stroke();
       ctx.beginPath(); ctx.arc(q.x*W,q.y*H,8,0,Math.PI*2); ctx.lineWidth=3; ctx.strokeStyle='#5BE49B'; ctx.stroke(); }
-    // a small dot on the exact spot, and its number clear of it: near points below, far points above
-    calMode.pts.forEach((p,i)=>{ const held=i===calMove, x=p.x*W, y=p.y*H, ty=y+(i%2?-1:1)*(held?34:24)*u, o=(X,Y,r,c)=>{ ctx.fillStyle=c; ctx.beginPath(); ctx.arc(X,Y,r*u*(held&&Y===ty?1.5:1),0,Math.PI*2); ctx.fill(); };
-      ctx.strokeStyle='#FFC933'; ctx.lineWidth=2*u; ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x,ty); ctx.stroke();
-      o(x,y,5.5,'rgba(12,8,18,.7)'); o(x,y,3.8,'#FFC933'); o(x,ty,13,'rgba(12,8,18,.6)'); o(x,ty,11.5,'#FFC933'); ctx.fillStyle='#1E1600'; ctx.font=`800 ${Math.round(14*u)}px "Figtree",system-ui,sans-serif`; ctx.fillText(String(i+1),x,ty+5*u); });
+    // a small dot on the exact spot, and its number clear of it, to hold without covering the dot
+    calMode.pts.forEach((p,i)=>numDot(p,i,i===calMove));
   }
   if(!editing && !armed) drawSteps(W,H);
   if(loupe) drawLoupe(W,H);
@@ -2709,9 +2710,18 @@ const hold=(e,fx,fy,p)=>({fx,fy,x:p.x,y:p.y,x0:p.x,y0:p.y,g:1,t:e.timeStamp,far:
 // touching a placed dot (or its number) picks it up; a new one never lands on top of it.
 // The far line can sit only a few px above the near one, so right after a near point a touch just above it is the next point
 let calMove=-1;
+// where a dot's number sits, from the dot: never above it, or the finger holding the number would hide the dot.
+// Near dots hang theirs below; far dots push theirs out to the side, clear of the near dot just under them
+function numOff(pts,i,W,H,u){
+  const p=pts[i], x=p.x*W, y=p.y*H, m=16*u;
+  if(i%2===0) return y+34*u<H-m ? [0,34*u] : [(x<W/2?1:-1)*46*u,0];
+  const a=pts[i<2?2:0]; let s= a&&Math.abs(a.x-p.x)>.05 ? Math.sign(p.x-a.x) : (p.x<.5?-1:1);
+  if(x+s*46*u<m||x+s*46*u>W-m) s=-s;
+  return [s*46*u, y+12*u<H-m?12*u:0];
+}
 function dotAt(fx,fy,r){
   const u=Math.max(1,r.width/(cv.width||r.width)); let bi=-1, bd=1;
-  calMode.pts.forEach((p,i)=>{ const x=p.x*r.width, y=p.y*r.height, X=fx*r.width, Y=fy*r.height, next=i===calMode.pts.length-1&&i%2===0&&Y<y-3, d=Math.min(Math.hypot(X-x,Y-y)/(next?9:24), Math.hypot(X-x,Y-(y+(i%2?-24:24)*u))/18); if(d<bd){ bd=d; bi=i; } });
+  calMode.pts.forEach((p,i)=>{ const x=p.x*r.width, y=p.y*r.height, X=fx*r.width, Y=fy*r.height, [ax,ay]=numOff(calMode.pts,i,r.width,r.height,u), next=i===calMode.pts.length-1&&i%2===0&&Y<y-3, d=Math.min(Math.hypot(X-x,Y-y)/(next?9:24), Math.hypot(X-x-ax,Y-y-ay)/22); if(d<bd){ bd=d; bi=i; } });
   return bi;
 }
 // near line, far line at the first cone, then at the last: '' when they can be a lane seen from the side
@@ -2731,7 +2741,9 @@ cv.addEventListener('pointerdown',e=>{
   if(calMode){ calMove=dotAt(fx,fy,r); if(calMove<0 && calMode.pts.length>=(calMode.mid?2:4)) return;
     const p= calMove<0 ? {x:fx,y:fy} : {...calMode.pts[calMove]}; calPlace=p; anchor=hold(e,fx,fy,p); loupe={...p}; calSnap=null; if(calMove<0) snapSoon(); cv.setPointerCapture(e.pointerId); return; }
   if(calOn()){
-    const cp=calPts(); let bi=-1,bd=Infinity; cp.forEach((p,i)=>{ const d=Math.hypot((p.x-fx)*r.width,(p.y-fy)*r.height); if(d<bd){bd=d;bi=i;} });
+    const cp=calPts(); let bi=-1,bd=Infinity; cp.forEach((p,i)=>{ let d=Math.hypot((p.x-fx)*r.width,(p.y-fy)*r.height);
+      if(i<4){ const [ax,ay]=numOff(S.cal.pts,i,r.width,r.height,Math.max(1,r.width/(cv.width||r.width))); d=Math.min(d,Math.hypot(p.x*r.width+ax-fx*r.width,p.y*r.height+ay-fy*r.height)); }
+      if(d<bd){bd=d;bi=i;} });
     if(bd<34){ dragCal=bi; anchor=hold(e,fx,fy,cp[bi]); loupe={x:cp[bi].x,y:cp[bi].y}; cv.setPointerCapture(e.pointerId); }
     return;
   }
@@ -2986,8 +2998,9 @@ function syncLensUI(){
   const want=S.lens||'1';
   qa('.lensSeg [data-lens]').forEach(b=>{ b.setAttribute('aria-pressed',String(b.dataset.lens===want)); b.disabled = source==='camera' && b.dataset.lens==='0.5' && !lensIds['0.5']; });
 }
-let camInfo=null;
-async function openCamera(){
+let camInfo=null, camT=-1, camAt=0, camBusy=0, camAway=false;
+async function openCamera(){ camBusy++; try{ await openCam(); }finally{ camBusy--; camT=-1; camAt=performance.now(); } }
+async function openCam(){
   const want=S.lens||'1', dev= lensIds[want] ? {deviceId:{exact:lensIds[want]}} : {facingMode:'environment'};
   if(stream){ stream.getTracks().forEach(t=>t.stop()); stream=null; }
   // Ask for the fastest frame rate the camera will give the browser. High frame rates usually need 720p,
@@ -3024,6 +3037,32 @@ async function startCamera(){
     if(liveMode==='time' && timingOn && S.athlete) startRun();
   }catch(err){ camBlocked(); }
 }
+/* Phones shut the camera off when you leave the app, and the last frame stays up looking like a live picture. So while a
+   session is open, no new frames means open the camera again. The cones stay; a run being timed can't be trusted and stops. */
+async function wakeCamera(){
+  camBusy++;
+  const cut=camAway||armed;
+  if(armed){ armed=false; camRecDrop(); resetDetection(); }
+  try{ await openCamera(); if(!liveOpen||S.src!=='camera'){ stopCamera(); return; } resetBg();
+    toast(cut?'Run stopped. Check your cones line up.':'Camera is back. Check your cones line up.',4200);
+    renderLive();
+  }catch(e){ if(liveOpen) camBlocked(); }
+  finally{ camBusy--; camAway=false; }
+}
+setInterval(()=>{
+  const now=performance.now();
+  if(!liveOpen||source!=='camera'||camBusy||document.hidden){ camAt=now; return; }
+  const tr=stream&&stream.getVideoTracks()[0], dead=!tr||tr.readyState==='ended';
+  const f=hasRvfc?lastRvfc:vid.currentTime;
+  if(f!==camT && !dead){ camT=f; camAt=now; return; }
+  if(dead || now-camAt>(tr.muted?900:2500)) wakeCamera();
+},500);
+document.addEventListener('visibilitychange',()=>{
+  if(!liveOpen||S.src!=='camera') return;
+  if(document.hidden){ if(armed){ camAway=true; armed=false; camRecDrop(); resetDetection(); renderLive(); } return; }
+  hideBars(true); if(sideOn) holdSide(true);
+  setTimeout(()=>{ if(camAway && !camBusy && source==='camera'){ camAway=false; toast('Run stopped. You left the app.',3200); } },4000);   // the camera itself kept going
+});
 function camBlocked(){ camErr=true; source='none'; renderLive(); }
 function stopCamera(){
   camRecDrop(); focusSync(false);
