@@ -290,7 +290,7 @@ input[type=range]{accent-color:var(--brand);width:100%;min-height:30px;margin:0}
 #evTiles .tile[data-ev="tj"]:last-child{grid-column:auto}
 .tiles.sm .tile b{font-size:22px}
 @media(max-width:420px){.tiles{grid-template-columns:1fr}}
-.gen{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.gen{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .gen2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 @media(max-width:480px){.gen2{grid-template-columns:1fr}}
 .strip{overflow-x:auto;margin-inline:-4px}
@@ -413,7 +413,7 @@ input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:tex
 .calsteps li.ok::before{content:"✓";border-color:var(--good);color:var(--good)}
 .okline{display:flex;gap:8px;align-items:center;font-weight:700;color:var(--good)}
 .okline::before{content:"✓";width:22px;height:22px;border-radius:50%;background:var(--good);color:#fff;display:grid;place-items:center;font-size:13px}
-.calin{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.calin{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.calin.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 .lrow{display:grid;grid-template-columns:32px minmax(0,1fr) 42px;gap:8px;align-items:center}
 .lrow .tag{width:32px;height:32px;border-radius:8px;background:var(--brand-soft);color:var(--brand-text);font:700 16px var(--f-disp);display:grid;place-items:center}
 .x{width:42px;height:42px;border-radius:9px;border:1px solid transparent;background:none;color:var(--muted);font-size:22px;line-height:1}
@@ -1300,15 +1300,18 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 body:has(#live.tall:not([hidden])) .toast{left:33%;max-width:60%;top:calc(env(safe-area-inset-top,0px) + 62px)}
 .abtn.pop{animation:abPop .32s cubic-bezier(.3,1.6,.5,1)}@keyframes abPop{0%{transform:scale(.9)}60%{transform:scale(1.06)}100%{transform:none}}
 @media (prefers-reduced-motion:reduce){.abtn.pop{animation:none}}
-/* the gates on the Check gates screen: tap the number to change it, × to take it away */
-.dk-g{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;width:100%;max-height:100%;overflow-y:auto;scrollbar-width:none}
-.gchip{display:inline-flex;align-items:center;min-height:44px;border:1.5px solid var(--line-2);border-radius:12px;background:var(--surface-2);color:var(--ink);overflow:hidden}
-.gchip .wpick,.gchip .unit{display:flex;align-items:center;min-height:42px;width:auto;border:0;background:none;color:inherit;font-size:16px;gap:3px}.gchip .wpick{padding:0 4px 0 12px}
-.gchip button[data-del]{align-self:stretch;min-width:34px;border:0;background:none;color:var(--muted);font-size:20px;line-height:1}
-.gchip:not(:has([data-del])) .wpick{padding-right:12px}
-.dk-b.three{flex-flow:row wrap!important}.dock .dk-b.three .dbtn{flex:1 1 40%;padding:0 4px}.dock .dk-b.three .dk-go{flex:1 0 100%}
-@media (orientation:landscape) and (max-width:800px){.live{--panel:196px}.dk-g{gap:6px}.gchip .wpick{padding-left:9px}.gchip button[data-del]{min-width:30px}.dock .dk-b.three .dbtn:not(.dk-go){font-size:14px}}
-.live.big .dk-m:has(.dk-g){justify-content:center}
+/* how many gates: one big minus and plus */
+.gstep{display:grid;grid-template-columns:60px minmax(0,1fr) 60px;align-items:center;width:100%;max-width:300px}
+.gstep button{position:relative;width:60px;height:60px;padding:0;border:0;border-radius:50%;background:#7451C2;color:#fff;font:700 34px/1 var(--f-body);display:grid;place-items:center}
+.gstep button:active{transform:scale(.94)}.gstep button[aria-disabled="true"]{background:var(--surface-2);color:var(--muted);opacity:.55}
+.gstep .protag{position:absolute;top:-7px;right:-8px;margin:0}
+.gstep div{text-align:center;color:var(--ink)}.gstep div b{display:block;font:800 54px/.95 var(--f-disp)}.gstep div span{font-size:15px;font-weight:600;color:var(--ink-2)}
+.setup .gstep{margin:6px auto;max-width:280px}
+.dk-m .gstep+.dk-t{margin-top:4px}
+@media (orientation:landscape) and (max-height:520px){.dk-m .gstep{grid-template-columns:52px minmax(0,1fr) 52px}.dk-m .gstep button{width:52px;height:52px}}
+@media (orientation:landscape) and (min-height:600px){.dk-m .gstep{grid-template-columns:72px minmax(0,1fr) 72px}.dk-m .gstep button{width:72px;height:72px;font-size:40px}.dk-m .gstep div b{font-size:76px}}
+/* full screen hides the clock, so a sideways phone gives that strip back to the picture */
+@media (orientation:landscape) and (max-height:520px){:root:fullscreen .live{padding-top:0}}
 #calBox .calin .unit{min-width:0}
 @media print{#live{display:none!important}}
 </style>
@@ -1394,6 +1397,7 @@ b.addEventListener('click',go);b.addEventListener('keydown',function(e){if(e.key
       <section class="card" id="quickCard">
         <div class="field-h" id="qDistH">Distance</div>
         <div class="chips" id="qPresets"></div>
+        <div data-gstep></div>
         <div class="qsum" id="qSum"></div>
         <div class="seg fill" id="qSrc" hidden><button data-qsrc="camera">Live camera</button><button data-qsrc="file">Video file</button></div>
         <div class="qlinks"><button data-qgo="2">Gates<span>›</span></button><button data-qgo="3">Camera<span>›</span></button><button data-qgo="4">Details<span>›</span></button></div>
@@ -1405,10 +1409,9 @@ b.addEventListener('click',go);b.addEventListener('keydown',function(e){if(e.key
           <div class="seg fill" id="unitSeg"><button data-un="ft">Feet</button><button data-un="m">Meters</button></div>
           <div class="field-h" id="pvGatesH">Gates, from the box</div>
           <div class="chips" id="pvPresets"></div>
-          <div class="calin">
+          <div class="calin two">
             <label class="f">First gate<span class="unit" data-u="ft"><input id="pvFrom" type="number" inputmode="decimal" step="any" min="1"></span></label>
             <label class="f">Last gate<span class="unit" data-u="ft"><input id="pvTo" type="number" inputmode="decimal" step="any" min="0"></span></label>
-            <label class="f">Gates<select id="pvN"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label>
           </div>
           <p class="help num" id="pvFtHint"></p>
           <div class="field-h">Last steps</div>
@@ -1429,13 +1432,11 @@ b.addEventListener('click',go);b.addEventListener('keydown',function(e){if(e.key
         <div class="gen" id="genZone">
           <label class="f">Run-up<span class="unit" data-u="m"><input id="zRun" type="number" inputmode="decimal" step="any" min="0"></span></label>
           <label class="f">Fly distance<span class="unit" data-u="m"><input id="zFly" type="number" inputmode="decimal" step="any" min="5"></span></label>
-          <label class="f">Splits<select id="zEvery"><option value="5">Every 5 m</option><option value="10">Every 10 m</option><option value="0">Start and finish only</option></select></label>
         </div>
         <p class="help" id="zoneHelp"></p>
         <div class="gen" id="genWhole">
           <label class="f">First gate<span class="unit" data-u="m"><input id="gFrom" type="number" inputmode="decimal" step="any"></span></label>
           <label class="f">Last gate<span class="unit" data-u="m"><input id="gTo" type="number" inputmode="decimal" step="any"></span></label>
-          <label class="f">Gate every<span class="unit" data-u="m"><input id="gEvery" type="number" inputmode="decimal" step="any" min="1"></span></label>
         </div>
         <label class="f" id="flyWrap">Timed fly distance<span class="unit" data-u="m"><input id="fly" type="number" inputmode="decimal" step="any" min="5"></span></label>
         <div class="strip" id="strip"></div>
@@ -1802,28 +1803,26 @@ const EXAMPLE = {id:'ex1', example:true, athlete:'Pro Example', test:'Flying 20 
   date:'2026-10-20T15:00:00', gates:[{d:0,t:0},{d:10,t:1.80},{d:20,t:2.88},{d:30,t:3.88},{d:40,t:4.86},{d:50,t:5.83}]};
 
 const PRESETS_FT = (()=>{ const m=v=>r3(v*0.3048);
-  return { fly:[{k:'Flying 30 ft',fly:m(30),from:0,to:m(90),every:m(30)},{k:'Flying 60 ft',fly:m(60),from:0,to:m(150),every:m(30)},{k:'Flying 90 ft',fly:m(90),from:0,to:m(180),every:m(30)}],
-    sprint:[{k:'60 ft',from:0,to:m(60),every:m(15)},{k:'90 ft',from:0,to:m(90),every:m(30)},{k:'120 ft (40 yd)',from:0,to:m(120),every:m(30)},{k:'180 ft',from:0,to:m(180),every:m(30)}] }; })();
+  return { fly:[{k:'Flying 30 ft',fly:m(30),from:0,to:m(90)},{k:'Flying 60 ft',fly:m(60),from:0,to:m(150)},{k:'Flying 90 ft',fly:m(90),from:0,to:m(180)}],
+    sprint:[{k:'60 ft',from:0,to:m(60)},{k:'90 ft',from:0,to:m(90)},{k:'120 ft (40 yd)',from:0,to:m(120)},{k:'180 ft',from:0,to:m(180)}] }; })();
 const PRESETS = {
-  fly:[{k:'Flying 10 m',fly:10,from:0,to:30,every:10},{k:'Flying 20 m',fly:20,from:0,to:50,every:10},{k:'Flying 30 m',fly:30,from:0,to:60,every:10}],
-  sprint:[{k:'20 m',from:0,to:20,every:5},{k:'30 m',from:0,to:30,every:10},{k:'40 m',from:0,to:40,every:10},{k:'60 m',from:0,to:60,every:10}]
+  fly:[{k:'Flying 10 m',fly:10,from:0,to:30},{k:'Flying 20 m',fly:20,from:0,to:50},{k:'Flying 30 m',fly:30,from:0,to:60}],
+  sprint:[{k:'20 m',from:0,to:20},{k:'30 m',from:0,to:30},{k:'40 m',from:0,to:40},{k:'60 m',from:0,to:60}]
 };
 
+// a setup is a first gate, a last gate and how many; the rest sit evenly between them
 function gateList(g){
-  const from=+g.from, to=+g.to, ev=+g.every;
-  if(!isFinite(from)||!isFinite(to)||!isFinite(ev)||ev<=0||to<=from) return null;
-  const ds=[];
-  for(let i=0;;i++){ const d=r3(from+i*ev); if(d>to+1e-6) break; ds.push(d); if(ds.length>13) return null; }
-  if(ds[ds.length-1]<to-1e-3) ds.push(r3(to));
-  return ds.length>=2 && ds.length<=13 ? ds : null;
+  const from=+g.from, to=+g.to, n=+g.n;
+  if(!isFinite(from)||!isFinite(to)||!(n>=2)||to-from<.5) return null;
+  return Array.from({length:n},(_,i)=>r3(from+(to-from)*i/(n-1)));
 }
 function genLines(g,dir){
-  const ds=gateList(g)||[0,10,20,30,40,50], n=ds.length;
+  const ds=gateList(g)||[0,25,50], n=ds.length;
   return ds.map((d,i)=>{ const f=n>1?i/(n-1):.5; return {id:uid(), d, x:0.15+0.70*(dir==='rtl'?1-f:f)}; });
 }
 function defaults(){
-  const gen={from:30,to:50,every:10};
-  return {v:2, gen, flyView:'zone', runup:30, flyEvery:10, lines:genLines(gen,'ltr'), dir:'ltr', band:{top:30,bot:90}, hz:{top:1.65,bot:0.55}, sens:55, vtol:3, slow:1,
+  const gen={from:30,to:50,n:3};
+  return {v:2, gen, flyView:'zone', runup:30, lines:genLines(gen,'ltr'), dir:'ltr', band:{top:30,bot:90}, hz:{top:1.65,bot:0.55}, sens:55, vtol:3, slow:1,
     fly:20, mode:'fly', pole:false, src:'camera', lens:'1', test:'Flying 20 m', location:'', sess:null, cal:null,
     roster:[], runs:[{...EXAMPLE}], theme:'dark', autoSave:false, sound:true, tab:'timer', athlete:'',
     res:{day:null,ev:'all',pole:'all'}, ath:{sel:null,ev:'all',pole:'all'}};
@@ -1856,8 +1855,8 @@ function migrate(o){
   if(!Array.isArray(m.roster)) m.roster=[...new Set(m.runs.filter(r=>!r.example).map(r=>r.athlete).filter(Boolean))].sort();
   if(!m.hz) m.hz={top:1.65,bot:0.55};
   if(!m.band) m.band={top:30,bot:90};
-  if(m.lines.length<2) m.lines=genLines({from:0,to:50,every:10},'ltr');
-  if(!m.gen){ const ds=m.lines.map(l=>+l.d).sort((a,b)=>a-b); m.gen={from:ds[0],to:ds[ds.length-1],every:ds.length>1?r1((ds[ds.length-1]-ds[0])/(ds.length-1)):10}; }
+  if(m.lines.length<2) m.lines=genLines({from:0,to:50,n:3},'ltr');
+  { const ds=m.lines.map(l=>+l.d).sort((a,b)=>a-b); if(!m.gen||!m.gen.n) m.gen={from:ds[0],to:ds[ds.length-1],n:ds.length}; }
   if(m.dir!=='rtl') m.dir='ltr';
   if(m.src!=='file') m.src='camera';
   if(m.vtol==null) m.vtol=3;
@@ -1865,7 +1864,6 @@ function migrate(o){
     const ds=m.lines.map(l=>+l.d).sort((a,b)=>a-b), span=ds[ds.length-1]-ds[0];
     m.flyView = m.mode==='fly' && Math.abs(span-(+m.fly||0))<1e-6 ? 'zone' : 'whole';
     m.runup = m.flyView==='zone' ? ds[0] : 30;
-    m.flyEvery = m.flyView==='zone' && ds.length>2 ? r1(span/(ds.length-1)) : (m.flyView==='zone'?0:10);
   }
   if(!m.res||typeof m.res!=='object') m.res={day:null,ev:'all',pole:'all'};
   if(!m.ath||typeof m.ath!=='object') m.ath={sel:null,ev:'all',pole:'all'};
@@ -2038,8 +2036,8 @@ function stashJump(){ if(!S.jcfg) S.jcfg={}; S.jcfg[jKey()]={pvFt:S.pvFt.slice()
 function loadJump(j){ const d=JUMP_DEF[j], c=(S.jcfg&&S.jcfg[j])||d; S.jump=j; S.pvFt=(c.pvFt||d.pvFt).slice(); S.pvCalFt=(c.pvCalFt||d.pvCalFt).slice(); S.cal=c.cal||null; hCache.key=''; }
 // brief camera setup for each event, shown on the Event step
 const EV_HOW={
-  fly:['Put a cone beside the lane at every gate, measured from the start line (for a flying 20 m: 30 m and 50 m, with a 30 m run-in).','Tripod side-on, 10–20 m back from the lane and level with the middle of the fly zone, at hip height.','Frame from the first cone to the last, in landscape. Use 60 fps or more; slow-mo is better.','On the Timer, fix the perspective on the first and last cone.'],
-  sprint:['Put a cone at the start line and at each split, for example 0, 10, 20 and 30 m.','Tripod side-on, 15–25 m back from the lane, level with the middle of the sprint, so every cone is in the picture.','Landscape, 60 fps or more. Start the recording before the athlete sets.','On the Timer, fix the perspective on the first and last cone.'],
+  fly:['Put a cone beside the lane at the first and last gate, measured from the start line (for a flying 20 m: 30 m and 50 m, with a 30 m run-in).','Tripod side-on, 10–20 m back from the lane and level with the middle of the fly zone, at hip height.','Frame from the first cone to the last, in landscape. Use 60 fps or more; slow-mo is better.','On the Timer, fix the perspective on the first and last cone.'],
+  sprint:['Put a cone at the start line and at the finish. The gates between them are spaced for you.','Tripod side-on, 15–25 m back from the lane, level with the middle of the sprint, so both cones are in the picture.','Landscape, 60 fps or more. Start the recording before the athlete sets.','On the Timer, fix the perspective on the first and last cone.'],
   pv:['Put a cone beside the runway at your farthest gate, for example 32\' 10" (10 m) from the box.','Tripod side-on, 10–15 m from the runway, level with the 15 ft takeoff mark, framing from the farthest cone to past the takeoff.','Landscape, 120 fps or slow-mo if you want the last steps and takeoff.','On the Timer, fix the perspective on the 15 ft and 9 ft marks, then add the cone as a third point.'],
   lj:['With a tape, put cones beside the runway at 11 m, 6 m and 1 m from the foul line (the pit edge of the takeoff board).','Tripod side-on, 10–15 m from the runway, level with the 6 m cone, framing from the 11 m cone to just past the board.','Landscape, 120 fps or slow-mo if you want the last steps and board accuracy.','On the Timer, fix the perspective on the 11 m cone and the foul line. The board edge runs across the runway, so it is easy to tap.'],
   tj:['Measure from the foul line of the board the athlete is using (the 9, 11 or 13 m board). Put cones beside the runway at 11 m, 6 m and 1 m from it.','Tripod side-on, 10–15 m from the runway, level with the 6 m cone, framing from the 11 m cone to just past the board. The hop, step and jump don\'t need to be in the picture.','Landscape, 120 fps or slow-mo if you want the last steps and board accuracy.','On the Timer, fix the perspective on the 11 m cone and the foul line of that board.']};
@@ -2099,8 +2097,10 @@ const autoTest = () => S.mode==='sprint' ? `${rLab(setupLen())} sprint` : S.mode
 function autoName(){
   if(!S.test || /^(Flying \d+(\.\d+)? (m|ft)|\d+(\.\d+)? (m|ft) sprint|(Pole vault|Long jump|Triple jump) approach)$/.test(S.test)){ S.test=autoTest(); setVal('test',S.test); }
 }
+const gateMax = () => isPro() ? PRO_CFG.proGates : PRO_CFG.freeGates;
+const gateN = () => Math.max(2,Math.min(S.lines.length,gateMax()));
 const isZone = () => S.mode==='fly' && S.flyView==='zone';
-const zoneGen = () => ({from:+S.runup||0, to:r3((+S.runup||0)+(+S.fly||20)), every:+S.flyEvery>0?+S.flyEvery:(+S.fly||20)});
+const zoneGen = () => ({from:+S.runup||0, to:r3((+S.runup||0)+(+S.fly||20)), n:gateN()});
 function evSummary(){
   const ds=S.lines.map(l=>+l.d).sort((a,b)=>a-b);
   if(isPv()){ const ls=ds.map(d=>uLen(-d)); return {main:S.test||autoTest(), sub:`Gates at ${ls.length>1?ls.slice(0,-1).join(', ')+' and '+ls[ls.length-1]:ls[0]}${S.slow>1?` · slow-mo ${S.slow}×`:''}`}; }
@@ -2108,13 +2108,14 @@ function evSummary(){
 }
 function syncGenFromLines(){
   const ds=S.lines.map(l=>+l.d).sort((a,b)=>a-b), n=ds.length;
-  S.gen={from:ds[0], to:ds[n-1], every:n>1?r3((ds[n-1]-ds[0])/(n-1)):10};
-  if(isZone()){ S.runup=ds[0]; S.flyEvery= n>2 ? S.gen.every : 0; }
-  if(isPv()) S.pvFt=ds.map(d=>r1(-d)).sort((a,b)=>b-a);
+  S.gen={from:ds[0], to:ds[n-1], n};
+  if(isZone())S.runup=ds[0];
+  if(isPv()) S.pvFt=ds.map(d=>m2(-d)).sort((a,b)=>b-a);
 }
 function flyPairExists(){ const ds=S.lines.map(l=>+l.d); for(const a of ds) for(const b of ds) if(Math.abs(b-a-S.fly)<2e-3) return true; return false; }
 
 function renderSetup(){
+  if(!liveOpen && S.lines.length>gateMax()){ fitGates(); return; }
   renderHdr();
   pressed('#evTiles [data-ev]', b=>b.dataset.ev===evNow());
   // fly always means the fly zone: run-up + the flying distance (no 'whole run' question)
@@ -2130,13 +2131,13 @@ function renderSetup(){
     $('pvGatesH').textContent=`Gates, from the ${refW()}`;
     $('pvHow').innerHTML= isBoard() ? 'Gates are spaced evenly from the first gate to the last, in distance from the foul line. You get the speed between every pair of gates; the headline is the <b>end speed</b>, over the last split before the board. The standard read is 11 → 6 → 1 m: the last 10 m in two 5 m splits. The perspective is set on a cone at your farthest gate and the foul line, so measure the cones from the foul line with a tape. Saved results are in meters.' : 'Gates are spaced evenly from the first gate to the last. You get the athlete\'s speed between every pair of gates; the headline is the <b>end speed</b>, over the last split before the box. For the classic last 10 m → 5 m speed, pick the first preset. The perspective is set from the 15 ft and 9 ft takeoff marks painted on the runway, plus one cone at the farthest gate, so the box doesn\'t need to be in the picture. Saved results are in meters.'; }
   if(pv){
-    $('pvPresets').innerHTML=jPresets().map((p,i)=>`<button class="chip" data-pvp="${i}" aria-pressed="${JSON.stringify(p.ft)===JSON.stringify(S.pvFt)}">${p.k}</button>`).join('');
+    $('pvPresets').innerHTML=jPresets().map((p,i)=>`<button class="chip" ${p.ft.length>gateMax()?'data-pro="gates"':`data-pvp="${i}"`} aria-pressed="${JSON.stringify(p.ft)===JSON.stringify(S.pvFt)}">${p.k}${p.ft.length>gateMax()?proTag():''}</button>`).join('');
     pressed('#stepsSeg [data-st]', b=>(b.dataset.st==='1')===(S.stepsOn!==false&&isPro()));
     { const sb=$('stepsSeg').querySelector('[data-st="1"]'); sb.innerHTML='Measure steps'+proTag(); if(isPro()) delete sb.dataset.pro; else sb.dataset.pro='steps'; }
     const ft=[...S.pvFt].sort((a,b)=>b-a);
     pressed('#unitSeg [data-un]', b=>b.dataset.un===uTag());
     $('pvFrom').parentElement.dataset.u=uTag(); $('pvTo').parentElement.dataset.u=uTag();
-    setVal('pvFrom',uNum(ft[0])); setVal('pvTo',uNum(ft[ft.length-1])); setVal('pvN',String(ft.length));
+    setVal('pvFrom',uNum(ft[0])); setVal('pvTo',uNum(ft[ft.length-1]));
     $('pvFtHint').textContent= pvM() ? 'Gates at '+ft.map(f=>(f*FT).toFixed(2)).join(' · ')+' m  ('+ft.map(f=>fmtFt(f)).join(' · ')+')' : 'Gates at '+ft.map(f=>`${f} ft`).join(' · ')+`  (${ft.map(f=>(f*FT).toFixed(2)).join(' · ')} m)`;
     $('ruHead').textContent= pvM() ? 'Run-ups by lefts, in meters' : 'Run-ups by lefts, in feet';
     $('ruHelp').textContent= pvM() ? `Each athlete's run-up from the ${refW()} in meters, for every lefts count they use. Leave the ones they don't use blank.` : `Each athlete's run-up from the ${refW()} in feet, for every lefts count they use. Type 79.5, 79'6 or 79 6. Leave the ones they don't use blank.`;
@@ -2145,22 +2146,20 @@ function renderSetup(){
   pressed('#flyView [data-fv]', b=>b.dataset.fv===S.flyView);
   $('genZone').hidden=!zone; $('zoneHelp').hidden=!zone; $('genWhole').hidden=zone;
   if(!pv){ $('runUnitWrap').hidden=false; pressed('#runUnitSeg [data-ru]', b=>b.dataset.ru===rU());
-    ['zRun','zFly','gFrom','gTo','gEvery','fly'].forEach(id=>{ const u=$(id).closest('.unit'); if(u) u.dataset.u=rU(); });
-    { const std=rFt()?[4.572,9.144]:[5,10], fe=+S.flyEvery||0, opts=std.slice(); if(fe>0 && !std.some(v=>Math.abs(v-fe)<2e-3)) opts.push(fe); opts.sort((a,b)=>a-b);
-      $('zEvery').innerHTML=opts.map(v=>`<option value="${v}">${rLab(v)}</option>`).join('')+'<option value="0">None</option>'; }
+    ['zRun','zFly','gFrom','gTo','fly'].forEach(id=>{ const u=$(id).closest('.unit'); if(u) u.dataset.u=rU(); });
   } else $('runUnitWrap').hidden=true;
-  setVal('zRun',rd(S.runup)); setVal('zFly',rd(S.fly)); setVal('zEvery',String(+S.flyEvery>0?S.flyEvery:0));
+  setVal('zRun',rd(S.runup)); setVal('zFly',rd(S.fly));
   if(zone){ const ds=S.lines.map(l=>+l.d).sort((a,b)=>a-b); $('zoneHelp').textContent=`Point the camera at the fly zone only. Distances count from the start of the run-up, so the gates go at ${ds.map(rd).join(', ')} ${rU()}.`; }
   const PRE=(rFt()?PRESETS_FT:PRESETS)[S.mode]||[], near=(x,y)=>Math.abs(+x-+y)<2e-3;
   $('presets').innerHTML=PRE.map((p,i)=>{
-    const on= zone ? near(S.fly,p.fly) : (near(S.gen.from,p.from) && near(S.gen.to,p.to) && near(S.gen.every,p.every) && (S.mode!=='fly'||near(S.fly,p.fly)));
+    const on= zone ? near(S.fly,p.fly) : (near(S.gen.from,p.from) && near(S.gen.to,p.to) && (S.mode!=='fly'||near(S.fly,p.fly)));
     return `<button class="chip" data-preset="${i}" aria-pressed="${on}">${p.k}</button>`;
   }).join('');
-  setVal('gFrom',rd(S.gen.from)); setVal('gTo',rd(S.gen.to)); setVal('gEvery',rd(S.gen.every)); setVal('fly',rd(S.fly));
+  setVal('gFrom',rd(S.gen.from)); setVal('gTo',rd(S.gen.to)); setVal('fly',rd(S.fly));
   $('flyWrap').hidden=S.mode!=='fly'||zone;
-  $('genWhole').hidden=zone||pv;
+  $('genWhole').hidden=zone||pv; qa('[data-gstep]').forEach(h=>h.innerHTML=gateStep());
   let err='';
-  if(!gateList(S.gen)) err='The last gate needs to be past the first, with no more than 13 gates.';
+  if(!gateList(S.gen)) err='The last gate needs to be past the first.';
   else if(S.mode==='fly' && !flyPairExists()) err=`No two gates are exactly ${rLab(S.fly)} apart, so there's nothing to time as a flying ${rLab(S.fly)}. Change the gates or the fly distance.`;
   $('genErr').hidden=!err; $('genErr').textContent=err;
   if(pv) err='';
@@ -2258,20 +2257,20 @@ function setRunMode(m){
   S.mode=m;
   if(S.cal && S.cal.lw>3){ S.cal=null; hCache.key=''; } // a vault perspective fix is in feet
   if(isZone()) S.gen=zoneGen();
-  else if(S.mode==='sprint' && +S.gen.from!==0) S.gen={from:0,to:40,every:10};
-  else if(S.mode==='fly' && +S.gen.from<0) S.gen={from:0,to:50,every:10};
+  else if(S.mode==='sprint' && +S.gen.from!==0) S.gen={from:0,to:40,n:gateN()};
+  else if(S.mode==='fly' && +S.gen.from<0) S.gen={from:0,to:50,n:gateN()};
   applyGen();
 }
 function applyPv(){
   const outs=[...S.pvFt].sort((a,b)=>b-a), n=outs.length;
   S.lines=outs.map((o,i)=>{ const f=n>1?i/(n-1):.5; return {id:uid(), d:-o, x:0.15+0.70*(S.dir==='rtl'?1-f:f)}; });
-  S.gen={from:-outs[0],to:-outs[n-1],every:n>1?r1((outs[0]-outs[n-1])/(n-1)):5};
+  S.gen={from:-outs[0],to:-outs[n-1],n};
   if(!(S.cal && S.cal.lw>3)) S.cal=null; hCache.key=''; // the vault perspective sits on the takeoff marks, so it survives gate changes
   resetDetection(); autoName(); save(); renderSetup();
 }
 $('pvPresets').onclick=e=>{ const b=e.target.closest('[data-pvp]'); if(!b) return; S.pvFt=jPresets()[+b.dataset.pvp].ft.slice(); applyPv(); };
 function pvFromInputs(){
-  const a=uIn(Math.abs(parseFloat($('pvFrom').value))), b=uIn(Math.abs(parseFloat($('pvTo').value))), n=+$('pvN').value||2;
+  const a=uIn(Math.abs(parseFloat($('pvFrom').value))), b=uIn(Math.abs(parseFloat($('pvTo').value))), n=gateN();
   if(!isFinite(a)||!isFinite(b)||Math.abs(a-b)<0.5) return;
   S.pvFt=pvEven(Math.max(a,b),Math.min(a,b),n); applyPv();
 }
@@ -2280,7 +2279,7 @@ $('unitSeg').onclick=e=>{ const b=e.target.closest('[data-un]'); if(b) setPvUnit
 $('unitSeg2').onclick=e=>{ const b=e.target.closest('[data-un]'); if(b) setPvUnit(b.dataset.un); };
 $('stepsSeg2').onclick=e=>{ const b=e.target.closest('[data-st]'); if(!b) return; S.stepsOn=b.dataset.st==='1'; save(); renderDetect(); };
 $('stepsSeg').onclick=e=>{ const b=e.target.closest('[data-st]'); if(!b) return; S.stepsOn=b.dataset.st==='1'; save(); renderSetup(); };
-$('pvFrom').addEventListener('change',pvFromInputs); $('pvTo').addEventListener('change',pvFromInputs); $('pvN').addEventListener('change',pvFromInputs);
+$('pvFrom').addEventListener('change',pvFromInputs); $('pvTo').addEventListener('change',pvFromInputs);
 function renderRunups(){
   const names=S.roster, j=JUMPS[S.ruJump]?S.ruJump:'pv', L=leftsFor(j), from=j==='pv'?'box':'board';
   pressed('#ruJump [data-rj]', b=>b.dataset.rj===j);
@@ -2294,23 +2293,22 @@ document.addEventListener('input',e=>{ const k=e.target.dataset?.ru; if(!k) retu
 document.addEventListener('change',e=>{ const k=e.target.dataset?.ru; if(!k) return; const i=k.lastIndexOf('|'); e.target.value=fmtRun(runupOf(k.slice(0,i),+k.slice(i+1),e.target.dataset.rj||'pv')); });
 $('flyView').onclick=e=>{
   const b=e.target.closest('[data-fv]'); if(!b||b.dataset.fv===S.flyView) return; S.flyView=b.dataset.fv;
-  S.gen = S.flyView==='zone' ? zoneGen() : {from:0,to:r3((+S.runup||0)+(+S.fly||20)),every:rFt()?9.144:10};
+  S.gen = S.flyView==='zone' ? zoneGen() : {from:0,to:r3((+S.runup||0)+(+S.fly||20)),n:gateN()};
   applyGen();
 };
 $('zRun').addEventListener('input',e=>{ const v=parseFloat(e.target.value); if(!isFinite(v)||v<0) return; S.runup=rin(v); S.gen=zoneGen(); applyGen(); });
 $('zFly').addEventListener('input',e=>{ const v=rin(parseFloat(e.target.value)); if(!isFinite(v)||v<3) return; S.fly=v; S.gen=zoneGen(); applyGen(); });
 $('runUnitSeg').onclick=e=>{ const b=e.target.closest('[data-ru]'); if(!b||b.dataset.ru===rU()) return; S.runUnit=b.dataset.ru; autoName(); save(); renderSetup(); if(liveOpen){ renderLines(); renderLiveHead(); } };
-$('zEvery').onchange=e=>{ S.flyEvery=+e.target.value; S.gen=zoneGen(); applyGen(); };
 $('poleSeg').onclick=e=>{ const b=e.target.closest('[data-pm]'); if(b && b.dataset.pm!==S.mode) setRunMode(b.dataset.pm); };
 $('presets').onclick=e=>{
   const b=e.target.closest('[data-preset]'); if(!b) return;
   const p=(rFt()?PRESETS_FT:PRESETS)[S.mode][+b.dataset.preset];
-  if(isZone()){ S.fly=p.fly; const fe=+S.flyEvery, mp=rFt()?{5:4.572,10:9.144}:{4.572:5,9.144:10}; if(mp[fe]!=null) S.flyEvery=mp[fe]; S.gen=zoneGen(); applyGen(); return; }
-  S.gen={from:p.from,to:p.to,every:p.every}; if(p.fly) S.fly=p.fly;
+  if(isZone()){ S.fly=p.fly; S.gen=zoneGen(); applyGen(); return; }
+  S.gen={from:p.from,to:p.to,n:gateN()}; if(p.fly) S.fly=p.fly;
   if(S.mode==='sprint' || S.test!==p.k) { /* keep custom names */ }
   applyGen();
 };
-[['gFrom','from'],['gTo','to'],['gEvery','every']].forEach(([id,k])=>$(id).addEventListener('input',e=>{
+[['gFrom','from'],['gTo','to']].forEach(([id,k])=>$(id).addEventListener('input',e=>{
   const v=parseFloat(e.target.value); if(!isFinite(v)) return; S.gen[k]=rin(v); applyGen();
 }));
 $('fly').addEventListener('input',e=>{ const v=rin(parseFloat(e.target.value)); if(!isFinite(v)||v<=0) return; S.fly=v; autoName(); save(); renderSetup(); });
@@ -2959,16 +2957,37 @@ const gateInput=e=>{
   if(S.lines.some(x=>x!==l&&Math.abs(x.d-v)<.05)){ toast('There is already a gate there'); return; }
   l.d=v; gatesChanged();
 };
-for(const id of ['lines','dkMid']){ $(id).addEventListener('input',gateInput); $(id).addEventListener('change',()=>{ renderLines(); $('dkMid').innerHTML=''; renderDock(); }); }
+$('lines').addEventListener('input',gateInput); $('lines').addEventListener('change',renderLines);
 function gatesChanged(){
   armed=false; resetDetection();
   if(S.mode==='fly' && !flyPairExists()) S.fly=setupLen();
   syncGenFromLines(); autoName(); save(); renderAlign(); renderLiveHead(); renderDock(); setStatus();
 }
+// how many gates: one minus and one plus, on the setup page and on Check gates
+function gateStep(){
+  const n=S.lines.length, full=n>=gateMax();
+  return `<div class="gstep" role="group" aria-label="How many gates"><button type="button" data-gs="-1" aria-label="One gate fewer" aria-disabled="${n<=2}">−</button><div aria-live="polite"><b>${n}</b><span>gates</span></div><button type="button" data-gs="1" aria-label="One gate more" aria-disabled="${full&&isPro()}">+${full?proTag():''}</button></div>`;
+}
+const gatesFull=()=>{ if(isPro()) toast(`${PRO_CFG.proGates} gates is the most`); else openPaywall('gates'); };
+// the first and last gate stay on their cones; the others spread evenly between them
+function setGateCount(n){
+  const g=[...S.lines].sort((a,b)=>a.d-b.d), a=g[0], b=g[g.length-1], mid=[];
+  for(let i=1;i<n-1;i++){ const f=i/(n-1), d=+a.d+(b.d-a.d)*f; mid.push({id:uid(), d:isPv()?m2(d):r3(d), x:a.x+(b.x-a.x)*f}); }
+  S.lines=[a,...mid,b];
+  if(liveOpen) gatesChanged(); else { resetDetection(); syncGenFromLines(); autoName(); save(); renderSetup(); }
+}
+// free has fewer gates: a setup made with Pro keeps its first and last gate
+function fitGates(){ if(S.lines.length>gateMax()) setGateCount(gateMax()); }
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-gs]'); if(!b) return;
+  const n=S.lines.length+ +b.dataset.gs;
+  if(n<2){ toast('Two gates is the fewest'); return; }
+  if(n>gateMax() && +b.dataset.gs>0){ gatesFull(); return; }
+  buzz(12); setGateCount(Math.min(n,gateMax()));
+});
 // a new gate goes in the middle of the widest gap; the others stay exactly where they are
 function addGate(){
-  if(S.lines.length>=13){ toast('13 gates is the most'); return; }
-  if(isPv() && S.lines.length>=8){ toast('8 gates is the most for the vault'); return; }
+  if(S.lines.length>=gateMax()){ gatesFull(); return; }
   const g=[...S.lines].sort((a,b)=>a.d-b.d); let k=0; for(let i=1;i<g.length-1;i++) if(g[i+1].d-g[i].d>g[k+1].d-g[k].d+1e-6) k=i;
   const a=g[k], b=g[k+1], d=r1((+a.d+ +b.d)/2);
   if(d<=+a.d||d>=+b.d){ toast('No room for another gate'); return; }
@@ -2980,7 +2999,7 @@ function dropGate(id){
   S.lines=S.lines.filter(x=>x!==l); delete det[id]; buzz(12); gatesChanged(); toast(`${gLab(l.d)} gate removed`,2200);
 }
 const dropTap=e=>{ const id=e.target.closest('[data-del]')?.dataset.del; if(id) dropGate(id); };
-$('lines').addEventListener('click',dropTap); $('dkMid').addEventListener('click',dropTap);
+$('lines').addEventListener('click',dropTap);
 $('btnAdd').onclick=addGate;
 $('btnSpread').onclick=()=>{
   const s=[...S.lines].sort((a,b)=>a.d-b.d), n=s.length;
@@ -3248,7 +3267,7 @@ uprightMQ.addEventListener('change',syncSide);
 window.addEventListener('resize',()=>{ if(!$('turnIt').hidden) turnText(); });
 $('turnX').onclick=()=>{ resetDetection(); endSession(false); };   // saved runs stay, and open like after any session
 function openLive(){
-  audioInit();
+  audioInit(); fitGates();
   alignMore=false; liveOpen=true; sideTries=0; hideBars(true); S.sid=uid(); S.sidStart=Date.now(); save();
   $('live').hidden=false; document.body.classList.add('live-on');
   liveMode='align'; timingOn=false; armed=false; justSaved=null; camErr=false; calMode=null; fitKey='';
@@ -3363,13 +3382,12 @@ function renderDock(){
   const lens=qa('#camCtl [data-lens]').filter(b=>!b.disabled), cur=lens.find(b=>b.getAttribute('aria-pressed')==='true');
   $('dkLens').hidden= source!=='camera'||lens.length<2||!!(calMode&&calMode.pts.length); $('dkLens').textContent=cur?cur.textContent:'1×';
   $('dkEnd').parentElement.classList.toggle('lens',!$('dkLens').hidden);
-  $('dkH').textContent= source!=='none'&&!calMode&&calOn()&&postCal!=='third' ? (isPv()?'Check marks':'Check gates') : isPv()&&!isBoard() ? 'Mark the runway' : 'Mark the lane';
+  $('dkH').textContent= source!=='none'&&!calMode&&calOn()&&postCal!=='third' ? (sessCal||laneBad(S.cal.pts)?'How many?':'Same spot?') : isPv()&&!isBoard() ? 'Mark the runway' : 'Mark the lane';
   let b='', mid='';
   const go=(a,t)=>`<button class="dbtn dk-go" data-act="${a}">${t}</button>`, alt=(a,t)=>`<button class="dbtn" data-act="${a}">${t}</button>`;
   // what to do now: a picture of the lane, a short title, one line under it
   const say=(pic,t,d,bar='')=>`${pic}<div class="dk-t">${bar}${t?`<b>${t}</b>`:''}${d?`<span>${d}</span>`:''}</div>`;
   const ds=S.lines.map(l=>+l.d).sort((x,y)=>x-y), gp=()=>lanePic(9,false,ds);
-  const gates=()=>`<div class="dk-g">${[...S.lines].sort((a,b)=>a.d-b.d).map((l,i)=>`<span class="gchip"><span class="unit" data-u="${isPv()?uTag():rU()}"><input class="inp" type="number" step="any" data-d="${l.id}" id="d-k${l.id}" value="${isPv()?uNum(-l.d):rd(l.d)}" aria-label="Gate ${i+1} distance"></span>${S.lines.length>2?`<button type="button" data-del="${l.id}" aria-label="Remove gate ${i+1}">×</button>`:''}</span>`).join('')}</div>`, plus=()=>alt('addGate','+ Gate');
   if(source==='none') mid=say(lanePic(0,false),'Camera is off','Turn it on to start');
   else if(calMode){ const n=calMode.pts.length, N=calMode.mid?2:4, bad=n===4, [t,d]=bad?[BAD_T[laneBad(calMode.pts)]||'Not a lane yet']:((calMode.mid?CAL_STEPS_MID:calSteps())[n]||'').split(', ');
     mid=say(lanePic(n,calMode.mid),esc(t||'Done'),bad?'Drag the dots onto your cones<em>&nbsp;</em>':(d?'Tap the '+esc(d):'')+`<em>${n?'Drag a dot to move it':'&nbsp;'}</em>`,`<i class="dk-p" role="img" aria-label="Point ${Math.min(n+1,N)} of ${N}">${Array.from({length:N},(_,i)=>`<u class="${i<n?'ok':i===n?'on':''}"></u>`).join('')}</i>`);
@@ -3377,10 +3395,10 @@ function renderDock(){
   else if(!calOn()){ mid=say(lanePic(0,false),'4 quick taps','Tap where the lane lines meet your cones'); b=go('calGo','Start marking'); }
   else if(laneBad(S.cal.pts)){ mid=say(gp(),BAD_T[laneBad(S.cal.pts)],'Drag the dots onto your cones'); b=alt('calGo','Start over'); }
   else if(postCal==='third'){ mid=say(gp(),`Cone at ${esc(gLab(ds[0]))}?`,'Mark it too for the best accuracy'); b=alt('goTiming','Skip')+go('calMid','Mark it'); }
-  else if(!sessCal){ mid=say(gates(),'Same spot as last time?','Each gate should sit on its cone'); b=alt('calGo','Mark again')+plus()+go('keepCal','Start timing'); }
-  else { mid=say(gates(),'',isPv()&&isBoard()?'Board off? Drag a dot':isPv()?'Mark off? Drag a dot':'Gate off? Drag a dot'); b=alt('calGo','Start over')+plus()+go('goTiming','Start timing'); }
+  else if(!sessCal){ mid=say(gateStep(),'','Lines still on your cones?'); b=alt('calGo','Mark again')+go('keepCal','Start timing'); }
+  else { mid=say(gateStep(),'',isPv()&&isBoard()?'Board off? Drag a dot':isPv()?'Mark off? Drag a dot':'Gate off? Drag a dot'); b=alt('calGo','Start over')+go('goTiming','Start timing'); }
   if(dkLast!==mid||!$('dkMid').firstChild){ dkLast=mid; $('dkMid').innerHTML=mid; }
-  $('dkBtns').innerHTML=b; $('dkBtns').classList.toggle('three',b.includes('addGate')); return '';
+  $('dkBtns').innerHTML=b; return '';
 }
 function renderStageMsg(){
   renderDock();
@@ -3434,7 +3452,6 @@ function stageAct(a){
   else if(a==='calGo'){ $('railAlign').querySelector('.rtabs button')?.click(); startCal(); }
   else if(a==='calMid'){ $('railAlign').querySelector('.rtabs button')?.click(); postCal=null; startMid(); }
   else if(a==='goTiming'||a==='keepCal'){ goTiming(); }
-  else if(a==='addGate') addGate();
   else if(a==='calIntroOk'){ if(calMode) calMode.intro=false; renderStageMsg(); }
   else if(a==='calCancel'){ calMode=null; renderCal(); renderStageMsg(); syncFsUndo(); }
   else if(a==='calUndo'){ calMode.pts.pop(); renderCal(); renderStageMsg(); syncFsUndo(); }
@@ -5126,6 +5143,7 @@ const PRO_CFG={
   trialDays:7,
   freeDays:7,                       // (old) free plan by days; now by sessions, below
   freeSessions:3,                   // free plan: results from the last 3 training days
+  freeGates:3, proGates:8,         // gates in one setup, start and finish included
   freeAthletes:3,                   // free plan: athletes on the roster
   entitlement:'pro',                // RevenueCat entitlement id
   rcKeys:{ios:'', android:'goog_FMCozhUZVGIJtYmJsXUdijlSXDM'}, // RevenueCat public SDK keys (public by design). Test builds blank them, see gatecam-native/scripts/copy-web.mjs
@@ -5463,6 +5481,7 @@ async function renderClip(run,c,opt,ac,prog){
 
 /* ---------- paywall ---------- */
 const PRO_WHY={
+  gates:`Free times with up to ${PRO_CFG.freeGates} gates. Pro goes up to ${PRO_CFG.proGates}.`,
   snap:'Taps that click onto the painted lines are part of Pro.',
   hs:'The 240 fps high-speed camera is part of Pro.',
   steps:'Last steps and takeoff are part of Pro.',
@@ -5480,6 +5499,7 @@ const PRO_WHY={
 // 240 fps only exists in the iPhone/iPad app (plugins/gcl-camera is iOS only), so Android and the web don't promise it
 const HS240 = () => { try{ return window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform()==='ios'; }catch(e){ return false; } };
 const PRO_FEATS=[
+  [`Up to ${PRO_CFG.proGates} gates`,'More splits in every run.'],
   ['Steps in every event','Step length, rate and contact; takeoff and board in the jumps.'],
   ['Your whole team','Unlimited athletes and an automatic running order.'],
   ['PRs and compare','A New PR moment, and any two runs side by side.'],
@@ -5510,7 +5530,7 @@ function renderPaywall(){
     <div class="sheet-head"><span class="eyebrow">GateCamLive Pro</span><button class="btn" data-close>Close</button></div>
     <div class="pro-hero"><h2>Win the last ten meters.</h2>${PRO_WHY[proWhy]?`<p class="pro-why">${PRO_WHY[proWhy]}</p>`:''}${head}</div>
     <ul class="pro-feats">${PRO_FEATS.map(([t,d])=>`<li><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><div><b>${t}</b><span>${d}</span></div></li>`).join('')}</ul>
-    <p class="help pro-free">Timing every event, shareable clips, the perspective fix, ${PRO_CFG.freeAthletes} athletes and ${FREE_SESS_TXT()} of results stay free. Your backup is always free.</p>
+    <p class="help pro-free">Timing every event with up to ${PRO_CFG.freeGates} gates, shareable clips, the perspective fix, ${PRO_CFG.freeAthletes} athletes and ${FREE_SESS_TXT()} of results stay free. Your backup is always free.</p>
     ${st.on&&st.kind!=='trial'?'':`<div class="pro-plans" role="radiogroup" aria-label="Plan">${pl.map(p=>`<button class="pro-plan" role="radio" data-plan="${p.id}" aria-checked="${p.id===proPlan}"><b>${p.label}</b><span class="num">${price(p.id)} / ${p.per}</span>${p.note?`<small>${p.note}</small>`:''}</button>`).join('')}</div>`}
     ${cta?`<button class="btn-grad pro-cta" id="proBuy" ${proBusy?'disabled':''}>${proBusy?'One moment…':cta}</button>`:''}
     ${fine?`<p class="pro-fine">${fine}</p>`:''}
@@ -5572,7 +5592,7 @@ function renderPlan(){
   const el=$('planCard'); if(!el) return; const st=proState();
   const line= st.on ? (st.kind==='trial' ? `Pro trial${st.left!=null?` · ${plural(st.left,'day')} left`:''}` : st.kind==='code' ? (PRO.src==='review'?'Pro · access code':'Pro · team code') : `Pro${PRO.until&&!String(PRO.until).startsWith('2999')?` · ${PRO.will===false?'ends':'renews'} ${fmtDate(PRO.until,{month:'short',day:'numeric',year:'numeric'})}`:''}`) : st.kind==='expired' ? 'Free · trial ended' : 'Free';
   el.innerHTML=`<h2 class="card-t">Your plan</h2><div class="planline"><b>${line}</b>${st.on?'<span class="protag on">Pro</span>':''}</div>
-    <p class="help">${st.on?'Steps, your whole team, PRs, compare, reports and full history are on.':`Timing, shareable clips, ${PRO_CFG.freeAthletes} athletes and ${FREE_SESS_TXT()} of results are free. Pro adds steps, your whole team, PRs, compare, reports and full history.`}</p>
+    <p class="help">${st.on?'Steps, your whole team, PRs, compare, reports and full history are on.':`Timing with ${PRO_CFG.freeGates} gates, shareable clips, ${PRO_CFG.freeAthletes} athletes and ${FREE_SESS_TXT()} of results are free. Pro adds more gates, steps, your whole team, PRs, compare, reports and full history.`}</p>
     <div class="row"><button class="btn ${st.on?'':'btn-primary'}" data-pro="settings">${st.on?'Plan details':'See Pro'}</button>${Store.native()?`<button class="btn" id="planRestore">Restore purchases</button>`:''}</div>`;
 }
 document.addEventListener('click',async e=>{
@@ -5639,9 +5659,9 @@ function renderQuick(){
   if(!$('quickCard')||$('quickCard').hidden) return;
   const pv=isPv(), from=pv?$('pvPresets'):$('presets');
   $('qPresets').innerHTML=from?from.innerHTML:'';
-  qa('#qPresets .chip').forEach(c=>{ c.textContent=c.textContent.replace(/\s*\([^)]*\)\s*$/,''); });
-  $('qDistH').textContent= pv ? 'Gates' : 'Distance';
-  const sm=evSummary(); $('qSum').textContent=(sm.sub||'').replace(/ · (Live camera|Uploaded video)$/,'')+(S.src==='file'?' · Video file':' · Live camera');
+  qa('#qPresets .chip').forEach(c=>{ const t=c.firstChild; t.nodeValue=t.nodeValue.replace(/\s*\([^)]*\)\s*$/,''); });
+  $('qDistH').textContent='Distance';
+  const sm=evSummary(); $('qSum').textContent=(sm.sub||'').replace(/^\d+ gates · /,'').replace(/ · (Live camera|Uploaded video)$/,'')+(S.src==='file'?' · Video file':' · Live camera');
   pressed('#qSrc [data-qsrc]', b=>b.dataset.qsrc===S.src);
 }
 $('qPresets').onclick=e=>{ const b=e.target.closest('[data-preset],[data-pvp]'); if(!b) return;
@@ -5968,7 +5988,6 @@ function wheelRange(inp){
   const jump= id.startsWith('pv') || (isPv() && (/^cal[ABM]$/.test(id) || id.startsWith('d-')));
   if(id==='calW') return ft?[2,7,0.1]:[0.6,2,0.01];
   if(jump) return ft?[0,80,0.1]:[0,25,0.05];
-  if(id==='gEvery') return ft?[3,150,1]:[1,50,0.5];
   if(id==='zFly'||id==='fly') return ft?[15,200,1]:[5,60,0.5];
   return ft?[0,500,1]:[0,150,0.5];
 }
