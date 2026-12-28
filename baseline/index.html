@@ -1200,7 +1200,7 @@ function reportView(){
   if(pb) h+='<div class="printbar noprint">'+pb+'</div>';
   h+=daySummary();
   if(!anyTrials()){
-    h+=(P.exOff?'':'<div class="banner closable">Example only. This is what each athlete sheet looks like once trials are in. It goes away when you record the first result.<button class="introx" data-act="exX" aria-label="Hide this note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>')+exampleCard();
+    h+=(P.exOff?'':'<div class="banner closable">Example only. This is what each athlete sheet looks like once trials are in. Tap the X to hide the example.<button class="introx" data-act="exX" aria-label="Hide the example sheet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'+exampleCard());
   } else if(S.roster.length){
     var sel=athById(ui.repAth)||S.roster[0]; ui.repAth=sel.id;
     h+='<div><div class="eyebrow" style="margin-bottom:6px">Athlete sheet</div><div class="chips">'+S.roster.map(function(x){ return '<button class="chip'+(x.id===sel.id?' on':'')+'" data-act="repAth" data-id="'+x.id+'"><span class="nm">'+esc(x.name)+'</span></button>'; }).join('')+'</div></div>';
