@@ -13,7 +13,7 @@ import Photos
 /// JS: Capacitor.Plugins.GCLCamera
 ///   info()   -> { available, maxFps, lenses: { wide, ultra } }
 ///   record({ fps, lens: 'wide' | 'ultra', maxSec }) -> { path, webPath, fps, width, height, fov, pitch, roll, gravity }
-///   focus({ lock, lens }), share({ b64, name, mime, save }), print({ name }) and sideways({ on })
+///   focus({ lock, lens }), share({ b64, name, mime, save }), print({ name }) sideways({ on }) and buzz()
 @objc(GCLCameraPlugin)
 public class GCLCameraPlugin: CAPPlugin, CAPBridgedPlugin {
     public let identifier = "GCLCameraPlugin"
@@ -24,9 +24,18 @@ public class GCLCameraPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "focus", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "share", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "print", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "sideways", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "sideways", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "buzz", returnType: CAPPluginReturnPromise)
     ]
     private var usualOrientations: [Int]?
+
+    /// A short tap you can feel, when a name or a gate is picked. An iPad has no buzzer and does nothing.
+    @objc func buzz(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+            call.resolve()
+        }
+    }
 
     /// Hold the screen sideways, either way up, while the camera is marking or timing. Works with rotation lock on.
     /// An iPad may refuse; the web app then asks for the turn itself.
