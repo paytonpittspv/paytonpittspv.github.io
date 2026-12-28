@@ -1247,6 +1247,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 }
 @media (max-width:380px){.dock{padding:12px;gap:12px 8px}.dk-a,.dk-b{gap:8px}.dock .dbtn.icon{width:46px}.dock .dk-b .dbtn{font-size:15px;padding:0 8px}}
 @media (orientation:landscape) and (max-height:400px){.live.big .dock{padding-top:10px}.dk-h{font-size:15px}.dk-a{gap:6px}.dk-a .dbtn.icon{width:40px}.lanepic{max-width:124px}.dk-m{gap:8px}.dk-t b{font-size:18px}.dk-t span{font-size:14px;margin-top:2px}.dk-p{margin-bottom:7px}.dock{gap:8px;padding:10px}.dock .dbtn{min-height:44px}.dock .dk-b .dk-go{min-height:48px}}
+/* sideways phone: the panel is narrow, so the title always gets its own line */
+@media (orientation:landscape) and (max-height:520px){.dk-h{flex:1 0 100%;order:-1}}
 /* iPad on its side: the same layout with a wider panel and bigger words */
 .live{--panel:168px;--rail:clamp(250px,31vw,340px)}
 @media (orientation:landscape) and (min-height:600px){
