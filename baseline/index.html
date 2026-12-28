@@ -140,7 +140,7 @@ h2{font-family:var(--display);font-stretch:88%;font-weight:800;font-size:20px;ma
 @media (prefers-color-scheme: light){:root:not([data-theme="dark"]) .logo.d{display:none}:root:not([data-theme="dark"]) .logo.l{display:block}}
 :root[data-theme="light"] .logo.d{display:none}:root[data-theme="light"] .logo.l{display:block}
 .hero{display:flex;flex-direction:column;gap:6px}
-.hero .lede{color:var(--muted);font-size:15px;margin:0}.intro{position:relative;margin-top:8px;padding:12px 44px 12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card)}.introx{position:absolute;top:6px;right:6px;width:36px;height:36px;border:0;border-radius:18px;background:transparent;color:var(--muted);display:grid;place-items:center;cursor:pointer}.introx svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}.introx:active{background:var(--line)}
+.hero .lede{color:var(--muted);font-size:15px;margin:0}.intro{position:relative;margin-top:8px;padding:12px 44px 12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card)}.introx{position:absolute;top:6px;right:6px;width:36px;height:36px;border:0;border-radius:18px;background:transparent;color:var(--muted);display:grid;place-items:center;cursor:pointer}.introx svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}.introx:active{background:var(--line)}.banner.closable{position:relative;padding-right:48px}.banner.closable .introx{color:inherit}
 .bign{font-family:var(--display);font-weight:800;font-size:clamp(54px,17vw,80px);line-height:.92;font-variant-numeric:tabular-nums}
 .bign small{font-size:.36em;color:var(--muted);margin-left:6px;font-weight:700}
 .meter{height:10px;border-radius:5px;background:var(--track);overflow:hidden}
@@ -1200,7 +1200,7 @@ function reportView(){
   if(pb) h+='<div class="printbar noprint">'+pb+'</div>';
   h+=daySummary();
   if(!anyTrials()){
-    h+='<div class="banner">Example only. This is what each athlete sheet looks like once trials are in. It goes away when you record the first result.</div>'+exampleCard();
+    h+=(P.exOff?'':'<div class="banner closable">Example only. This is what each athlete sheet looks like once trials are in. Tap the X to hide the example.<button class="introx" data-act="exX" aria-label="Hide the example sheet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'+exampleCard());
   } else if(S.roster.length){
     var sel=athById(ui.repAth)||S.roster[0]; ui.repAth=sel.id;
     h+='<div><div class="eyebrow" style="margin-bottom:6px">Athlete sheet</div><div class="chips">'+S.roster.map(function(x){ return '<button class="chip'+(x.id===sel.id?' on':'')+'" data-act="repAth" data-id="'+x.id+'"><span class="nm">'+esc(x.name)+'</span></button>'; }).join('')+'</div></div>';
@@ -1442,6 +1442,7 @@ function onClick(e){
   else if(act==='pSpeed'){ P.speed=id; P.unitsSet=true; savePrefs(); render(); }
   else if(act==='role'){ P.role=id; savePrefs(); render(); }
   else if(act==='introX'){ P.introOff=true; savePrefs(); render(); }
+  else if(act==='exX'){ P.exOff=true; savePrefs(); render(); }
   else if(act==='me'){ P.me=id; savePrefs(); render(); }
   else if(act==='mySheet'){ ui.repAth=P.me; location.hash='#report'; }
   else if(act==='dark'){ setTheme(isDark()?'light':'dark'); render(); }
