@@ -3826,7 +3826,8 @@ function setHands(on){
   S.hands=on; buzz(12);
   if(liveOpen&&liveMode==='time'){
     if(!on && armed && !S.athlete && !Object.keys(crossings).length){ armed=false; resetDetection(); camRecDrop(); }   // back to picking who's next
-    else if(on && timingOn && !armed && phase()!=='done'){ if(!handsOrder()) S.athlete=''; startRun(); }
+    else if(on && handsBusy(phase())){ if(stp&&stp.rec) stepAutoSave=true; else saveRun(); }   // a finished run was waiting for Save: save it and get ready
+    else if(on && timingOn && !armed){ if(!handsOrder()) S.athlete=''; startRun(); }
   }
   save(); renderHands(); if(liveOpen){ dkLast=''; renderLive(); setStatus(); }
 }
@@ -3843,6 +3844,14 @@ function nameRun(id,n){
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-who]'); if(b) nameRun(b.dataset.rid,b.dataset.who); });
 document.addEventListener('submit',e=>{ const f=e.target.closest('[data-whonew]'); if(!f) return; e.preventDefault(); const v=f.querySelector('input').value.trim().replace(/\s+/g,' '); if(!v) return; const old=S.roster.find(n=>n.toLowerCase()===v.toLowerCase()); if(old||addAthlete(v)) nameRun(f.dataset.whonew,old||S.roster[S.roster.length-1]); });
 setInterval(()=>{ if(camMoved&&liveOpen&&liveMode==='time'&&timingOn&&hands()){ beep(440,.14); beep(330,.22,.17); } },8000);   // nobody is looking at the phone
+// hands-free never sits on a finished run: whatever kept it from saving, it saves within 2 seconds and the gates are ready again
+let hfStuck=0;
+setInterval(()=>{
+  if(!liveOpen||liveMode!=='time'||source!=='camera'||!handsBusy(phase())){ hfStuck=0; return; }
+  if(++hfStuck<(stp&&stp.rec?4:2)) return; hfStuck=0;
+  try{ if(stp&&stp.rec){ stepAutoSave=true; stepStop(); } else saveRun(); }catch(e){}
+  if(handsBusy(phase())) startRun();
+},1000);
 function toggleTiming(){
   audioInit();
   if(timingOn||armed){ stopTiming(); return; }
