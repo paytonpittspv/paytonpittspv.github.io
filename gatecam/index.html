@@ -2622,7 +2622,7 @@ let TRIG=0.09;
 const updTrig = () => { TRIG = 0.15 - S.sens*0.0012; };
 
 function processFrame(mediaTime){
-  if(!armed || camMoved || !vid.videoWidth || camSideways()) return;
+  if(!armed || !vid.videoWidth || camSideways()) return;
   if(mediaTime===lastMedia) return;
   if(lastMedia>=0){ const d=mediaTime-lastMedia; if(d>0 && d<0.2){ frameDts.push(d); if(frameDts.length>90) frameDts.shift(); } }
   lastMedia=mediaTime;
@@ -2721,7 +2721,7 @@ function finalize(l,st){
 /* ---------- did the phone or tripod move? ----------
    A small gray copy of the picture is kept from when the lane was marked. About once a second 18 detailed patches of it
    are looked up in the live picture. If most of them sit somewhere else for 2 s, the camera isn't where it was set:
-   timing waits and the panel says so. A runner covers only a few patches, wind and shake come back to zero, and a
+   the panel says so and timing carries on. A runner covers only a few patches, wind and shake come back to zero, and a
    light change doesn't matter because every patch is compared after taking out its own brightness and contrast. */
 const CW_W=320, CW_B=8, CW_FAR=2, CW_BACK=1.2;
 let camRef=null, camMoved=false, cwBad=0, cwOk=0, cwGoodT=null, cwDrag=0, cwN=false, cwNew=false;
@@ -2785,15 +2785,21 @@ function cwTick(){
 }
 setInterval(cwTick,500);
 ['pointerdown','pointerup','pointercancel'].forEach(t=>addEventListener(t,e=>{ cwDrag= t==='pointerdown'&&!!(e.target.closest&&e.target.closest('#stage')); },true));
+// Payton: getting the time matters most, so a moved camera never stops a run or the timing. It only tells you.
+const midRun=()=>armed && (Object.keys(crossings).length>0 || S.lines.some(l=>det[l.id]&&det[l.id].active));
+const freshGates=()=>{ if(midRun()) return; const k=stp; resetDetection(); stp=k; };   // the gates learn the new picture; a run going on is left alone
+let cwBeeps=0, cwLast=null;
 function camSet(on,back){
-  cwBad=cwOk=0; if(on===camMoved) return; camMoved=on;
-  if(on){ if(armed) resetDetection(); if(liveMode==='time'){ buzz([90,70,90]); beep(440,.14); beep(330,.22,.17); } }
-  else { resetBg(); if(back&&liveMode==='time'){ beep(880,.08); toast('Camera is back in place'); } }
+  cwBad=cwOk=0; if(on===camMoved) return; camMoved=on; cwBeeps=0;
+  if(on&&cwLast&&Date.now()-cwLast.at<8000&&cwGoodT!=null&&cwLast.end>cwGoodT&&source==='camera'){ cwLast.run.moved=true; save(); }   // bumped during the run that just finished
+  if(armed) freshGates();
+  if(on){ if(liveMode==='time'){ buzz([90,70,90]); beep(440,.14); beep(330,.22,.17); } }
+  else if(back&&liveMode==='time'){ beep(880,.08); toast('Camera is back in place'); }
   renderLive(); setStatus();
 }
 // the last finished run ended after the camera was last seen in its place
 const runMoved=()=>camMoved && cwGoodT!=null && Object.values(crossings).some(t=>t>cwGoodT);
-const movedHTML=()=>`<div class="rc-name">Camera moved</div><div class="rc-sub">Timing is paused. Move it back, or pick one:</div><button class="btn btn-primary btn-lg" data-rc="still">OK, keep timing</button><button class="btn btn-lg" data-rc="remark">Mark again</button>`;
+const movedHTML=()=>`<div class="rc-name">Camera moved</div><div class="rc-sub">${timingOn?'Still timing, but the gates':'The gates'} may be off your cones.${hands()&&timingOn&&justSaved?` <b>Last run ${esc(justSaved.txt)}, saved.</b>`:''}</div><button class="btn btn-primary btn-lg" data-rc="still">OK, keep timing</button><button class="btn btn-lg" data-rc="remark">Mark again</button>`;
 // "OK, I know": the gates stay where they are and the picture as it is now counts as in place
 function camStill(){ camRef=null; cwNew=true; camSet(false); renderLive(); }
 function finalizeOpen(){ for(const l of [...S.lines].sort((a,b)=>a.d-b.d)){ const st=det[l.id]; if(st&&st.active&&st.samples.length) finalize(l,st); } }
@@ -3712,7 +3718,7 @@ function setStatus(){
   if(liveMode==='align' && !armed){ cls='align'; t=calMode?(noLane()?'Aligning · mark your cones':'Aligning · mark the lane'):'Aligning camera'; }
   else t={off:'Timing off', ready:S.athlete?`Up next · ${S.athlete.split(' ')[0]}`:'Ready · Tap the next athlete', needsrc:S.src==='file'?`Up next · ${(S.athlete||'').split(' ')[0]} · Upload the video`:'Ready · Turn on the camera', cue:'Video ready · Tap Time this video',
     rec:n===0?'Recording · Waiting for runners':`Recording · ${n} of ${N} gates`, done:isPv()?'Jump complete · Save or discard':'Run complete · Save or discard', saved:'Saved · Tap the next athlete'}[ph];
-  if(camMoved&&liveMode==='time'&&ph!=='done'){ cls='moved'; t='Camera moved · Timing paused'; }
+  if(camMoved&&liveMode==='time'&&ph!=='done'&&!midRun()&&!handsBusy(p0)){ cls='moved'; t=timingOn?'Camera moved · Still timing':'Camera moved'; }
   el.className='status '+cls;
   const k=t.indexOf(' · '); $('statusText').innerHTML= k<0 ? esc(t) : `${esc(t.slice(0,k))}<span class="st-x"> · ${esc(t.slice(k+3))}</span>`;
   $('live').classList.toggle('rec',ph==='rec');
@@ -3843,7 +3849,7 @@ function nameRun(id,n){
 }
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-who]'); if(b) nameRun(b.dataset.rid,b.dataset.who); });
 document.addEventListener('submit',e=>{ const f=e.target.closest('[data-whonew]'); if(!f) return; e.preventDefault(); const v=f.querySelector('input').value.trim().replace(/\s+/g,' '); if(!v) return; const old=S.roster.find(n=>n.toLowerCase()===v.toLowerCase()); if(old||addAthlete(v)) nameRun(f.dataset.whonew,old||S.roster[S.roster.length-1]); });
-setInterval(()=>{ if(camMoved&&liveOpen&&liveMode==='time'&&timingOn&&hands()){ beep(440,.14); beep(330,.22,.17); } },8000);   // nobody is looking at the phone
+setInterval(()=>{ if(camMoved&&liveOpen&&liveMode==='time'&&timingOn&&hands()&&!midRun()&&cwBeeps++<2){ beep(440,.14); beep(330,.22,.17); } },8000);   // nobody is looking at the phone
 // hands-free never sits on a finished run: whatever kept it from saving, it saves within 2 seconds and the gates are ready again
 let hfStuck=0;
 setInterval(()=>{
@@ -3909,6 +3915,8 @@ function saveRun(){
   if(!pv){ const sv=stepsForSave(); if(sv) run.steps=sv; }
   if(pv){ const sv=stepsForSave(); if(sv) run.steps=sv; const tf=toTargetFt(S.athlete); if(tf!=null&&!isBoard()) run.toTarget=m2(tf*FT); }
   if(pv){ const ft=runupOf(S.athlete,S.pvL); run.gates=ftGatesToM(run.gates); run.lefts=S.pvL; run.runupFt=ft; run.runup=ft?m2(ft*FT):null; run.marksFt=S.pvFt.slice(); if(S.athlete!==NONAME) S.pvLast[S.athlete]=S.pvL; }
+  if(source==='camera'&&(camMoved||cwBad>=3)) run.moved=true;
+  cwLast={run,at:Date.now(),end:Math.max(...Object.values(crossings))};
   S.runs.unshift(run); clipKeep(run);
   justSaved={id:run.id, name:run.athlete, txt:resText(run)};
   { const prs=prCheck(run); if(prs.length){ if(isPro()){ justSaved.pr=prs; setTimeout(()=>{ beep(1760,.08); },140); } else justSaved.prLocked=true; } }
@@ -3992,7 +4000,7 @@ const handsBusy=ph=>ph==='done'&&hands()&&timingOn;   // hands-free: the finishe
 function renderRunCard(){
   const p0=phase(), ph=handsBusy(p0)?'rec':p0, c=$('runCard'), who=S.athlete;
   c.className='runcard '+ph+(justSaved&&ph!=='saved'?' hassaved':'');
-  const g=currentGates(), a=analyze(g,S.mode==='fly'?S.fly:null), mv=camMoved&&liveMode==='time'&&ph!=='done';
+  const g=currentGates(), a=analyze(g,S.mode==='fly'?S.fly:null), mv=camMoved&&liveMode==='time'&&ph!=='done'&&!midRun()&&!handsBusy(p0);
   if(mv) c.className='runcard moved'; $('stage').classList.toggle('moved',camMoved&&liveMode==='time');
   let h='';
   if(mv) h=movedHTML();
@@ -4030,7 +4038,7 @@ function renderRunCard(){
   }
   else if(ph==='saved') h=`<div class="rc-k"><i></i>Saved</div><div class="rc-name sv"><span>${esc(justSaved.name.split(' ')[0])}<span class="ln">${esc(shortName(justSaved.name).split(' ').slice(1).join(' '))}</span></span> <span class="num">${justSaved.txt}</span></div>${prHTML(justSaved)}<div class="rc-sub">${timingOn?'Tap the next athlete to record their run.':'Tap Start timing to record more runs.'}</div><div class="row"><button class="btn" data-rc="undo">Undo<span class="ln">save</span></button>${clipBtnHTML(justSaved.id).replace("Share clip",`Share<span class="ln">clip</span>`)}</div>`;
   if(hands()&&ph==='rec'&&!mv){ c.innerHTML=h; fitNames(c); cardPh=ph; return; }
-  if(ph==='done'&&camMoved) h=`<div class="rc-mv">${runMoved()?'Camera moved. This time may be wrong.':'Camera moved after this run.'}</div>`+h;
+  if(ph==='done'&&camMoved) h=`<div class="rc-mv">${runMoved()?'Camera moved. This time may be off.':'Camera moved after this run.'}</div>`+h;
   if(justSaved && ph!=='saved' && !mv) h=`<div class="rc-saved"><span>Saved · <b>${esc(justSaved.name.split(' ')[0])}</b> · <span class="num">${justSaved.txt}</span>${justSaved.pr?' <span class="prchip">New PR</span>':''}</span><span class="row" style="gap:6px;flex-wrap:nowrap">${hasClip(justSaved.id)?`<button class="btn btn-sm" data-clip="${justSaved.id}">Clip</button>`:''}<button class="btn btn-sm" data-rc="undo">Undo</button></span></div>`+h;
   c.innerHTML=h; fitNames(c);
   if(ph!==cardPh){ cardPh=ph; if(ph==='rec'||ph==='done'||ph==='saved') $('rail').scrollTop=0; }   // the new time is always on screen
@@ -4750,7 +4758,7 @@ function repTiles(r){
     const M=r.steps&&r.steps.c?sprintStepM(r.steps.c):null;
     if(M){ T.push(tile('Step length',f2(M.len),'m')); T.push(tile('Step rate',f2(M.rate),'/s',M.ct?`contact ${Math.round(M.ct*1000)} ms`:'')); }
   }
-  return `<div class="sr-more">${whoHTML(r)}<div class="rtiles">${T.join('')}</div><div class="row sr-acts">${hasClip(r.id)&&r.athlete!==NONAME?`<button class="btn" data-watch="${r.id}">Watch</button>`:''}<button class="btn" data-open="${r.id}">All the details</button><button class="btn" data-reprep="${r.id}">Report</button></div></div>`;
+  return `<div class="sr-more">${whoHTML(r)}${r.moved?'<div class="rc-mv">Camera moved. This time may be off.</div>':''}<div class="rtiles">${T.join('')}</div><div class="row sr-acts">${hasClip(r.id)&&r.athlete!==NONAME?`<button class="btn" data-watch="${r.id}">Watch</button>`:''}<button class="btn" data-open="${r.id}">All the details</button><button class="btn" data-reprep="${r.id}">Report</button></div></div>`;
 }
 function sessBoardHTML(dr,side){
   const rs0=dr.slice().sort((a,b)=>new Date(a.date)-new Date(b.date)), who=[...new Set(rs0.map(r=>r.athlete))].sort((a,b)=>(b===NONAME)-(a===NONAME));
