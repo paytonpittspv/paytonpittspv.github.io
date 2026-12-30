@@ -3642,7 +3642,7 @@ window.addEventListener('resize',()=>{ if(!$('turnIt').hidden) turnText(); });
 $('turnX').onclick=()=>{ resetDetection(); endSession(false); };   // saved runs stay, and open like after any session
 function openLive(){
   audioInit(); fitGates();
-  alignMore=false; liveOpen=true; sideTries=0; hideBars(true); S.sid=uid(); S.sidStart=Date.now(); save();
+  alignMore=false; liveOpen=true; sideTries=0; hideBars(true); S.sid=uid(); S.sidStart=Date.now(); S.handsOrder=true; S.lineNext=''; if(!S.roster.includes(S.athlete)) S.athlete=''; save();   // every session starts at the top of the roster
   $('live').hidden=false; document.body.classList.add('live-on');
   liveMode='align'; timingOn=false; armed=false; justSaved=null; camErr=false; calMode=null; fitKey='';
   sessCal=false; postCal=null;
@@ -3873,7 +3873,7 @@ function toggleTiming(){
   if(liveMode!=='time') setLiveMode('time');
   timingOn=true; justSaved=null;
   if(hands()){ handsNext(); save(); }
-  else if(!S.athlete && S.roster.length && isPro()){ S.athlete=S.roster.includes(S.lineNext)?S.lineNext:S.roster[0]; if(isPv()) S.pvL=defaultLefts(S.athlete); save(); }
+  else if(!S.roster.includes(S.athlete) && S.roster.length){ S.athlete=S.roster.includes(S.lineNext)?S.lineNext:S.roster[0]; if(isPv()) S.pvL=defaultLefts(S.athlete); save(); }
   if(S.athlete||hands()) tryStartRun(); else { renderTime(); setStatus(); renderFsAth(); }
 }
 function stopTiming(){
@@ -3933,7 +3933,7 @@ function saveRun(){
   if(source==='file') unloadVideo();
   resetDetection(); armed=false;
   beep(1568,.07);
-  const nx=S.roster.length&&(hands()?handsOrder():isPro()) ? S.roster[(S.roster.indexOf(run.athlete)+1)%S.roster.length] : '';
+  const nx=S.roster.length&&(!hands()||handsOrder()) ? S.roster[(S.roster.indexOf(run.athlete)+1)%S.roster.length] : '';
   S.lineNext=nx;
   if(timingOn && (nx||hands())){ const js=justSaved; S.athlete=nx; if(pv&&nx) S.pvL=defaultLefts(nx); save(); tryStartRun(); justSaved=js; }
   clearTimeout(savedT); savedT=setTimeout(()=>{ if(justSaved&&justSaved.id===run.id){ justSaved=null; renderTime(); setStatus(); } },hands()&&timingOn?5000:justSaved.pr?12000:7000);
@@ -4080,7 +4080,7 @@ function todayStats(){
 }
 let popAth='';
 function renderAgrid(){
-  { const h=$('ahint'); if(h) h.innerHTML= isPro() ? 'Running order: hold a name and drag to move it. After each save the next athlete loads.' : `Free has room for ${PRO_CFG.freeAthletes} athletes. <button class="btn-link" style="font-size:12.5px;padding:0" data-pro="roster">Pro</button> adds your whole team, a running order and auto-loading the next athlete.`; }
+  { const h=$('ahint'); if(h) h.innerHTML= isPro() ? 'Running order: hold a name and drag to move it. After each save the next athlete loads.' : `Free has room for ${PRO_CFG.freeAthletes} athletes. <button class="btn-link" style="font-size:12.5px;padding:0" data-pro="roster">Pro</button> adds your whole team in the order you want.`; }
   const c=todayStats(), ph=phase();
   $('agrid').innerHTML = S.roster.length ? S.roster.map((n,k)=>{
     const o=c[n], on=n===S.athlete, ord=isPro()?`<i class="ord">${k+1}</i>`:'';
@@ -6010,7 +6010,7 @@ const PRO_WHY={
   report:'Practice reports are part of Pro.',
   history:`Free keeps ${FREE_SESS_TXT()}. Older results are saved and come back with Pro; nothing is deleted.`,
   roster:`Free has room for ${PRO_CFG.freeAthletes} athletes. Pro times your whole team.`,
-  lineup:'The running order and auto-loading the next athlete are part of Pro.',
+  lineup:'Changing the running order is part of Pro.',
   csv:'CSV export is part of Pro. Your full backup in Settings is always free.',
   clipfmt:'Square and landscape clips and the live speed curve are part of Pro.',
   compare:'Comparing times is part of Pro.',
@@ -6023,7 +6023,7 @@ const HS240 = () => { try{ return window.Capacitor && window.Capacitor.getPlatfo
 const PRO_FEATS=[
   [`Up to ${PRO_CFG.proGates} gates`,'More splits in every run.'],
   ['Steps','Step length, step rate and ground contact.'],
-  ['Your whole team','Unlimited athletes in a running order.'],
+  ['Your whole team','Unlimited athletes, in the order you want.'],
   ['PRs and side by side','See new PRs. Watch two runs together and compare the times.'],
   ['Square and wide videos','Share a run with a live speed curve on it.'],
   ['Easier lane marking','Your taps click onto the painted lines.'],
@@ -6738,6 +6738,14 @@ if('serviceWorker' in navigator && location.protocol==='https:' && !(window.Capa
   window.addEventListener('load',()=>{
     navigator.serviceWorker.register('sw.js').then(reg=>{
       const first=!navigator.serviceWorker.controller;
+      // a home screen copy stays open in the background for days: look for a new version every time it comes back, and
+      // switch to it as soon as nobody is timing or typing
+      let fresh=false;
+      const idle=()=>{ const l=document.getElementById('live'), f=document.activeElement; return (!l||l.hidden) && !(f&&/^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName)) && ![...document.querySelectorAll('.sheet,#watch,#clipSheet')].some(x=>!x.hidden&&x.offsetParent!==null); };
+      const swap=()=>{ if(fresh&&idle()){ fresh=false; location.reload(); } };
+      navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(!first){ fresh=true; swap(); } });
+      const look=()=>{ if(!document.hidden) reg.update().catch(()=>{}); };
+      document.addEventListener('visibilitychange',look); setInterval(look,15*60000); setInterval(swap,3000);
       navigator.serviceWorker.ready.then(()=>{ try{ if(first && !localStorage.getItem('gcl.offline')){ localStorage.setItem('gcl.offline','1'); const t=document.getElementById('toast'); if(t){ t.textContent='GateCamLive is saved on this device and now works without internet.'; t.hidden=false; setTimeout(()=>t.hidden=true,4500); } } }catch(e){} });
     }).catch(()=>{});
   });
