@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12 and newer: run videos never go to the cloud backup; a cable copy to a new phone takes everything -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="root" path="app_webview/Default/IndexedDB" />
+    </cloud-backup>
+</data-extraction-rules>
