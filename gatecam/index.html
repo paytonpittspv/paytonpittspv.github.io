@@ -2486,7 +2486,7 @@ function processFrame(mediaTime){
     const gi=order.indexOf(l), prev=gi>0?det[order[gi-1].id]:null, open= gi===0 || (prev && (prev.active||prev.done));
     if(!st.active && !open){ blend(0.05); st.prev=[mediaTime,frac]; continue; }
     if(!st.active){
-      if(frac>TRIG){ st.active=true; lastGateAt=mediaTime; st.samples= st.prev ? [st.prev,[mediaTime,frac]] : [[mediaTime,frac]]; st.below=0; }
+      if(frac>TRIG){ st.active=true; st.from=mediaTime; lastGateAt=mediaTime; st.samples= st.prev ? [st.prev,[mediaTime,frac]] : [[mediaTime,frac]]; st.below=0; }
       else blend(0.05);
     }else{
       st.samples.push([mediaTime,frac]);
@@ -2495,8 +2495,26 @@ function processFrame(mediaTime){
     }
     st.prev=[mediaTime,frac];
   }
+  if(startedTogether(order,mediaTime)) togetherReset();
 }
 function falseStart(){ for(const l of S.lines){ const st=det[l.id]; if(st){ st.active=false; st.done=false; st.samples=[]; } } crossings={}; lastGateAt=null; setStatus(); renderRunCard(); }
+// Gates that went off together (a bumped phone, a light change) start over by themselves: each one learns the new
+// picture in 8 frames and waits again. Without that the old picture never matches and they go off together forever.
+// A gate that already went off on its own keeps its time.
+function togetherReset(){
+  const order=[...S.lines].sort((a,b)=>a.d-b.d), bad=new Set(order.filter(l=>det[l.id]?.active).map(l=>l.id)), hit=order.filter(l=>crossings[l.id]!=null);
+  hit.forEach((l,i)=>{ if(i && crossings[l.id]-crossings[hit[i-1].id]<.02*(S.slow||1)){ bad.add(l.id); bad.add(hit[i-1].id); } });
+  const k=order.findIndex(l=>bad.has(l.id)); if(k<0) return;
+  order.slice(k).forEach(l=>{ delete crossings[l.id]; det[l.id]={bg:null,warm:0,active:false,samples:[],below:0,done:false,level:0}; });
+  const kept=Object.values(crossings); lastGateAt=kept.length?Math.max(...kept):null;
+  setStatus(); renderRunCard(); toast('Gates reset. Keep the phone still.',1800);
+}
+// several gates starting in the very same frame, too far apart for any runner: no need to wait for them to finish
+function startedTogether(order,t){
+  const on=order.filter(l=>det[l.id]?.active && det[l.id].from===t); if(on.length<2) return false;
+  const dt=frameIntervalNow()||1/30, gap=Math.abs(on[1].d-on[0].d)*(isPv()?FT:1);
+  return gap/dt>13;
+}
 function finalize(l,st){
   // Torso time, finer than one frame: find the moments the strip became half covered and stopped being
   // half covered by interpolating between frames, and take the middle. Falls back to the weighted centre.
@@ -2512,7 +2530,7 @@ function finalize(l,st){
   st.active=false; st.done=true; st.samples=[];
   // nobody reaches a gate before the one ahead of it: a bumped phone or a light change set them off, so wait for the real run
   const t=[...S.lines].sort((a,b)=>a.d-b.d).map(x=>crossings[x.id]).filter(x=>x!=null);
-  if(t.some((x,i)=>i&&x-t[i-1]<.02*(S.slow||1))){ falseStart(); toast('Gates went off together. Still waiting for the run.',3200); return; }
+  if(t.some((x,i)=>i&&x-t[i-1]<.02*(S.slow||1))){ togetherReset(); return; }
   beep(1175,.05);
   if(Object.keys(crossings).length>=S.lines.length) onRunComplete();
   else { setStatus(); renderRunCard(); }
