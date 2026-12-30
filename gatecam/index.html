@@ -1448,6 +1448,13 @@ body:not(.live-on):has(#v-timer:not([hidden]) .setup > [data-step]:not([hidden])
 .wt-sp{display:flex;border:1px solid #4A3D61;border-radius:12px;overflow:hidden;flex:none}.wt-sp button{min-width:42px;min-height:42px;border:0;background:#261E33;color:#fff;font:700 15px/1 var(--f-body)}.wt-sp button[aria-pressed="true"]{background:#fff;color:#1B1427}
 .wt-pick{position:absolute;inset:0;z-index:2;background:#0C0812;padding:inherit;overflow-y:auto}.wt-pick[hidden]{display:none}.wt-ph{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;font-size:18px}.wt-pick .cmp-pick{background:#261E33;border-color:#4A3D61;color:#fff}.wt-pick .cmp-pick small{color:#B9AECB}
 @media (orientation:landscape){.wt-vids{flex-direction:row}.wt-pick .cmp-list{display:grid;grid-template-columns:1fr 1fr}}
+/* hands-free switch, and naming runs afterwards */
+.hf{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;padding:7px 12px 7px 14px;border-radius:14px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--ink);text-align:left;font:inherit}.hf b{display:block;font-size:15px;line-height:1.2}.hf small{display:block;font-size:12.5px;line-height:1.25;color:var(--muted)}.hf[aria-checked="true"]{border-color:#9A6BE8}
+.hf .sw{flex:none;width:52px;height:30px;border-radius:999px;background:var(--surface);border:1px solid var(--line-2);position:relative}.hf .sw::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.45);transition:transform .18s}.hf .sw.on{background:#9A6BE8;border-color:#9A6BE8}.hf .sw.on::after{transform:translateX(22px)}
+.hf b{white-space:nowrap}.dk-m .hf{margin-top:8px}
+@media (orientation:landscape) and (max-height:540px){.dk-m .hf{min-height:44px;padding:4px 8px 4px 10px;gap:6px}.dk-m .hf small{display:none}.dk-m .hf b{font-size:14px}.dk-m .hf .sw{width:42px;height:26px}.dk-m .hf .sw::after{width:18px;height:18px}.dk-m .hf .sw.on::after{transform:translateX(16px)}}
+.wide.short #quickCard .hf{min-height:40px;padding-block:4px}.wide.short #quickCard .hf span{display:flex;align-items:baseline;gap:9px}.wide.short .hf .sw{width:46px;height:26px}.wide.short .hf .sw::after{width:18px;height:18px}.wide.short .hf .sw.on::after{transform:translateX(20px)}
+.who{border:1.5px solid #9A6BE8;border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:9px}.hf span{min-width:0}.who-h{display:flex;align-items:center;justify-content:space-between;gap:10px}.who-h b{font:800 19px/1 var(--f-disp)}@media (max-width:760px){.wide.short #quickCard .hf small{white-space:nowrap;font-size:12px}}.who-c{display:flex;flex-wrap:wrap;gap:7px}.who-c button{min-height:42px;padding:0 14px;border-radius:12px;border:0;background:#7451C2;color:#fff;font:700 15px/1.1 var(--f-body)}.who form{display:flex;gap:8px}.who form .inp{flex:1;min-width:0}
 .hasv{font-style:normal;font-weight:700;color:var(--brand-text)}
 #live:not(.align) .stage.moved::after{content:"";position:absolute;inset:0;border:5px solid var(--danger);pointer-events:none;z-index:6}
 .runcard.moved{border-color:var(--danger)!important;box-shadow:inset 5px 0 0 var(--danger)!important}.runcard.moved .rc-k,.runcard.moved .rc-name{color:var(--danger)}.runcard.moved .rc-k~.rc-name{margin:0}
@@ -1538,6 +1545,7 @@ b.addEventListener('click',go);b.addEventListener('keydown',function(e){if(e.key
           <div class="nl-t"><b>4 cones, no lane needed</b><span id="coneTxt"></span></div>
           <label class="f">Cone width<span class="unit" data-u="m"><input id="coneW" type="number" inputmode="decimal" step="any"></span></label></div>
         <div data-gstep></div>
+        <div data-hands></div>
         <div class="qsum" id="qSum"></div>
         <div class="seg fill" id="qSrc" hidden><button data-qsrc="camera">Live camera</button><button data-qsrc="file">Video file</button></div>
         <div class="qlinks"><button data-qgo="2">Gates<span>›</span></button><button data-qgo="3">Camera<span>›</span></button><button data-qgo="4">Details<span>›</span></button></div>
@@ -1832,6 +1840,7 @@ b.addEventListener('click',go);b.addEventListener('keydown',function(e){if(e.key
         <div class="runcard" id="runCard"></div>
         <button class="btn-timing" id="btnTiming"><i></i><span id="btnTimingText">Start timing</span></button>
         <section class="rsec">
+          <div data-hands></div>
           <div class="rsec-h"><h3>Who's running</h3></div>
           <div id="leftsRow" class="stack" style="gap:6px" hidden><div class="field-h">Lefts for this jump</div><div class="seg fill" id="leftsNow"></div></div>
           <div class="agrid" id="agrid"></div>
@@ -2346,7 +2355,7 @@ function renderSetup(){
   if(S.cal) $('calNote').innerHTML='<p>Your perspective fix from last time is kept. Redo it in Align if the tripod has moved.</p>';
   const es=evSummary();
   $('setupSum').textContent=`${es.main} · ${es.sub} · ${S.src==='camera'?'Live camera':'Uploaded video'}`;
-  setPane();
+  setPane(); renderHands();
 }
 function gateStripSVG(){
   const ds=S.lines.map(l=>+l.d).sort((a,b)=>a-b), lo=ds[0], hi=ds[ds.length-1], span=Math.max(1,hi-lo);
@@ -2411,7 +2420,7 @@ function pvStripSVG(){
 /* ---------- sideways: the picture beside the choices, drawn the way the camera will see it ---------- */
 const isWide=()=>document.documentElement.classList.contains('wide');
 function setPane(){
-  $('v-timer').classList.toggle('polerun',!isPv()&&!!S.pole);
+  $('v-timer').classList.toggle('polerun',isPv()||!!S.pole);
   const cap=$('setCap'), q=$('qCones'), wide=isWide();
   if(wide && q.parentNode!==cap) cap.appendChild(q); else if(!wide && q.parentNode===cap) document.querySelector('#quickCard [data-gstep]').before(q);
   if(wide && !$('v-timer').hidden){ const b=$('setScene'), w=b.clientWidth, h=b.clientHeight; if(w>40&&h>40) b.innerHTML=sceneSVG(w,h); }
@@ -2993,7 +3002,7 @@ function draw(){
       ctx.globalAlpha=editing?0:.35; ctx.beginPath(); ctx.moveTo(sg.gx*W,sg.gy*H); ctx.lineTo(sg.xa*W,sg.ya*H); ctx.stroke();
     }else{ const fw=Math.max(12,W*.022); ctx.globalAlpha=.85; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(sg.xb*W-fw,sg.yb*H); ctx.lineTo(sg.xb*W+fw,sg.yb*H); ctx.stroke(); ctx.lineWidth=(dragId===l.id)?4:2.5; }
     ctx.globalAlpha=1; ctx.lineWidth=editing&&sg.cal?5*u:ctx.lineWidth+2; ctx.beginPath(); ctx.moveTo(sg.xa*W,sg.ya*H); ctx.lineTo(sg.xb*W,sg.yb*H); ctx.stroke();
-    const label=gLab(l.d)+(hit?` · ${f2(cum[l.d])}`:'');
+    const label=gLab(l.d)+(hit?` · ${f2(cum[l.d])} s`:'');
     const tw=ctx.measureText(label).width+18, lx=sg.xa*W, ly=Math.max(4,sg.ya*H-ph-(sg.cal?6:10));
     const px=Math.min(W-tw/2-2,Math.max(tw/2+2,lx));
     ctx.fillStyle= hit ? '#FFC933' : 'rgba(12,8,18,.84)'; roundRect(px-tw/2,ly,tw,ph,ph/2); ctx.fill();
@@ -3643,7 +3652,7 @@ function endSession(force){
   stopCamera(); unloadVideo(); source='none'; resetDetection(); setFs(false);
   liveOpen=false; syncSide(); hideBars(false); $('live').hidden=true; document.body.classList.remove('live-on'); keepAwake(false);
   const mine=S.runs.filter(r=>r.sid===S.sid);
-  if(mine.length && !force){ S.res.day=ymd(new Date(mine[0].date)); S.res.open=true; S.res.ev='all'; S.res.pole='all'; save(); showTab('results'); $('resDone').hidden=false; toast(`Session ended · ${plural(mine.length,'run')} saved`); }
+  if(mine.length && !force){ S.res.day=ymd(new Date(mine[0].date)); S.res.open=true; { const u=unnamed(mine); if(u.length) sessOpenRep=u[u.length-1].id; } S.res.ev='all'; S.res.pole='all'; save(); showTab('results'); $('resDone').hidden=false; toast(`Session ended · ${plural(mine.length,'run')} saved${unnamed(mine).length?'. Add the names here.':''}`,3200); }
   else showTab(S.tab==='timer'?'home':S.tab);
 }
 $('lvEnd').onclick=()=>endSession(false);
@@ -3695,7 +3704,7 @@ function phase(){
 }
 function setStatus(){
   if(!liveOpen) return;
-  const ph=phase(), n=Object.keys(crossings).length, N=S.lines.length;
+  const p0=phase(), ph=handsBusy(p0)?'rec':p0, n=Object.keys(crossings).length, N=S.lines.length;
   const el=$('status');
   let cls=ph, t;
   if(liveMode==='align' && !armed){ cls='align'; t=calMode?(noLane()?'Aligning · mark your cones':'Aligning · mark the lane'):'Aligning camera'; }
@@ -3747,8 +3756,8 @@ function renderDock(){
   else if(laneBad(S.cal.pts)){ mid=say(gp(),BAD_T[laneBad(S.cal.pts)],'Drag the dots onto your cones'); b=alt('calGo','Start over'); }
   else if(postCal==='third'){ mid=say(gp(),`Cone at ${esc(gLab(ds[0]))}?`,'Mark it too for the best accuracy'); b=alt('goTiming','Skip')+go('calMid','Mark it'); }
   else if(camMoved){ mid=say(lanePic(0,false),'Camera moved','It isn\'t where you set it'); b=alt('keepCal','It\'s fine')+go('calGo','Mark again'); }
-  else if(!sessCal){ mid=say(gateStep(),'','Lines still on your cones?'); b=alt('calGo','Mark again')+go('keepCal','Start timing'); }
-  else { mid=say(gateStep(),'',isPv()&&isBoard()?'Board off? Drag a dot':isPv()?'Mark off? Drag a dot':'Gate off? Drag a dot'); b=alt('calGo','Start over')+go('goTiming','Start timing'); }
+  else if(!sessCal){ mid=say(gateStep()+handsSw(),'','Lines still on your cones?'); b=alt('calGo','Mark again')+go('keepCal','Start timing'); }
+  else { mid=say(gateStep()+handsSw(),'',isPv()&&isBoard()?'Board off? Drag a dot':isPv()?'Mark off? Drag a dot':'Gate off? Drag a dot'); b=alt('calGo','Start over')+go('goTiming','Start timing'); }
   if(dkLast!==mid||!$('dkMid').firstChild){ dkLast=mid; $('dkMid').innerHTML=mid; }
   $('dkBtns').innerHTML=b; return '';
 }
@@ -3804,13 +3813,42 @@ function stageAct(a){
 }
 
 /* ---------- timing control ---------- */
+/* ---------- hands-free: runs are saved one after another with nobody touching the phone. Names go on afterwards ---------- */
+const NONAME='Unnamed';
+const hands=()=>!!S.hands && S.src==='camera';
+const handsOrder=()=>hands() && !!S.handsOrder && isPro() && S.roster.length>0;   // names go down the running order by themselves
+const handsSw=()=> S.src==='camera' ? `<button type="button" class="hf" data-hf role="switch" aria-checked="${!!S.hands}"><span><b>Hands-free</b><small>${S.hands?'Saves every run':'One run at a time'}</small></span><i class="sw${S.hands?' on':''}"></i></button>` : '';
+const unnamed=runs=>runs.filter(r=>r.athlete===NONAME);
+const nPeople=runs=>new Set(runs.map(r=>r.athlete).filter(n=>n!==NONAME)).size;
+function setHands(on){
+  S.hands=on; buzz(12);
+  if(liveOpen&&liveMode==='time'){
+    if(!on && armed && !S.athlete && !Object.keys(crossings).length){ armed=false; resetDetection(); camRecDrop(); }   // back to picking who's next
+    else if(on && timingOn && !armed && phase()!=='done'){ if(!handsOrder()) S.athlete=''; startRun(); }
+  }
+  save(); renderHands(); if(liveOpen){ dkLast=''; renderLive(); setStatus(); }
+}
+function renderHands(){ qa('[data-hands]').forEach(h=>{ const x=handsSw(); if(h.innerHTML!==x) h.innerHTML=x; h.hidden=!x; }); }
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-hf]'); if(b){ e.preventDefault(); setHands(!S.hands); return; }
+  const o=e.target.closest('[data-ho]'); if(o){ if(!isPro()&&o.dataset.ho==='1'){ openPaywall('lineup'); return; } S.handsOrder=o.dataset.ho==='1'; if(armed&&!Object.keys(crossings).length) S.athlete=handsOrder()?(S.roster.includes(S.lineNext)?S.lineNext:S.roster[0]):''; save(); renderTime(); setStatus(); } });
+// name a run afterwards, then on to the next one without a name
+const whoHTML=r=>r.athlete!==NONAME?'':`<div class="who"><div class="who-h"><b>Who ran?</b>${hasClip(r.id)?`<button class="btn btn-sm" data-watch="${r.id}">Watch</button>`:''}</div><div class="who-c">${S.roster.map(n=>`<button data-who="${esc(n)}" data-rid="${r.id}">${esc(shortName(n))}</button>`).join('')}</div><form data-whonew="${r.id}"><input class="inp" placeholder="New name" autocapitalize="words" autocomplete="off" aria-label="New name"><button class="btn">Add</button></form></div>`;
+function nameRun(id,n){
+  const run=S.runs.find(x=>x.id===id); if(!run) return; run.athlete=n; save(); buzz(15);
+  const day=ymd(new Date(run.date)), left=unnamed(realRuns()).filter(x=>ymd(new Date(x.date))===day).sort((a,b)=>new Date(a.date)-new Date(b.date)), nx=left.find(x=>new Date(x.date)>=new Date(run.date))||left[0];
+  if(nx) sessOpenRep=nx.id; renderResults(); toast(nx?`${n.split(' ')[0]} · ${left.length} left to name`:'Every run has a name');
+}
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-who]'); if(b) nameRun(b.dataset.rid,b.dataset.who); });
+document.addEventListener('submit',e=>{ const f=e.target.closest('[data-whonew]'); if(!f) return; e.preventDefault(); const v=f.querySelector('input').value.trim().replace(/\s+/g,' '); if(!v) return; const old=S.roster.find(n=>n.toLowerCase()===v.toLowerCase()); if(old||addAthlete(v)) nameRun(f.dataset.whonew,old||S.roster[S.roster.length-1]); });
+setInterval(()=>{ if(camMoved&&liveOpen&&liveMode==='time'&&timingOn&&hands()){ beep(440,.14); beep(330,.22,.17); } },8000);   // nobody is looking at the phone
 function toggleTiming(){
   audioInit();
   if(timingOn||armed){ stopTiming(); return; }
   if(liveMode!=='time') setLiveMode('time');
   timingOn=true; justSaved=null;
-  if(!S.athlete && S.roster.length && isPro()){ S.athlete=S.roster.includes(S.lineNext)?S.lineNext:S.roster[0]; if(isPv()) S.pvL=defaultLefts(S.athlete); save(); }
-  if(S.athlete) tryStartRun(); else { renderTime(); setStatus(); renderFsAth(); }
+  if(hands()&&!handsOrder()) S.athlete='';
+  else if(!S.athlete && S.roster.length && isPro()){ S.athlete=S.roster.includes(S.lineNext)?S.lineNext:S.roster[0]; if(isPv()) S.pvL=defaultLefts(S.athlete); save(); }
+  if(S.athlete||hands()) tryStartRun(); else { renderTime(); setStatus(); renderFsAth(); }
 }
 function stopTiming(){
   timingOn=false;
@@ -3836,7 +3874,7 @@ function onRunComplete(){
   if(stp && stp.rec){ stp.stopAt=(stp.lastT>0?stp.lastT:0)+0.7*(S.slow||1); }
   else if(source==='file') vid.pause();
   beep(880,.09); beep(1320,.14,.13); buzz(40);
-  if(S.autoSave && S.athlete && currentGates().length>=2){ if(stp && stp.rec){ stepAutoSave=true; setStatus(); renderTime(); return; } saveRun(); return; }
+  if((S.autoSave && S.athlete || hands()&&timingOn) && currentGates().length>=2){ if(stp && stp.rec){ stepAutoSave=true; setStatus(); renderTime(); return; } saveRun(); return; }
   setStatus(); renderTime();
 }
 function endRunNow(){
@@ -3852,14 +3890,14 @@ function discardRun(){
 }
 function saveRun(){
   const gates=currentGates(); if(gates.length<2) return;
-  if(!S.athlete){ toast('Pick who ran first'); return; }
-  if(!S.roster.includes(S.athlete)) S.roster.push(S.athlete);
+  if(!S.athlete){ if(hands()) S.athlete=NONAME; else { toast('Pick who ran first'); return; } }
+  if(S.athlete!==NONAME && !S.roster.includes(S.athlete)) S.roster.push(S.athlete);
   const pv=isPv();
   const run={id:uid(), sid:S.sid, athlete:S.athlete, test:pv?`${JUMPS[jKey()].name} · ${S.pvL}L`:(S.test||autoTest()), location:S.location||'', mode:S.mode, fly:S.mode==='fly'?S.fly:null, pole:pv?jKey()==='pv':!!S.pole, jump:pv?jKey():undefined,
     date:sessionDateISO(), unit:pv?undefined:rU(), gates:gates.map(g=>({d:g.d,t:+g.t.toFixed(3)})), dt:frameIntervalNow(), dd:calOn()?0.05:0.15};
   if(!pv){ const sv=stepsForSave(); if(sv) run.steps=sv; }
   if(pv){ const sv=stepsForSave(); if(sv) run.steps=sv; const tf=toTargetFt(S.athlete); if(tf!=null&&!isBoard()) run.toTarget=m2(tf*FT); }
-  if(pv){ const ft=runupOf(S.athlete,S.pvL); run.gates=ftGatesToM(run.gates); run.lefts=S.pvL; run.runupFt=ft; run.runup=ft?m2(ft*FT):null; run.marksFt=S.pvFt.slice(); S.pvLast[S.athlete]=S.pvL; }
+  if(pv){ const ft=runupOf(S.athlete,S.pvL); run.gates=ftGatesToM(run.gates); run.lefts=S.pvL; run.runupFt=ft; run.runup=ft?m2(ft*FT):null; run.marksFt=S.pvFt.slice(); if(S.athlete!==NONAME) S.pvLast[S.athlete]=S.pvL; }
   S.runs.unshift(run); clipKeep(run);
   justSaved={id:run.id, name:run.athlete, txt:resText(run)};
   { const prs=prCheck(run); if(prs.length){ if(isPro()){ justSaved.pr=prs; setTimeout(()=>{ beep(1760,.08); },140); } else justSaved.prLocked=true; } }
@@ -3868,9 +3906,9 @@ function saveRun(){
   resetDetection(); armed=false;
   clearTimeout(savedT); savedT=setTimeout(()=>{ if(justSaved&&justSaved.id===run.id){ justSaved=null; renderTime(); setStatus(); } },justSaved.pr?12000:7000);
   beep(1568,.07);
-  const nx=S.roster.length&&isPro() ? S.roster[(S.roster.indexOf(run.athlete)+1)%S.roster.length] : '';
+  const nx=S.roster.length&&isPro()&&(!hands()||handsOrder()) ? S.roster[(S.roster.indexOf(run.athlete)+1)%S.roster.length] : '';
   S.lineNext=nx;
-  if(timingOn && nx){ const js=justSaved; S.athlete=nx; if(pv) S.pvL=defaultLefts(nx); save(); tryStartRun(); justSaved=js; }
+  if(timingOn && (nx||hands())){ const js=justSaved; S.athlete=nx; if(pv&&nx) S.pvL=defaultLefts(nx); save(); tryStartRun(); justSaved=js; }
   renderLive();
 }
 function undoSave(){
@@ -3894,7 +3932,7 @@ function liveHeadline(g,a){
 }
 function gateProgress(){
   const g=currentGates(), cum=Object.fromEntries(g.map(x=>[x.d,x.t]));
-  return `<div class="gp num">${[...S.lines].sort((a,b)=>a.d-b.d).map(l=>{ const hit=crossings[l.id]!=null; return `<span class="${hit?'hit':''}">${gLab(l.d)}<small>${hit?f2(cum[l.d]):'·'}</small></span>`; }).join('')}</div>`;
+  return `<div class="gp num">${[...S.lines].sort((a,b)=>a.d-b.d).map(l=>{ const hit=crossings[l.id]!=null; return `<span class="${hit?'hit':''}">${gLab(l.d)}<small>${hit?f2(cum[l.d])+' s':'·'}</small></span>`; }).join('')}</div>`;
 }
 function miniSplits(a){
   if(!a.splits.length) return '';
@@ -3939,17 +3977,20 @@ new MutationObserver(ms=>{ for(const m of ms) m.addedNodes.forEach(nbspText); })
 nbspText(document.body);
 const shortName = n => n.length>16 && n.includes(' ') ? n.split(' ')[0]+' '+n.split(' ').slice(-1)[0][0]+'.' : n;
 let cardPh='';
+const handsBusy=ph=>ph==='done'&&hands()&&timingOn;   // hands-free: the finished run is about to save itself
 function renderRunCard(){
-  const ph=phase(), c=$('runCard'), who=S.athlete;
+  const p0=phase(), ph=handsBusy(p0)?'rec':p0, c=$('runCard'), who=S.athlete;
   c.className='runcard '+ph+(justSaved&&ph!=='saved'?' hassaved':'');
   const g=currentGates(), a=analyze(g,S.mode==='fly'?S.fly:null), mv=camMoved&&liveMode==='time'&&ph!=='done';
   c.classList.toggle('moved',mv); $('stage').classList.toggle('moved',camMoved&&liveMode==='time');
   let h='';
   if(mv) h=movedHTML();
-  else if(ph==='off') h=`<div class="rc-k"><i></i>Timing off</div><div class="rc-msg">Tap <b>Start timing</b>. Each run records only after you pick who's running, so nothing is timed by accident.</div>`;
+  else if(ph==='off') h=`<div class="rc-k"><i></i>Timing off</div><div class="rc-msg">${hands()?'Tap <b>Start timing</b> and walk away. Every run saves by itself, and you add the names later.':"Tap <b>Start timing</b>. Each run records only after you pick who's running, so nothing is timed by accident."}</div>`;
   else if(ph==='ready') h=`<div class="rc-k"><i></i>Ready</div><div class="rc-name">Tap the next athlete</div><div class="rc-sub">Recording starts the moment you pick who's running, in any order.</div>`;
   else if(ph==='cue') h=`<div class="rc-k"><i></i>Video ready</div><div class="rc-name">${esc(who)}</div><div class="rc-sub">If the start is shaky, scrub past it and tap <b>Start here</b> above the video. You can also mark where to stop.</div><button class="btn btn-primary btn-lg" data-rc="go">Time this video</button>`;
   else if(ph==='needsrc') h=`<div class="rc-k"><i></i>Up next</div><div class="rc-name">${esc(who)}</div><div class="rc-sub">${S.src==='file'?'Upload their video. Timing starts when it loads.':'Turn on the camera to start recording.'}</div><button class="btn btn-primary btn-lg" data-rc="${S.src==='file'?'upload':'cam'}">${S.src==='file'?'Upload video':'Turn on camera'}</button>`;
+  else if(ph==='rec'&&hands()){ const mine=S.runs.filter(x=>x.sid===S.sid), any=Object.keys(crossings).length;
+    h=`<div class="rc-k"><i></i>Hands-free</div><div class="rc-name">${who?esc(who):any?'Running':'Ready for the next run'}</div>${any?gateProgress():`<div class="rc-sub">${mine.length?`<b>${plural(mine.length,'run')} saved</b> · last ${esc(resText(mine[0]))}`:'Just run. Every run saves by itself.'}</div>`}${isPro()&&S.roster.length&&!any?`<div class="seg fill"><button data-ho="0" aria-pressed="${!handsOrder()}">Name later</button><button data-ho="1" aria-pressed="${handsOrder()}">Running order</button></div>`:''}`; }
   else if(ph==='rec') h=`<div class="rc-k"><i></i>Recording</div><div class="rc-name">${who?esc(who):'Who is running?'}</div>${who?'':'<div class="rc-sub">Tap an athlete to label this run.</div>'}${gateProgress()}
       <div class="row">${g.length>=2?'<button class="btn" data-rc="end">End run now</button>':''}<button class="btn" data-rc="cancel">Cancel run</button></div>${source==='file'?fixGatesHTML():''}`;
   else if(ph==='done' && isPv()){
@@ -3977,6 +4018,7 @@ function renderRunCard(){
       ${source==='file'?fixGatesHTML():''}`;
   }
   else if(ph==='saved') h=`<div class="rc-k"><i></i>Saved</div><div class="rc-name sv"><span>${esc(justSaved.name.split(' ')[0])}<span class="ln">${esc(shortName(justSaved.name).split(' ').slice(1).join(' '))}</span></span> <span class="num">${justSaved.txt}</span></div>${prHTML(justSaved)}<div class="rc-sub">${timingOn?'Tap the next athlete to record their run.':'Tap Start timing to record more runs.'}</div><div class="row"><button class="btn" data-rc="undo">Undo<span class="ln">save</span></button>${clipBtnHTML(justSaved.id).replace("Share clip",`Share<span class="ln">clip</span>`)}</div>`;
+  if(hands()&&ph==='rec'&&!mv){ c.innerHTML=h; fitNames(c); cardPh=ph; return; }
   if(ph==='done'&&camMoved) h=`<div class="rc-mv">${runMoved()?'Camera moved. This time may be wrong.':'Camera moved after this run.'}</div>`+h;
   if(justSaved && ph!=='saved' || justSaved && mv) h=`<div class="rc-saved"><span>Saved · <b>${esc(justSaved.name.split(' ')[0])}</b> · <span class="num">${justSaved.txt}</span>${justSaved.pr?' <span class="prchip">New PR</span>':''}</span><span class="row" style="gap:6px;flex-wrap:nowrap">${hasClip(justSaved.id)?`<button class="btn btn-sm" data-clip="${justSaved.id}">Clip</button>`:''}<button class="btn btn-sm" data-rc="undo">Undo</button></span></div>`+h;
   c.innerHTML=h; fitNames(c);
@@ -4092,7 +4134,7 @@ $('sessLog').onclick=e=>{
 };
 function renderTime(){
   if(!liveOpen) return;
-  renderRunCard(); renderAgrid(); renderSessLog(); renderFsAth();
+  renderRunCard(); renderAgrid(); renderSessLog(); renderFsAth(); renderHands();
   const pv=isPv(); $('leftsRow').hidden=!pv;
   if(pv){ if(!leftsFor().includes(S.pvL)) S.pvL=leftsFor()[3]; $('leftsNow').innerHTML=leftsFor().map(L=>`<button data-l="${L}" aria-pressed="${L===S.pvL}">${L}L</button>`).join(''); }
 }
@@ -4229,7 +4271,7 @@ function stepStop(){
   stp.gates=S.lines.filter(l=>crossings[l.id]!=null).map(l=>({d:+l.d,t:crossings[l.id]})).sort((a,b)=>a.t-b.t);
   stepRes=analyzeSteps(stp);
   if(source==='file' && !armed) vid.pause();
-  if(stepAutoSave){ stepAutoSave=false; if(S.athlete && currentGates().length>=2){ saveRun(); return; } }
+  if(stepAutoSave){ stepAutoSave=false; if((S.athlete||hands()&&timingOn) && currentGates().length>=2){ saveRun(); return; } }
   renderRunCard(); setStatus();
 }
 // a run of covered frames at one ground spot that lasts long enough is a foot standing there
@@ -4632,7 +4674,7 @@ function renderResults(){
   const dr=dayRuns(S.res.day), d=new Date(S.res.day+'T12:00:00');
   const isToday=ymd(new Date())===S.res.day; $('resTitle').textContent= d.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
   const locs=[...new Set(dr.map(r=>r.location).filter(Boolean))];
-  $('resSub').textContent=`${isToday?'Today':d.getFullYear()}${locs.length?' · '+locs.join(', '):''} · ${plural(new Set(dr.map(r=>r.athlete)).size,'athlete')} · ${plural(dr.length,'run')}`;
+  $('resSub').textContent=`${isToday?'Today':d.getFullYear()}${locs.length?' · '+locs.join(', '):''} · ${plural(nPeople(dr),'athlete')} · ${plural(dr.length,'run')}${unnamed(dr).length?` · ${unnamed(dr).length} to name`:''}`;
   if(!dayOpen(S.res.day,dr)){ $('resBody').innerHTML=proLockCard('history','This session is in your history',`Free shows ${FREE_SESS_TXT()}. This day's ${plural(dr.length,'run')} are saved and come back the moment Pro is on. Export CSV still works.`); return; }
   // a session is a results board, not analysis: every athlete's reps in order, numbers first. Charts live in Analytics.
   if(isWide()){ // sideways: the runs on the left, the one you picked on the right
@@ -4697,15 +4739,15 @@ function repTiles(r){
     const M=r.steps&&r.steps.c?sprintStepM(r.steps.c):null;
     if(M){ T.push(tile('Step length',f2(M.len),'m')); T.push(tile('Step rate',f2(M.rate),'/s',M.ct?`contact ${Math.round(M.ct*1000)} ms`:'')); }
   }
-  return `<div class="sr-more"><div class="rtiles">${T.join('')}</div><div class="row sr-acts">${hasClip(r.id)?`<button class="btn" data-watch="${r.id}">Watch</button>`:''}<button class="btn" data-open="${r.id}">All the details</button><button class="btn" data-reprep="${r.id}">Report</button></div></div>`;
+  return `<div class="sr-more">${whoHTML(r)}<div class="rtiles">${T.join('')}</div><div class="row sr-acts">${hasClip(r.id)&&r.athlete!==NONAME?`<button class="btn" data-watch="${r.id}">Watch</button>`:''}<button class="btn" data-open="${r.id}">All the details</button><button class="btn" data-reprep="${r.id}">Report</button></div></div>`;
 }
 function sessBoardHTML(dr,side){
-  const rs0=dr.slice().sort((a,b)=>new Date(a.date)-new Date(b.date)), who=[...new Set(rs0.map(r=>r.athlete))];
+  const rs0=dr.slice().sort((a,b)=>new Date(a.date)-new Date(b.date)), who=[...new Set(rs0.map(r=>r.athlete))].sort((a,b)=>(b===NONAME)-(a===NONAME));
   if(!who.length) return '';
   const fn=n=>n.split(' ')[0], nick=n=>who.filter(x=>fn(x)===fn(n)).length>1?shortName(n):fn(n);
   const chips= who.length>1 && !side ? `<div class="sess-who" role="navigation" aria-label="Jump to an athlete">${who.map((n,i)=>`<button class="chip" data-sajump="sa-${i}">${esc(nick(n))}</button>`).join('')}</div>` : '';
   return chips+who.map((n,i)=>{
-    const rs=rs0.filter(r=>r.athlete===n), B=sessBests(rs), bestIds=new Set(Object.values(B).map(x=>x.r.id));
+    const rs=rs0.filter(r=>r.athlete===n), B=n===NONAME?{}:sessBests(rs), bestIds=new Set(Object.values(B).map(x=>x.r.id));
     const bl=Object.values(B).sort((x,y)=>rs.filter(r=>runKey(r)===runKey(y.r)).length-rs.filter(r=>runKey(r)===runKey(x.r)).length).slice(0,2)
       .map((x,k)=>`${k?'best':'Best'} ${esc(isPvR(x.r)?`${JUMPS[jOf(x.r)].short} ${x.r.lefts||''}L`:runEv(x.r).replace(/^Flying /,'').replace(/ sprint$/,'')+(x.r.mode!=='sprint'&&!isPvR(x.r)?' fly':''))}${x.r.pole&&!isPvR(x.r)?' (pole)':''} <b>${x.m.txt} ${x.m.u}</b>`).join(' · ');
     return `<section class="card sess-ath" id="sa-${i}"><div class="sa-top"><h2 class="sa-name">${esc(n)}</h2><span class="sa-n">${plural(rs.length,'run')}</span></div>${bl?`<div class="sa-best">${bl}</div>`:''}
@@ -4812,6 +4854,7 @@ function prsOf(runs){
 }
 // the PRs a just-saved run set, against that athlete's earlier runs (a first run isn't a PR moment)
 function prCheck(run){
+  if(run.athlete===NONAME) return [];
   const prev=runsOf(run.athlete).filter(r=>r.id!==run.id), P=prsOf(prev), N=prsOf([run]), out=[];
   for(const k in N){ const a=N[k], b=P[k]; if(b && (a.lo ? a.v<b.v-1e-9 : a.v>b.v+1e-9)) out.push({lab:a.lab, txt:a.txt, was:b.txt}); }
   return out;
@@ -4906,7 +4949,7 @@ function trendCardHTML(t,box){
 // everyone on the same test: one ranked list, with how far each is behind
 function compareCardHTML(n,t){
   const pool=(isPro()?realRuns():realRuns().filter(proRecent)).filter(r=>anKey(r)===t.k), by={};
-  for(const r of pool){ const v=t.pick(r); if(v==null||!isFinite(v)) continue; const o=by[r.athlete]||(by[r.athlete]={n:r.athlete,best:null,latest:null,reps:0}); o.reps++;
+  for(const r of pool){ if(r.athlete===NONAME) continue; const v=t.pick(r); if(v==null||!isFinite(v)) continue; const o=by[r.athlete]||(by[r.athlete]={n:r.athlete,best:null,latest:null,reps:0}); o.reps++;
     if(o.best==null||(t.low?v<o.best.v:v>o.best.v)) o.best={v,r}; if(!o.latest||new Date(r.date)>new Date(o.latest.r.date)) o.latest={v,r}; }
   const rows=Object.values(by).sort((a,b)=>t.low?a.best.v-b.best.v:b.best.v-a.best.v); if(rows.length<2) return '';
   const top=rows[0].best.v;
@@ -4916,7 +4959,7 @@ function compareCardHTML(n,t){
 }
 function topOf(runs){ let t=null; for(const r of runs){ const a=headline(r).a; if(a.top&&(!t||a.top.v>t.v)) t={v:a.top.v,r}; } return t; }
 function renderAthletes(){
-  const withRuns=[...new Set(realRuns().map(r=>r.athlete))], others=withRuns.filter(n=>!S.roster.includes(n)).sort(), allN=S.roster.concat(others);
+  const withRuns=[...new Set(realRuns().map(r=>r.athlete))], others=withRuns.filter(n=>n!==NONAME&&!S.roster.includes(n)).sort(), allN=S.roster.concat(others);
   const ex=S.runs.find(r=>r.example);
   $('athSub').textContent=[allN.length&&plural(allN.length,'athlete'),realRuns().length&&plural(realRuns().length,'run')].filter(Boolean).join(' · ');
   if(!(S.ath.sel==='__ex'&&ex) && !allN.includes(S.ath.sel)) S.ath.sel=allN[0]||null;
@@ -5671,7 +5714,7 @@ async function openWatch(a,b){
   const ids=[a,b].filter(Boolean); if(!ids.every(id=>hasClip(id)&&S.runs.some(r=>r.id===id))) return; if(b&&!isPro()){ openPaywall('compare'); return; }
   closeWatch(true); const my=W={ids,it:[],pos:0,rate:1,on:false,raf:0}; $('watch').hidden=false; $('wtPick').hidden=true; document.body.style.overflow='hidden';
   $('wtAdd').hidden=!!b; $('wtShare').hidden=!!b; $('wtT').textContent=b?'Side by side':''; $('watch').classList.toggle('two',!!b);
-  $('wtV').innerHTML=ids.map((id,i)=>{ const r=S.runs.find(x=>x.id===id), c=clipStore.get(id); return `<figure class="wt-v" style="--ar:${(1/c.ar).toFixed(4)}"><div class="wt-f"><video muted playsinline webkit-playsinline preload="auto"></video><svg viewBox="0 0 1000 ${Math.round(1000*c.ar)}" preserveAspectRatio="none" aria-hidden="true">${c.segs.map(g=>`<line x1="${g.seg.xa*1000}" y1="${g.seg.ya*1000*c.ar}" x2="${g.seg.xb*1000}" y2="${g.seg.yb*1000*c.ar}"/>`).join('')}</svg></div><figcaption><span><b>${esc(shortName(r.athlete))}</b><small>${esc(runEv(r))} · ${fmtDate(r.date,{month:'short',day:'numeric'})}</small></span><strong class="num">0.00</strong></figcaption></figure>`; }).join('');
+  $('wtV').innerHTML=ids.map((id,i)=>{ const r=S.runs.find(x=>x.id===id), c=clipStore.get(id); return `<figure class="wt-v" style="--ar:${(1/c.ar).toFixed(4)}"><div class="wt-f"><video muted playsinline webkit-playsinline preload="auto"></video><svg viewBox="0 0 1000 ${Math.round(1000*c.ar)}" preserveAspectRatio="none" aria-hidden="true">${c.segs.map(g=>`<line x1="${g.seg.xa*1000}" y1="${g.seg.ya*1000*c.ar}" x2="${g.seg.xb*1000}" y2="${g.seg.yb*1000*c.ar}"/>`).join('')}</svg></div><figcaption><span><b>${esc(shortName(r.athlete))}</b><small>${esc(runEv(r))} · ${fmtDate(r.date,{month:'short',day:'numeric'})}</small></span><strong class="num">0.00 s</strong></figcaption></figure>`; }).join('');
   wtDraw();
   try{ const figs=[...$('wtV').children];
     await Promise.all(ids.map(async(id,i)=>{ const c=clipStore.get(id), src=await c.src, v=figs[i].querySelector('video'); if(!src) throw 0; if(W!==my) return;
@@ -5687,7 +5730,7 @@ async function wtGo(p){ const my=W; my.pos=Math.max(my.from,Math.min(my.to,p)); 
 function wtDraw(){ if(!W) return; $('wtPlay').innerHTML=W.on?'<svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>':'<svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg>'; $('wtPlay').setAttribute('aria-label',W.on?'Pause':'Play');
   qa('#wtSp [data-r]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.r===W.rate)); wtTick(); }
 function wtTick(){ if(!W||!W.ready) return; if(!W.seeking) $('wtSeek').value=(W.pos-W.from)/(W.to-W.from)*1000;
-  W.it.forEach(o=>{ const t=Math.max(0,Math.min(o.T,W.pos)), n=wtHit(o,W.pos); o.el.textContent=f2(t); o.el.classList.toggle('dn',W.pos>=o.T); if(n!==o.n){ o.n=n; o.ln.forEach((l,i)=>l.classList.toggle('hit',i<n)); } }); }
+  W.it.forEach(o=>{ const t=Math.max(0,Math.min(o.T,W.pos)), n=wtHit(o,W.pos); o.el.textContent=f2(t)+' s'; o.el.classList.toggle('dn',W.pos>=o.T); if(n!==o.n){ o.n=n; o.ln.forEach((l,i)=>l.classList.toggle('hit',i<n)); } }); }
 async function wtPlay(on){
   const my=W; if(!my||!my.ready) return; cancelAnimationFrame(my.raf);
   if(!on){ my.on=false; my.it.forEach(o=>o.v.pause()); wtDraw(); return; }
@@ -5865,7 +5908,7 @@ async function renderClip(run,c,opt,ac,prog){
         x.strokeStyle='rgba(0,0,0,.55)'; x.lineWidth=9*sc; x.beginPath(); x.moveTo(...a1); x.lineTo(...b1); x.stroke();
         x.strokeStyle=col; x.lineWidth=5*sc; x.beginPath(); x.moveTo(...a1); x.lineTo(...b1); x.stroke();
         if(s.cal&&s.f0){ const f0=P(...s.f0), f1=P(...s.f1); x.strokeStyle=col; x.lineWidth=3*sc; x.globalAlpha=.8; x.beginPath(); x.moveTo(...f0); x.lineTo(...f1); x.stroke(); x.globalAlpha=1; }
-        if(hit){ const lab=f2((g.t-G[0].t)/sl), lx=a1[0]; let ty=Math.max(vr.y+26,Math.min(a1[1],b1[1])-12);
+        if(hit){ const lab=f2((g.t-G[0].t)/sl)+' s', lx=a1[0]; let ty=Math.max(vr.y+26,Math.min(a1[1],b1[1])-12);
           // keep the time off the info panels (landscape): try under the post, else leave it out
           const hitP=yy=>(L.avoid||[]).some(r=>lx+40>r.x&&lx-40<r.x+r.w&&yy>r.y&&yy-30<r.y+r.h);
           if(hitP(ty)){ ty=Math.max(a1[1],b1[1])+34; if(hitP(ty)||ty>vr.y+vr.h) continue; } x.font=fnt(800,Math.round(22*Math.max(1,sc*.9))); x.textAlign='center'; x.lineWidth=5; x.strokeStyle='rgba(0,0,0,.7)'; x.strokeText(lab,lx,ty); x.fillStyle='#FFC933'; x.fillText(lab,lx,ty); x.textAlign='left'; }
@@ -6142,7 +6185,7 @@ function renderHome(){
     let top=null; for(const r of runs){ const a=headline(r).a; if(a.top&&(!top||a.top.v>top.v)) top={v:a.top.v,who:r.athlete}; }
     let pv=null; for(const r of runs) if(r.mode==='pv'){ const H=headline(r); if(H.v!=null&&(!pv||H.v>pv.v)) pv={v:H.v,who:r.athlete,j:jOf(r)}; }
     $('homeToday').innerHTML=`<button class="card hrowcard" data-openday="${today}"><div class="hc-head"><span class="hc-k">Today</span><span class="hc-go">See session ›</span></div>
-      <div class="hc-tiles num"><div><em>Runs</em><b>${runs.length}</b><span>${plural(new Set(runs.map(r=>r.athlete)).size,'athlete')}</span></div>${top?`<div><em>Top speed</em><b>${f1(top.v)}<small>m/s</small></b><span>${esc(top.who.split(' ')[0])}</span></div>`:''}${pv?`<div><em>${pv.j==='pv'?'Vault':JUMPS[pv.j].short} end</em><b>${f2(pv.v)}<small>m/s</small></b><span>${esc(pv.who.split(' ')[0])}</span></div>`:''}</div></button>`;
+      <div class="hc-tiles num"><div><em>Runs</em><b>${runs.length}</b><span>${plural(nPeople(runs),'athlete')}</span></div>${top?`<div><em>Top speed</em><b>${f1(top.v)}<small>m/s</small></b><span>${esc(top.who.split(' ')[0])}</span></div>`:''}${pv?`<div><em>${pv.j==='pv'?'Vault':JUMPS[pv.j].short} end</em><b>${f2(pv.v)}<small>m/s</small></b><span>${esc(pv.who.split(' ')[0])}</span></div>`:''}</div></button>`;
   } else $('homeToday').innerHTML='';
   $('homeShare').innerHTML = realRuns().length ? `<div class="card hshare"><div><div class="hc-k">Share</div><p class="help" style="margin:4px 0 0">Post a PR, a time or a leaderboard to Instagram.</p></div><button class="btn-grad" data-share-open>Share</button></div>` : '';
   $('homeRoster').innerHTML= S.roster.length ? '' : `<div class="card"><div class="hc-k">Start here</div><p class="help">Add the athletes you'll be timing. Their names become big buttons on the timing screen.</p><div class="row"><button class="btn btn-lg" data-setgo="athletes">Add an athlete</button><button class="btn btn-lg" data-demo="load">See a sample session</button></div></div>`;
