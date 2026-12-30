@@ -1136,6 +1136,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 #quickCard{display:grid;gap:10px}
 #quickCard .field-h{margin:0}
 #quickCard .chips{display:flex;flex-wrap:wrap;gap:8px}
+html:not(.wide) #setPane{display:none}
 .nolane:not([hidden]){display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:8px 16px;align-items:center}.nolane #conePic{grid-row:1/3}.nolane svg{display:block;width:100%;height:auto}.nl-t b{display:block;font-size:16px;color:var(--ink)}.nl-t span{display:block;margin-top:2px;font-size:14px;line-height:1.35;color:var(--ink-2)}
 @media(max-width:480px){.nolane:not([hidden]){grid-template-columns:1fr}.nolane #conePic{grid-row:auto;max-width:300px;width:100%;margin-inline:auto}}
 .qsum{font-size:13.5px;color:var(--muted);margin-top:-2px}
@@ -1332,9 +1333,116 @@ body:not(.live-on):has(#v-timer:not([hidden]) .setup > [data-step]:not([hidden])
 #v-timer .setup{padding-bottom:calc(var(--wnh,84px) + 16px)}
 @media (min-width:820px){#v-timer .wiz-nav{padding-inline:max(16px,calc((100% - 760px) / 2))}}
 </style>
+<style id="widecss">
+/* sideways screens (phones, tablets, laptops): a slim menu on the left, a picture beside the choices, data beside its list.
+   html.wide = sideways and at least 560 px across; html.wide.short = a phone held sideways. Set by the script in the head. */
+@media screen{
+.wide{--nv:calc(72px + env(safe-area-inset-left,0px));--sp:clamp(312px,42%,440px)}
+.wide body{padding:env(safe-area-inset-top,0px) max(14px,env(safe-area-inset-right,0px)) 0 calc(var(--nv) + 14px)}
+.wide body.live-on{padding:0}
+.wide .app-head{display:none}
+.wide .wrap:has(#v-timer:not([hidden])){max-width:none}
+.wide .tabbar{top:0;right:auto;width:var(--nv);display:flex;flex-direction:column;justify-content:space-evenly;align-items:stretch;border-top:0;border-right:1px solid var(--line);padding:calc(6px + env(safe-area-inset-top,0px)) 0 calc(6px + env(safe-area-inset-bottom,0px)) env(safe-area-inset-left,0px)}
+.wide .tabbar button{min-height:48px;padding:3px 0;font-size:11px}
+.wide .tabbar .tb-new b{width:48px;height:48px;margin:0;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.wide .tabbar .tb-new.on b{box-shadow:0 0 0 3px var(--surface),0 0 0 5px var(--brand-text)}
+.wide.short .tabbar svg{width:22px;height:22px}
+.wide body:not(.live-on) .tabbar,.wide body:not(.live-on):has(#v-timer:not([hidden]) .setup>[data-step]:not([hidden])) .tabbar{display:flex}
+.wide body.live-on .tabbar{display:none}
+.wide .view{padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))}
+.wide .h1{font-size:clamp(24px,3vw,38px);margin:0}
+.wide .pagehead{padding-block:12px 10px;align-items:baseline}.wide .pagehead>div:first-child{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;min-width:0}.wide .pagehead .sum{margin:0;font-size:14px}
+
+/* Home */
+.wide #v-home:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 18px;align-items:center;align-content:center;min-height:calc(100dvh - env(safe-area-inset-top,0px));padding-block:12px;max-width:1080px;margin:0 auto;box-sizing:border-box}
+.wide #v-home #homeToday:not(:empty){grid-area:3/1}
+.wide #v-home .hero{grid-area:1/1;align-self:end;margin:0;text-align:left;font-size:clamp(34px,5vw,64px)}.wide #v-home .herosub{grid-area:2/1;align-self:start;margin:0;text-align:left;font-size:15px}
+.wide #v-home .hcard{grid-area:1/2/4/3;align-self:center;margin:0;max-width:none;width:auto}
+.wide #v-home #homeToday,.wide #v-home #homeShare,.wide #v-home #homeRoster{max-width:none;margin:0;align-self:stretch}
+.wide #v-home #homeRoster:not(:empty){grid-column:1/-1}.wide #v-home>div:empty{display:none}
+.wide #v-home .card{margin:0;max-width:none;width:100%;height:100%;box-sizing:border-box}.wide #v-home .hcard{height:auto}
+.wide.short #v-home .card{padding:14px 16px}.wide.short #v-home .hc-sum{margin-bottom:12px}.wide.short #v-home .hero{font-size:clamp(30px,4.3vw,42px)}
+
+/* New session: the picture on the left, the choices and Start on the right, like marking the lane */
+.wide #v-timer:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) var(--sp);grid-template-rows:auto minmax(0,1fr) auto;height:calc(100dvh - env(safe-area-inset-top,0px));padding:0;margin:0 calc(-1*max(14px,env(safe-area-inset-right,0px))) 0 -14px;overflow:hidden}
+.wide #setPane{display:flex;flex-direction:column;grid-area:1/1/4/2;min-width:0;min-height:0;background:var(--surface)}
+.wide #setScene{flex:1;min-height:0;position:relative;overflow:hidden}.wide #setScene svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.wide #setCap:empty{display:none}
+.wide #setCap #qCones:not([hidden]){display:flex;align-items:center;gap:14px;padding:9px 14px calc(9px + env(safe-area-inset-bottom,0px))}
+.wide #setCap #conePic{display:none}.wide #setCap .nl-t{flex:1;min-width:0}.wide #setCap .nl-t b{font-size:15px}.wide #setCap .nl-t span{font-size:13.5px;margin:0}
+.wide #setCap label.f{flex:none;width:124px;margin:0;font-size:12.5px;gap:3px}
+.wide #v-timer #wizHead{grid-area:1/2;position:static;margin:0;padding:12px 16px 4px;background:none}.wide #v-timer #wizHead .wiz-t,.wide #v-timer:not(.subpage) #wizHead .wiz-t{font-size:clamp(20px,2.4vw,30px);margin:0;line-height:1}
+.wide #v-timer #setupSum{display:none!important}
+.wide #v-timer .setup{grid-area:2/2;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:6px 16px 10px;scrollbar-width:none;display:flex!important;flex-direction:column;gap:12px}.wide #v-timer .setup::-webkit-scrollbar{display:none}
+.wide #v-timer .setup>.card{max-width:none;width:100%;margin:0;box-sizing:border-box}.wide #v-timer .setup>.card[hidden]{display:none}
+.wide #v-timer:not(.subpage) .setup>.card{background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
+.wide #v-timer.subpage #strip,.wide #v-timer.subpage .setup>.card>.card-t{display:none}
+.wide #v-timer.subpage .setup>.card{background:none;border:0;box-shadow:none;padding:0}
+.wide #v-timer .wiz-nav,.wide body:not(.live-on):has(#v-timer:not([hidden]) .setup>[data-step]:not([hidden])) #v-timer .wiz-nav{grid-area:3/2;position:static;padding:8px 16px calc(12px + env(safe-area-inset-bottom,0px));border:0;box-shadow:none;background:none;margin:0;max-width:none;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:8px 10px}
+.wide #v-timer:not(.subpage) #wizBack{display:none}.wide #v-timer:not(.subpage) #btnStart{grid-column:1/-1}
+.wide #v-timer .film-ok{margin:0;font-size:clamp(9.6px,1.28vw,12px)}
+.wide #v-timer:not(.subpage) .setup>[data-step="1"]{display:block}.wide #v-timer:not(.subpage) #jumpSeg:not([hidden]),.wide #v-timer:not(.subpage) #poleSeg{margin-block:12px 0!important}
+.wide #v-timer .seg button{white-space:nowrap;font-size:clamp(13px,1.6vw,16px);padding-inline:4px}
+.wide:not(.short) #quickCard{display:flex;flex-direction:column;gap:20px}.wide:not(.short) #quickCard .chip{min-height:50px}.wide:not(.short) #v-timer .setup .gstep{grid-template-columns:72px minmax(0,1fr) 72px}.wide:not(.short) #v-timer .gstep button{width:72px;height:72px;font-size:40px}.wide:not(.short) #v-timer .gstep div b{font-size:72px}.wide:not(.short) .qlinks button{min-height:50px}
+.wide #v-timer #btnStart{min-height:52px;padding-block:0;font-size:18px}.wide #v-timer #wizBack{min-height:52px;padding:0}
+.wide #v-timer:not(.subpage) #evTiles .tile{padding:9px 4px!important}
+.wide #v-timer .setup .gstep{max-width:300px;margin:2px auto}
+.wide #quickCard{gap:12px}.wide #quickCard .chips{flex-wrap:nowrap;gap:7px}.wide #quickCard .chips .chip{flex:1 1 auto;padding-inline:6px;font-size:14px;white-space:nowrap;min-width:0;text-align:center;justify-content:center}
+.wide #quickCard .chips:has(.chip:nth-child(4)){display:grid;grid-template-columns:1fr 1fr}
+.wide .gstep .protag{top:50%;right:auto;left:calc(100% + 8px);transform:translateY(-50%)}.wide .dk-m .gstep .protag{top:-7px;right:-8px;left:auto;transform:none}
+.wide #quickCard .chip{position:relative}.wide #quickCard .chip .protag{position:absolute;top:-7px;right:6px;margin:0;font-size:9px;padding:1px 6px}
+.wide #qSum{display:none}.wide .qlinks button{padding:0 10px}
+/* a phone held sideways: no labels, everything on one screen */
+.wide.short #v-timer #wizHead{display:none}.wide.short #v-timer.subpage #wizHead{display:block;padding-top:10px}
+.wide.short #v-timer .setup{gap:8px;padding-top:10px}.wide.short #quickCard{gap:8px;display:flex;flex-direction:column;justify-content:space-evenly;flex:1 0 auto}
+.wide.short #quickCard .field-h,.wide.short #jumpSeg .field-h{display:none}
+.wide.short #v-timer:not(.subpage) #evTiles .tile{min-height:42px;padding:4px!important}.wide.short #v-timer:not(.subpage) #evTiles .tile svg{display:none}.wide.short #v-timer:not(.subpage) #evTiles .tile b{font-size:16px!important}
+.wide.short #v-timer:not(.subpage) #poleSeg,.wide.short #v-timer:not(.subpage) #jumpSeg:not([hidden]){margin-block:7px 0!important}
+.wide.short #quickCard .seg button,.wide.short #v-timer:not(.subpage) .seg button{min-height:34px;padding-block:6px}
+.wide.short #quickCard .chip{min-height:38px;padding-block:6px}
+.wide.short #v-timer .setup .gstep{grid-template-columns:46px minmax(0,1fr) 46px;max-width:230px;margin:0 auto}.wide.short #v-timer .gstep button{width:46px;height:46px;font-size:28px}
+.wide.short #v-timer .gstep div{display:flex;align-items:baseline;justify-content:center;gap:7px}.wide.short #v-timer .gstep div b{font-size:36px}
+.wide.short .qlinks button{min-height:36px;font-size:13.5px}
+.wide.short #v-timer .wiz-nav{padding-top:6px}.wide.short #v-timer #btnStart,.wide.short #v-timer #wizBack{min-height:48px}
+
+/* Sessions: the days as cards; a day as its runs beside the run you picked */
+.wide #v-results .pagehead{padding-block:12px 10px}
+.wide #v-results:not(.day) #resBody{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0!important}.wide #v-results:not(.day) #resBody>:not(.sessrow){grid-column:1/-1}.wide .sessrow{margin:0}
+.wide #v-results.day:not([hidden]){display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);gap:0 14px;height:calc(100dvh - env(safe-area-inset-top,0px));padding:0;overflow:hidden}
+.wide #v-results.day #sessTop{display:contents}.wide #v-results.day #resBack{grid-area:1/1;align-self:center}.wide #v-results.day #sessActs{grid-area:1/3;align-self:center;position:relative;z-index:4}
+.wide #v-results.day #sessActs,.wide #v-results.day #resBack{margin:7px 0}.wide .ds-r .rt:first-child:not(:only-child){display:none}
+.wide #v-results.day .pagehead{grid-area:1/2;padding:8px 0!important;min-height:44px;align-items:center;flex-wrap:nowrap;overflow:hidden}.wide #v-results.day .pagehead>div:first-child{flex-wrap:nowrap;flex:1}.wide #v-results.day .h1{font-size:24px;white-space:nowrap}.wide #v-results.day #resSub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.wide #v-results.day #resDone{display:none}
+.wide #v-results.day #resBody{grid-area:2/1/3/4;min-height:0;margin:0!important;display:block}
+.wide .ds{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:14px;height:100%}
+.wide .ds>div{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+.wide .ds-l .sess-ath{padding:0;background:none;border:0;box-shadow:none;margin:0 0 14px;gap:0}
+.wide .ds-l .sa-top{position:sticky;top:0;z-index:2;background:var(--bg);padding:4px 2px 2px}.wide .ds-l .sa-name{font-size:19px}.wide .ds-l .sa-best{padding:0 2px 6px;background:none;border:0;font-size:13.5px;margin:0}
+.wide .ds-l .sr-list{padding:0!important;gap:6px}.wide .ds-l .sr-row{padding:7px 10px}.wide .ds-l .sr-row .sr-mid b{font-size:21px}.wide .ds-l .sr.open .sr-ch{transform:none}
+.wide .ds-l .sr.open{border-color:var(--brand-text);background:var(--brand-soft);box-shadow:inset 0 0 0 1px var(--brand-text)}
+.wide .ds-r .dv{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.wide .dv-h{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}.dv-h b{display:block;font:800 20px/1.15 var(--f-disp)}.dv-h span{display:block;font-size:13.5px;color:var(--muted)}
+.dv-big{flex:none;font:800 clamp(46px,6vw,76px)/.9 var(--f-disp);white-space:nowrap}.dv-big small{font-size:20px;color:var(--muted);margin-left:4px}
+.wide .ds-r .sr-more{padding:0;display:flex;flex-direction:column;gap:12px}.wide .ds-r .rtiles{grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:7px}.wide .ds-r .rt{background:var(--surface-2);padding:8px 9px}.wide .ds-r .rt b{font-size:21px}.wide .ds-r .sr-acts{margin:0;order:2}
+.wide .ds .demobar,.wide .ds-l>.demo{margin-bottom:10px}
+
+.wide.short #v-timer.polerun .setup{gap:5px;padding-top:7px}.wide.short #v-timer.polerun #quickCard{gap:5px}.wide.short #v-timer.polerun:not(.subpage) .seg button{min-height:28px;padding-block:3px}.wide.short #v-timer.polerun:not(.subpage) #jumpSeg:not([hidden]),.wide.short #v-timer.polerun:not(.subpage) #poleSeg{margin-block:5px 0!important}.wide.short #v-timer.polerun:not(.subpage) #evTiles .tile{min-height:34px}.wide.short #v-timer.polerun .gstep button{width:38px;height:38px}.wide.short #v-timer.polerun .gstep div b{font-size:30px}.wide.short #v-timer.polerun #quickCard .chip,.wide.short #v-timer.polerun .qlinks button{min-height:30px;padding-block:3px}
+@media (max-width:760px){.wide .ds-r .rtiles{grid-template-columns:1fr 1fr}.wide #v-results.day #resSub{display:none}.wide.short #v-timer .setup .gstep{max-width:186px}
+.wide.short #v-timer .setup{gap:6px;padding-top:8px}.wide.short #quickCard{gap:6px}.wide.short #quickCard .chip{min-height:34px;padding-block:4px;font-size:13px}.wide.short #v-timer:not(.subpage) #evTiles .tile{min-height:38px}.wide.short #v-timer:not(.subpage) .seg button{min-height:31px;padding-block:4px}.wide.short #v-timer .gstep button{width:42px;height:42px}.wide.short #v-timer .wiz-nav{gap:4px 8px;padding-bottom:calc(9px + env(safe-area-inset-bottom,0px))}}
+.wide.short #runSheet .rt{font-size:30px}.wide.short #v-home .hcard .btn{font-size:clamp(15px,2vw,19px);min-height:52px;padding-block:8px}
+/* Analytics and Settings */
+.wide .anath{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;position:sticky;top:0;z-index:4;background:var(--bg);padding-block:6px;margin-bottom:8px}.wide .anath::-webkit-scrollbar{display:none}
+.wide .anhead{align-items:center!important}.wide .anhead .btn{margin:0}
+.wide #setMenu:not([hidden]){max-width:1000px;display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start;margin:4px auto 0}.wide #setHead{padding-top:8px;max-width:1000px;margin-inline:auto}.wide #setMenu>.sgroup{margin:0}.wide #setMenu>:not(.sgroup){grid-column:1/-1}
+}
+</style>
+<script>/* html.wide and html.short follow the screen */
+(function(){var E=document.documentElement,W=matchMedia('screen and (orientation:landscape) and (min-width:560px)'),H=matchMedia('(max-height:540px)');
+function f(){var a=document.activeElement;if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&E.classList.contains('wide')!==W.matches){a.addEventListener('blur',f,{once:true});return}/* a keyboard opening is not a turn */E.classList.toggle('wide',W.matches);E.classList.toggle('short',H.matches)}
+f();[W,H].forEach(function(m){m.addEventListener?m.addEventListener('change',f):m.addListener(f)})})();</script>
 <script>/* measure the tab bar and the Back/Next bar so the bar sits right on the tab bar */
 (function(){function m(){var r=document.documentElement.style,t=document.querySelector('.tabbar'),w=document.querySelector('#v-timer .wiz-nav');
-  var th=t&&getComputedStyle(t).display!=='none'?t.getBoundingClientRect().height:0;r.setProperty('--tbh',th+'px');
+  var th=t&&!document.documentElement.classList.contains('wide')&&getComputedStyle(t).display!=='none'?t.getBoundingClientRect().height:0;r.setProperty('--tbh',th+'px');
   r.setProperty('--tbh0',th?'0px':'env(safe-area-inset-bottom,0px)');
   if(w&&w.offsetHeight)r.setProperty('--wnh',w.offsetHeight+'px');}
 function go(){m();try{var ro=new ResizeObserver(m);var t=document.querySelector('.tabbar'),w=document.querySelector('#v-timer .wiz-nav');if(t)ro.observe(t);if(w)ro.observe(w);}catch(e){}addEventListener('resize',m);document.addEventListener('click',function(){setTimeout(m,60)},true);}
@@ -1372,6 +1480,7 @@ b.addEventListener('click',go);b.addEventListener('keydown',function(e){if(e.key
     <h1 class="h1 wiz-t" id="wizTitle">Choose event</h1></div>
 <script>/* keep the step header pinned right under the app header */
 (function(){function m(){var h=document.querySelector(".app-head");document.documentElement.style.setProperty("--hdh",(h?h.getBoundingClientRect().height:0)+"px")}m();addEventListener("resize",m);addEventListener("load",m)})();</script>
+    <div id="setPane" aria-hidden="false"><div id="setScene"></div><div id="setCap"></div></div>
     <div class="sum wiz-sum" id="setupSum"></div>
     <div class="setup">
       <section class="card" data-step="1">
@@ -2208,6 +2317,7 @@ function renderSetup(){
   if(S.cal) $('calNote').innerHTML='<p>Your perspective fix from last time is kept. Redo it in Align if the tripod has moved.</p>';
   const es=evSummary();
   $('setupSum').textContent=`${es.main} · ${es.sub} · ${S.src==='camera'?'Live camera':'Uploaded video'}`;
+  setPane();
 }
 function gateStripSVG(){
   const ds=S.lines.map(l=>+l.d).sort((a,b)=>a-b), lo=ds[0], hi=ds[ds.length-1], span=Math.max(1,hi-lo);
@@ -2269,6 +2379,42 @@ function pvStripSVG(){
   s+= rtl ? `<path d="M${W-6} ${ay}h-18m6 -6l-6 6 6 6" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/>` : `<path d="M6 ${ay}h18m-6 -6l6 6-6 6" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${JUMPS[jKey()].name} gates: ${ds.map(d=>r1(-d)+' feet').join(', ')} from the ${refW()}">${s}</svg>`;
 }
+/* ---------- sideways: the picture beside the choices, drawn the way the camera will see it ---------- */
+const isWide=()=>document.documentElement.classList.contains('wide');
+function setPane(){
+  $('v-timer').classList.toggle('polerun',!isPv()&&!!S.pole);
+  const cap=$('setCap'), q=$('qCones'), wide=isWide();
+  if(wide && q.parentNode!==cap) cap.appendChild(q); else if(!wide && q.parentNode===cap) document.querySelector('#quickCard [data-gstep]').before(q);
+  if(wide && !$('v-timer').hidden){ const b=$('setScene'), w=b.clientWidth, h=b.clientHeight; if(w>40&&h>40) b.innerHTML=sceneSVG(w,h); }
+}
+function sceneSVG(w,h){
+  const k=w/320, H=h/k, pv=isPv(), nl=noLane(), bd=pv&&isBoard(), f=v=>(+v).toFixed(1), px=n=>n/k, rtl=S.dir==='rtl';
+  const top=H*.42, bot=Math.min(H-px(26),top+Math.max(H*.36,46)), T=SCENE(6,4,top,bot,'w');
+  const yF=nl?top+(bot-top)*.3:pv?top+(bot-top)*.34:T.yl[4], yN=nl?top+(bot-top)*.86:pv?top+(bot-top)*.76:T.yl[5], lean=nl?16:pv?7:4;
+  const ds=S.lines.map(l=>+l.d).sort((a,b)=>a-b), n=ds.length, lo=ds[0], hi=pv?Math.max(0,ds[n-1]):ds[n-1], zone=isZone()&&S.runup>0;
+  const x0=zone||pv?74:56, x1=pv?250:264, mir=x=>rtl?320-x:x, X=d=>x0+(d-lo)/Math.max(.1,hi-lo)*(x1-x0), at=(x,far)=>mir(x+(far?1:-1)*lean*(160-x)/104*.5);
+  const pole='#B48BF2', cone=(x,y,z)=>`<path d="M${f(x)} ${f(y-10*z)}l${f(-5*z)} ${f(10*z)}h${f(10*z)}z" fill="#F59A5B"/>`;
+  let g=T.bg.replaceAll('#2C3330','#2F5A3C').replace('#26302E','#24452F').replace('#3B4A3A','#3E6B3C')+`<rect y="${f(top)}" width="320" height="${f(H)}" fill="#3E6B3C"/>`;
+  if(pv) g+=`<path d="M-10 ${f(yF)}H330V${f(yN)}H-10z" fill="#A8432E"/><path d="M-10 ${f(yF)}H330M-10 ${f(yN)}H330" stroke="#fff" stroke-width="1.6"/>`;
+  else if(!nl) g+=T.track.replace('class="ia-track"','fill="#A8432E"').replaceAll('class="ia-lane"','fill="none" stroke="#fff"').replace('#33402F','#3E6B3C').replace('height="260"',`height="${f(H)}"`);
+  else g+=`<path d="M${f(at(x0,1))} ${f(yF)}L${f(at(x1,1))} ${f(yF)}L${f(at(x1))} ${f(yN)}L${f(at(x0))} ${f(yN)}z" fill="#fff" fill-opacity=".1" stroke="#fff" stroke-opacity=".75" stroke-width="1.4" stroke-dasharray="4 4"/>`;
+  if(pv){ const x=X(0); g+= bd ? `<rect x="${f(mir(x)-3)}" y="${f(yF)}" width="6" height="${f(yN-yF)}" fill="#fff"/>` : `<path d="M${f(mir(x))} ${f(yF+2)}L${f(mir(x+13))} ${f((yF+yN)/2)}L${f(mir(x))} ${f(yN-2)}z" fill="#1B1F27" stroke="#fff" stroke-width="1.2"/>`; }
+  const ym=(yF+yN)/2, ar=(a,b)=>{ const s=a<b?1:-1; return `<path d="M${f(a)} ${f(ym)}H${f(b)}m${f(-5*s)} -4l${f(5*s)} 4l${f(-5*s)} 4" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`; };
+  g+=ar(mir(zone||pv?16:12),mir(zone||pv?56:36));
+  const fs=px(Math.max(13,Math.min(20,w*.03))), ty=Math.max(px(16),yF-Math.min(62,H*.3)), pill=(x,y,t,c='#0C0812',o=.8)=>{ const pw=(t.length*.56+1.2)*fs; x=Math.max(pw/2+2,Math.min(318-pw/2,x)); return `<rect x="${f(x-pw/2)}" y="${f(y-fs*.82)}" width="${f(pw)}" height="${f(fs*1.64)}" rx="${f(fs*.82)}" fill="${c}" fill-opacity="${o}"/><text x="${f(x)}" y="${f(y+fs*.35)}" text-anchor="middle" font-size="${f(fs)}" font-weight="700" fill="#fff">${esc(t)}</text>`; };
+  ds.forEach((d,i)=>{ const x=X(d), a=at(x), b=at(x,1), m=(a+b)/2, end=i===0||i===n-1;
+    if(!nl||end) g+=cone(b,yF,.8)+cone(a,yN,1.15);
+    g+=`<path d="M${f(a)} ${f(yN)}L${f(b)} ${f(yF)}" stroke="${pole}" stroke-width="2"/><path d="M${f(m)} ${f(ym)}V${f(ty)}" stroke="#1B1026" stroke-width="4" stroke-linecap="round"/><path d="M${f(m)} ${f(ym)}V${f(ty)}" stroke="${pole}" stroke-width="2.6" stroke-linecap="round"/>`; });
+  const gapPx=n>1?Math.abs(X(ds[1])-X(ds[0]))*k:999, every=Math.ceil(56/gapPx);
+  ds.forEach((d,i)=>{ if(i===n-1||(i%every===0&&n-1-i>=every)) g+=pill((at(X(d))+at(X(d),1))/2,ty,pv?uLen(-d):rLab(d)); });
+  if(nl) g+=pill(at(x1)+(rtl?-1:1)*px(30),ym,coneWl(),'#6B3A12',.95);
+  if(zone) g+=pill(mir(34),yN+fs*1.15,`Run-up ${rLab(S.runup)}`);
+  if(pv) g+=pill(mir(X(0)),yN+fs*1.15,bd?'Board':'Box');
+  return `<svg viewBox="0 0 320 ${f(H)}" role="img" aria-label="${esc(evSummary().main)}: gates at ${ds.map(d=>pv?uLen(-d):rLab(d)).join(', ')}">${g}</svg>`;
+}
+let wideWas=null;
+function wideSync(){ const w=isWide(); if(w!==wideWas){ wideWas=w; if(!$('v-results').hidden) renderResults(); } setPane(); }
+try{ new ResizeObserver(()=>setPane()).observe($('setScene')); new MutationObserver(wideSync).observe(document.documentElement,{attributes:true,attributeFilter:['class']}); }catch(e){}
 function applyGen(){
   if(isPv()){ renderSetup(); return; }
   if(!gateList(S.gen)){ renderSetup(); return; }
@@ -4357,6 +4503,7 @@ function resGroups(runs){
 function renderResults(){
   const all=realRuns(), days=[...new Set(all.map(r=>ymd(new Date(r.date))))].sort().reverse(), empty=!days.length;
   const list=!empty && !S.res.open;
+  $('v-results').classList.toggle('day',!empty&&!list);
   $('resBack').hidden=empty||list; $('resEye').hidden=true; const ra=document.querySelector('#v-results .resacts'); ra.hidden=empty||list; if(ra.parentNode!==$('sessActs')) $('sessActs').appendChild(ra); $('sessTop').hidden=empty||list;
   $('resDayBar').hidden=true; $('resFilters').hidden=true; $('resStats').hidden=true;
   if(list){ sessListRender(days,all); return; }
@@ -4377,7 +4524,22 @@ function renderResults(){
   $('resSub').textContent=`${isToday?'Today':d.getFullYear()}${locs.length?' · '+locs.join(', '):''} · ${plural(new Set(dr.map(r=>r.athlete)).size,'athlete')} · ${plural(dr.length,'run')}`;
   if(!dayOpen(S.res.day,dr)){ $('resBody').innerHTML=proLockCard('history','This session is in your history',`Free shows ${FREE_SESS_TXT()}. This day's ${plural(dr.length,'run')} are saved and come back the moment Pro is on. Export CSV still works.`); return; }
   // a session is a results board, not analysis: every athlete's reps in order, numbers first. Charts live in Analytics.
+  if(isWide()){ // sideways: the runs on the left, the one you picked on the right
+    const rs=dr.slice().sort((a,b)=>new Date(a.date)-new Date(b.date)), cur=rs.find(r=>r.id===sessOpenRep)||rs[rs.length-1], at=$('resBody').querySelector('.ds-l'), top=at?at.scrollTop:null;
+    sessOpenRep=cur.id;
+    $('resBody').innerHTML=`<div class="ds"><div class="ds-l">${demoBanner()}${sessBoardHTML(dr,true)}</div><div class="ds-r"></div></div>`;
+    const L=$('resBody').querySelector('.ds-l'), on=L.querySelector('.sr.open'), R=$('resBody').querySelector('.ds-r');
+    R.innerHTML=dayRunHTML(cur,R.clientWidth-34);
+    if(top!=null) L.scrollTop=top; else if(on) L.scrollTop=Math.max(0,on.getBoundingClientRect().bottom-L.getBoundingClientRect().bottom+20);
+    return;
+  }
   $('resBody').innerHTML = demoBanner() + sessBoardHTML(dr);
+}
+function dayRunHTML(r,w){
+  const H=headline(r), m=repMain(r,H), pv=isPvR(r), a=H.a, isFly=r.mode!=='sprint'&&a&&a.flyBest;
+  let ch=''; if(a&&a.splits&&a.splits.length>1){ CHART_PV=pv; CHART_REF=pv?refW(jOf(r)):'box'; ch=chartSVG(r.gates,isFly?a:{...a,flyBest:null},'var(--surface)',Math.max(300,w)); CHART_PV=false; CHART_REF='box'; }
+  return `<div class="dv"><div class="dv-h"><div style="min-width:0"><b>${esc(r.athlete)}</b><span>${esc(runEv(r))}${r.pole&&!pv?' · pole':''}</span><span>${fmtTime(r.date)}</span></div><div class="dv-big num">${m?m.txt:'–'}<small>${m?m.u:''}</small></div></div>
+    ${repTiles(r)}${ch?`<div class="chartbox">${ch}</div>`:''}</div>`;
 }
 // Sessions: every training day as one card, newest first (like the LiDAR Speed app). Tap one to open it.
 function sessListRender(days,all){
@@ -4426,18 +4588,18 @@ function repTiles(r){
   }
   return `<div class="sr-more"><div class="rtiles">${T.join('')}</div><div class="row sr-acts"><button class="btn" data-open="${r.id}">All the details</button><button class="btn" data-reprep="${r.id}">Report</button></div></div>`;
 }
-function sessBoardHTML(dr){
+function sessBoardHTML(dr,side){
   const rs0=dr.slice().sort((a,b)=>new Date(a.date)-new Date(b.date)), who=[...new Set(rs0.map(r=>r.athlete))];
   if(!who.length) return '';
   const fn=n=>n.split(' ')[0], nick=n=>who.filter(x=>fn(x)===fn(n)).length>1?shortName(n):fn(n);
-  const chips= who.length>1 ? `<div class="sess-who" role="navigation" aria-label="Jump to an athlete">${who.map((n,i)=>`<button class="chip" data-sajump="sa-${i}">${esc(nick(n))}</button>`).join('')}</div>` : '';
+  const chips= who.length>1 && !side ? `<div class="sess-who" role="navigation" aria-label="Jump to an athlete">${who.map((n,i)=>`<button class="chip" data-sajump="sa-${i}">${esc(nick(n))}</button>`).join('')}</div>` : '';
   return chips+who.map((n,i)=>{
     const rs=rs0.filter(r=>r.athlete===n), B=sessBests(rs), bestIds=new Set(Object.values(B).map(x=>x.r.id));
     const bl=Object.values(B).sort((x,y)=>rs.filter(r=>runKey(r)===runKey(y.r)).length-rs.filter(r=>runKey(r)===runKey(x.r)).length).slice(0,2)
       .map((x,k)=>`${k?'best':'Best'} ${esc(isPvR(x.r)?`${JUMPS[jOf(x.r)].short} ${x.r.lefts||''}L`:runEv(x.r).replace(/^Flying /,'').replace(/ sprint$/,'')+(x.r.mode!=='sprint'&&!isPvR(x.r)?' fly':''))}${x.r.pole&&!isPvR(x.r)?' (pole)':''} <b>${x.m.txt} ${x.m.u}</b>`).join(' · ');
     return `<section class="card sess-ath" id="sa-${i}"><div class="sa-top"><h2 class="sa-name">${esc(n)}</h2><span class="sa-n">${plural(rs.length,'run')}</span></div>${bl?`<div class="sa-best">${bl}</div>`:''}
       <div class="sr-list">${rs.map((r,k)=>{ const H=headline(r), m=repMain(r,H), open=sessOpenRep===r.id, best=bestIds.has(r.id)&&rs.filter(x=>runKey(x)===runKey(r)).length>1;
-        return `<div class="sr${open?' open':''}"><button class="sr-row" data-srep="${r.id}" aria-expanded="${open}"><span class="sr-n">${k+1}</span><span class="sr-mid"><b class="num">${m?m.txt:'–'}<small>${m?m.u:''}</small></b><em>${esc(repSub(r,H))}</em></span><span class="sr-t">${best?'<i class="sr-best">BEST</i>':''}<span>${fmtTime(r.date)}</span></span><span class="sr-ch" aria-hidden="true">›</span></button>${open?repTiles(r):''}</div>`; }).join('')}</div></section>`;
+        return `<div class="sr${open?' open':''}"><button class="sr-row" data-srep="${r.id}" aria-expanded="${open}"><span class="sr-n">${k+1}</span><span class="sr-mid"><b class="num">${m?m.txt:'–'}<small>${m?m.u:''}</small></b><em>${esc(repSub(r,H))}</em></span><span class="sr-t">${best?'<i class="sr-best">BEST</i>':''}<span>${fmtTime(r.date)}</span></span><span class="sr-ch" aria-hidden="true">›</span></button>${open&&!side?repTiles(r):''}</div>`; }).join('')}</div></section>`;
   }).join('');
 }
 // a one-rep report: the same numbers on a clean page, ready to print or share
@@ -4487,7 +4649,7 @@ $('resBody').addEventListener('toggle',e=>{ if(e.target.classList&&e.target.clas
 $('resBack').onclick=()=>{ S.res.open=false; save(); renderResults(); window.scrollTo(0,0); };
 $('resBody').onclick=e=>{
   const sj=e.target.closest('[data-sajump]'); if(sj){ const t=document.getElementById(sj.dataset.sajump); if(t) t.scrollIntoView({behavior:'smooth',block:'start'}); return; }
-  const sr=e.target.closest('[data-srep]'); if(sr){ const id=sr.dataset.srep; sessOpenRep= sessOpenRep===id ? null : id; renderResults(); const el=document.querySelector(`[data-srep="${id}"]`); if(el&&sessOpenRep){ const b=el.getBoundingClientRect(); if(b.top<90) window.scrollBy({top:b.top-100,behavior:'smooth'}); } return; }
+  const sr=e.target.closest('[data-srep]'); if(sr){ const id=sr.dataset.srep; sessOpenRep= sessOpenRep===id&&!isWide() ? null : id; renderResults(); if(isWide()) return; const el=document.querySelector(`[data-srep="${id}"]`); if(el&&sessOpenRep){ const b=el.getBoundingClientRect(); if(b.top<90) window.scrollBy({top:b.top-100,behavior:'smooth'}); } return; }
   const rr=e.target.closest('[data-reprep]'); if(rr){ const run=S.runs.find(x=>x.id===rr.dataset.reprep); if(run){ $('reportBody').innerHTML=`<div class="rprep">${repReportHTML(run)}</div>`; $('rpT').textContent='Run report'; $('rpSave').hidden=true; $('rpPrint').hidden=inClaude(); openSheet('reportSheet'); } return; }
   const sd=e.target.closest('[data-day]'); if(sd){ S.res.day=sd.dataset.day; S.res.open=true; S.res.ev='all'; S.res.pole='all'; save(); renderResults(); window.scrollTo(0,0); return; }
   const hb=e.target.closest('[data-hide]'); if(hb){ const k=hb.dataset.hide; resHidden.has(k)?resHidden.delete(k):resHidden.add(k); renderResults(); return; }
