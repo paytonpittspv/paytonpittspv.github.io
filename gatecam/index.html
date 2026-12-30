@@ -1289,10 +1289,9 @@ html:not(.wide) #setPane{display:none}
 @media (orientation:landscape) and (max-height:520px){
   .live .runcard{padding:10px 12px 10px 16px;gap:8px}.live .runcard .rc-k,.live .runcard .ln{display:none}   /* the picture already says Recording, Saved */
   .live .runcard .rc-name{font-size:22px}.live .runcard .rc-name.nm-xl{font-size:17px}
-  .live .runcard.saved{flex-direction:row;align-items:center;justify-content:space-between;padding:6px 6px 6px 14px}
+  .live .runcard.saved{padding:10px 10px 10px 16px;gap:8px}.live .runcard.saved .rc-name.sv{flex-wrap:nowrap;justify-content:space-between;align-items:baseline;overflow-wrap:normal;word-break:normal}.live .runcard.saved .rc-name.sv>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.live .runcard.saved .rc-name.sv .num{flex:none}
   .live .runcard.saved :is(.rc-sub,.rc-pr.locked){display:none}.live .runcard.saved .rc-name{font-size:18px}
-  .live .runcard.saved:has(.rc-pr:not(.locked)){flex-wrap:wrap}
-  .live .runcard.saved .row{gap:6px;flex-wrap:nowrap;flex:none}.live .runcard.saved .btn{flex:none;min-height:40px;padding:0 10px;font-size:13px}
+  .live .runcard.saved .row{gap:6px;flex-wrap:nowrap}.live .runcard.saved .btn{flex:1 1 0;min-width:0;min-height:40px;padding:0 10px;font-size:13px}
   .live .rtabs button{min-height:34px;padding-block:4px}
 }
 /* timing sideways: the names and results get the whole height; the slim bar sits over the picture only */
@@ -1459,7 +1458,7 @@ body:not(.live-on):has(#v-timer:not([hidden]) .setup > [data-step]:not([hidden])
 #live:not(.align) .stage.moved::after{content:"";position:absolute;inset:0;border:5px solid var(--danger);pointer-events:none;z-index:6}
 .runcard.moved{border-color:var(--danger)!important;box-shadow:inset 5px 0 0 var(--danger)!important}.runcard.moved .rc-k,.runcard.moved .rc-name{color:var(--danger)}.runcard.moved .rc-k~.rc-name{margin:0}
 .status.moved{background:var(--danger)!important;color:#fff!important}.status.moved i{background:#fff!important}
-.rc-mv{font-weight:700;color:var(--danger)}
+.rc-mv{font-weight:700;color:var(--danger)}.runcard.moved{min-width:0}.runcard.moved .btn{width:100%}.fs-ath .fs-ok{background:#fff!important;border-color:#fff!important;color:#1b1424!important}
 </style>
 <script>/* html.wide and html.short follow the screen */
 (function(){var E=document.documentElement,W=matchMedia('screen and (orientation:landscape) and (min-width:560px)'),H=matchMedia('(max-height:540px)');
@@ -2725,7 +2724,7 @@ function finalize(l,st){
    timing waits and the panel says so. A runner covers only a few patches, wind and shake come back to zero, and a
    light change doesn't matter because every patch is compared after taking out its own brightness and contrast. */
 const CW_W=320, CW_B=8, CW_FAR=2, CW_BACK=1.2;
-let camRef=null, camMoved=false, cwBad=0, cwOk=0, cwGoodT=null, cwDrag=0, cwN=false;
+let camRef=null, camMoved=false, cwBad=0, cwOk=0, cwGoodT=null, cwDrag=0, cwN=false, cwNew=false;
 const cwC=document.createElement('canvas'), cwX=cwC.getContext('2d',{willReadFrequently:true});
 const cwKey=()=> calOn() ? JSON.stringify([S.cal.pts,S.cal.mid&&S.cal.mid.pts]) : '';
 function cwGray(){
@@ -2779,6 +2778,7 @@ function cwTick(){
   try{
     const key=cwKey(); if(!camRef||camRef.key!==key){ if(!sessCal && liveMode!=='time') return; camRef=cwMake(); camSet(false); return; }
     const d=cwShift(); if(d==null) return;
+    if(cwNew){ if(d>CW_BACK){ camRef=cwMake(); return; } cwNew=false; }   // after OK: wait until the phone sits still, so one bump never warns twice
     if(d>=CW_FAR){ cwOk=0; cwBad+= d===99 ? .6 : 1; if(cwBad>=4&&!camMoved) camSet(true); }
     else { cwBad=0; if(d<=CW_BACK){ cwOk++; if(!camMoved) cwGoodT=camLastT; else if(cwOk>=3) camSet(false,true); } }
   }catch(e){}
@@ -2793,7 +2793,9 @@ function camSet(on,back){
 }
 // the last finished run ended after the camera was last seen in its place
 const runMoved=()=>camMoved && cwGoodT!=null && Object.values(crossings).some(t=>t>cwGoodT);
-const movedHTML=()=>`<div class="rc-k"><i></i>Timing paused</div><div class="rc-name">Camera moved</div><div class="rc-sub">The gates aren't on your cones now, so timing is paused. Move it back, or mark again.</div><div class="row"><button class="btn btn-primary btn-lg" data-rc="remark">Mark again</button><button class="btn btn-lg" data-rc="still">It's fine</button></div>`;
+const movedHTML=()=>`<div class="rc-name">Camera moved</div><div class="rc-sub">Timing is paused. Move it back, or pick one:</div><button class="btn btn-primary btn-lg" data-rc="still">OK, keep timing</button><button class="btn btn-lg" data-rc="remark">Mark again</button>`;
+// "OK, I know": the gates stay where they are and the picture as it is now counts as in place
+function camStill(){ camRef=null; cwNew=true; camSet(false); renderLive(); }
 function finalizeOpen(){ for(const l of [...S.lines].sort((a,b)=>a.d-b.d)){ const st=det[l.id]; if(st&&st.active&&st.samples.length) finalize(l,st); } }
 
 let lastRvfc=0, rvfcId=null;
@@ -3982,7 +3984,7 @@ function renderRunCard(){
   const p0=phase(), ph=handsBusy(p0)?'rec':p0, c=$('runCard'), who=S.athlete;
   c.className='runcard '+ph+(justSaved&&ph!=='saved'?' hassaved':'');
   const g=currentGates(), a=analyze(g,S.mode==='fly'?S.fly:null), mv=camMoved&&liveMode==='time'&&ph!=='done';
-  c.classList.toggle('moved',mv); $('stage').classList.toggle('moved',camMoved&&liveMode==='time');
+  if(mv) c.className='runcard moved'; $('stage').classList.toggle('moved',camMoved&&liveMode==='time');
   let h='';
   if(mv) h=movedHTML();
   else if(ph==='off') h=`<div class="rc-k"><i></i>Timing off</div><div class="rc-msg">${hands()?'Tap <b>Start timing</b> and walk away. Every run saves by itself, and you add the names later.':"Tap <b>Start timing</b>. Each run records only after you pick who's running, so nothing is timed by accident."}</div>`;
@@ -4020,7 +4022,7 @@ function renderRunCard(){
   else if(ph==='saved') h=`<div class="rc-k"><i></i>Saved</div><div class="rc-name sv"><span>${esc(justSaved.name.split(' ')[0])}<span class="ln">${esc(shortName(justSaved.name).split(' ').slice(1).join(' '))}</span></span> <span class="num">${justSaved.txt}</span></div>${prHTML(justSaved)}<div class="rc-sub">${timingOn?'Tap the next athlete to record their run.':'Tap Start timing to record more runs.'}</div><div class="row"><button class="btn" data-rc="undo">Undo<span class="ln">save</span></button>${clipBtnHTML(justSaved.id).replace("Share clip",`Share<span class="ln">clip</span>`)}</div>`;
   if(hands()&&ph==='rec'&&!mv){ c.innerHTML=h; fitNames(c); cardPh=ph; return; }
   if(ph==='done'&&camMoved) h=`<div class="rc-mv">${runMoved()?'Camera moved. This time may be wrong.':'Camera moved after this run.'}</div>`+h;
-  if(justSaved && ph!=='saved' || justSaved && mv) h=`<div class="rc-saved"><span>Saved · <b>${esc(justSaved.name.split(' ')[0])}</b> · <span class="num">${justSaved.txt}</span>${justSaved.pr?' <span class="prchip">New PR</span>':''}</span><span class="row" style="gap:6px;flex-wrap:nowrap">${hasClip(justSaved.id)?`<button class="btn btn-sm" data-clip="${justSaved.id}">Clip</button>`:''}<button class="btn btn-sm" data-rc="undo">Undo</button></span></div>`+h;
+  if(justSaved && ph!=='saved' && !mv) h=`<div class="rc-saved"><span>Saved · <b>${esc(justSaved.name.split(' ')[0])}</b> · <span class="num">${justSaved.txt}</span>${justSaved.pr?' <span class="prchip">New PR</span>':''}</span><span class="row" style="gap:6px;flex-wrap:nowrap">${hasClip(justSaved.id)?`<button class="btn btn-sm" data-clip="${justSaved.id}">Clip</button>`:''}<button class="btn btn-sm" data-rc="undo">Undo</button></span></div>`+h;
   c.innerHTML=h; fitNames(c);
   if(ph!==cardPh){ cardPh=ph; if(ph==='rec'||ph==='done'||ph==='saved') $('rail').scrollTop=0; }   // the new time is always on screen
 }
@@ -4033,7 +4035,7 @@ $('runCard').onclick=e=>{
   else if(a==='end') endRunNow();
   else if(a==='cancel') cancelRun();
   else if(a==='remark'){ armed=false; resetDetection(); if(timingOn) toggleTiming(); setLiveMode('align'); startCal(); }
-  else if(a==='still'){ camRef=null; camSet(false); }
+  else if(a==='still') camStill();
   else if(a==='undo') undoSave();
   else if(a==='upload') $('file').click();
   else if(a==='cam') startCamera();
@@ -4111,9 +4113,9 @@ $('agrid').onclick=e=>{ const b=e.target.closest('[data-ath]'); if(b) pickAthlet
   G.addEventListener('click',e=>{ if(suppress){ e.stopPropagation(); e.preventDefault(); } },true);
   G.addEventListener('contextmenu',e=>{ if(e.target.closest('[data-ath]')) e.preventDefault(); });
 })();
-$('fsAth').onclick=e=>{ const b=e.target.closest('[data-ath]'); if(b) pickAthlete(b.dataset.ath); };
+$('fsAth').onclick=e=>{ if(e.target.closest('[data-still]')) return camStill(); const b=e.target.closest('[data-ath]'); if(b) pickAthlete(b.dataset.ath); };
 function renderFsAth(){
-  $('fsAth').innerHTML=S.roster.map(n=>`<button data-ath="${esc(n)}" aria-pressed="${n===S.athlete}">${esc(n)}</button>`).join('');
+  $('fsAth').innerHTML=(camMoved&&liveMode==='time'?'<button data-still class="fs-ok">Camera moved · OK, keep timing</button>':'')+S.roster.map(n=>`<button data-ath="${esc(n)}" aria-pressed="${n===S.athlete}">${esc(n)}</button>`).join('');
 }
 function addAthlete(name){
   name=String(name||'').trim().replace(/\s+/g,' '); if(!name) return false;
