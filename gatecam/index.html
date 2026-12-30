@@ -1455,10 +1455,11 @@ body:not(.live-on):has(#v-timer:not([hidden]) .setup > [data-step]:not([hidden])
 .wide.short #quickCard .hf{min-height:40px;padding-block:4px}.wide.short #quickCard .hf span{display:flex;align-items:baseline;gap:9px}.wide.short .hf .sw{width:46px;height:26px}.wide.short .hf .sw::after{width:18px;height:18px}.wide.short .hf .sw.on::after{transform:translateX(20px)}
 .who{border:1.5px solid #9A6BE8;border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:9px}.hf span{min-width:0}.who-h{display:flex;align-items:center;justify-content:space-between;gap:10px}.who-h b{font:800 19px/1 var(--f-disp)}@media (max-width:760px){.wide.short #quickCard .hf small{white-space:nowrap;font-size:12px}}.who-c{display:flex;flex-wrap:wrap;gap:7px}.who-c button{min-height:42px;padding:0 14px;border-radius:12px;border:0;background:#7451C2;color:#fff;font:700 15px/1.1 var(--f-body)}.who form{display:flex;gap:8px}.who form .inp{flex:1;min-width:0}
 .hasv{font-style:normal;font-weight:700;color:var(--brand-text)}
-#live:not(.align) .stage.moved::after{content:"";position:absolute;inset:0;border:5px solid var(--danger);pointer-events:none;z-index:6}
-.runcard.moved{border-color:var(--danger)!important;box-shadow:inset 5px 0 0 var(--danger)!important}.runcard.moved .rc-k,.runcard.moved .rc-name{color:var(--danger)}.runcard.moved .rc-k~.rc-name{margin:0}
-.status.moved{background:var(--danger)!important;color:#fff!important}.status.moved i{background:#fff!important}
-.rc-mv{font-weight:700;color:var(--danger)}.runcard.moved{min-width:0}.runcard.moved .btn{width:100%}.fs-ath .fs-ok{background:#fff!important;border-color:#fff!important;color:#1b1424!important}
+.rc-mv{font-weight:600;font-size:14px;color:var(--muted)}
+.mvpop{position:absolute;z-index:7;left:calc(10px + var(--px,0px));top:calc(10px + var(--py,0px));display:flex;align-items:center;height:40px;padding-left:14px;border-radius:999px;background:rgba(20,14,28,.9);border:1px solid #57496f;color:#fff;font:600 14px/1 var(--f-body);white-space:nowrap}
+.mvpop[hidden]{display:none}.mvpop button{height:40px;border:0;background:none;color:#fff;font:inherit;cursor:pointer}.mvpop .mv-a{margin-left:10px;padding:0 10px;color:#D9C8FF;text-decoration:underline;text-underline-offset:3px}.mvpop .mv-x{width:42px;font-size:22px;line-height:1}
+.live.fs .mvpop{top:68px}
+.runcard.fresh{border-color:var(--good);box-shadow:inset 5px 0 0 var(--good)}.rc-fr{display:flex;align-items:center;justify-content:space-between;gap:10px}.rc-fr .btn{flex:none}.runcard.fresh .rc-k{color:var(--good)}@media (max-width:760px){.live .rc-fr .rc-big{font-size:46px}}
 </style>
 <script>/* html.wide and html.short follow the screen */
 (function(){var E=document.documentElement,W=matchMedia('screen and (orientation:landscape) and (min-width:560px)'),H=matchMedia('(max-height:540px)');
@@ -1788,6 +1789,7 @@ b.addEventListener('click',go);b.addEventListener('keydown',function(e){if(e.key
   </div>
   <div class="lbody">
     <div class="stage" id="stage">
+      <div class="mvpop" id="mvPop" role="status" hidden><span>Camera moved</span><button class="mv-a" data-mv="re">Mark again</button><button class="mv-x" data-mv="x" aria-label="Close">×</button></div>
       <canvas id="cv" width="1280" height="720" aria-label="Camera picture with timing gates"></canvas>
       <div class="fs-ath" id="fsAth"></div>
       <div class="stage-msg" id="stageMsg" hidden></div>
@@ -2788,18 +2790,22 @@ setInterval(cwTick,500);
 // Payton: getting the time matters most, so a moved camera never stops a run or the timing. It only tells you.
 const midRun=()=>armed && (Object.keys(crossings).length>0 || S.lines.some(l=>det[l.id]&&det[l.id].active));
 const freshGates=()=>{ if(midRun()) return; const k=stp; resetDetection(); stp=k; };   // the gates learn the new picture; a run going on is left alone
-let cwBeeps=0, cwLast=null;
+let cwLast=null;
 function camSet(on,back){
-  cwBad=cwOk=0; if(on===camMoved) return; camMoved=on; cwBeeps=0;
+  cwBad=cwOk=0; if(on===camMoved) return; camMoved=on; mvHide=false; clearTimeout(mvT); if(on) mvT=setTimeout(()=>{ mvHide=true; mvPop(); },20000);
   if(on&&cwLast&&Date.now()-cwLast.at<8000&&cwGoodT!=null&&cwLast.end>cwGoodT&&source==='camera'){ cwLast.run.moved=true; save(); }   // bumped during the run that just finished
-  if(armed) freshGates();
+  if(armed&&(on||back)) freshGates();   // x changes nothing in the picture, so the gates keep what they know (a runner may be right there)
   if(on){ if(liveMode==='time'){ buzz([90,70,90]); beep(440,.14); beep(330,.22,.17); } }
   else if(back&&liveMode==='time'){ beep(880,.08); toast('Camera is back in place'); }
   renderLive(); setStatus();
 }
 // the last finished run ended after the camera was last seen in its place
 const runMoved=()=>camMoved && cwGoodT!=null && Object.values(crossings).some(t=>t>cwGoodT);
-const movedHTML=()=>`<div class="rc-name">Camera moved</div><div class="rc-sub">${timingOn?'Still timing, but the gates':'The gates'} may be off your cones.${hands()&&timingOn&&justSaved?` <b>Last run ${esc(justSaved.txt)}, saved.</b>`:''}</div><button class="btn btn-primary btn-lg" data-rc="still">OK, keep timing</button><button class="btn btn-lg" data-rc="remark">Mark again</button>`;
+// a slim line over the picture: mark again, or x it away. It also leaves by itself after 20 seconds
+let mvHide=false, mvT=null;
+function mvPop(){ const e=$('mvPop'); if(e) e.hidden=!(camMoved&&!mvHide&&liveOpen&&liveMode==='time'&&!midRun()); }
+$('mvPop').onclick=e=>{ e.stopPropagation(); const b=e.target.closest('[data-mv]'); if(!b) return; if(b.dataset.mv==='x') camStill(); else remark(); };
+function remark(){ armed=false; resetDetection(); if(timingOn) toggleTiming(); setLiveMode('align'); startCal(); }
 // "OK, I know": the gates stay where they are and the picture as it is now counts as in place
 function camStill(){ camRef=null; cwNew=true; camSet(false); renderLive(); }
 function finalizeOpen(){ for(const l of [...S.lines].sort((a,b)=>a.d-b.d)){ const st=det[l.id]; if(st&&st.active&&st.samples.length) finalize(l,st); } }
@@ -3718,7 +3724,7 @@ function setStatus(){
   if(liveMode==='align' && !armed){ cls='align'; t=calMode?(noLane()?'Aligning · mark your cones':'Aligning · mark the lane'):'Aligning camera'; }
   else t={off:'Timing off', ready:S.athlete?`Up next · ${S.athlete.split(' ')[0]}`:'Ready · Tap the next athlete', needsrc:S.src==='file'?`Up next · ${(S.athlete||'').split(' ')[0]} · Upload the video`:'Ready · Turn on the camera', cue:'Video ready · Tap Time this video',
     rec:n===0?'Recording · Waiting for runners':`Recording · ${n} of ${N} gates`, done:isPv()?'Jump complete · Save or discard':'Run complete · Save or discard', saved:'Saved · Tap the next athlete'}[ph];
-  if(camMoved&&liveMode==='time'&&ph!=='done'&&!midRun()&&!handsBusy(p0)){ cls='moved'; t=timingOn?'Camera moved · Still timing':'Camera moved'; }
+  mvPop();
   el.className='status '+cls;
   const k=t.indexOf(' · '); $('statusText').innerHTML= k<0 ? esc(t) : `${esc(t.slice(0,k))}<span class="st-x"> · ${esc(t.slice(k+3))}</span>`;
   $('live').classList.toggle('rec',ph==='rec');
@@ -3824,7 +3830,9 @@ function stageAct(a){
 /* ---------- hands-free: runs are saved one after another with nobody touching the phone. Names go on afterwards ---------- */
 const NONAME='Unnamed';
 const hands=()=>!!S.hands && S.src==='camera';
-const handsOrder=()=>hands() && !!S.handsOrder && isPro() && S.roster.length>0;   // names go down the running order by themselves
+// hands-free goes down the roster and starts over at the top; one person is always that person. "Name later" is there for a mixed-up order
+const handsOrder=()=>hands() && S.roster.length>0 && (S.roster.length===1 || S.handsOrder!==false);
+function handsNext(){ if(!handsOrder()){ S.athlete=''; return; } if(!S.roster.includes(S.athlete)) S.athlete=S.roster.includes(S.lineNext)?S.lineNext:S.roster[0]; if(isPv()) S.pvL=defaultLefts(S.athlete); }
 const handsSw=()=> S.src==='camera' ? `<button type="button" class="hf" data-hf role="switch" aria-checked="${!!S.hands}"><span><b>Hands-free</b><small>${S.hands?'Saves every run':'One run at a time'}</small></span><i class="sw${S.hands?' on':''}"></i></button>` : '';
 const unnamed=runs=>runs.filter(r=>r.athlete===NONAME);
 const nPeople=runs=>new Set(runs.map(r=>r.athlete).filter(n=>n!==NONAME)).size;
@@ -3833,13 +3841,13 @@ function setHands(on){
   if(liveOpen&&liveMode==='time'){
     if(!on && armed && !S.athlete && !Object.keys(crossings).length){ armed=false; resetDetection(); camRecDrop(); }   // back to picking who's next
     else if(on && handsBusy(phase())){ if(stp&&stp.rec) stepAutoSave=true; else saveRun(); }   // a finished run was waiting for Save: save it and get ready
-    else if(on && timingOn && !armed){ if(!handsOrder()) S.athlete=''; startRun(); }
+    else if(on && timingOn){ if(!armed){ handsNext(); startRun(); } else if(!S.athlete) handsNext(); }
   }
   save(); renderHands(); if(liveOpen){ dkLast=''; renderLive(); setStatus(); }
 }
 function renderHands(){ qa('[data-hands]').forEach(h=>{ const x=handsSw(); if(h.innerHTML!==x) h.innerHTML=x; h.hidden=!x; }); }
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-hf]'); if(b){ e.preventDefault(); setHands(!S.hands); return; }
-  const o=e.target.closest('[data-ho]'); if(o){ if(!isPro()&&o.dataset.ho==='1'){ openPaywall('lineup'); return; } S.handsOrder=o.dataset.ho==='1'; if(armed&&!Object.keys(crossings).length) S.athlete=handsOrder()?(S.roster.includes(S.lineNext)?S.lineNext:S.roster[0]):''; save(); renderTime(); setStatus(); } });
+  const o=e.target.closest('[data-ho]'); if(o){ S.handsOrder=o.dataset.ho==='1'; if(armed&&!Object.keys(crossings).length) handsNext(); save(); renderTime(); setStatus(); } });
 // name a run afterwards, then on to the next one without a name
 const whoHTML=r=>r.athlete!==NONAME?'':`<div class="who"><div class="who-h"><b>Who ran?</b>${hasClip(r.id)?`<button class="btn btn-sm" data-watch="${r.id}">Watch</button>`:''}</div><div class="who-c">${S.roster.map(n=>`<button data-who="${esc(n)}" data-rid="${r.id}">${esc(shortName(n))}</button>`).join('')}</div><form data-whonew="${r.id}"><input class="inp" placeholder="New name" autocapitalize="words" autocomplete="off" aria-label="New name"><button class="btn">Add</button></form></div>`;
 function nameRun(id,n){
@@ -3849,7 +3857,6 @@ function nameRun(id,n){
 }
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-who]'); if(b) nameRun(b.dataset.rid,b.dataset.who); });
 document.addEventListener('submit',e=>{ const f=e.target.closest('[data-whonew]'); if(!f) return; e.preventDefault(); const v=f.querySelector('input').value.trim().replace(/\s+/g,' '); if(!v) return; const old=S.roster.find(n=>n.toLowerCase()===v.toLowerCase()); if(old||addAthlete(v)) nameRun(f.dataset.whonew,old||S.roster[S.roster.length-1]); });
-setInterval(()=>{ if(camMoved&&liveOpen&&liveMode==='time'&&timingOn&&hands()&&!midRun()&&cwBeeps++<2){ beep(440,.14); beep(330,.22,.17); } },8000);   // nobody is looking at the phone
 // hands-free never sits on a finished run: whatever kept it from saving, it saves within 2 seconds and the gates are ready again
 let hfStuck=0;
 setInterval(()=>{
@@ -3863,7 +3870,7 @@ function toggleTiming(){
   if(timingOn||armed){ stopTiming(); return; }
   if(liveMode!=='time') setLiveMode('time');
   timingOn=true; justSaved=null;
-  if(hands()&&!handsOrder()) S.athlete='';
+  if(hands()){ handsNext(); save(); }
   else if(!S.athlete && S.roster.length && isPro()){ S.athlete=S.roster.includes(S.lineNext)?S.lineNext:S.roster[0]; if(isPv()) S.pvL=defaultLefts(S.athlete); save(); }
   if(S.athlete||hands()) tryStartRun(); else { renderTime(); setStatus(); renderFsAth(); }
 }
@@ -3923,11 +3930,11 @@ function saveRun(){
   S.athlete=''; save();
   if(source==='file') unloadVideo();
   resetDetection(); armed=false;
-  clearTimeout(savedT); savedT=setTimeout(()=>{ if(justSaved&&justSaved.id===run.id){ justSaved=null; renderTime(); setStatus(); } },justSaved.pr?12000:7000);
   beep(1568,.07);
-  const nx=S.roster.length&&isPro()&&(!hands()||handsOrder()) ? S.roster[(S.roster.indexOf(run.athlete)+1)%S.roster.length] : '';
+  const nx=S.roster.length&&(hands()?handsOrder():isPro()) ? S.roster[(S.roster.indexOf(run.athlete)+1)%S.roster.length] : '';
   S.lineNext=nx;
   if(timingOn && (nx||hands())){ const js=justSaved; S.athlete=nx; if(pv&&nx) S.pvL=defaultLefts(nx); save(); tryStartRun(); justSaved=js; }
+  clearTimeout(savedT); savedT=setTimeout(()=>{ if(justSaved&&justSaved.id===run.id){ justSaved=null; renderTime(); setStatus(); } },hands()&&timingOn?5000:justSaved.pr?12000:7000);
   renderLive();
 }
 function undoSave(){
@@ -3935,8 +3942,8 @@ function undoSave(){
   const nm=justSaved.name; S.runs=S.runs.filter(r=>r.id!==justSaved.id); justSaved=null; vidPrune();
   if(armed){ armed=false; resetDetection(); }
   if(S.roster.includes(nm)){ S.athlete=nm; S.lineNext=nm; }
-  save(); toast(`Save undone · ${nm.split(' ')[0]} can run again`);
-  if(timingOn && S.athlete) tryStartRun(); else { renderTime(); setStatus(); }
+  save(); toast(nm===NONAME?'Save undone':`Save undone · ${nm.split(' ')[0]} can run again`);
+  if(timingOn && (S.athlete||hands())) tryStartRun(); else { renderTime(); setStatus(); }
 }
 $('btnTiming').onclick=toggleTiming;
 $('lvSave').onclick=()=>{ if(S.athlete) saveRun(); };
@@ -4000,16 +4007,17 @@ const handsBusy=ph=>ph==='done'&&hands()&&timingOn;   // hands-free: the finishe
 function renderRunCard(){
   const p0=phase(), ph=handsBusy(p0)?'rec':p0, c=$('runCard'), who=S.athlete;
   c.className='runcard '+ph+(justSaved&&ph!=='saved'?' hassaved':'');
-  const g=currentGates(), a=analyze(g,S.mode==='fly'?S.fly:null), mv=camMoved&&liveMode==='time'&&ph!=='done'&&!midRun()&&!handsBusy(p0);
-  if(mv) c.className='runcard moved'; $('stage').classList.toggle('moved',camMoved&&liveMode==='time');
+  const g=currentGates(), a=analyze(g,S.mode==='fly'?S.fly:null);
+  mvPop();
   let h='';
-  if(mv) h=movedHTML();
-  else if(ph==='off') h=`<div class="rc-k"><i></i>Timing off</div><div class="rc-msg">${hands()?'Tap <b>Start timing</b> and walk away. Every run saves by itself, and you add the names later.':"Tap <b>Start timing</b>. Each run records only after you pick who's running, so nothing is timed by accident."}</div>`;
+  if(ph==='off') h=`<div class="rc-k"><i></i>Timing off</div><div class="rc-msg">${hands()?`Tap <b>Start timing</b> and walk away. Every run saves by itself${handsOrder()?'':', and you add the names later'}.`:"Tap <b>Start timing</b>. Each run records only after you pick who's running, so nothing is timed by accident."}</div>`;
   else if(ph==='ready') h=`<div class="rc-k"><i></i>Ready</div><div class="rc-name">Tap the next athlete</div><div class="rc-sub">Recording starts the moment you pick who's running, in any order.</div>`;
   else if(ph==='cue') h=`<div class="rc-k"><i></i>Video ready</div><div class="rc-name">${esc(who)}</div><div class="rc-sub">If the start is shaky, scrub past it and tap <b>Start here</b> above the video. You can also mark where to stop.</div><button class="btn btn-primary btn-lg" data-rc="go">Time this video</button>`;
   else if(ph==='needsrc') h=`<div class="rc-k"><i></i>Up next</div><div class="rc-name">${esc(who)}</div><div class="rc-sub">${S.src==='file'?'Upload their video. Timing starts when it loads.':'Turn on the camera to start recording.'}</div><button class="btn btn-primary btn-lg" data-rc="${S.src==='file'?'upload':'cam'}">${S.src==='file'?'Upload video':'Turn on camera'}</button>`;
   else if(ph==='rec'&&hands()){ const mine=S.runs.filter(x=>x.sid===S.sid), any=Object.keys(crossings).length;
-    h=`<div class="rc-k"><i></i>Hands-free</div><div class="rc-name">${who?esc(who):any?'Running':'Ready for the next run'}</div>${any?gateProgress():`<div class="rc-sub">${mine.length?`<b>${plural(mine.length,'run')} saved</b> · last ${esc(resText(mine[0]))}`:'Just run. Every run saves by itself.'}</div>`}${isPro()&&S.roster.length&&!any?`<div class="seg fill"><button data-ho="0" aria-pressed="${!handsOrder()}">Name later</button><button data-ho="1" aria-pressed="${handsOrder()}">Running order</button></div>`:''}`; }
+    if(justSaved&&!any){ c.classList.add('fresh'); const m=/^([\d.]+)\s*(.*)$/.exec(justSaved.txt);
+      h=`<div class="rc-k"><i></i>Saved</div><div class="rc-name">${esc(justSaved.name)}</div><div class="rc-fr"><div class="rc-big num">${m?`${m[1]}<small>${esc(m[2])}</small>`:esc(justSaved.txt)}</div>${justSaved.pr?'<span class="prchip">New PR</span>':''}<button class="btn btn-sm" data-rc="undo">Undo</button></div>`; }
+    else h=`<div class="rc-k"><i></i>${any?'Running':'Ready'}</div><div class="rc-name">${who?esc(who):any?'Running':'Ready for the next run'}</div>${any?gateProgress():`<div class="rc-sub">${who?'<b>Ready.</b> ':''}${mine.length?`${plural(mine.length,'run')} saved · last ${esc(resText(mine[0]))}`:'Just run. Every run saves by itself.'}</div>`}${S.roster.length>1&&!any?`<div class="seg fill"><button data-ho="1" aria-pressed="${handsOrder()}">Roster order</button><button data-ho="0" aria-pressed="${!handsOrder()}">Name later</button></div>`:''}`; }
   else if(ph==='rec') h=`<div class="rc-k"><i></i>Recording</div><div class="rc-name">${who?esc(who):'Who is running?'}</div>${who?'':'<div class="rc-sub">Tap an athlete to label this run.</div>'}${gateProgress()}
       <div class="row">${g.length>=2?'<button class="btn" data-rc="end">End run now</button>':''}<button class="btn" data-rc="cancel">Cancel run</button></div>${source==='file'?fixGatesHTML():''}`;
   else if(ph==='done' && isPv()){
@@ -4037,9 +4045,9 @@ function renderRunCard(){
       ${source==='file'?fixGatesHTML():''}`;
   }
   else if(ph==='saved') h=`<div class="rc-k"><i></i>Saved</div><div class="rc-name sv"><span>${esc(justSaved.name.split(' ')[0])}<span class="ln">${esc(shortName(justSaved.name).split(' ').slice(1).join(' '))}</span></span> <span class="num">${justSaved.txt}</span></div>${prHTML(justSaved)}<div class="rc-sub">${timingOn?'Tap the next athlete to record their run.':'Tap Start timing to record more runs.'}</div><div class="row"><button class="btn" data-rc="undo">Undo<span class="ln">save</span></button>${clipBtnHTML(justSaved.id).replace("Share clip",`Share<span class="ln">clip</span>`)}</div>`;
-  if(hands()&&ph==='rec'&&!mv){ c.innerHTML=h; fitNames(c); cardPh=ph; return; }
+  if(hands()&&ph==='rec'){ c.innerHTML=h; fitNames(c); cardPh=ph; return; }
   if(ph==='done'&&camMoved) h=`<div class="rc-mv">${runMoved()?'Camera moved. This time may be off.':'Camera moved after this run.'}</div>`+h;
-  if(justSaved && ph!=='saved' && !mv) h=`<div class="rc-saved"><span>Saved · <b>${esc(justSaved.name.split(' ')[0])}</b> · <span class="num">${justSaved.txt}</span>${justSaved.pr?' <span class="prchip">New PR</span>':''}</span><span class="row" style="gap:6px;flex-wrap:nowrap">${hasClip(justSaved.id)?`<button class="btn btn-sm" data-clip="${justSaved.id}">Clip</button>`:''}<button class="btn btn-sm" data-rc="undo">Undo</button></span></div>`+h;
+  if(justSaved && ph!=='saved') h=`<div class="rc-saved"><span>Saved · <b>${esc(justSaved.name.split(' ')[0])}</b> · <span class="num">${justSaved.txt}</span>${justSaved.pr?' <span class="prchip">New PR</span>':''}</span><span class="row" style="gap:6px;flex-wrap:nowrap">${hasClip(justSaved.id)?`<button class="btn btn-sm" data-clip="${justSaved.id}">Clip</button>`:''}<button class="btn btn-sm" data-rc="undo">Undo</button></span></div>`+h;
   c.innerHTML=h; fitNames(c);
   if(ph!==cardPh){ cardPh=ph; if(ph==='rec'||ph==='done'||ph==='saved') $('rail').scrollTop=0; }   // the new time is always on screen
 }
@@ -4051,8 +4059,6 @@ $('runCard').onclick=e=>{
   else if(a==='discard') discardRun();
   else if(a==='end') endRunNow();
   else if(a==='cancel') cancelRun();
-  else if(a==='remark'){ armed=false; resetDetection(); if(timingOn) toggleTiming(); setLiveMode('align'); startCal(); }
-  else if(a==='still') camStill();
   else if(a==='undo') undoSave();
   else if(a==='upload') $('file').click();
   else if(a==='cam') startCamera();
@@ -4130,9 +4136,9 @@ $('agrid').onclick=e=>{ const b=e.target.closest('[data-ath]'); if(b) pickAthlet
   G.addEventListener('click',e=>{ if(suppress){ e.stopPropagation(); e.preventDefault(); } },true);
   G.addEventListener('contextmenu',e=>{ if(e.target.closest('[data-ath]')) e.preventDefault(); });
 })();
-$('fsAth').onclick=e=>{ if(e.target.closest('[data-still]')) return camStill(); const b=e.target.closest('[data-ath]'); if(b) pickAthlete(b.dataset.ath); };
+$('fsAth').onclick=e=>{ const b=e.target.closest('[data-ath]'); if(b) pickAthlete(b.dataset.ath); };
 function renderFsAth(){
-  $('fsAth').innerHTML=(camMoved&&liveMode==='time'?'<button data-still class="fs-ok">Camera moved · OK, keep timing</button>':'')+S.roster.map(n=>`<button data-ath="${esc(n)}" aria-pressed="${n===S.athlete}">${esc(n)}</button>`).join('');
+  $('fsAth').innerHTML=S.roster.map(n=>`<button data-ath="${esc(n)}" aria-pressed="${n===S.athlete}">${esc(n)}</button>`).join('');
 }
 function addAthlete(name){
   name=String(name||'').trim().replace(/\s+/g,' '); if(!name) return false;

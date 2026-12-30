@@ -1,8 +1,8 @@
 // GateCamLive offline support: keeps a copy of the app on the device so it opens with no signal.
-const VERSION='gcl-2026-12-30l';
+const VERSION='gcl-2026-12-30m';
 const CORE=['./','./index.html','./privacy.html','./terms.html','./licenses.html','./manifest.webmanifest','./icon.svg','./icon-180.png','./icon-512.png','./fonts/figtree-latin.woff2','./fonts/figtree-ext.woff2'];
 self.addEventListener('install',e=>{
-  e.waitUntil(caches.open(VERSION).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()));
+  e.waitUntil(caches.open(VERSION).then(c=>c.addAll(CORE.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting()));
 });
 self.addEventListener('activate',e=>{
   e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==VERSION).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));
@@ -13,7 +13,7 @@ function pageRequest(req){
     let done=false;
     const fromCache=()=>caches.match('./index.html').then(r=>{ if(!done&&r){ done=true; resolve(r); } });
     const timer=setTimeout(fromCache,2500);
-    fetch(req).then(res=>{
+    fetch(req.url,{cache:'no-cache'}).then(res=>{
       if(res&&res.ok){ const copy=res.clone(); caches.open(VERSION).then(c=>c.put('./index.html',copy)); }
       clearTimeout(timer); if(!done){ done=true; resolve(res); }
     }).catch(()=>{ clearTimeout(timer); caches.match('./index.html').then(r=>{ if(!done){ done=true; resolve(r||Response.error()); } }); });
