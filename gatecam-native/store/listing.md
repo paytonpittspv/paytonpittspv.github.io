@@ -52,7 +52,7 @@ GATECAMLIVE PRO
 • Steps: length, rate and contact
 • Takeoff and board position in the jumps
 • Unlimited athletes and full history
-• Personal bests, and compare any two runs
+• Personal bests, and compare the times of two runs
 • Practice reports and CSV export
 • Lane points that snap to the lines
 {IOS_LINE}
