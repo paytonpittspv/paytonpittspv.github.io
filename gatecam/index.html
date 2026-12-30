@@ -1338,7 +1338,7 @@ body:not(.live-on):has(#v-timer:not([hidden]) .setup > [data-step]:not([hidden])
    html.wide = sideways and at least 560 px across; html.wide.short = a phone held sideways. Set by the script in the head. */
 @media screen{
 .wide{--nv:calc(72px + env(safe-area-inset-left,0px));--sp:clamp(312px,42%,440px)}
-.wide body{padding:env(safe-area-inset-top,0px) max(14px,env(safe-area-inset-right,0px)) 0 calc(var(--nv) + 14px)}
+.wide body{padding:0 max(14px,env(safe-area-inset-right,0px)) 0 calc(var(--nv) + 14px)}
 .wide body.live-on{padding:0}
 .wide .app-head{display:none}
 .wide .wrap:has(#v-timer:not([hidden])){max-width:none}
@@ -1349,12 +1349,12 @@ body:not(.live-on):has(#v-timer:not([hidden]) .setup > [data-step]:not([hidden])
 .wide.short .tabbar svg{width:22px;height:22px}
 .wide body:not(.live-on) .tabbar,.wide body:not(.live-on):has(#v-timer:not([hidden]) .setup>[data-step]:not([hidden])) .tabbar{display:flex}
 .wide body.live-on .tabbar{display:none}
-.wide .view{padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))}
+.wide .view{padding-bottom:18px}
 .wide .h1{font-size:clamp(24px,3vw,38px);margin:0}
 .wide .pagehead{padding-block:12px 10px;align-items:baseline}.wide .pagehead>div:first-child{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;min-width:0}.wide .pagehead .sum{margin:0;font-size:14px}
 
 /* Home */
-.wide #v-home:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 18px;align-items:center;align-content:center;min-height:calc(100dvh - env(safe-area-inset-top,0px));padding-block:12px;max-width:1080px;margin:0 auto;box-sizing:border-box}
+.wide #v-home:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 18px;align-items:center;align-content:center;min-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));padding-block:12px;max-width:1080px;margin:0 auto;box-sizing:border-box}
 .wide #v-home #homeToday:not(:empty){grid-area:3/1}
 .wide #v-home .hero{grid-area:1/1;align-self:end;margin:0;text-align:left;font-size:clamp(34px,5vw,64px)}.wide #v-home .herosub{grid-area:2/1;align-self:start;margin:0;text-align:left;font-size:15px}
 .wide #v-home .hcard{grid-area:1/2/4/3;align-self:center;margin:0;max-width:none;width:auto}
@@ -1364,11 +1364,11 @@ body:not(.live-on):has(#v-timer:not([hidden]) .setup > [data-step]:not([hidden])
 .wide.short #v-home .card{padding:14px 16px}.wide.short #v-home .hc-sum{margin-bottom:12px}.wide.short #v-home .hero{font-size:clamp(30px,4.3vw,42px)}
 
 /* New session: the picture on the left, the choices and Start on the right, like marking the lane */
-.wide #v-timer:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) var(--sp);grid-template-rows:auto minmax(0,1fr) auto;height:calc(100dvh - env(safe-area-inset-top,0px));padding:0;margin:0 calc(-1*max(14px,env(safe-area-inset-right,0px))) 0 -14px;overflow:hidden}
+.wide #v-timer:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) var(--sp);grid-template-rows:auto minmax(0,1fr) auto;height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));padding:0;margin:0 calc(-1*max(14px,env(safe-area-inset-right,0px))) 0 -14px;overflow:hidden}
 .wide #setPane{display:flex;flex-direction:column;grid-area:1/1/4/2;min-width:0;min-height:0;background:var(--surface)}
 .wide #setScene{flex:1;min-height:0;position:relative;overflow:hidden}.wide #setScene svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .wide #setCap:empty{display:none}
-.wide #setCap #qCones:not([hidden]){display:flex;align-items:center;gap:14px;padding:9px 14px calc(9px + env(safe-area-inset-bottom,0px))}
+.wide #setCap #qCones:not([hidden]){display:flex;align-items:center;gap:14px;padding:9px 14px 9px}
 .wide #setCap #conePic{display:none}.wide #setCap .nl-t{flex:1;min-width:0}.wide #setCap .nl-t b{font-size:15px}.wide #setCap .nl-t span{font-size:13.5px;margin:0}
 .wide #setCap label.f{flex:none;width:124px;margin:0;font-size:12.5px;gap:3px}
 .wide #v-timer #wizHead{grid-area:1/2;position:static;margin:0;padding:12px 16px 4px;background:none}.wide #v-timer #wizHead .wiz-t,.wide #v-timer:not(.subpage) #wizHead .wiz-t{font-size:clamp(20px,2.4vw,30px);margin:0;line-height:1}
@@ -1378,7 +1378,7 @@ body:not(.live-on):has(#v-timer:not([hidden]) .setup > [data-step]:not([hidden])
 .wide #v-timer:not(.subpage) .setup>.card{background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
 .wide #v-timer.subpage #strip,.wide #v-timer.subpage .setup>.card>.card-t{display:none}
 .wide #v-timer.subpage .setup>.card{background:none;border:0;box-shadow:none;padding:0}
-.wide #v-timer .wiz-nav,.wide body:not(.live-on):has(#v-timer:not([hidden]) .setup>[data-step]:not([hidden])) #v-timer .wiz-nav{grid-area:3/2;position:static;padding:8px 16px calc(12px + env(safe-area-inset-bottom,0px));border:0;box-shadow:none;background:none;margin:0;max-width:none;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:8px 10px}
+.wide #v-timer .wiz-nav,.wide body:not(.live-on):has(#v-timer:not([hidden]) .setup>[data-step]:not([hidden])) #v-timer .wiz-nav{grid-area:3/2;position:static;padding:8px 16px 12px;border:0;box-shadow:none;background:none;margin:0;max-width:none;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:8px 10px}
 .wide #v-timer:not(.subpage) #wizBack{display:none}.wide #v-timer:not(.subpage) #btnStart{grid-column:1/-1}
 .wide #v-timer .film-ok{margin:0;font-size:clamp(9.6px,1.28vw,12px)}
 .wide #v-timer:not(.subpage) .setup>[data-step="1"]{display:block}.wide #v-timer:not(.subpage) #jumpSeg:not([hidden]),.wide #v-timer:not(.subpage) #poleSeg{margin-block:12px 0!important}
@@ -1408,14 +1408,14 @@ body:not(.live-on):has(#v-timer:not([hidden]) .setup > [data-step]:not([hidden])
 /* Sessions: the days as cards; a day as its runs beside the run you picked */
 .wide #v-results .pagehead{padding-block:12px 10px}
 .wide #v-results:not(.day) #resBody{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0!important}.wide #v-results:not(.day) #resBody>:not(.sessrow){grid-column:1/-1}.wide .sessrow{margin:0}
-.wide #v-results.day:not([hidden]){display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);gap:0 14px;height:calc(100dvh - env(safe-area-inset-top,0px));padding:0;overflow:hidden}
+.wide #v-results.day:not([hidden]){display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);gap:0 14px;height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));padding:0;overflow:hidden}
 .wide #v-results.day #sessTop{display:contents}.wide #v-results.day #resBack{grid-area:1/1;align-self:center}.wide #v-results.day #sessActs{grid-area:1/3;align-self:center;position:relative;z-index:4}
 .wide #v-results.day #sessActs,.wide #v-results.day #resBack{margin:7px 0}.wide .ds-r .rt:first-child:not(:only-child){display:none}
 .wide #v-results.day .pagehead{grid-area:1/2;padding:8px 0!important;min-height:44px;align-items:center;flex-wrap:nowrap;overflow:hidden}.wide #v-results.day .pagehead>div:first-child{flex-wrap:nowrap;flex:1}.wide #v-results.day .h1{font-size:24px;white-space:nowrap}.wide #v-results.day #resSub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .wide #v-results.day #resDone{display:none}
 .wide #v-results.day #resBody{grid-area:2/1/3/4;min-height:0;margin:0!important;display:block}
 .wide .ds{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:14px;height:100%}
-.wide .ds>div{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+.wide .ds>div{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding-bottom:14px}
 .wide .ds-l .sess-ath{padding:0;background:none;border:0;box-shadow:none;margin:0 0 14px;gap:0}
 .wide .ds-l .sa-top{position:sticky;top:0;z-index:2;background:var(--bg);padding:4px 2px 2px}.wide .ds-l .sa-name{font-size:19px}.wide .ds-l .sa-best{padding:0 2px 6px;background:none;border:0;font-size:13.5px;margin:0}
 .wide .ds-l .sr-list{padding:0!important;gap:6px}.wide .ds-l .sr-row{padding:7px 10px}.wide .ds-l .sr-row .sr-mid b{font-size:21px}.wide .ds-l .sr.open .sr-ch{transform:none}
@@ -1428,7 +1428,7 @@ body:not(.live-on):has(#v-timer:not([hidden]) .setup > [data-step]:not([hidden])
 
 .wide.short #v-timer.polerun .setup{gap:5px;padding-top:7px}.wide.short #v-timer.polerun #quickCard{gap:5px}.wide.short #v-timer.polerun:not(.subpage) .seg button{min-height:28px;padding-block:3px}.wide.short #v-timer.polerun:not(.subpage) #jumpSeg:not([hidden]),.wide.short #v-timer.polerun:not(.subpage) #poleSeg{margin-block:5px 0!important}.wide.short #v-timer.polerun:not(.subpage) #evTiles .tile{min-height:34px}.wide.short #v-timer.polerun .gstep button{width:38px;height:38px}.wide.short #v-timer.polerun .gstep div b{font-size:30px}.wide.short #v-timer.polerun #quickCard .chip,.wide.short #v-timer.polerun .qlinks button{min-height:30px;padding-block:3px}
 @media (max-width:760px){.wide .ds-r .rtiles{grid-template-columns:1fr 1fr}.wide #v-results.day #resSub{display:none}.wide.short #v-timer .setup .gstep{max-width:186px}
-.wide.short #v-timer .setup{gap:6px;padding-top:8px}.wide.short #quickCard{gap:6px}.wide.short #quickCard .chip{min-height:34px;padding-block:4px;font-size:13px}.wide.short #v-timer:not(.subpage) #evTiles .tile{min-height:38px}.wide.short #v-timer:not(.subpage) .seg button{min-height:31px;padding-block:4px}.wide.short #v-timer .gstep button{width:42px;height:42px}.wide.short #v-timer .wiz-nav{gap:4px 8px;padding-bottom:calc(9px + env(safe-area-inset-bottom,0px))}}
+.wide.short #v-timer .setup{gap:6px;padding-top:8px}.wide.short #quickCard{gap:6px}.wide.short #quickCard .chip{min-height:34px;padding-block:4px;font-size:13px}.wide.short #v-timer:not(.subpage) #evTiles .tile{min-height:38px}.wide.short #v-timer:not(.subpage) .seg button{min-height:31px;padding-block:4px}.wide.short #v-timer .gstep button{width:42px;height:42px}.wide.short #v-timer .wiz-nav{gap:4px 8px;padding-bottom:9px}}
 .wide.short #runSheet .rt{font-size:30px}.wide.short #v-home .hcard .btn{font-size:clamp(15px,2vw,19px);min-height:52px;padding-block:8px}
 /* Analytics and Settings */
 .wide .anath{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;position:sticky;top:0;z-index:4;background:var(--bg);padding-block:6px;margin-bottom:8px}.wide .anath::-webkit-scrollbar{display:none}
