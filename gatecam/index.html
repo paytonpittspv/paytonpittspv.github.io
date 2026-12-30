@@ -2256,6 +2256,8 @@ const fmtTime = iso => new Date(iso).toLocaleTimeString(undefined,{hour:'numeric
 /* measurement uncertainty: one video frame per gate time, plus gate placement for distances */
 let frameDts=[];
 function frameIntervalNow(){ if(frameDts.length<10) return null; const a=[...frameDts].sort((x,y)=>x-y); return a[a.length>>1]/S.slow; }
+// for a finished run: the frame rate can dip while someone is moving, so use the longest gap right at a gate if it was worse than usual
+function frameIntervalRun(){ const m=frameIntervalNow(); if(m==null) return null; const g=Object.keys(crossings).map(id=>det[id]&&det[id].gap||0); return Math.max(m,...g.map(x=>x/S.slow)); }
 function errInfo(dt,dd){ const assumed=!dt; dt=dt||1/60; dd=dd??0.15; return {dt,dd,assumed,fps:Math.round(1/dt)}; }
 const errSpeed = (e,v,D,T) => v*Math.sqrt((e.dt/T)**2+(Math.SQRT2*e.dd/D)**2);
 const fms = x => x<0.1 ? x.toFixed(3) : x.toFixed(2);
@@ -2704,15 +2706,15 @@ function finalize(l,st){
   // Torso time, finer than one frame: find the moments the strip became half covered and stopped being
   // half covered by interpolating between frames, and take the middle. Falls back to the weighted centre.
   const sm=st.samples, peak=Math.max(...sm.map(s=>s[1])), half=peak*0.5;
-  let up=null, down=null;
+  let up=null, down=null, gap=0;
   for(let i=1;i<sm.length;i++){
     const [t0,f0]=sm[i-1], [t1,f1]=sm[i];
-    if(up==null && f0<half && f1>=half) up=t0+(half-f0)/(f1-f0)*(t1-t0);
-    if(up!=null && f0>=half && f1<half) down=t0+(f0-half)/(f0-f1)*(t1-t0);
+    if(up==null && f0<half && f1>=half) { up=t0+(half-f0)/(f1-f0)*(t1-t0); gap=Math.max(gap,t1-t0); }
+    if(up!=null && f0>=half && f1<half) { down=t0+(f0-half)/(f0-f1)*(t1-t0); gap=Math.max(gap,t1-t0); }
   }
   let w=0,tw=0; for(const [t,f] of sm) if(f>=half){ w+=f; tw+=t*f; }
   crossings[l.id]= (up!=null && down!=null && down>up) ? (up+down)/2 : (w ? tw/w : sm[0][0]);
-  st.active=false; st.done=true; st.samples=[];
+  st.active=false; st.done=true; st.samples=[]; st.gap=Math.min(gap,.25);
   // nobody reaches a gate before the one ahead of it: a bumped phone or a light change set them off, so wait for the real run
   const t=[...S.lines].sort((a,b)=>a.d-b.d).map(x=>crossings[x.id]).filter(x=>x!=null);
   if(t.some((x,i)=>i&&x-t[i-1]<.02*(S.slow||1))){ togetherReset(); return; }
@@ -3918,7 +3920,7 @@ function saveRun(){
   if(S.athlete!==NONAME && !S.roster.includes(S.athlete)) S.roster.push(S.athlete);
   const pv=isPv();
   const run={id:uid(), sid:S.sid, athlete:S.athlete, test:pv?`${JUMPS[jKey()].name} · ${S.pvL}L`:(S.test||autoTest()), location:S.location||'', mode:S.mode, fly:S.mode==='fly'?S.fly:null, pole:pv?jKey()==='pv':!!S.pole, jump:pv?jKey():undefined,
-    date:sessionDateISO(), unit:pv?undefined:rU(), gates:gates.map(g=>({d:g.d,t:+g.t.toFixed(3)})), dt:frameIntervalNow(), dd:calOn()?0.05:0.15};
+    date:sessionDateISO(), unit:pv?undefined:rU(), gates:gates.map(g=>({d:g.d,t:+g.t.toFixed(3)})), dt:frameIntervalRun(), dd:calOn()?0.05:0.15};
   if(!pv){ const sv=stepsForSave(); if(sv) run.steps=sv; }
   if(pv){ const sv=stepsForSave(); if(sv) run.steps=sv; const tf=toTargetFt(S.athlete); if(tf!=null&&!isBoard()) run.toTarget=m2(tf*FT); }
   if(pv){ const ft=runupOf(S.athlete,S.pvL); run.gates=ftGatesToM(run.gates); run.lefts=S.pvL; run.runupFt=ft; run.runup=ft?m2(ft*FT):null; run.marksFt=S.pvFt.slice(); if(S.athlete!==NONAME) S.pvLast[S.athlete]=S.pvL; }
@@ -3952,7 +3954,7 @@ $('fsTiming').onclick=toggleTiming;
 
 /* ---------- Time rail ---------- */
 function liveHeadline(g,a){
-  const e=errInfo(frameIntervalNow(), calOn()?0.05:0.15);
+  const e=errInfo(frameIntervalRun(), calOn()?0.05:0.15);
   if(S.mode==='fly' && a.flyBest) return {t:a.flyBest.dt, label:`Flying ${rLab(S.fly)} · ${rSeg(a.flyBest.a,a.flyBest.b)}`, e};
   return {t:a.total, label:S.mode==='sprint'?`${rLab(g[g.length-1].d-g[0].d)} sprint`:`All gates · ${rSeg(g[0].d,g[g.length-1].d)}`, e};
 }
@@ -4021,7 +4023,7 @@ function renderRunCard(){
   else if(ph==='rec') h=`<div class="rc-k"><i></i>Recording</div><div class="rc-name">${who?esc(who):'Who is running?'}</div>${who?'':'<div class="rc-sub">Tap an athlete to label this run.</div>'}${gateProgress()}
       <div class="row">${g.length>=2?'<button class="btn" data-rc="end">End run now</button>':''}<button class="btn" data-rc="cancel">Cancel run</button></div>${source==='file'?fixGatesHTML():''}`;
   else if(ph==='done' && isPv()){
-    const fake={mode:'pv',gates:ftGatesToM(g)}, p=pvStats(fake), x=p.appr, L=S.pvL, ru=who?runupOf(who,L):null, st=who?sprintTop(who):null, e=errInfo(frameIntervalNow(), calOn()?0.05:0.15);
+    const fake={mode:'pv',gates:ftGatesToM(g)}, p=pvStats(fake), x=p.appr, L=S.pvL, ru=who?runupOf(who,L):null, st=who?sprintTop(who):null, e=errInfo(frameIntervalRun(), calOn()?0.05:0.15);
     const dv=x&&p.last ? x.v-p.last.v : null;
     h=`<div class="rc-k"><i></i>Jump complete</div><div class="rc-name">${who?esc(who):'Who jumped?'}</div>${who?'':'<div class="rc-sub">Tap an athlete below to label this jump.</div>'}
       <div class="rc-big num">${x?f2(x.v):'–'}<small>m/s</small></div>
