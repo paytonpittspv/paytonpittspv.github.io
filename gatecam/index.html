@@ -1135,6 +1135,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 #quickCard{display:grid;gap:10px}
 #quickCard .field-h{margin:0}
 #quickCard .chips{display:flex;flex-wrap:wrap;gap:8px}
+.nolane:not([hidden]){display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:8px 16px;align-items:center}.nolane #conePic{grid-row:1/3}.nolane svg{display:block;width:100%;height:auto}.nl-t b{display:block;font-size:16px;color:var(--ink)}.nl-t span{display:block;margin-top:2px;font-size:14px;line-height:1.35;color:var(--ink-2)}
+@media(max-width:480px){.nolane:not([hidden]){grid-template-columns:1fr}.nolane #conePic{grid-row:auto;max-width:300px;width:100%;margin-inline:auto}}
 .qsum{font-size:13.5px;color:var(--muted);margin-top:-2px}
 .qlinks{display:flex;gap:8px}
 .qlinks button{flex:1;display:flex;justify-content:space-between;align-items:center;min-height:42px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink-2);font:600 14px/1 var(--f-body)}
@@ -1400,8 +1402,13 @@ b.addEventListener('click',go);b.addEventListener('keydown',function(e){if(e.key
       </section>
 
       <section class="card" id="quickCard">
+        <div class="stack" id="qPlace" style="gap:10px"><div class="field-h">Where</div>
+        <div class="seg seg-brand fill" id="placeSeg"><button data-pl="lane">Track lane</button><button data-pl="cones">No lane</button></div></div>
         <div class="field-h" id="qDistH">Distance</div>
         <div class="chips" id="qPresets"></div>
+        <div class="nolane" id="qCones" hidden><div id="conePic"></div>
+          <div class="nl-t"><b>4 cones, no lane needed</b><span id="coneTxt"></span></div>
+          <label class="f">Cone width<span class="unit" data-u="m"><input id="coneW" type="number" inputmode="decimal" step="any"></span></label></div>
         <div data-gstep></div>
         <div class="qsum" id="qSum"></div>
         <div class="seg fill" id="qSrc" hidden><button data-qsrc="camera">Live camera</button><button data-qsrc="file">Video file</button></div>
@@ -1810,6 +1817,9 @@ const EXAMPLE = {id:'ex1', example:true, athlete:'Pro Example', test:'Flying 20 
 const PRESETS_FT = (()=>{ const m=v=>r3(v*0.3048);
   return { fly:[{k:'Flying 30 ft',fly:m(30),from:0,to:m(90)},{k:'Flying 60 ft',fly:m(60),from:0,to:m(150)},{k:'Flying 90 ft',fly:m(90),from:0,to:m(180)}],
     sprint:[{k:'60 ft',from:0,to:m(60)},{k:'90 ft',from:0,to:m(90)},{k:'120 ft (40 yd)',from:0,to:m(120)},{k:'180 ft',from:0,to:m(180)}] }; })();
+// shorter runs for a gym, a hallway or the grass
+const coneSet = (u,k,ds) => ({fly:ds.map(d=>({k:`Flying ${d} ${u}`,fly:r3(d*k),from:0,to:r3(d*k)})), sprint:ds.map(d=>({k:`${d} ${u}`,from:0,to:r3(d*k)}))});
+const PRESETS_CONE = coneSet('m',1,[5,10,20]), PRESETS_CONE_FT = coneSet('ft',0.3048,[15,30,60]);
 const PRESETS = {
   fly:[{k:'Flying 10 m',fly:10,from:0,to:30},{k:'Flying 20 m',fly:20,from:0,to:50},{k:'Flying 30 m',fly:30,from:0,to:60}],
   sprint:[{k:'20 m',from:0,to:20},{k:'30 m',from:0,to:30},{k:'40 m',from:0,to:40},{k:'60 m',from:0,to:60}]
@@ -2002,9 +2012,10 @@ document.addEventListener('click',e=>{
   else if(e.target.closest('[data-demo="remove"]')) removeDemo();
 });
 const demoBanner = () => hasDemo() ? `<div class="demobar"><span><b>Sample session.</b> Made-up athletes.</span><button class="btn btn-sm" data-demo="remove">Remove</button></div>` : '';
+const runLenX = r => r.gates.length>1 ? r3(r.gates[r.gates.length-1].d-r.gates[0].d) : 0;
 const runLen = r => r.gates.length>1 ? r1(r.gates[r.gates.length-1].d-r.gates[0].d) : 0;
-const evName = (mode,fly,len,unit) => { const ft=unit==='ft', L=v=>ft?`${r1(v/0.3048)} ft`:`${v} m`; return mode==='sprint' ? `${L(len)} sprint` : mode==='pv' ? 'Pole vault' : `Flying ${fly?L(fly):'–'}`; };
-const runEv = r => r.mode==='pv' ? `${JUMPS[jOf(r)].name} · ${r.lefts||'?'}L` : evName(r.mode, r.fly, runLen(r), r.unit);
+const evName = (mode,fly,len,unit) => { const ft=unit==='ft', L=v=>ft?`${r1(v/0.3048)} ft`:`${r1(v)} m`; return mode==='sprint' ? `${L(len)} sprint` : mode==='pv' ? 'Pole vault' : `Flying ${fly?L(fly):'–'}`; };
+const runEv = r => r.mode==='pv' ? `${JUMPS[jOf(r)].name} · ${r.lefts||'?'}L` : evName(r.mode, r.fly, runLenX(r), r.unit);
 const runKey = r => r.mode==='pv' ? `${jOf(r)==='pv'?'pv':'pv:'+jOf(r)}|${r.lefts||0}|1` : `${r.mode}|${r.mode==='sprint'?runLen(r):r.fly}|${r.pole?1:0}`;
 function headline(r){
   if(r.mode==='pv'){ const p=pvStats(r), x=p.appr; return {t:x?x.dt:null, v:x?x.v:null, a:p.a, last:p.last, seg:x?segLab(x.a,x.b,true):'–', pv:true}; }
@@ -2046,7 +2057,14 @@ const EV_HOW={
   pv:['Put a cone beside the runway at your farthest gate, for example 32\' 10" (10 m) from the box.','Tripod side-on, 10–15 m from the runway, level with the 15 ft takeoff mark, framing from the farthest cone to past the takeoff.','Landscape, 120 fps or slow-mo if you want the last steps and takeoff.','On the Timer, fix the perspective on the 15 ft and 9 ft marks, then add the cone as a third point.'],
   lj:['With a tape, put cones beside the runway at 11 m, 6 m and 1 m from the foul line (the pit edge of the takeoff board).','Tripod side-on, 10–15 m from the runway, level with the 6 m cone, framing from the 11 m cone to just past the board.','Landscape, 120 fps or slow-mo if you want the last steps and board accuracy.','On the Timer, fix the perspective on the 11 m cone and the foul line. The board edge runs across the runway, so it is easy to tap.'],
   tj:['Measure from the foul line of the board the athlete is using (the 9, 11 or 13 m board). Put cones beside the runway at 11 m, 6 m and 1 m from it.','Tripod side-on, 10–15 m from the runway, level with the 6 m cone, framing from the 11 m cone to just past the board. The hop, step and jump don\'t need to be in the picture.','Landscape, 120 fps or slow-mo if you want the last steps and board accuracy.','On the Timer, fix the perspective on the 11 m cone and the foul line of that board.']};
-const evHowHTML = ev => `<details class="evhow"><summary>How to set up · ${ev==='fly'?'Fly':ev==='sprint'?'Sprint':JUMPS[ev].name}</summary><ol>${EV_HOW[ev].map(t=>`<li>${t}</li>`).join('')}</ol></details>`;
+const coneDiag = () => { const D=Math.hypot(setupLenX(),coneW()); return rFt()?fmtFt(D/0.3048):`${D.toFixed(2)} m`; };   // corner to corner, to check the box is square
+const coneHow = () => [
+  `Put 2 cones at the first gate and 2 at the last gate, ${coneWl()} apart.`,
+  `Square it up: measure corner to corner both ways. Each should be ${coneDiag()}.`,
+  'Phone on a tripod, side-on, level with the middle, with all 4 cones in the picture.',
+  'Run down the middle, between the cones.',
+  'To compare days, keep the same cone width, distance and tripod spot.'];
+const evHowHTML = ev => `<details class="evhow"><summary>How to set up · ${ev==='fly'?'Fly':ev==='sprint'?'Sprint':JUMPS[ev].name}</summary><ol>${(noLane()?coneHow():EV_HOW[ev]).map(t=>`<li>${t}</li>`).join('')}</ol></details>`;
 // vault distances live in feet inside the app; the Feet / Meters switch only changes how they're shown and typed
 const pvM = () => S.pvUnit==='m';
 const uLen = ft => pvM() ? `${(ft*FT).toFixed(2)} m` : `${r1(ft)} ft`;          // a distance from the box, shown
@@ -2097,19 +2115,26 @@ const errNote = e => `${e.assumed?'assuming ':''}${e.fps} fps${e.dd<=0.06?' · p
 /* =========================================================
    Setup page
    ========================================================= */
+const setupLenX = () => { const ds=S.lines.map(l=>+l.d); return r3(Math.max(...ds)-Math.min(...ds)); };   // exact, for labels; setupLen (0.1 m) is what saved runs are grouped by
 function setupLen(){ const ds=S.lines.map(l=>+l.d); return r1(Math.max(...ds)-Math.min(...ds)); }
-const autoTest = () => S.mode==='sprint' ? `${rLab(setupLen())} sprint` : S.mode==='pv' ? `${JUMPS[jKey()].name} approach` : `Flying ${rLab(S.fly)}`;
+const autoTest = () => S.mode==='sprint' ? `${rLab(setupLenX())} sprint` : S.mode==='pv' ? `${JUMPS[jKey()].name} approach` : `Flying ${rLab(S.fly)}`;
 function autoName(){
   if(!S.test || /^(Flying \d+(\.\d+)? (m|ft)|\d+(\.\d+)? (m|ft) sprint|(Pole vault|Long jump|Triple jump) approach)$/.test(S.test)){ S.test=autoTest(); setVal('test',S.test); }
 }
 const gateMax = () => isPro() ? PRO_CFG.proGates : PRO_CFG.freeGates;
 const gateN = () => Math.max(2,Math.min(S.lines.length,gateMax()));
+// no track lane: two pairs of cones a set width apart stand in for the lane lines
+const noLane = () => !isPv() && S.place==='cones';
+const coneW = () => S.coneW || (rFt()?1.219:1.2);
+const coneWn = () => rFt() ? r1(coneW()/0.3048) : +coneW().toFixed(2);
+const coneWl = () => `${coneWn()} ${rU()}`;
+const presetsNow = () => { const u=rFt()?PRESETS_FT:PRESETS; return (noLane()?(rFt()?PRESETS_CONE_FT:PRESETS_CONE):u)[S.mode]||[]; };
 const isZone = () => S.mode==='fly' && S.flyView==='zone';
 const zoneGen = () => ({from:+S.runup||0, to:r3((+S.runup||0)+(+S.fly||20)), n:gateN()});
 function evSummary(){
   const ds=S.lines.map(l=>+l.d).sort((a,b)=>a-b);
   if(isPv()){ const ls=ds.map(d=>uLen(-d)); return {main:S.test||autoTest(), sub:`Gates at ${ls.length>1?ls.slice(0,-1).join(', ')+' and '+ls[ls.length-1]:ls[0]}${S.slow>1?` · slow-mo ${S.slow}×`:''}`}; }
-  return {main:`${S.test||autoTest()}${S.pole?' · Pole':''}`, sub:`${S.lines.length} gates · ${rSeg(ds[0],ds[ds.length-1])}${isZone()?` · ${rLab(S.runup)} run-up`:''}${S.slow>1?` · slow-mo ${S.slow}×`:''}`};
+  return {main:`${S.test||autoTest()}${S.pole?' · Pole':''}`, sub:`${S.lines.length} gates · ${rSeg(ds[0],ds[ds.length-1])}${isZone()&&S.runup>0?` · ${rLab(S.runup)} run-up`:''}${noLane()?` · cones ${coneWl()} wide`:''}${S.slow>1?` · slow-mo ${S.slow}×`:''}`};
 }
 function syncGenFromLines(){
   const ds=S.lines.map(l=>+l.d).sort((a,b)=>a-b), n=ds.length;
@@ -2125,7 +2150,8 @@ function renderSetup(){
   pressed('#evTiles [data-ev]', b=>b.dataset.ev===evNow());
   // fly always means the fly zone: run-up + the flying distance (no 'whole run' question)
   if(S.mode==='fly' && S.flyView!=='zone'){ S.flyView='zone'; S.gen=zoneGen(); applyGen(); return; }
-  $('evHow').innerHTML=evHowHTML(isPv()?jKey():S.mode);
+  $('evHow').innerHTML=evHowHTML(isPv()?jKey():S.mode); $('qPlace').hidden=isPv(); $('qCones').hidden=!noLane(); pressed('#placeSeg [data-pl]', b=>b.dataset.pl===(noLane()?'cones':'lane'));
+  if(noLane()){ $('conePic').innerHTML=conePic(); $('coneW').closest('.unit').dataset.u=rU(); setVal('coneW',coneWn()); $('coneTxt').textContent=`Square it: corner to corner is ${coneDiag()} both ways. Run down the middle.`; }
   pressed('#poleSeg [data-pm]', b=>b.dataset.pm===S.mode);
   const zone=isZone();
   const pv=isPv();
@@ -2155,7 +2181,7 @@ function renderSetup(){
   } else $('runUnitWrap').hidden=true;
   setVal('zRun',rd(S.runup)); setVal('zFly',rd(S.fly));
   if(zone){ const ds=S.lines.map(l=>+l.d).sort((a,b)=>a-b); $('zoneHelp').textContent=`Point the camera at the fly zone only. Distances count from the start of the run-up, so the gates go at ${ds.map(rd).join(', ')} ${rU()}.`; }
-  const PRE=(rFt()?PRESETS_FT:PRESETS)[S.mode]||[], near=(x,y)=>Math.abs(+x-+y)<2e-3;
+  const PRE=presetsNow(), near=(x,y)=>Math.abs(+x-+y)<2e-3;
   $('presets').innerHTML=PRE.map((p,i)=>{
     const on= zone ? near(S.fly,p.fly) : (near(S.gen.from,p.from) && near(S.gen.to,p.to) && (S.mode!=='fly'||near(S.fly,p.fly)));
     return `<button class="chip" data-preset="${i}" aria-pressed="${on}">${p.k}</button>`;
@@ -2188,12 +2214,13 @@ function gateStripSVG(){
   // fly-zone setups squeeze the run-up into the first quarter and spread the camera's view over the rest
   const rw=zone?Math.round((W-L-R)*0.26):0, zx0=L+(zone?rw+16:0), mir=x=>rtl?W-x:x;
   const X=d=>{ const f=(d-lo)/span; return mir(zx0+f*(W-R-zx0)); };
-  let s=`<rect x="0" y="${y0-12}" width="${W}" height="${y1-y0+24}" rx="8" fill="var(--track)"/>`;
-  s+=`<line x1="0" x2="${W}" y1="${y0}" y2="${y0}" stroke="#fff" stroke-width="2.5" opacity=".9"/><line x1="0" x2="${W}" y1="${y1}" y2="${y1}" stroke="#fff" stroke-width="2.5" opacity=".9"/>`;
+  const nl=noLane();
+  let s=`<rect x="0" y="${y0-12}" width="${W}" height="${y1-y0+24}" rx="8" fill="${nl?'#5A5470':'var(--track)'}"/>`;
+  if(!nl) s+=`<line x1="0" x2="${W}" y1="${y0}" y2="${y0}" stroke="#fff" stroke-width="2.5" opacity=".9"/><line x1="0" x2="${W}" y1="${y1}" y2="${y1}" stroke="#fff" stroke-width="2.5" opacity=".9"/>`;
   if(zone){
     const a=Math.min(mir(L-34),mir(L+rw)), w=rw+34;
     s+=`<rect x="${a}" y="${y0-12}" width="${w}" height="${y1-y0+24}" fill="#000" opacity=".32"/>`;
-    s+=`<text x="${mir(L+rw/2)}" y="${(y0+y1)/2+1}" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">Run-up ${rLab(S.runup)}</text><text x="${mir(L+rw/2)}" y="${(y0+y1)/2+16}" text-anchor="middle" font-size="10.5" fill="#fff" opacity=".8">out of view</text>`;
+    s+=`<text x="${mir(L+rw/2)}" y="${(y0+y1)/2+1}" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">Run-up${S.runup>0?' '+rLab(S.runup):''}</text><text x="${mir(L+rw/2)}" y="${(y0+y1)/2+16}" text-anchor="middle" font-size="10.5" fill="#fff" opacity=".8">out of view</text>`;
     const c0=Math.min(X(lo),X(hi))-10, c1=Math.max(X(lo),X(hi))+10;
     s+=`<path d="M${c0} ${y0-16}v6h${c1-c0}v-6" fill="none" stroke="var(--ink)" stroke-width="1.6"/><text x="${(c0+c1)/2}" y="${y0-20}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">Camera view · flying ${rLab(S.fly)}</text>`;
   }
@@ -2206,6 +2233,7 @@ function gateStripSVG(){
     const x=X(d);
     s+=`<line x1="${x}" x2="${x}" y1="${y0}" y2="${y1}" stroke="var(--gate)" stroke-width="3.5"/>`;
     s+=`<path d="M${x-6} ${y1+10}L${x} ${y1-1}L${x+6} ${y1+10}Z" fill="#FF8A1F" stroke="#fff" stroke-width="1"/>`;
+    if(nl&&(i===0||i===ds.length-1)) s+=`<path d="M${x-6} ${y0+3}L${x} ${y0-8}L${x+6} ${y0+3}Z" fill="#FF8A1F" stroke="#fff" stroke-width="1"/>`;
     s+=`<text x="${x}" y="${H-6}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--muted)">${rLab(d)}</text>`;
     if(S.mode==='sprint' && (i===0||i===ds.length-1)) s+=`<text x="${x}" y="${y0-18}" text-anchor="middle" font-size="11" font-weight="800" letter-spacing="1" fill="var(--ink)">${i===0?'START':'FINISH'}</text>`;
   });
@@ -2296,6 +2324,23 @@ function renderRunups(){
 function setRunup(name,L,ft,j){ const R=ruStore(j); if(!R[name]) R[name]={}; if(ft>0) R[name][L]=Math.round(ft*12)/12; else delete R[name][L]; save(); }
 document.addEventListener('input',e=>{ const k=e.target.dataset?.ru; if(!k) return; const i=k.lastIndexOf('|'); setRunup(k.slice(0,i),+k.slice(i+1),parseLen(e.target.value),e.target.dataset.rj||'pv'); });
 document.addEventListener('change',e=>{ const k=e.target.dataset?.ru; if(!k) return; const i=k.lastIndexOf('|'); e.target.value=fmtRun(runupOf(k.slice(0,i),+k.slice(i+1),e.target.dataset.rj||'pv')); });
+// the four cones as the camera sees them, with the two lengths to tape
+function conePic(){
+  const c=(x,y,k)=>`<path d="M${x} ${y-13*k}l${6.4*k} ${13*k}h${-12.8*k}z" fill="#F59A5B"/>`, L=rLab(setupLenX());
+  return `<svg viewBox="0 0 260 112" role="img" aria-label="Four cones in a rectangle, ${L} long and ${coneWl()} wide">
+    <path d="M52 30H190L216 78H26z" fill="var(--ink)" opacity=".07"/><path d="M52 30H190L216 78H26z" fill="none" stroke="var(--muted)" stroke-width="1.6" stroke-dasharray="4 4"/>
+    <path d="M60 54H176m-8 -6l8 6-8 6" fill="none" stroke="#B48BF2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    ${c(52,30,1.1)}${c(190,30,1.1)}${c(26,78,1.6)}${c(216,78,1.6)}
+    <g style="font:800 14px var(--f-body);fill:var(--ink)"><text x="121" y="102" text-anchor="middle">${L}</text><text x="212" y="50">${coneWl()}</text></g></svg>`;
+}
+$('placeSeg').onclick=e=>{
+  const b=e.target.closest('[data-pl]'); if(!b||b.dataset.pl===(noLane()?'cones':'lane')) return;
+  S.place=b.dataset.pl; S.cal=null; hCache.key='';   // marked on something else
+  if(S.place==='cones'){ S.runupLane=S.runup; S.runup=0; } else { S.runup=S.runupLane??30; }   // off the track, distances count from the first cones
+  if(isZone()) S.gen=zoneGen();
+  applyGen();
+};
+$('coneW').addEventListener('input',e=>{ const v=rin(parseFloat(e.target.value)); if(!(v>=.5&&v<=2.5)) return; S.coneW=v; S.cal=null; hCache.key=''; resetDetection(); save(); renderSetup(); });
 $('flyView').onclick=e=>{
   const b=e.target.closest('[data-fv]'); if(!b||b.dataset.fv===S.flyView) return; S.flyView=b.dataset.fv;
   S.gen = S.flyView==='zone' ? zoneGen() : {from:0,to:r3((+S.runup||0)+(+S.fly||20)),n:gateN()};
@@ -2307,7 +2352,7 @@ $('runUnitSeg').onclick=e=>{ const b=e.target.closest('[data-ru]'); if(!b||b.dat
 $('poleSeg').onclick=e=>{ const b=e.target.closest('[data-pm]'); if(b && b.dataset.pm!==S.mode) setRunMode(b.dataset.pm); };
 $('presets').onclick=e=>{
   const b=e.target.closest('[data-preset]'); if(!b) return;
-  const p=(rFt()?PRESETS_FT:PRESETS)[S.mode][+b.dataset.preset];
+  const p=presetsNow()[+b.dataset.preset];
   if(isZone()){ S.fly=p.fly; S.gen=zoneGen(); applyGen(); return; }
   S.gen={from:p.from,to:p.to,n:gateN()}; if(p.fly) S.fly=p.fly;
   if(S.mode==='sprint' || S.test!==p.k) { /* keep custom names */ }
@@ -2328,7 +2373,7 @@ $('btnStart').onclick=()=>{ if(!gateList(S.gen) && S.lines.length<2){ toast('Fix
 
 function flipDir(){
   if(calOn()){ const p=S.cal.pts; S.cal.pts=[p[2],p[3],p[0],p[1]]; hCache.key=''; }
-  else { const ds=S.lines.map(l=>+l.d), lo=Math.min(...ds), hi=Math.max(...ds); S.lines.forEach(l=>{ l.d=r1(lo+hi-l.d); }); }
+  else { const ds=S.lines.map(l=>+l.d), lo=Math.min(...ds), hi=Math.max(...ds); S.lines.forEach(l=>{ l.d=r3(lo+hi-l.d); }); }
   S.dir = S.dir==='rtl' ? 'ltr' : 'rtl';
   armed=false; resetDetection(); save();
 }
@@ -2505,7 +2550,7 @@ let calMode=null, hCache={key:'',h:null};
 // marking taps click onto the painted line under the crosshair (only up or down, so they stay at the cone)
 let hsRep=false; // the video on screen is a rep from the high-speed camera (the camera stays the source)
 let calSnap=null, snapT=0, snapQ=false;
-const snapOn=()=>isPro() && !S.noSnap;
+const snapOn=()=>isPro() && !S.noSnap && !noLane();   // without a lane there is no painted line to click onto
 function snapSoon(){ if(!snapOn()||snapQ) return; snapQ=true; const go=()=>{ snapQ=false; snapT=performance.now(); try{ calSnap=calPlace?snapToLine(calPlace.x,calPlace.y):null; }catch(e){ calSnap=null; } };
   const w=60-(performance.now()-snapT); if(w>0) setTimeout(go,w); else requestAnimationFrame(go); }
 let sessCal=false, postCal=null, autoCalT=null;   // sessCal: the perspective was marked or kept this session
@@ -2828,7 +2873,7 @@ const endDrag=e=>{
   }
   if(dragCal>=0 && dragCal<4 && S.cal){   // a dot dragged somewhere that can't be a lane goes back
     const now=S.cal.pts, was=now.map((q,i)=>i===dragCal?{x:anchor.x0,y:anchor.y0}:q), side=q=>Math.sign(q[0].x+q[1].x-q[2].x-q[3].x); hCache.key='';
-    if(!laneBad(was) && (laneBad(now)||side(now)!==side(was)||!getH())){ S.cal.pts=was; hCache.key=''; toast("That spot doesn't fit the lane, so the dot went back.",2800); }
+    if(!laneBad(was) && (laneBad(now)||side(now)!==side(was)||!getH())){ S.cal.pts=was; hCache.key=''; toast("That spot doesn't fit, so the dot went back.",2800); }
     resetBg(); renderStageMsg();
   }
   if(dragId||dragCal>=0){ dragId=null; dragCal=-1; save(); }
@@ -2845,33 +2890,34 @@ const BOARD_PIC=`<svg viewBox="0 0 320 92" aria-hidden="true"><polygon points="4
   ${[[60,78,1],[66,22,2],[266,78,3],[252,22,4]].map(([x,y,n])=>`<circle cx="${x}" cy="${y}" r="9" fill="#B48BF2" stroke="#fff" stroke-width="1.5"/><text x="${x}" y="${y+3.6}" font-size="10" font-weight="800" fill="#fff" text-anchor="middle">${n}</text>`).join('')}
   <text x="160" y="56" font-size="10" font-weight="700" fill="#fff" opacity=".85" text-anchor="middle">run-up →</text></svg>`;
 const CAL_STEPS_BOARD=['Far cone, near edge','Far cone, far edge','Foul line, near end','Foul line, far end'];
-const calSteps=()=>!isPv()?CAL_STEPS_RUN:isBoard()?CAL_STEPS_BOARD:CAL_STEPS_PV;
+const CAL_STEPS_CONE=['First pair, base of the near cone','First pair, base of the far cone','Last pair, base of the near cone','Last pair, base of the far cone'];
+const calSteps=()=>noLane()?CAL_STEPS_CONE:!isPv()?CAL_STEPS_RUN:isBoard()?CAL_STEPS_BOARD:CAL_STEPS_PV;
 // perspective is marked at the first and last cone (vault: farthest and nearest cone, in feet; the box never has to be seen)
 // vault: the runway's foot marks (15 ft and 9 ft) are on every runway; elsewhere the first and last cone
-function calDefaults(){ if(isPv()){ const d=JUMP_DEF[jKey()].pvCalFt; return {a:-(S.pvCalFt?.[0]??d[0]), b:-(S.pvCalFt?.[1]??d[1]), lw:4}; } const d=S.lines.map(l=>+l.d); return {a:Math.min(...d), b:Math.max(...d), lw:1.22}; }
+function calDefaults(){ if(isPv()){ const d=JUMP_DEF[jKey()].pvCalFt; return {a:-(S.pvCalFt?.[0]??d[0]), b:-(S.pvCalFt?.[1]??d[1]), lw:4}; } const d=S.lines.map(l=>+l.d); return {a:Math.min(...d), b:Math.max(...d), lw:noLane()?coneW():1.22}; }
 function renderCal(){
   const box=$('calBox'); let h='';
   if(calMode && calMode.mid){
     const c=calMode, n=c.pts.length, u=isPv()?'ft out':'m';
     h=`<div class="calin"><label class="f">Third cone<span class="unit" data-u="${isPv()?uTag()+' out':'m'}"><input id="calM" type="number" inputmode="decimal" step="any" value="${isPv()?uNum(-c.d):c.d}"></span></label></div>
       <p class="help">Any cone you can see on the runway, ideally at your farthest gate. The perspective bends so all three land exactly, which keeps gates far from the marks accurate.</p>
-      <ol class="calsteps">${CAL_STEPS_MID.map((t,i)=>`<li class="${i<n?'ok':i===n?'now':''}">${t}</li>`).join('')}</ol>
+      <ol class="calsteps">${calMid().map((t,i)=>`<li class="${i<n?'ok':i===n?'now':''}">${t}</li>`).join('')}</ol>
       <div class="row"><button class="btn" id="calUndo" ${n?'':'disabled'}>Undo point</button><button class="btn" id="calCancel">Cancel</button></div>`;
   }else if(calMode){
     const c=calMode, n=c.pts.length;
     h=`<div class="calin">
         <label class="f">${isPv()?(isBoard()?'Far cone':'Far mark'):'First cone'}<span class="unit" data-u="${isPv()?uTag()+(isBoard()?'':' out'):rU()}"><input id="calA" type="number" inputmode="decimal" step="any" value="${isPv()?uNum(-c.a):rd(c.a)}"></span></label>
         <label class="f">${isPv()?(isBoard()?'Foul line (0) or near cone':'Near mark'):'Last cone'}<span class="unit" data-u="${isPv()?uTag()+(isBoard()?'':' out'):rU()}"><input id="calB" type="number" inputmode="decimal" step="any" value="${isPv()?uNum(-c.b):rd(c.b)}"></span></label>
-        <label class="f">Lane width<span class="unit" data-u="${isPv()?uTag():rU()}"><input id="calW" type="number" inputmode="decimal" step="0.01" value="${isPv()?uNum(c.lw):rFt()?r1(c.lw/0.3048):c.lw}"></span></label>
+        <label class="f">${noLane()?'Cone':'Lane'} width<span class="unit" data-u="${isPv()?uTag():rU()}"><input id="calW" type="number" inputmode="decimal" step="0.01" value="${isPv()?uNum(c.lw):rFt()?r1(c.lw/0.3048):c.lw}"></span></label>
       </div>
       ${isPv()&&isBoard()?`<div class="boardpic">${BOARD_PIC}</div><p class="help">1–2: the far cone at each runway edge (tape it back from the foul line). 3–4: both ends of the foul line, the board's pit edge. Then check the gold board sits on the real one.</p>`:''}${isPv()&&!isBoard()?'<p class="help">Use the takeoff marks painted on the runway: tap where the 15 ft mark meets each lane line, then the 9 ft mark. Use other marks or cones if you like; just change the numbers. The box never has to be in the picture.</p>':''}
       <ol class="calsteps">${calSteps().map((t,i)=>`<li class="${i<n?'ok':i===n?'now':''}">${t}</li>`).join('')}</ol>
-      <ul class="callist"><li>Pause on a clear frame</li><li>Hold, slide the crosshair onto the spot, lift</li><li>Drag a dot to move it</li><li>${!isPro()?'Pro: taps click onto the painted line.':snapOn()?'It clicks onto the painted line (green).':'Clicking onto lines is off.'} <button class="btn-link" id="calSnapT">${!isPro()?'See Pro':snapOn()?'Turn off':'Turn on'}</button></li></ul>
+      <ul class="callist"><li>Pause on a clear frame</li><li>Hold, slide the crosshair onto the spot, lift</li><li>Drag a dot to move it</li>${noLane()?'':`<li>${!isPro()?'Pro: taps click onto the painted line.':snapOn()?'It clicks onto the painted line (green).':'Clicking onto lines is off.'} <button class="btn-link" id="calSnapT">${!isPro()?'See Pro':snapOn()?'Turn off':'Turn on'}</button></li>`}</ul>
       <div class="row"><button class="btn" id="calUndo" ${n?'':'disabled'}>Undo point</button><button class="btn" id="calCancel">Cancel</button></div>`;
   }else if(calOn()){
     h=`<div class="okline">Perspective fixed</div>
       <ul class="callist">
-        <li>${isPv()?`${uLen(-S.cal.a)} → ${uLen(-S.cal.b)}`:rSeg(S.cal.a,S.cal.b)} · lane ${isPv()?uLen(S.cal.lw):rLab(S.cal.lw)}</li>
+        <li>${isPv()?`${uLen(-S.cal.a)} → ${uLen(-S.cal.b)}`:rSeg(S.cal.a,S.cal.b)} · ${noLane()?'cones':'lane'} ${isPv()?uLen(S.cal.lw):rLab(S.cal.lw)}${noLane()?' wide':''}</li>
         <li>${isPv()&&isBoard()?'Check: white band on the board':isPv()?'Check: foot ticks on the runway marks':'Check: each gate on its cone'}</li>
         <li>Hold a white corner dot to fine-tune</li>
       </ul>
@@ -2879,7 +2925,7 @@ function renderCal(){
       ${midOk(S.cal)?`<p class="help calnote">✓ Third cone at <b>${isPv()?uLen(-S.cal.mid.d):S.cal.mid.d+' m'}</b></p><div class="row"><button class="btn" id="calMidOff">Remove third cone</button></div>`
         :`<p class="help calnote">${isPv()&&Math.min(...S.lines.map(l=>+l.d))<S.cal.a-3?`Farthest gate (<b>${uLen(-Math.min(...S.lines.map(l=>+l.d)))}</b>) is past the marks. Add a cone there:`:'Gates off? Add a third cone:'}</p><div class="row"><button class="btn" id="calMid">Add a third cone</button></div>`}`;
   }else{
-    h=`<ul class="callist">${isPv()&&isBoard()?'<li>Tap both runway edges at your far cone</li><li>Then both edges at the foul line</li><li>Best: add the 6 m cone after</li>':isPv()?'<li>Tap both lane lines at the 15 ft mark</li><li>Then at the 9 ft mark</li><li>Best: add a cone at your farthest gate</li>':'<li>Tap both lane lines at your first cone</li><li>Then at your last cone</li><li>Every gate lands at its true distance</li>'}</ul>
+    h=`<ul class="callist">${isPv()&&isBoard()?'<li>Tap both runway edges at your far cone</li><li>Then both edges at the foul line</li><li>Best: add the 6 m cone after</li>':isPv()?'<li>Tap both lane lines at the 15 ft mark</li><li>Then at the 9 ft mark</li><li>Best: add a cone at your farthest gate</li>':noLane()?'<li>Tap the base of both cones in the first pair</li><li>Then both in the last pair</li><li>Every gate lands at its true distance</li>':'<li>Tap both lane lines at your first cone</li><li>Then at your last cone</li><li>Every gate lands at its true distance</li>'}</ul>
       <button class="btn btn-primary" id="calStart">Fix perspective</button>`;
   }
   box.innerHTML=h;
@@ -2890,8 +2936,8 @@ function renderCal(){
   }else if(calMode){
     $('calA').oninput=e=>{ const v=parseFloat(e.target.value)||0; calMode.a=isPv()?-Math.abs(uIn(v)):rin(v); };
     $('calB').oninput=e=>{ const v=parseFloat(e.target.value)||0; calMode.b=isPv()?-Math.abs(uIn(v)):rin(v); };
-    $('calW').oninput=e=>{ const v=parseFloat(e.target.value); calMode.lw= v>0 ? (isPv()?uIn(v):rFt()?r3(v*0.3048):v) : (isPv()?4:1.22); };
-    $('calSnapT').onclick=()=>{ if(!isPro()) return openPaywall('snap'); S.noSnap=!S.noSnap; save(); renderCal(); };
+    $('calW').oninput=e=>{ const v=parseFloat(e.target.value); calMode.lw= v>0 ? (isPv()?uIn(v):rFt()?r3(v*0.3048):v) : calDefaults().lw; };
+    if($('calSnapT')) $('calSnapT').onclick=()=>{ if(!isPro()) return openPaywall('snap'); S.noSnap=!S.noSnap; save(); renderCal(); };
     $('calUndo').onclick=()=>{ calMode.pts.pop(); renderCal(); renderStageMsg(); syncFsUndo(); };
     $('calCancel').onclick=()=>{ calMode=null; renderCal(); renderStageMsg(); syncFsUndo(); };
   }else if(calOn()){
@@ -2902,12 +2948,12 @@ function renderCal(){
   }else $('calStart').onclick=startCal;
 }
 function startCal(){
-  if(source==='none'){ toast(S.src==='camera'?'Turn on the camera first so you can see the lane lines':'Upload a video first so you can see the lane lines',3600); return; }
+  if(source==='none'){ toast(S.src==='camera'?'Turn on the camera first so you can see your cones':'Upload a video first so you can see your cones',3600); return; }
   if(source==='file') vid.pause();
   postCal=null; calMode={...calDefaults(), pts:[], intro:calOn()&&!bigAlign()}; if(S.cal?.lw && (S.cal.lw>3)===isPv()) calMode.lw=S.cal.lw; // first and last cone always come from the current gates
   renderCal(); renderStageMsg(); syncFsUndo();
 }
-const CAL_STEPS_MID=['Third cone, near line','Third cone, far line'];
+const CAL_STEPS_MID=['Third cone, near line','Third cone, far line'], CAL_STEPS_MIDC=['Third pair, base of the near cone','Third pair, base of the far cone'], calMid=()=>noLane()?CAL_STEPS_MIDC:CAL_STEPS_MID;
 function startMid(){
   if(source==='file') vid.pause();
   const c=S.cal, mid=(c.a+c.b)/2, ds=S.lines.map(l=>+l.d), far=Math.min(...ds), inner=ds.filter(d=>d>c.a+1e-6&&d<c.b-1e-6);
@@ -2972,7 +3018,7 @@ const gateInput=e=>{
 $('lines').addEventListener('input',gateInput); $('lines').addEventListener('change',renderLines);
 function gatesChanged(){
   armed=false; resetDetection();
-  if(S.mode==='fly' && !flyPairExists()) S.fly=setupLen();
+  if(S.mode==='fly' && !flyPairExists()) S.fly=setupLenX();
   syncGenFromLines(); autoName(); save(); renderAlign(); renderLiveHead(); renderDock(); setStatus();
 }
 // how many gates: one minus and one plus, on the setup page and on Check gates
@@ -3383,7 +3429,7 @@ function setStatus(){
   const ph=phase(), n=Object.keys(crossings).length, N=S.lines.length;
   const el=$('status');
   let cls=ph, t;
-  if(liveMode==='align' && !armed){ cls='align'; t=calMode?'Aligning · mark the lane':'Aligning camera'; }
+  if(liveMode==='align' && !armed){ cls='align'; t=calMode?(noLane()?'Aligning · mark your cones':'Aligning · mark the lane'):'Aligning camera'; }
   else t={off:'Timing off', ready:S.athlete?`Up next · ${S.athlete.split(' ')[0]}`:'Ready · Tap the next athlete', needsrc:S.src==='file'?`Up next · ${(S.athlete||'').split(' ')[0]} · Upload the video`:'Ready · Turn on the camera', cue:'Video ready · Tap Time this video',
     rec:n===0?'Recording · Waiting for runners':`Recording · ${n} of ${N} gates`, done:isPv()?'Jump complete · Save or discard':'Run complete · Save or discard', saved:'Saved · Tap the next athlete'}[ph];
   el.className='status '+cls;
@@ -3407,7 +3453,8 @@ function lanePic(n,mid,gates){
   if(gates){ const k=gates.length, xs=gates.map((d,i)=>k>1?34+92*i/(k-1):80);
     g=xs.map((x,i)=>{ const X=m(x), Y=m(fx(x)), mx=(X+Y)/2, e=i===0||i===k-1; return `${cone(Y,F,.7)}${cone(X,N,1)}<path d="M${X} ${N}L${Y} ${F}" stroke="#C4A6FF" stroke-width="2.4"/><path d="M${mx} 42V10" stroke="#C4A6FF" stroke-width="3.4" stroke-linecap="round"/>${e?`<text x="${X}" y="79" text-anchor="middle">${esc(gLab(gates[i]))}</text>`:''}`; }).join(''); }
   else g=C.map(([x])=>cone(m(fx(x)),F,1.5)+cone(m(x),N,1.9)).join('')+P.map(([x,y],i)=>i<n?`<circle cx="${x}" cy="${y}" r="8" fill="#FFC933"/><text x="${x}" y="${y+3.8}" text-anchor="middle" style="fill:#1E1600">${i+1}</text>`:i===n?`<circle class="nx" cx="${x}" cy="${y}" r="9"/><circle cx="${x}" cy="${y}" r="6.5" fill="#fff" stroke="#F59A5B" stroke-width="3"/>`:`<circle cx="${x}" cy="${y}" r="4.5" fill="var(--bg)" stroke="var(--muted)" stroke-width="1.8"/>`).join('');
-  return `<svg class="lanepic" viewBox="0 ${gates?4:2} 160 ${gates?80:72}" aria-hidden="true"><path d="M22 ${F}H138L156 ${N}H4z" fill="#A8432E"/><path d="M22 ${F}H138M4 ${N}H156" stroke="#fff" stroke-width="2.4"/>${g}</svg>`;
+  const ground= noLane() ? `<path d="M22 ${F}H138L156 ${N}H4z" fill="var(--ink)" opacity=".09"/>` : `<path d="M22 ${F}H138L156 ${N}H4z" fill="#A8432E"/><path d="M22 ${F}H138M4 ${N}H156" stroke="#fff" stroke-width="2.4"/>`;
+  return `<svg class="lanepic" viewBox="0 ${gates?4:2} 160 ${gates?80:72}" aria-hidden="true">${ground}${g}</svg>`;
 }
 let dkLast='';
 function renderDock(){
@@ -3416,17 +3463,17 @@ function renderDock(){
   const lens=qa('#camCtl [data-lens]').filter(b=>!b.disabled), cur=lens.find(b=>b.getAttribute('aria-pressed')==='true');
   $('dkLens').hidden= source!=='camera'||lens.length<2||!!(calMode&&calMode.pts.length); $('dkLens').textContent=cur?cur.textContent:'1×';
   $('dkEnd').parentElement.classList.toggle('lens',!$('dkLens').hidden);
-  $('dkH').textContent= source!=='none'&&!calMode&&calOn()&&postCal!=='third' ? (sessCal||laneBad(S.cal.pts)?'How many?':'Same spot?') : isPv()&&!isBoard() ? 'Mark the runway' : 'Mark the lane';
+  $('dkH').textContent= source!=='none'&&!calMode&&calOn()&&postCal!=='third' ? (sessCal||laneBad(S.cal.pts)?'How many?':'Same spot?') : isPv()&&!isBoard() ? 'Mark the runway' : noLane() ? 'Mark your cones' : 'Mark the lane';
   let b='', mid='';
   const go=(a,t)=>`<button class="dbtn dk-go" data-act="${a}">${t}</button>`, alt=(a,t)=>`<button class="dbtn" data-act="${a}">${t}</button>`;
   // what to do now: a picture of the lane, a short title, one line under it
   const say=(pic,t,d,bar='')=>`${pic}<div class="dk-t">${bar}${t?`<b>${t}</b>`:''}${d?`<span>${d}</span>`:''}</div>`;
   const ds=S.lines.map(l=>+l.d).sort((x,y)=>x-y), gp=()=>lanePic(9,false,ds);
   if(source==='none'){ const [t,d,bt,a]=noPic(); mid=say(lanePic(0,false),t,d); if(bt) b=go(a,bt); }
-  else if(calMode){ const n=calMode.pts.length, N=calMode.mid?2:4, bad=n===4, [t,d]=bad?[BAD_T[laneBad(calMode.pts)]||'Not a lane yet']:((calMode.mid?CAL_STEPS_MID:calSteps())[n]||'').split(', ');
+  else if(calMode){ const n=calMode.pts.length, N=calMode.mid?2:4, bad=n===4, [t,d]=bad?[BAD_T[laneBad(calMode.pts)]||'Not lined up yet']:((calMode.mid?calMid():calSteps())[n]||'').split(', ');
     mid=say(lanePic(n,calMode.mid),esc(t||'Done'),bad?'Drag the dots onto your cones<em>&nbsp;</em>':(d?'Tap the '+esc(d):'')+`<em>${n?'Drag a dot to move it':'&nbsp;'}</em>`,`<i class="dk-p" role="img" aria-label="Point ${Math.min(n+1,N)} of ${N}">${Array.from({length:N},(_,i)=>`<u class="${i<n?'ok':i===n?'on':''}"></u>`).join('')}</i>`);
     if(n) b=alt('calUndo','Undo'); else if(calOn()) b=alt('calCancel','Cancel'); }
-  else if(!calOn()){ mid=say(lanePic(0,false),'4 quick taps','Tap where the lane lines meet your cones'); b=go('calGo','Start marking'); }
+  else if(!calOn()){ mid=say(lanePic(0,false),'4 quick taps',noLane()?'Tap the base of each cone':'Tap where the lane lines meet your cones'); b=go('calGo','Start marking'); }
   else if(laneBad(S.cal.pts)){ mid=say(gp(),BAD_T[laneBad(S.cal.pts)],'Drag the dots onto your cones'); b=alt('calGo','Start over'); }
   else if(postCal==='third'){ mid=say(gp(),`Cone at ${esc(gLab(ds[0]))}?`,'Mark it too for the best accuracy'); b=alt('goTiming','Skip')+go('calMid','Mark it'); }
   else if(!sessCal){ mid=say(gateStep(),'','Lines still on your cones?'); b=alt('calGo','Mark again')+go('keepCal','Start timing'); }
@@ -3439,7 +3486,7 @@ function renderStageMsg(){
   const m=$('stageMsg'); let h='', center=false;
   if(calMode){
     const n=calMode.pts.length;
-    h=`<div><b><span class="n">${Math.min(n+1,calMode.mid?2:4)}/${calMode.mid?2:4}</span>${(calMode.mid?CAL_STEPS_MID:calSteps())[n]||'Drag the dots onto your cones'}</b></div>
+    h=`<div><b><span class="n">${Math.min(n+1,calMode.mid?2:4)}/${calMode.mid?2:4}</span>${(calMode.mid?calMid():calSteps())[n]||'Drag the dots onto your cones'}</b></div>
        <span class="rowi"><button class="dbtn" data-act="calUndo" ${n?'':'disabled'}>Undo</button><button class="dbtn" data-act="calCancel">Cancel</button></span>`;
   }else if(source==='none'){
     const [t,d,bt,a]=noPic(), who=liveMode==='time'&&S.athlete&&S.src==='file';
@@ -3449,7 +3496,7 @@ function renderStageMsg(){
   let low=false;
   if(calMode && calMode.intro && !calMode.pts.length){
     center=true;
-    h=`<b>Marking the lane again</b><p>The old perspective is hidden so it doesn't get in the way. Tap the 4 points in the order on the list${isPv()?'':': near then far lane line at your first cone, then at your last cone'}. Cancel brings the old one back.</p><span class="rowi"><button class="dbtn primary" data-act="calIntroOk">Got it, start tapping</button><button class="dbtn" data-act="calCancel">Cancel</button></span>`;
+    h=`<b>Marking the lane again</b><p>The old perspective is hidden so it doesn't get in the way. Tap the 4 points in the order on the list${isPv()?'':noLane()?': near then far cone in the first pair, then the last pair':': near then far lane line at your first cone, then at your last cone'}. Cancel brings the old one back.</p><span class="rowi"><button class="dbtn primary" data-act="calIntroOk">Got it, start tapping</button><button class="dbtn" data-act="calCancel">Cancel</button></span>`;
   }
   if(!big && !h && !calMode && source!=='none' && liveMode==='align' && calOn() && postCal==='third'){
     center=true; low=true;
@@ -3461,7 +3508,7 @@ function renderStageMsg(){
   }
   if(!big && !h && !calMode && source!=='none' && liveMode==='align' && !calOn()){
     center=true;
-    h=`<b>Fix the perspective</b><p>Mark the lane at two ${isPv()&&!isBoard()?'runway marks':'cones'} so every gate sits at its true distance. Timing stays off until it's done.</p><span class="rowi"><button class="dbtn primary" data-act="calGo">Fix perspective</button></span>`;
+    h=`<b>Fix the perspective</b><p>${noLane()?'Tap the base of all 4 cones':`Mark the lane at two ${isPv()&&!isBoard()?'runway marks':'cones'}`} so every gate sits at its true distance. Timing stays off until it's done.</p><span class="rowi"><button class="dbtn primary" data-act="calGo">Fix perspective</button></span>`;
   }
   { const g=$('goTime'); if(g){ g.textContent= !calOn() ? 'Fix perspective first' : sessCal ? 'Done · Time runs' : 'Keep · Time runs'; g.classList.toggle('needcal',!calOn()); } }
   m.hidden=!h; m.classList.toggle('center',center); m.classList.toggle('nopic',source==='none'); $('stage').classList.toggle('nopic',source==='none'); const calIntro=!!(calMode&&calMode.intro&&!calMode.pts.length); m.classList.toggle('calmsg',!!calMode&&!calIntro); m.classList.toggle('calprompt',(!calMode||calIntro)&&center&&source!=='none'&&liveMode==='align'); m.classList.toggle('low',low); m.innerHTML=h; $('live').classList.toggle('calon',!!calMode);
@@ -4280,7 +4327,7 @@ function resGroups(runs){
     if(r.mode==='pv') continue;
     const H=headline(r); if(H.t==null) continue;
     const len=r.mode==='sprint'?runLen(r):r.fly, key=`${r.mode}|${len}|${r.pole?1:0}`;
-    const g=groups[key]||(groups[key]={key,mode:r.mode,len,pole:!!r.pole,title:evName(r.mode,r.fly,len,r.unit),rows:{}});
+    const g=groups[key]||(groups[key]={key,mode:r.mode,len,pole:!!r.pole,title:evName(r.mode,r.fly,runLenX(r),r.unit),rows:{}});
     const row=g.rows[r.athlete]||(g.rows[r.athlete]={name:r.athlete,best:Infinity,bestRun:null,gates:null,topV:0,runs:[]});
     row.runs.push({id:r.id,t:H.t,date:r.date,top:H.a.top?H.a.top.v:0});
     if(H.t<row.best){ row.best=H.t; row.bestRun=r.id; row.gates=r.gates; }
@@ -6013,9 +6060,10 @@ function wheelPrefSet(to){ try{ localStorage.setItem('gatecam.wheelUnit', to==='
 function wheelRange(inp){
   const u=((inp.closest('.unit')||{}).dataset||{}).u||'', ft=u.trim().startsWith('ft'), id=inp.id||'';
   const jump= id.startsWith('pv') || (isPv() && (/^cal[ABM]$/.test(id) || id.startsWith('d-')));
+  if(id==='coneW') return ft?[2,7,0.5]:[0.6,2,0.05];
   if(id==='calW') return ft?[2,7,0.1]:[0.6,2,0.01];
   if(jump) return ft?[0,80,0.1]:[0,25,0.05];
-  if(id==='zFly'||id==='fly') return ft?[15,200,1]:[5,60,0.5];
+  if(id==='zFly'||id==='fly') return ft?[noLane()?10:15,200,1]:[noLane()?3:5,60,0.5];
   return ft?[0,500,1]:[0,150,0.5];
 }
 const WHEEL_SEL='input[type="number"]:not([data-wheeled]), input[data-ru]:not([data-wheeled]), input[data-to]:not([data-wheeled])';
