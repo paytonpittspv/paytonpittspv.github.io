@@ -1435,6 +1435,11 @@ body:not(.live-on):has(#v-timer:not([hidden]) .setup > [data-step]:not([hidden])
 .wide .anhead{align-items:center!important}.wide .anhead .btn{margin:0}
 .wide #setMenu:not([hidden]){max-width:1000px;display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start;margin:4px auto 0}.wide #setHead{padding-top:8px;max-width:1000px;margin-inline:auto}.wide #setMenu>.sgroup{margin:0}.wide #setMenu>:not(.sgroup){grid-column:1/-1}
 }
+
+#live:not(.align) .stage.moved::after{content:"";position:absolute;inset:0;border:5px solid var(--danger);pointer-events:none;z-index:6}
+.runcard.moved{border-color:var(--danger)!important;box-shadow:inset 5px 0 0 var(--danger)!important}.runcard.moved .rc-k,.runcard.moved .rc-name{color:var(--danger)}.runcard.moved .rc-k~.rc-name{margin:0}
+.status.moved{background:var(--danger)!important;color:#fff!important}.status.moved i{background:#fff!important}
+.rc-mv{font-weight:700;color:var(--danger)}
 </style>
 <script>/* html.wide and html.short follow the screen */
 (function(){var E=document.documentElement,W=matchMedia('screen and (orientation:landscape) and (min-width:560px)'),H=matchMedia('(max-height:540px)');
@@ -2585,7 +2590,7 @@ let TRIG=0.09;
 const updTrig = () => { TRIG = 0.15 - S.sens*0.0012; };
 
 function processFrame(mediaTime){
-  if(!armed || !vid.videoWidth || camSideways()) return;
+  if(!armed || camMoved || !vid.videoWidth || camSideways()) return;
   if(mediaTime===lastMedia) return;
   if(lastMedia>=0){ const d=mediaTime-lastMedia; if(d>0 && d<0.2){ frameDts.push(d); if(frameDts.length>90) frameDts.shift(); } }
   lastMedia=mediaTime;
@@ -2681,6 +2686,81 @@ function finalize(l,st){
   if(Object.keys(crossings).length>=S.lines.length) onRunComplete();
   else { setStatus(); renderRunCard(); }
 }
+/* ---------- did the phone or tripod move? ----------
+   A small gray copy of the picture is kept from when the lane was marked. About once a second 18 detailed patches of it
+   are looked up in the live picture. If most of them sit somewhere else for 2 s, the camera isn't where it was set:
+   timing waits and the panel says so. A runner covers only a few patches, wind and shake come back to zero, and a
+   light change doesn't matter because every patch is compared after taking out its own brightness and contrast. */
+const CW_W=320, CW_B=8, CW_FAR=2, CW_BACK=1.2;
+let camRef=null, camMoved=false, cwBad=0, cwOk=0, cwGoodT=null, cwDrag=0, cwN=false;
+const cwC=document.createElement('canvas'), cwX=cwC.getContext('2d',{willReadFrequently:true});
+const cwKey=()=> calOn() ? JSON.stringify([S.cal.pts,S.cal.mid&&S.cal.mid.pts]) : '';
+function cwGray(){
+  const H=Math.round(CW_W*vid.videoHeight/vid.videoWidth); if(cwC.width!==CW_W||cwC.height!==H){ cwC.width=CW_W; cwC.height=H; }
+  cwX.drawImage(vid,0,0,CW_W,H); const d=cwX.getImageData(0,0,CW_W,H).data, g=new Float32Array(CW_W*H);
+  for(let i=0,j=0;i<g.length;i++,j+=4) g[i]=d[j]*.299+d[j+1]*.587+d[j+2]*.114;
+  return {g,w:CW_W,h:H};
+}
+function cwHalf(a){ const w=a.w>>1,h=a.h>>1,g=new Float32Array(w*h); for(let y=0;y<h;y++) for(let x=0;x<w;x++){ const i=2*y*a.w+2*x; g[y*w+x]=(a.g[i]+a.g[i+1]+a.g[i+a.w]+a.g[i+a.w+1])/4; } return {g,w,h}; }
+// one patch, ready to compare: mean taken out, length 1
+function cwPatch(a,cx,cy,b){
+  const n=2*b, p=new Float32Array(n*n); let m=0,k=0; for(let y=cy-b;y<cy+b;y++) for(let x=cx-b;x<cx+b;x++) m+=p[k++]=a.g[y*a.w+x];
+  m/=n*n; let q=0; for(k=0;k<p.length;k++){ p[k]-=m; q+=p[k]*p[k]; } q=Math.sqrt(q); if(q/n<1.5) return null; for(k=0;k<p.length;k++) p[k]/=q; return p;
+}
+function cwFind(a,p,b,cx,cy,x0,y0,R){   // best place for a patch within R of (x0,y0); ties go to the nearest
+  const n=2*b, N=n*n; let best=-1,bx=0,by=0;
+  for(let dy=y0-R;dy<=y0+R;dy++) for(let dx=x0-R;dx<=x0+R;dx++){
+    const X=cx+dx-b, Y=cy+dy-b; if(X<0||Y<0||X+n>a.w||Y+n>a.h) continue;
+    let m=0,q=0,c=0,k=0; for(let y=0;y<n;y++){ let i=(Y+y)*a.w+X; for(let x=0;x<n;x++,i++,k++){ const v=a.g[i]; m+=v; q+=v*v; c+=v*p[k]; } }
+    const s=c/Math.sqrt(Math.max(1,q-m*m/N)) - .002*Math.hypot(dx,dy); if(s>best){ best=s; bx=dx; by=dy; } }
+  return [best,bx,by];
+}
+function cwMake(){
+  const a=cwGray(), half=cwHalf(a), L=[], gx=8, gy=5, b=CW_B;
+  for(let r=0;r<gy;r++) for(let c=0;c<gx;c++){   // the most corner-like spot in each cell: it can't slide along a line and still match
+    let bs=0,bp=null; const x0=Math.max(b+3,c*a.w/gx|0), x1=Math.min(a.w-b-4,(c+1)*a.w/gx|0), y0=Math.max(b+3,r*a.h/gy|0), y1=Math.min(a.h-b-4,(r+1)*a.h/gy|0);
+    for(let cy=y0;cy<y1;cy+=6) for(let cx=x0;cx<x1;cx+=6){ let xx=0,yy=0,xy=0;
+      for(let y=cy-b;y<cy+b;y+=2) for(let x=cx-b;x<cx+b;x+=2){ const i=y*a.w+x, u=a.g[i+1]-a.g[i-1], v=a.g[i+a.w]-a.g[i-a.w]; xx+=u*u; yy+=v*v; xy+=u*v; }
+      const e=(xx+yy)/2-Math.sqrt((xx-yy)*(xx-yy)/4+xy*xy); if(e>bs){ bs=e; bp=[cx,cy]; } }
+    if(bp&&bs>1500) L.push([bs,bp[0],bp[1]]); }
+  L.sort((p,q)=>q[0]-p[0]);
+  const P=L.slice(0,18).map(([,x,y])=>{ const hx=Math.min(half.w-7,Math.max(6,x>>1)), hy=Math.min(half.h-7,Math.max(6,y>>1)); return {x,y,p:cwPatch(a,x,y,b),hx,hy,q:cwPatch(half,hx,hy,6)}; }).filter(o=>o.p);
+  return {key:cwKey(),P,w:a.w,h:a.h};
+}
+// how far the picture sits from where it was, in 1/320ths of its width: 0 to about 28, 99 = not the same view at all, null = can't tell
+function cwShift(){
+  const a=cwGray(), R=camRef; if(a.h!==R.h||R.P.length<6) return null;
+  const mid=v=>v.sort((x,y)=>x-y)[v.length>>1], need=Math.max(5,R.P.length*.45);
+  const near=R.P.map(o=>cwFind(a,o.p,CW_B,o.x,o.y,0,0,3)).filter(f=>f[0]>.72);
+  if(near.length>=need){ const m=mid(near.map(f=>Math.hypot(f[1],f[2]))); if(m<3) return m; }
+  const half=cwHalf(a), far=R.P.map(o=>{ if(!o.q) return null; const f=cwFind(half,o.q,6,o.hx,o.hy,0,0,14); return f[0]>.6?cwFind(a,o.p,CW_B,o.x,o.y,2*f[1],2*f[2],2):null; }).filter(f=>f&&f[0]>.72);
+  if(far.length<Math.max(4,R.P.length*.3)) return 99;
+  // the patches have to agree on where the picture went, or it's just people in the way
+  const mx=mid(far.map(f=>f[1])), my=mid(far.map(f=>f[2])), ok=far.filter(f=>Math.hypot(f[1]-mx,f[2]-my)<6).length;
+  return ok>=far.length*.6 ? mid(far.map(f=>Math.hypot(f[1],f[2]))) : 99;
+}
+function cwTick(){
+  if(!liveOpen||source!=='camera'||hsRep||calMode||!calOn()||document.hidden||vid.readyState<2||!vid.videoWidth||camSideways()||$('live').classList.contains('dragging')||cwDrag) return;
+  if(!cwBad && !camMoved && (cwN=!cwN)) return;                // all quiet: once a second is enough
+  if(S.lines.some(l=>det[l.id]&&det[l.id].active&&!(camLastT-det[l.id].from>.5))) return;   // someone is in a gate: every frame counts (a gate that stays on isn't a runner)
+  try{
+    const key=cwKey(); if(!camRef||camRef.key!==key){ if(!sessCal && liveMode!=='time') return; camRef=cwMake(); camSet(false); return; }
+    const d=cwShift(); if(d==null) return;
+    if(d>=CW_FAR){ cwOk=0; cwBad+= d===99 ? .6 : 1; if(cwBad>=4&&!camMoved) camSet(true); }
+    else { cwBad=0; if(d<=CW_BACK){ cwOk++; if(!camMoved) cwGoodT=camLastT; else if(cwOk>=3) camSet(false,true); } }
+  }catch(e){}
+}
+setInterval(cwTick,500);
+['pointerdown','pointerup','pointercancel'].forEach(t=>addEventListener(t,e=>{ cwDrag= t==='pointerdown'&&!!(e.target.closest&&e.target.closest('#stage')); },true));
+function camSet(on,back){
+  cwBad=cwOk=0; if(on===camMoved) return; camMoved=on;
+  if(on){ if(armed) resetDetection(); if(liveMode==='time'){ buzz([90,70,90]); beep(440,.14); beep(330,.22,.17); } }
+  else { resetBg(); if(back&&liveMode==='time'){ beep(880,.08); toast('Camera is back in place'); } }
+  renderLive(); setStatus();
+}
+// the last finished run ended after the camera was last seen in its place
+const runMoved=()=>camMoved && cwGoodT!=null && Object.values(crossings).some(t=>t>cwGoodT);
+const movedHTML=()=>`<div class="rc-k"><i></i>Timing paused</div><div class="rc-name">Camera moved</div><div class="rc-sub">The gates aren't on your cones now, so timing is paused. Move it back, or mark again.</div><div class="row"><button class="btn btn-primary btn-lg" data-rc="remark">Mark again</button><button class="btn btn-lg" data-rc="still">It's fine</button></div>`;
 function finalizeOpen(){ for(const l of [...S.lines].sort((a,b)=>a.d-b.d)){ const st=det[l.id]; if(st&&st.active&&st.samples.length) finalize(l,st); } }
 
 let lastRvfc=0, rvfcId=null;
@@ -3530,7 +3610,7 @@ function waitForPicture(){
     if(!calOn()){ $('railAlign').querySelector('.rtabs button')?.click(); startCal(); } else renderStageMsg();
   },300);
 }
-function goTiming(){ sessCal=true; postCal=null; setLiveMode('time'); if(liveMode==='time' && !timingOn) toggleTiming(); }
+function goTiming(){ if(camMoved){ camRef=null; camMoved=false; } sessCal=true; postCal=null; setLiveMode('time'); if(liveMode==='time' && !timingOn) toggleTiming(); }
 function endSession(force){
   const busy=timingOn||armed||phase()==='done';
   if(busy && !force && !isArmed('end')){ confirmTap('end',()=>{},()=>{ const a=isArmed('end'); $('lvEndText').textContent=a?'Tap again to end':'End session'; const sh=document.querySelector('#lvEnd .endshort'); if(sh) sh.textContent=a?'Tap again':'End'; $('lvEnd').classList.toggle('arm',a); }); return; }
@@ -3597,6 +3677,7 @@ function setStatus(){
   if(liveMode==='align' && !armed){ cls='align'; t=calMode?(noLane()?'Aligning · mark your cones':'Aligning · mark the lane'):'Aligning camera'; }
   else t={off:'Timing off', ready:S.athlete?`Up next · ${S.athlete.split(' ')[0]}`:'Ready · Tap the next athlete', needsrc:S.src==='file'?`Up next · ${(S.athlete||'').split(' ')[0]} · Upload the video`:'Ready · Turn on the camera', cue:'Video ready · Tap Time this video',
     rec:n===0?'Recording · Waiting for runners':`Recording · ${n} of ${N} gates`, done:isPv()?'Jump complete · Save or discard':'Run complete · Save or discard', saved:'Saved · Tap the next athlete'}[ph];
+  if(camMoved&&liveMode==='time'&&ph!=='done'){ cls='moved'; t='Camera moved · Timing paused'; }
   el.className='status '+cls;
   const k=t.indexOf(' · '); $('statusText').innerHTML= k<0 ? esc(t) : `${esc(t.slice(0,k))}<span class="st-x"> · ${esc(t.slice(k+3))}</span>`;
   $('live').classList.toggle('rec',ph==='rec');
@@ -3641,6 +3722,7 @@ function renderDock(){
   else if(!calOn()){ mid=say(lanePic(0,false),'4 quick taps',noLane()?'Tap the base of each cone':'Tap where the lane lines meet your cones'); b=go('calGo','Start marking'); }
   else if(laneBad(S.cal.pts)){ mid=say(gp(),BAD_T[laneBad(S.cal.pts)],'Drag the dots onto your cones'); b=alt('calGo','Start over'); }
   else if(postCal==='third'){ mid=say(gp(),`Cone at ${esc(gLab(ds[0]))}?`,'Mark it too for the best accuracy'); b=alt('goTiming','Skip')+go('calMid','Mark it'); }
+  else if(camMoved){ mid=say(lanePic(0,false),'Camera moved','It isn\'t where you set it'); b=alt('keepCal','It\'s fine')+go('calGo','Mark again'); }
   else if(!sessCal){ mid=say(gateStep(),'','Lines still on your cones?'); b=alt('calGo','Mark again')+go('keepCal','Start timing'); }
   else { mid=say(gateStep(),'',isPv()&&isBoard()?'Board off? Drag a dot':isPv()?'Mark off? Drag a dot':'Gate off? Drag a dot'); b=alt('calGo','Start over')+go('goTiming','Start timing'); }
   if(dkLast!==mid||!$('dkMid').firstChild){ dkLast=mid; $('dkMid').innerHTML=mid; }
@@ -3836,9 +3918,11 @@ let cardPh='';
 function renderRunCard(){
   const ph=phase(), c=$('runCard'), who=S.athlete;
   c.className='runcard '+ph+(justSaved&&ph!=='saved'?' hassaved':'');
-  const g=currentGates(), a=analyze(g,S.mode==='fly'?S.fly:null);
+  const g=currentGates(), a=analyze(g,S.mode==='fly'?S.fly:null), mv=camMoved&&liveMode==='time'&&ph!=='done';
+  c.classList.toggle('moved',mv); $('stage').classList.toggle('moved',camMoved&&liveMode==='time');
   let h='';
-  if(ph==='off') h=`<div class="rc-k"><i></i>Timing off</div><div class="rc-msg">Tap <b>Start timing</b>. Each run records only after you pick who's running, so nothing is timed by accident.</div>`;
+  if(mv) h=movedHTML();
+  else if(ph==='off') h=`<div class="rc-k"><i></i>Timing off</div><div class="rc-msg">Tap <b>Start timing</b>. Each run records only after you pick who's running, so nothing is timed by accident.</div>`;
   else if(ph==='ready') h=`<div class="rc-k"><i></i>Ready</div><div class="rc-name">Tap the next athlete</div><div class="rc-sub">Recording starts the moment you pick who's running, in any order.</div>`;
   else if(ph==='cue') h=`<div class="rc-k"><i></i>Video ready</div><div class="rc-name">${esc(who)}</div><div class="rc-sub">If the start is shaky, scrub past it and tap <b>Start here</b> above the video. You can also mark where to stop.</div><button class="btn btn-primary btn-lg" data-rc="go">Time this video</button>`;
   else if(ph==='needsrc') h=`<div class="rc-k"><i></i>Up next</div><div class="rc-name">${esc(who)}</div><div class="rc-sub">${S.src==='file'?'Upload their video. Timing starts when it loads.':'Turn on the camera to start recording.'}</div><button class="btn btn-primary btn-lg" data-rc="${S.src==='file'?'upload':'cam'}">${S.src==='file'?'Upload video':'Turn on camera'}</button>`;
@@ -3869,7 +3953,8 @@ function renderRunCard(){
       ${source==='file'?fixGatesHTML():''}`;
   }
   else if(ph==='saved') h=`<div class="rc-k"><i></i>Saved</div><div class="rc-name sv"><span>${esc(justSaved.name.split(' ')[0])}<span class="ln">${esc(shortName(justSaved.name).split(' ').slice(1).join(' '))}</span></span> <span class="num">${justSaved.txt}</span></div>${prHTML(justSaved)}<div class="rc-sub">${timingOn?'Tap the next athlete to record their run.':'Tap Start timing to record more runs.'}</div><div class="row"><button class="btn" data-rc="undo">Undo<span class="ln">save</span></button>${clipBtnHTML(justSaved.id).replace("Share clip",`Share<span class="ln">clip</span>`)}</div>`;
-  if(justSaved && ph!=='saved') h=`<div class="rc-saved"><span>Saved · <b>${esc(justSaved.name.split(' ')[0])}</b> · <span class="num">${justSaved.txt}</span>${justSaved.pr?' <span class="prchip">New PR</span>':''}</span><span class="row" style="gap:6px;flex-wrap:nowrap">${hasClip(justSaved.id)?`<button class="btn btn-sm" data-clip="${justSaved.id}">Clip</button>`:''}<button class="btn btn-sm" data-rc="undo">Undo</button></span></div>`+h;
+  if(ph==='done'&&camMoved) h=`<div class="rc-mv">${runMoved()?'Camera moved. This time may be wrong.':'Camera moved after this run.'}</div>`+h;
+  if(justSaved && ph!=='saved' || justSaved && mv) h=`<div class="rc-saved"><span>Saved · <b>${esc(justSaved.name.split(' ')[0])}</b> · <span class="num">${justSaved.txt}</span>${justSaved.pr?' <span class="prchip">New PR</span>':''}</span><span class="row" style="gap:6px;flex-wrap:nowrap">${hasClip(justSaved.id)?`<button class="btn btn-sm" data-clip="${justSaved.id}">Clip</button>`:''}<button class="btn btn-sm" data-rc="undo">Undo</button></span></div>`+h;
   c.innerHTML=h; fitNames(c);
   if(ph!==cardPh){ cardPh=ph; if(ph==='rec'||ph==='done'||ph==='saved') $('rail').scrollTop=0; }   // the new time is always on screen
 }
@@ -3881,6 +3966,8 @@ $('runCard').onclick=e=>{
   else if(a==='discard') discardRun();
   else if(a==='end') endRunNow();
   else if(a==='cancel') cancelRun();
+  else if(a==='remark'){ armed=false; resetDetection(); if(timingOn) toggleTiming(); setLiveMode('align'); startCal(); }
+  else if(a==='still'){ camRef=null; camSet(false); }
   else if(a==='undo') undoSave();
   else if(a==='upload') $('file').click();
   else if(a==='cam') startCamera();
