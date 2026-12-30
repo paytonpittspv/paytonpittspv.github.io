@@ -260,16 +260,17 @@ input[type=range]{accent-color:var(--brand);width:100%;min-height:30px;margin:0}
 .pro-feats svg{color:#F59A5B;margin-top:1px}
 .pro-feats b{display:block;font-size:16px}.pro-feats span{display:block;color:var(--muted);font-size:14.5px;line-height:1.4}
 .pro-free{margin:10px 0 16px}
-/* phones: titles only, so the plans and the trial button are on screen without scrolling */
+/* phones: smaller, with every line still explained; two columns when the phone is sideways */
 @media (max-width:600px), (max-height:760px){
   .pro-hero h2{font-size:clamp(24px,6.4vw,30px);margin:2px 0 6px}
   .pro-why{font-size:14.5px}
   .pro-feats{margin:10px 0 4px;gap:7px}
   .pro-feats li{grid-template-columns:18px 1fr;gap:9px}.pro-feats svg{width:18px;height:18px}
-  .pro-feats b{font-size:15px}.pro-feats span{display:none}
+  .pro-feats b{font-size:15px;line-height:1.25}.pro-feats span{font-size:13px;line-height:1.3}
   .pro-free{margin:6px 0 10px;font-size:12.5px}
   .pro-plan{padding:10px 12px}
 }
+@media (max-height:500px) and (min-width:601px){ .pro-feats{grid-template-columns:1fr 1fr;gap:9px 16px} }
 .pro-plans{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
 .pro-plan{display:grid;gap:3px;align-content:start;text-align:left;padding:14px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface-2);color:var(--ink)}
 .pro-plan b{font-size:15px}.pro-plan span{font-size:17px;font-weight:700}.pro-plan small{color:var(--muted);font-size:12.5px}
@@ -5574,12 +5575,13 @@ const PRO_WHY={
 const HS240 = () => { try{ return window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform()==='ios'; }catch(e){ return false; } };
 const PRO_FEATS=[
   [`Up to ${PRO_CFG.proGates} gates`,'More splits in every run.'],
-  ['Steps in every event','Step length, rate and contact; takeoff and board in the jumps.'],
-  ['Your whole team','Unlimited athletes and an automatic running order.'],
-  ['PRs and compare','A New PR moment, and any two runs side by side.'],
-  ['Pro clips','Square and landscape, with a live speed curve.'],
-  ['Pro camera', HS240() ? '240 fps runs, and perspective taps that click onto the lines.' : 'Perspective taps that click onto the lines, and 240 fps runs in the iPhone and iPad app.'],
-  ['Reports and full history','Practice reports, CSV export and every session.']];
+  ['Steps','Step length, step rate and ground contact.'],
+  ['Your whole team','Unlimited athletes in a running order.'],
+  ['PRs and compare','See new PRs, and two runs side by side.'],
+  ['Square and wide videos','Share a run with a live speed curve on it.'],
+  ['Easier lane marking','Your taps click onto the painted lines.'],
+  ...(HS240()?[['240 fps camera','More exact times.']]:[]),
+  ['Reports and full history','Every session, practice reports and CSV.']];
 let proPlan='annual', proWhy='settings', proBusy=false, proMsg='';
 let proCodeOpen=false;
 const reviewOK = () => Store.native() && Store.platform()==='android';
