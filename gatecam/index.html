@@ -1436,6 +1436,19 @@ body:not(.live-on):has(#v-timer:not([hidden]) .setup > [data-step]:not([hidden])
 .wide #setMenu:not([hidden]){max-width:1000px;display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start;margin:4px auto 0}.wide #setHead{padding-top:8px;max-width:1000px;margin-inline:auto}.wide #setMenu>.sgroup{margin:0}.wide #setMenu>:not(.sgroup){grid-column:1/-1}
 }
 
+/* watching a run, or two together: always dark, the picture as big as it goes */
+.watch{position:fixed;inset:0;z-index:85;background:#0C0812;color:#fff;display:flex;flex-direction:column;padding:calc(8px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));gap:8px}.watch[hidden]{display:none}
+.wt-top{display:flex;align-items:center;gap:8px}.wt-top>b{flex:1;font:800 18px/1 var(--f-disp);text-align:center}.wt-b{min-height:42px;padding:0 16px;border-radius:12px;border:1px solid #4A3D61;background:#261E33;color:#fff;font:700 15px/1 var(--f-body)}.wt-b[hidden]{display:none}
+.wt-vids{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.wt-v{margin:0;flex:1;min-height:0;min-width:0;display:flex;flex-direction:column;gap:6px;container-type:size}
+.wt-f{position:relative;margin:auto auto 0;aspect-ratio:var(--ar);width:min(100cqw,calc((100cqh - 48px)*var(--ar)));border-radius:10px;overflow:hidden;background:#1E1729}.wt-f video,.wt-f svg{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
+.wt-f line{stroke:#fff;stroke-opacity:.6;stroke-width:3;vector-effect:non-scaling-stroke}.wt-f line.hit{stroke:#FFC933;stroke-opacity:1}
+.wt-v figcaption{margin:0 auto auto;width:min(100cqw,calc((100cqh - 48px)*var(--ar)));min-height:42px;display:flex;align-items:center;justify-content:space-between;gap:10px}.wt-v figcaption span{min-width:0}.wt-v figcaption b{display:block;font-size:16px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wt-v small{color:#B9AECB;font-size:13px}.wt-v strong{font:800 36px/1 var(--f-disp)}.wt-v strong.dn{color:#FFC933}
+.wt-ctl{display:flex;align-items:center;gap:12px;width:100%;max-width:900px;margin:0 auto}.wt-play{flex:none;width:52px;height:52px;border:0;border-radius:50%;background:#7451C2;display:grid;place-items:center}.wt-play svg{width:28px;height:28px;fill:#fff}.wt-ctl input{flex:1;min-width:0;height:40px;accent-color:#B48BF2}
+.wt-sp{display:flex;border:1px solid #4A3D61;border-radius:12px;overflow:hidden;flex:none}.wt-sp button{min-width:42px;min-height:42px;border:0;background:#261E33;color:#fff;font:700 15px/1 var(--f-body)}.wt-sp button[aria-pressed="true"]{background:#fff;color:#1B1427}
+.wt-pick{position:absolute;inset:0;z-index:2;background:#0C0812;padding:inherit;overflow-y:auto}.wt-pick[hidden]{display:none}.wt-ph{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;font-size:18px}.wt-pick .cmp-pick{background:#261E33;border-color:#4A3D61;color:#fff}.wt-pick .cmp-pick small{color:#B9AECB}
+@media (orientation:landscape){.wt-vids{flex-direction:row}.wt-pick .cmp-list{display:grid;grid-template-columns:1fr 1fr}}
+.hasv{font-style:normal;font-weight:700;color:var(--brand-text)}
 #live:not(.align) .stage.moved::after{content:"";position:absolute;inset:0;border:5px solid var(--danger);pointer-events:none;z-index:6}
 .runcard.moved{border-color:var(--danger)!important;box-shadow:inset 5px 0 0 var(--danger)!important}.runcard.moved .rc-k,.runcard.moved .rc-name{color:var(--danger)}.runcard.moved .rc-k~.rc-name{margin:0}
 .status.moved{background:var(--danger)!important;color:#fff!important}.status.moved i{background:#fff!important}
@@ -1687,11 +1700,16 @@ b.addEventListener('click',go);b.addEventListener('keydown',function(e){if(e.key
         <button class="btn" id="bkRestore">Restore pasted text</button>
       </div>
       <textarea class="inp" id="bkText" rows="3" placeholder="Paste a backup here, then tap Restore pasted text."></textarea>
-      <p class="help" id="bkMsg">A backup holds your roster, saved runs, gates and camera alignment. Videos are not included. Restoring replaces what's in the app now.</p>
+      <p class="help" id="bkMsg">A backup holds your roster, saved runs, gates and camera alignment. Run videos are not included. Restoring replaces what's in the app now.</p>
+    </section>
+    <section class="card" data-ss="data">
+      <h2 class="card-t">Run videos</h2>
+      <p class="help" id="vidMsg"></p>
+      <div class="row"><button class="btn" id="vidSw"></button><button class="btn btn-danger" id="vidDel">Delete videos</button></div>
     </section>
     <section class="card" data-ss="data">
       <h2 class="card-t">Delete everything</h2>
-      <p class="help">Erases every athlete, run and setting on this device. It can't be undone, so save a backup first. A Pro subscription isn't affected.</p>
+      <p class="help">Erases every athlete, run, video and setting on this device. It can't be undone, so save a backup first. A Pro subscription isn't affected.</p>
       <div class="row"><button class="btn btn-danger" id="wipe">Delete all data</button></div>
     </section>
     <section class="card" data-ss="help">
@@ -1860,6 +1878,12 @@ tabs($('railAlign'),'align');tabs($('railTime'),'time');})();</script>
   </div>
 </div>
 
+<div class="watch" id="watch" role="dialog" aria-modal="true" aria-label="Watch runs" hidden>
+  <div class="wt-top"><button class="wt-b" id="wtX">Done</button><b id="wtT"></b><button class="wt-b" id="wtAdd">Side by side</button><button class="wt-b" id="wtShare">Share</button></div>
+  <div class="wt-vids" id="wtV"></div>
+  <div class="wt-pick" id="wtPick" hidden></div>
+  <div class="wt-ctl"><button class="wt-play" id="wtPlay" aria-label="Play"></button><input type="range" id="wtSeek" min="0" max="1000" value="0" aria-label="Move through the run"><div class="wt-sp" id="wtSp"><button data-r="1">1×</button><button data-r="0.5">½</button><button data-r="0.25">¼</button></div></div>
+</div>
 <div class="sheet" id="clipSheet" hidden>
   <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="clipT">
     <div class="sheet-head"><span class="eyebrow" id="clipT">Share clip</span><button class="btn" data-close>Done</button></div>
@@ -3851,7 +3875,7 @@ function saveRun(){
 }
 function undoSave(){
   if(!justSaved) return;
-  const nm=justSaved.name; S.runs=S.runs.filter(r=>r.id!==justSaved.id); justSaved=null;
+  const nm=justSaved.name; S.runs=S.runs.filter(r=>r.id!==justSaved.id); justSaved=null; vidPrune();
   if(armed){ armed=false; resetDetection(); }
   if(S.roster.includes(nm)){ S.athlete=nm; S.lineNext=nm; }
   save(); toast(`Save undone · ${nm.split(' ')[0]} can run again`);
@@ -4064,7 +4088,7 @@ function renderSessLog(){
 }
 $('sessLog').onclick=e=>{
   const id=e.target.closest('[data-dellog]')?.dataset.dellog; if(!id) return;
-  confirmTap('log'+id,()=>{ S.runs=S.runs.filter(r=>r.id!==id); if(justSaved&&justSaved.id===id) justSaved=null; save(); renderTime(); setStatus(); toast('Run deleted'); },renderSessLog);
+  confirmTap('log'+id,()=>{ S.runs=S.runs.filter(r=>r.id!==id); if(justSaved&&justSaved.id===id) justSaved=null; vidPrune(); save(); renderTime(); setStatus(); toast('Run deleted'); },renderSessLog);
 };
 function renderTime(){
   if(!liveOpen) return;
@@ -4673,7 +4697,7 @@ function repTiles(r){
     const M=r.steps&&r.steps.c?sprintStepM(r.steps.c):null;
     if(M){ T.push(tile('Step length',f2(M.len),'m')); T.push(tile('Step rate',f2(M.rate),'/s',M.ct?`contact ${Math.round(M.ct*1000)} ms`:'')); }
   }
-  return `<div class="sr-more"><div class="rtiles">${T.join('')}</div><div class="row sr-acts"><button class="btn" data-open="${r.id}">All the details</button><button class="btn" data-reprep="${r.id}">Report</button></div></div>`;
+  return `<div class="sr-more"><div class="rtiles">${T.join('')}</div><div class="row sr-acts">${hasClip(r.id)?`<button class="btn" data-watch="${r.id}">Watch</button>`:''}<button class="btn" data-open="${r.id}">All the details</button><button class="btn" data-reprep="${r.id}">Report</button></div></div>`;
 }
 function sessBoardHTML(dr,side){
   const rs0=dr.slice().sort((a,b)=>new Date(a.date)-new Date(b.date)), who=[...new Set(rs0.map(r=>r.athlete))];
@@ -4740,7 +4764,7 @@ $('resBody').onclick=e=>{
   const rr=e.target.closest('[data-reprep]'); if(rr){ const run=S.runs.find(x=>x.id===rr.dataset.reprep); if(run){ $('reportBody').innerHTML=`<div class="rprep">${repReportHTML(run)}</div>`; $('rpT').textContent='Run report'; $('rpSave').hidden=true; $('rpPrint').hidden=inClaude(); openSheet('reportSheet'); } return; }
   const sd=e.target.closest('[data-day]'); if(sd){ S.res.day=sd.dataset.day; S.res.open=true; S.res.ev='all'; S.res.pole='all'; save(); renderResults(); window.scrollTo(0,0); return; }
   const hb=e.target.closest('[data-hide]'); if(hb){ const k=hb.dataset.hide; resHidden.has(k)?resHidden.delete(k):resHidden.add(k); renderResults(); return; }
-  const dl=e.target.closest('[data-delrun]'); if(dl){ const id=dl.dataset.delrun; confirmTap('rd'+id,()=>{ S.runs=S.runs.filter(r=>r.id!==id); save(); renderResults(); toast('Run deleted from Results and Athletes'); },renderResults); return; }
+  const dl=e.target.closest('[data-delrun]'); if(dl){ const id=dl.dataset.delrun; confirmTap('rd'+id,()=>{ S.runs=S.runs.filter(r=>r.id!==id); vidPrune(); save(); renderResults(); toast('Run deleted from Results and Athletes'); },renderResults); return; }
   const op=e.target.closest('[data-open]'); if(op){ openRun(op.dataset.open); return; }
   const ex=e.target.closest('[data-exp]'); if(ex){ resOpen = resOpen===ex.dataset.exp ? null : ex.dataset.exp; renderResults(); }
 };
@@ -5029,6 +5053,7 @@ function cmpHTML(A,B){
   const sp=(r,a,b)=>headline(r).a.splits.find(x=>Math.abs(x.a-a)<1e-6&&Math.abs(x.b-b)<1e-6);
   const splitRows=segs.map(([a,b])=>{ const x=sp(A,a,b), y=sp(B,a,b); return row(segLab(a,b,pv),x&&x.dt,y&&y.dt,true,2,'s'); }).join('');
   return `<div class="cmp-head"><button class="btn btn-sm" id="cmpBack">‹ Back</button><span class="eyebrow">Compare</span></div>
+    ${hasClip(A.id)&&hasClip(B.id)?`<button class="btn btn-primary btn-lg" data-watch="${A.id}" data-with="${B.id}">Watch side by side</button>`:''}
     <div class="cmp-whos">${who(A,0)}${who(B,1)}</div>
     <div class="cmp-tbl"><div class="cmp-row cmp-th"><span></span><span>Run 1</span><span>Run 2</span></div>${tiles}</div>
     <div><div class="field-h" style="font-size:16px">Speed over distance</div><div class="chartbox">${cmpChartSVG(rs,chartW($('runBody')))}</div></div>
@@ -5040,7 +5065,7 @@ function renderRunSheet(){
   if(cmpRun){ const B=S.runs.find(x=>x.id===cmpRun); if(B){ $('runSheetT').textContent='Compare runs'; $('runBody').innerHTML=cmpHTML(r,B); return; } cmpRun=null; }
   if(cmpPick){ const C=cmpCands(r); $('runSheetT').textContent='Compare with';
     $('runBody').innerHTML=`<div class="cmp-head"><button class="btn btn-sm" id="cmpBack">‹ Back</button><span class="eyebrow">Pick a run to compare with ${esc(r.athlete.split(' ')[0])}'s</span></div>
-      ${C.length?`<div class="cmp-list">${C.map(x=>`<button class="cmp-pick" data-cmp="${x.id}"><b>${esc(x.athlete)}</b><span class="num">${esc(resText(x))}</span><small>${esc(runEv(x))}${x.pole?' · pole':''} · ${fmtDate(x.date,{month:'short',day:'numeric',year:'numeric'})}</small></button>`).join('')}</div>`:'<p class="help">No other runs of this event yet. Time another one to compare.</p>'}`; return; }
+      ${C.length?`<div class="cmp-list">${C.map(x=>`<button class="cmp-pick" data-cmp="${x.id}"><b>${esc(x.athlete)}</b><span class="num">${esc(resText(x))}</span><small>${hasClip(x.id)?'<em class="hasv">Video</em> · ':''}${esc(runEv(x))}${x.pole?' · pole':''} · ${fmtDate(x.date,{month:'short',day:'numeric',year:'numeric'})}</small></button>`).join('')}</div>`:'<p class="help">No other runs of this event yet. Time another one to compare.</p>'}`; return; }
   $('runSheetT').textContent='Run report';
   const H=headline(r), a=H.a, E=errInfo(r.dt,r.dd), isFly=r.mode!=='sprint'&&a.flyBest;
   const vErr=a.top?errSpeed(E,a.top.v,a.top.b-a.top.a,a.top.dt):null;
@@ -5095,7 +5120,7 @@ $('runBody').addEventListener('click',e=>{
     navigator.clipboard?.writeText(txt).then(()=>toast('Splits copied'),()=>toast('Copy is blocked here'));
     return;
   }
-  if(e.target.closest('#rDel')) confirmTap('sheetdel',()=>{ S.runs=S.runs.filter(x=>x.id!==r.id); save(); closeSheet($('runSheet')); refreshViews(); toast('Run deleted'); },renderRunSheet);
+  if(e.target.closest('#rDel')) confirmTap('sheetdel',()=>{ S.runs=S.runs.filter(x=>x.id!==r.id); vidPrune(); save(); closeSheet($('runSheet')); refreshViews(); toast('Run deleted'); },renderRunSheet);
 });
 
 /* =========================================================
@@ -5130,14 +5155,20 @@ function renderSettings(){
       <div class="sgroup">${M.map(([k,t,d])=>`<button class="srow" data-ss-open="${k}">${SET_ICON[k]}<span class="srt"><b>${t}</b><span>${d}</span></span><span class="chev">›</span></button>`).join('')}</div>`; }
   qa('#setPages [data-ss]').forEach(c=>c.hidden=c.dataset.ss!==sec);
   if(sec==='athletes') renderAthletes();
+  if(sec==='data') renderVids();
   if(sec==='about'){ $('abtV').textContent=`GateCamLive ${APP_VERSION} · Made by DAR Sports Lab LLC`; $('mailUs').href=`mailto:support@darsportslab.com?subject=${encodeURIComponent('GateCamLive '+APP_VERSION)}`; }
   renderPlan();
   pressed('#thSeg [data-th]', b=>b.dataset.th===(S.theme||'system'));
   pressed('#autoSeg [data-auto]', b=>(b.dataset.auto==='1')===!!S.autoSave);
   pressed('#sndSeg [data-snd]', b=>(b.dataset.snd==='1')===!!S.sound);
 }
+function renderVids(){ const u=vidUse();
+  $('vidMsg').textContent=(S.noVids?'New runs are timed without keeping their video. ':'Every run you save keeps its video on this phone, so you can watch or post it later. ')+(u.n?`${plural(u.n,'video')}, ${mb(u.b)}.`:'None saved yet.')+(S.noVids?'':` Past ${mb(VID_MAX)} the oldest are removed.`);
+  $('vidSw').textContent=S.noVids?'Start saving videos':'Stop saving videos'; $('vidDel').hidden=!u.n; $('vidDel').textContent=isArmed('vids')?'Tap again to delete them':'Delete videos'; }
+$('vidSw').onclick=()=>{ S.noVids=!S.noVids; save(); renderVids(); };
+$('vidDel').onclick=()=>confirmTap('vids',()=>{ clipStore.clear(); VDB.clear().catch(()=>{}); renderVids(); toast('Videos deleted. Your times are kept.'); },renderVids);
 // everything on this device, except a Pro purchase and having seen the walkthrough
-$('wipe').onclick=()=>confirmTap('wipe',()=>{ if(liveOpen) endSession(true); clipStore.clear(); if(clipOut){ URL.revokeObjectURL(clipOut.url); clipOut=null; }
+$('wipe').onclick=()=>confirmTap('wipe',()=>{ if(liveOpen) endSession(true); clipStore.clear(); VDB.clear().catch(()=>{}); if(clipOut){ URL.revokeObjectURL(clipOut.url); clipOut=null; }
     try{ localStorage.removeItem('gatecam.wheelUnit'); }catch(e){}
     S=defaults(); save(); applyTheme(); updTrig(); resetDetection(); hCache.key=''; $('bkText').value=''; renderSettings(); showTab('home'); toast('All data deleted from this device',3000); },
   ()=>{ $('wipe').textContent=isArmed('wipe')?'Tap again to delete it all':'Delete all data'; });
@@ -5566,13 +5597,42 @@ const Store={
 /* ---------- shareable clips (free, every clip carries the GateCamLive name): the run's video with the gates, a running clock and the splits on it ---------- */
 const CLIP_MAX=8;
 const clipStore=new Map();          // run id -> where its video is and what to draw
+/* ---------- run videos kept on this device (IndexedDB, never sent anywhere) ----------
+   'meta' holds what to draw plus the size, 'video' the picture itself, so the list loads without touching the videos.
+   The newest are kept: past VID_MAX, or 40% of what the browser allows, the oldest go first. */
+const VID_MAX=2e9;
+const VDB={p:null,
+  open(){ return this.p||(this.p=new Promise((res,rej)=>{ const q=indexedDB.open('gatecam-videos',1); q.onupgradeneeded=()=>{ q.result.createObjectStore('meta',{keyPath:'id'}); q.result.createObjectStore('video'); }; q.onsuccess=()=>res(q.result); q.onerror=()=>rej(q.error); }).catch(e=>{ this.p=null; throw e; })); },
+  async tx(mode,f){ const db=await this.open(); return new Promise((res,rej)=>{ const t=db.transaction(['meta','video'],mode); let out; const q=f(t.objectStore('meta'),t.objectStore('video')); if(q) q.onsuccess=()=>{ out=q.result; }; t.oncomplete=()=>res(out); t.onerror=t.onabort=()=>rej(t.error); }); },
+  all(){ return this.tx('readonly',m=>m.getAll()); }, video(id){ return this.tx('readonly',(m,v)=>v.get(id)); },
+  put(o,b){ return this.tx('readwrite',(m,v)=>{ m.put(o); v.put(b,o.id); }); },
+  del(ids){ return ids.length?this.tx('readwrite',(m,v)=>{ ids.forEach(id=>{ m.delete(id); v.delete(id); }); }):Promise.resolve(); },
+  clear(){ return this.tx('readwrite',(m,v)=>{ m.clear(); v.clear(); }); }};
+const vidRec=o=>({...o, saved:true, get src(){ return VDB.video(o.id).then(b=>b?{blob:b,off:o.off,mime:o.mime}:null); }});
+const vidUse=()=>{ let n=0,b=0; for(const c of clipStore.values()) if(c.saved){ n++; b+=c.size||0; } return {n,b}; };
+const mb=b=>b>=1e9?(b/1e9).toFixed(1)+' GB':Math.max(1,Math.round(b/1e6))+' MB';
+async function vidSave(id){
+  const c=clipStore.get(id); if(!c||c.saved||S.noVids||!window.indexedDB) return;
+  try{ const x=await c.src, b=x&&(x.file||x.blob); if(!b||!b.size||!S.runs.some(r=>r.id===id)) return;
+    let cap=VID_MAX; try{ const q=await navigator.storage.estimate(); if(q.quota) cap=Math.min(cap,q.quota*.4); }catch(e){}
+    if(b.size>cap/3) return;   // a very long upload: it stays in the phone's own library
+    let left=cap-b.size; const old=[...clipStore.entries()].filter(([,v])=>v.saved).sort((p,q)=>q[1].at-p[1].at), out=[]; for(const [k,v] of old){ left-=v.size; if(left<0) out.push(k); }
+    await VDB.del(out); out.forEach(k=>clipStore.delete(k));
+    const o={id,off:x.off||0,mime:x.mime||b.type,segs:c.segs,slow:c.slow,ar:c.ar,pv:c.pv,size:b.size,at:Date.now()};
+    await VDB.put(o,x.file?new Blob([b],{type:b.type}):b); if(S.runs.some(r=>r.id===id)) clipStore.set(id,vidRec(o)); else VDB.del([id]);
+    try{ navigator.storage.persist&&navigator.storage.persist(); }catch(e){}
+  }catch(e){}   // no room: the video still works until the app closes
+}
+// a deleted run takes its video with it
+function vidPrune(){ const ids=new Set(S.runs.map(r=>r.id)), gone=[...clipStore.keys()].filter(k=>!ids.has(k)); gone.forEach(k=>clipStore.delete(k)); if(gone.length) VDB.del(gone).catch(()=>{}); }
+if(window.indexedDB) VDB.all().then(L=>{ (L||[]).forEach(o=>{ if(!clipStore.has(o.id)) clipStore.set(o.id,vidRec(o)); }); if(S.runs.length) vidPrune(); if(L&&L.length){ refreshViews(); } }).catch(()=>{});
 let camRec=null, camClipP=null, curFile=null, clipBusy=false;
 function clipMime(audio){ if(!window.MediaRecorder||!MediaRecorder.isTypeSupported) return '';
   const L= audio ? ['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1,mp4a.40.2','video/mp4;codecs=avc1.42E01E,opus','video/mp4;codecs=avc1,opus','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm']
                  : ['video/mp4;codecs=avc1.42E01E','video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'];
   for(const m of L) if(MediaRecorder.isTypeSupported(m)) return m; return ''; }
 const clipOK = () => !!(window.MediaRecorder && HTMLCanvasElement.prototype.captureStream);
-// live camera: record each run from the moment it's armed; a long wait before the run starts over every 45 s
+// live camera: record each run from the moment it's armed; a long wait before the run starts over every 25 s, so saved videos stay small
 function camRecStart(){
   camRecDrop(); camClipP=null;
   if(source!=='camera' || !stream || !clipOK()) return;
@@ -5587,7 +5647,7 @@ function camRecCut(){
   const r=camRec; camRec=null; if(!r){ camClipP=null; return; }
   camClipP=new Promise(res=>setTimeout(()=>{ r.mr.onstop=()=>res(r.t0!=null&&r.chunks.length?{blob:new Blob(r.chunks,{type:r.mime}),off:r.t0,mime:r.mime}:null); try{ r.mr.stop(); }catch(e){ res(null); } },1300));
 }
-setInterval(()=>{ if(camRec && armed && !Object.keys(crossings).length && performance.now()-camRec.p0>45000) camRecStart(); },5000);
+setInterval(()=>{ if(camRec && armed && !Object.keys(crossings).length && performance.now()-camRec.p0>25000) camRecStart(); },5000);
 // on save: remember the video and everything the clip draws
 function clipKeep(run){
   if(!clipOK()) return;
@@ -5596,13 +5656,63 @@ function clipKeep(run){
   if(!src) return;
   const segs=S.lines.map(l=>({id:l.id, d:+l.d, t:crossings[l.id], seg:gateSeg(l)})).filter(g=>g.t!=null).sort((a,b)=>a.t-b.t);
   clipStore.set(run.id,{src, segs, slow:S.slow||1, ar:vid.videoWidth&&vid.videoHeight?vid.videoHeight/vid.videoWidth:9/16, pv:run.mode==='pv'});
-  if(clipStore.size>CLIP_MAX) clipStore.delete(clipStore.keys().next().value);
+  { const mem=[...clipStore].filter(([,c])=>!c.saved); if(mem.length>CLIP_MAX) clipStore.delete(mem[0][0]); }
+  vidSave(run.id);
 }
 const hasClip = id => clipStore.has(id);
 function clipBtnHTML(id,cls='btn'){
-  return hasClip(id)?`<button class="${cls}" data-clip="${id}">Share clip</button>`:'';
+  return hasClip(id)?`<button class="${cls}" data-watch="${id}">Watch</button><button class="${cls}" data-clip="${id}">Share clip</button>`:'';
 }
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-clip]'); if(!b) return; e.preventDefault(); openClip(b.dataset.clip); });
+/* ---------- watch a saved run, or two side by side: both start at their first gate ---------- */
+let W=null;
+const wtHit=(it,p)=>it.c.segs.filter(g=>(g.t-it.c.segs[0].t)/it.c.slow<=p+1e-3).length;
+async function openWatch(a,b){
+  const ids=[a,b].filter(Boolean); if(!ids.every(id=>hasClip(id)&&S.runs.some(r=>r.id===id))) return; if(b&&!isPro()){ openPaywall('compare'); return; }
+  closeWatch(true); const my=W={ids,it:[],pos:0,rate:1,on:false,raf:0}; $('watch').hidden=false; $('wtPick').hidden=true; document.body.style.overflow='hidden';
+  $('wtAdd').hidden=!!b; $('wtShare').hidden=!!b; $('wtT').textContent=b?'Side by side':''; $('watch').classList.toggle('two',!!b);
+  $('wtV').innerHTML=ids.map((id,i)=>{ const r=S.runs.find(x=>x.id===id), c=clipStore.get(id); return `<figure class="wt-v" style="--ar:${(1/c.ar).toFixed(4)}"><div class="wt-f"><video muted playsinline webkit-playsinline preload="auto"></video><svg viewBox="0 0 1000 ${Math.round(1000*c.ar)}" preserveAspectRatio="none" aria-hidden="true">${c.segs.map(g=>`<line x1="${g.seg.xa*1000}" y1="${g.seg.ya*1000*c.ar}" x2="${g.seg.xb*1000}" y2="${g.seg.yb*1000*c.ar}"/>`).join('')}</svg></div><figcaption><span><b>${esc(shortName(r.athlete))}</b><small>${esc(runEv(r))} · ${fmtDate(r.date,{month:'short',day:'numeric'})}</small></span><strong class="num">0.00</strong></figcaption></figure>`; }).join('');
+  wtDraw();
+  try{ const figs=[...$('wtV').children];
+    await Promise.all(ids.map(async(id,i)=>{ const c=clipStore.get(id), src=await c.src, v=figs[i].querySelector('video'); if(!src) throw 0; if(W!==my) return;
+      v.src=URL.createObjectURL(src.file||src.blob); await waitEv(v,'loadedmetadata'); if(!isFinite(v.duration)){ v.currentTime=1e7; await waitEv(v,'durationchange',5000).catch(()=>{}); }
+      const G=c.segs, t0=G[0].t-(src.off||0); my.it[i]={v,c,t0,T:(G[G.length-1].t-G[0].t)/c.slow,el:figs[i].querySelector('strong'),ln:[...figs[i].querySelectorAll('line')]}; }));
+    if(W!==my) return;
+    my.from=-Math.min(1,...my.it.map(o=>Math.max(0,o.t0/o.c.slow))); my.to=Math.max(...my.it.map(o=>o.T))+.8; my.ready=true;
+    await wtGo(my.from); if(W===my) wtPlay(true);
+  }catch(e){ if(W===my){ closeWatch(); toast("That video couldn't open"); } }
+}
+const wtAt=(o,p)=>Math.max(0,Math.min(isFinite(o.v.duration)?o.v.duration-.03:1e9,o.t0+p*o.c.slow));
+async function wtGo(p){ const my=W; my.pos=Math.max(my.from,Math.min(my.to,p)); wtDraw(); await Promise.all(my.it.map(o=>{ const t=wtAt(o,my.pos); if(Math.abs(o.v.currentTime-t)<.004) return; const w=waitEv(o.v,'seeked',3000).catch(()=>{}); o.v.currentTime=t; return w; })); }
+function wtDraw(){ if(!W) return; $('wtPlay').innerHTML=W.on?'<svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>':'<svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg>'; $('wtPlay').setAttribute('aria-label',W.on?'Pause':'Play');
+  qa('#wtSp [data-r]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.r===W.rate)); wtTick(); }
+function wtTick(){ if(!W||!W.ready) return; if(!W.seeking) $('wtSeek').value=(W.pos-W.from)/(W.to-W.from)*1000;
+  W.it.forEach(o=>{ const t=Math.max(0,Math.min(o.T,W.pos)), n=wtHit(o,W.pos); o.el.textContent=f2(t); o.el.classList.toggle('dn',W.pos>=o.T); if(n!==o.n){ o.n=n; o.ln.forEach((l,i)=>l.classList.toggle('hit',i<n)); } }); }
+async function wtPlay(on){
+  const my=W; if(!my||!my.ready) return; cancelAnimationFrame(my.raf);
+  if(!on){ my.on=false; my.it.forEach(o=>o.v.pause()); wtDraw(); return; }
+  my.on=true; if(my.pos>=my.to-.02) my.pos=my.from; await wtGo(my.pos); if(W!==my||!my.on) return;
+  my.it.forEach(o=>{ o.v.playbackRate=Math.min(16,my.rate*o.c.slow); o.v.play().catch(()=>{}); });
+  let last=performance.now(); wtDraw();
+  const step=now=>{ if(W!==my||!my.on) return; const d=Math.min(.1,(now-last)/1000)*my.rate; last=now; my.pos+=d;
+    my.it.forEach(o=>{ const err=(wtAt(o,my.pos)-o.v.currentTime)/o.c.slow; if(o.v.seeking) return;   // keep the two in step
+      if(Math.abs(err)>.3) o.v.currentTime=wtAt(o,my.pos); else o.v.playbackRate=Math.min(16,Math.max(.07,my.rate*o.c.slow*(1+Math.max(-.25,Math.min(.25,Math.abs(err)<.012?0:err*3))))); });
+    if(my.pos>=my.to){ my.pos=my.to; wtPlay(false); return; } wtTick(); my.raf=requestAnimationFrame(step); };
+  my.raf=requestAnimationFrame(step);
+}
+function closeWatch(keep){ const w=W; W=null; if(w){ cancelAnimationFrame(w.raf); qa('#wtV video').forEach(v=>{ v.pause(); if(v.src) URL.revokeObjectURL(v.src); v.removeAttribute('src'); v.load(); }); } $('wtV').innerHTML=''; if(!keep){ $('watch').hidden=true; if(qa('.sheet').every(s=>s.hidden)&&!liveOpen) document.body.style.overflow=''; } }
+function wtPicker(){
+  if(!isPro()){ openPaywall('compare'); return; } wtPlay(false);
+  const a=S.runs.find(r=>r.id===W.ids[0]), L=S.runs.filter(r=>r.id!==a.id&&hasClip(r.id)&&(r.mode==='pv')===(a.mode==='pv')).sort((x,y)=>((runKey(y)===runKey(a))-(runKey(x)===runKey(a)))||((y.athlete===a.athlete)-(x.athlete===a.athlete))||new Date(y.date)-new Date(x.date)).slice(0,40);
+  $('wtPick').hidden=false; $('wtPick').innerHTML=`<div class="wt-ph"><b>Pick a run to put beside it</b><button class="wt-b" data-wp="">Cancel</button></div>${L.length?`<div class="cmp-list">${L.map(x=>`<button class="cmp-pick" data-wp="${x.id}"><b>${esc(x.athlete)}</b><span class="num">${esc(resText(x))}</span><small>${esc(runEv(x))} · ${fmtDate(x.date,{month:'short',day:'numeric'})}, ${fmtTime(x.date)}</small></button>`).join('')}</div>`:'<p>No other run has a video yet. Time another one.</p>'}`;
+}
+$('wtX').onclick=()=>closeWatch(); $('wtAdd').onclick=wtPicker; $('wtPlay').onclick=()=>W&&wtPlay(!W.on); $('wtV').onclick=()=>W&&wtPlay(!W.on);
+$('wtShare').onclick=()=>{ const id=W&&W.ids[0]; closeWatch(); if(id) openClip(id); };
+$('wtPick').onclick=e=>{ const b=e.target.closest('[data-wp]'); if(!b) return; $('wtPick').hidden=true; if(b.dataset.wp) openWatch(W.ids[0],b.dataset.wp); };
+$('wtSp').onclick=e=>{ const b=e.target.closest('[data-r]'); if(!b||!W) return; W.rate=+b.dataset.r; wtDraw(); };
+$('wtSeek').addEventListener('input',async e=>{ const my=W; if(!my||!my.ready) return; if(my.on) wtPlay(false); my.want=my.from+(my.to-my.from)*e.target.value/1000; if(my.seeking) return; my.seeking=true; while(W===my&&my.want!=null){ const p=my.want; my.want=null; await wtGo(p); } my.seeking=false; });
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-watch]'); if(!b) return; e.preventDefault(); e.stopPropagation(); openWatch(b.dataset.watch,b.dataset.with); },true);
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&W){ e.stopImmediatePropagation(); closeWatch(); } },true);
 function waitEv(el,ev,ms=8000){ return new Promise((res,rej)=>{ const t=setTimeout(()=>rej(new Error('timeout '+ev)),ms); el.addEventListener(ev,()=>{ clearTimeout(t); res(); },{once:true}); }); }
 async function seekTo(v,t){ if(Math.abs(v.currentTime-t)<0.01) return; const p=waitEv(v,'seeked'); v.currentTime=t; await p; }
 let clipOut=null;
@@ -5844,7 +5954,7 @@ const PRO_FEATS=[
   [`Up to ${PRO_CFG.proGates} gates`,'More splits in every run.'],
   ['Steps','Step length, step rate and ground contact.'],
   ['Your whole team','Unlimited athletes in a running order.'],
-  ['PRs and comparing times','See new PRs. Compare the times and speeds of two runs.'],
+  ['PRs and side by side','See new PRs. Watch two runs together and compare the times.'],
   ['Square and wide videos','Share a run with a live speed curve on it.'],
   ['Easier lane marking','Your taps click onto the painted lines.'],
   ...(HS240()?[['240 fps camera','More exact times.']]:[]),
