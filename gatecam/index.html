@@ -1459,7 +1459,7 @@ body:not(.live-on):has(#v-timer:not([hidden]) .setup > [data-step]:not([hidden])
 .mvpop{position:absolute;z-index:7;left:calc(10px + var(--px,0px));top:calc(10px + var(--py,0px));display:flex;align-items:center;height:40px;padding-left:14px;border-radius:999px;background:rgba(20,14,28,.9);border:1px solid #57496f;color:#fff;font:600 14px/1 var(--f-body);white-space:nowrap}
 .mvpop[hidden]{display:none}.mvpop button{height:40px;border:0;background:none;color:#fff;font:inherit;cursor:pointer}.mvpop .mv-a{margin-left:10px;padding:0 10px;color:#D9C8FF;text-decoration:underline;text-underline-offset:3px}.mvpop .mv-x{width:42px;font-size:22px;line-height:1}
 .live.fs .mvpop{top:68px}
-.runcard.fresh{border-color:var(--good);box-shadow:inset 5px 0 0 var(--good)}.rc-fr{display:flex;align-items:center;justify-content:space-between;gap:10px}.rc-fr .btn{flex:none}.runcard.fresh .rc-k{color:var(--good)}@media (max-width:760px){.live .rc-fr .rc-big{font-size:46px}}
+.runcard.fresh{border-color:var(--good);box-shadow:inset 5px 0 0 var(--good)}.rc-fr{display:flex;align-items:center;justify-content:space-between;gap:10px}.rc-fr .btn{flex:none}.rc-nx{font-size:15px;color:var(--ink-2)}.rc-nx b{color:var(--ink)}.runcard.fresh .rc-k{color:var(--good)}@media (max-width:760px){.live .rc-fr .rc-big{font-size:46px}}
 </style>
 <script>/* html.wide and html.short follow the screen */
 (function(){var E=document.documentElement,W=matchMedia('screen and (orientation:landscape) and (min-width:560px)'),H=matchMedia('(max-height:540px)');
@@ -2694,7 +2694,7 @@ function togetherReset(){
   const k=order.findIndex(l=>bad.has(l.id)); if(k<0) return;
   order.slice(k).forEach(l=>{ delete crossings[l.id]; det[l.id]={bg:null,warm:0,active:false,samples:[],below:0,done:false,level:0}; });
   const kept=Object.values(crossings); lastGateAt=kept.length?Math.max(...kept):null;
-  setStatus(); renderRunCard(); toast('Gates reset. Keep the phone still.',1800);
+  setStatus(); renderRunCard(); if(!hands()) toast('Gates reset. Keep the phone still.',1800);
 }
 // several gates starting in the very same frame, too far apart for any runner: no need to wait for them to finish
 function startedTogether(order,t){
@@ -3721,6 +3721,7 @@ function phase(){
 function setStatus(){
   if(!liveOpen) return;
   const p0=phase(), ph=handsBusy(p0)?'rec':p0, n=Object.keys(crossings).length, N=S.lines.length;
+  renderHands();
   const el=$('status');
   let cls=ph, t;
   if(liveMode==='align' && !armed){ cls='align'; t=calMode?(noLane()?'Aligning · mark your cones':'Aligning · mark the lane'):'Aligning camera'; }
@@ -3847,7 +3848,8 @@ function setHands(on){
   }
   save(); renderHands(); if(liveOpen){ dkLast=''; renderLive(); setStatus(); }
 }
-function renderHands(){ qa('[data-hands]').forEach(h=>{ const x=handsSw(); if(h.innerHTML!==x) h.innerHTML=x; h.hidden=!x; }); }
+// the switch is a set-up choice: while timing, that space is for names and times (Stop timing brings it back)
+function renderHands(){ qa('[data-hands]').forEach(h=>{ const x= (timingOn||armed)&&h.closest('#live') ? '' : handsSw(); if(h.innerHTML!==x) h.innerHTML=x; h.hidden=!x; }); }
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-hf]'); if(b){ e.preventDefault(); setHands(!S.hands); return; }
   const o=e.target.closest('[data-ho]'); if(o){ S.handsOrder=o.dataset.ho==='1'; if(armed&&!Object.keys(crossings).length) handsNext(); save(); renderTime(); setStatus(); } });
 // name a run afterwards, then on to the next one without a name
@@ -3936,7 +3938,7 @@ function saveRun(){
   const nx=S.roster.length&&(!hands()||handsOrder()) ? S.roster[(S.roster.indexOf(run.athlete)+1)%S.roster.length] : '';
   S.lineNext=nx;
   if(timingOn && (nx||hands())){ const js=justSaved; S.athlete=nx; if(pv&&nx) S.pvL=defaultLefts(nx); save(); tryStartRun(); justSaved=js; }
-  clearTimeout(savedT); savedT=setTimeout(()=>{ if(justSaved&&justSaved.id===run.id){ justSaved=null; renderTime(); setStatus(); } },hands()&&timingOn?5000:justSaved.pr?12000:7000);
+  clearTimeout(savedT); savedT=setTimeout(()=>{ if(justSaved&&justSaved.id===run.id){ justSaved=null; renderTime(); setStatus(); } },hands()&&timingOn?8000:justSaved.pr?12000:7000);
   renderLive();
 }
 function undoSave(){
@@ -3957,6 +3959,12 @@ function liveHeadline(g,a){
   const e=errInfo(frameIntervalRun(), calOn()?0.05:0.15);
   if(S.mode==='fly' && a.flyBest) return {t:a.flyBest.dt, label:`Flying ${rLab(S.fly)} · ${rSeg(a.flyBest.a,a.flyBest.b)}`, e};
   return {t:a.total, label:S.mode==='sprint'?`${rLab(g[g.length-1].d-g[0].d)} sprint`:`All gates · ${rSeg(g[0].d,g[g.length-1].d)}`, e};
+}
+// a saved run's speeds: top speed, then every split
+function runSpeeds(run,one){
+  const H=headline(run), a=H.a; if(!a) return '';
+  const v=run.mode==='pv'?H.v:a.top&&a.top.v;
+  return `${v?`<div class="rc-sub num">${run.mode==='pv'?'End':'Top'} speed <b>${f1(v)} m/s</b> · ${f1(v*MPS2MPH)} mph</div>`:''}${!one&&a.splits&&a.splits.length>1?miniSplits(a):''}`;
 }
 function gateProgress(){
   const g=currentGates(), cum=Object.fromEntries(g.map(x=>[x.d,x.t]));
@@ -4017,9 +4025,10 @@ function renderRunCard(){
   else if(ph==='cue') h=`<div class="rc-k"><i></i>Video ready</div><div class="rc-name">${esc(who)}</div><div class="rc-sub">If the start is shaky, scrub past it and tap <b>Start here</b> above the video. You can also mark where to stop.</div><button class="btn btn-primary btn-lg" data-rc="go">Time this video</button>`;
   else if(ph==='needsrc') h=`<div class="rc-k"><i></i>Up next</div><div class="rc-name">${esc(who)}</div><div class="rc-sub">${S.src==='file'?'Upload their video. Timing starts when it loads.':'Turn on the camera to start recording.'}</div><button class="btn btn-primary btn-lg" data-rc="${S.src==='file'?'upload':'cam'}">${S.src==='file'?'Upload video':'Turn on camera'}</button>`;
   else if(ph==='rec'&&hands()){ const mine=S.runs.filter(x=>x.sid===S.sid), any=Object.keys(crossings).length;
+    const lr=mine.find(x=>justSaved&&x.id===justSaved.id)||mine[0];
     if(justSaved&&!any){ c.classList.add('fresh'); const m=/^([\d.]+)\s*(.*)$/.exec(justSaved.txt);
-      h=`<div class="rc-k"><i></i>Saved</div><div class="rc-name">${esc(justSaved.name)}</div><div class="rc-fr"><div class="rc-big num">${m?`${m[1]}<small>${esc(m[2])}</small>`:esc(justSaved.txt)}</div>${justSaved.pr?'<span class="prchip">New PR</span>':''}<button class="btn btn-sm" data-rc="undo">Undo</button></div>`; }
-    else h=`<div class="rc-k"><i></i>${any?'Running':'Ready'}</div><div class="rc-name">${who?esc(who):any?'Running':'Ready for the next run'}</div>${any?gateProgress():`<div class="rc-sub">${who?'<b>Ready.</b> ':''}${mine.length?`${plural(mine.length,'run')} saved · last ${esc(resText(mine[0]))}`:'Just run. Every run saves by itself.'}</div>`}${S.roster.length>1&&!any?`<div class="seg fill"><button data-ho="1" aria-pressed="${handsOrder()}">Roster order</button><button data-ho="0" aria-pressed="${!handsOrder()}">Name later</button></div>`:''}`; }
+      h=`<div class="rc-k"><i></i>Saved</div><div class="rc-name">${esc(justSaved.name)}</div><div class="rc-fr"><div class="rc-big num">${m?`${m[1]}<small>${esc(m[2])}</small>`:esc(justSaved.txt)}</div>${justSaved.pr?'<span class="prchip">New PR</span>':''}<button class="btn btn-sm" data-rc="undo">Undo</button></div>${lr?runSpeeds(lr):''}${who&&S.roster.length>1?`<div class="rc-nx">Next: <b>${esc(who)}</b></div>`:''}`; }
+    else h=`<div class="rc-k"><i></i>${any?'Running':'Ready'}</div><div class="rc-name">${who?esc(who):any?'Running':'Ready for the next run'}</div>${any?gateProgress():`<div class="rc-sub">${who?'<b>Ready.</b> ':''}${mine.length?`${plural(mine.length,'run')} saved</div><div class="rc-nx num">Last: <b>${mine[0].athlete===NONAME||S.roster.length<2?'':esc(mine[0].athlete.split(' ')[0])+' · '}${esc(resText(mine[0]))}</b></div>${runSpeeds(mine[0],S.roster.length>1)}`:'Just run. Every run saves by itself.</div>'}`}${S.roster.length>1&&!any&&!mine.length?`<div class="seg fill"><button data-ho="1" aria-pressed="${handsOrder()}">Roster order</button><button data-ho="0" aria-pressed="${!handsOrder()}">Name later</button></div>`:''}`; }
   else if(ph==='rec') h=`<div class="rc-k"><i></i>Recording</div><div class="rc-name">${who?esc(who):'Who is running?'}</div>${who?'':'<div class="rc-sub">Tap an athlete to label this run.</div>'}${gateProgress()}
       <div class="row">${g.length>=2?'<button class="btn" data-rc="end">End run now</button>':''}<button class="btn" data-rc="cancel">Cancel run</button></div>${source==='file'?fixGatesHTML():''}`;
   else if(ph==='done' && isPv()){
