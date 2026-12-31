@@ -25,7 +25,7 @@ const [part,web,track,out,port='8391']=process.argv.slice(2), W=667,H=375, PT=[[
     await p.click('#tabNew'); await wait(500);
     if(part==='setup'){
       await p.evaluate(()=>document.querySelector('#evTiles [data-ev=fly]').click()); await wait(300); await p.evaluate(()=>document.querySelector('#evTiles [data-ev=sprint]').click()); await wait(200); await p.evaluate(()=>document.querySelector('#evTiles [data-ev=fly]').click()); await wait(700);
-      rec('setup'); await wait(700); await tap('#evTiles [data-ev=sprint]',500); const v=await p.evaluate(()=>+document.querySelector('#dwW .on').dataset.v); const [x,y]=await at('#dwW'); await p.evaluate(([x,y])=>__f(x+26,y+10),[x,y]); await wait(500); await wheel(v,30,1500); await wait(900); await tap('#btnStart',250); stop();
+      rec('setup'); await wait(700); await tap('#evTiles [data-ev=sprint]',500); const v=await p.evaluate(()=>+document.querySelector('#dwW .on').dataset.v); const [x,y]=await at('#dwW'); await p.evaluate(([x,y])=>__f(x+26,y+10),[x,y]); await wait(500); await wheel(v,30,1500); await wait(900); { const [x,y]=await at('#btnStart'); await press(x,y,async()=>{ await wait(300); stop(); }); }
     } else {
       await wheel(20,30,1); await wait(900); await p.click('#btnStart',{force:true}); await wait(1800); const bx=await p.evaluate(()=>{ const r=document.querySelector('#cv').getBoundingClientRect(); return [r.left,r.top,r.width,r.height]; });
       if(part==='mark'){ rec('mark'); await wait(1100); for(const [i,[x,y]] of PT.entries()){ const X=bx[0]+x*bx[2], Y=bx[1]+y*bx[3]; await press(X,Y,()=>p.mouse.click(X,Y)); await p.evaluate(([x,y])=>__f(x,y),[X+(x<.5?70:-70),Y+60]); await wait(i<3?750:200); } await p.evaluate(()=>__fo()); await wait(2300); stop(); }
