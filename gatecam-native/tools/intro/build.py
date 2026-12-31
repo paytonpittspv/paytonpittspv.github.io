@@ -2,7 +2,7 @@
 import sys,glob,os,subprocess
 from PIL import Image,ImageDraw
 src,dst=sys.argv[1:3]; scenes=sys.argv[3:] or['setup','mark','time','review','share']; os.makedirs(dst,exist_ok=True)
-FPS=11; SW,SH,BZ=880,495,17; Q=58
+FPS=15; SW,SH,BZ=880,495,17; Q=58
 def phone(w,h):                                          # an all-dark phone: rounded body, thin light edge
     k=3; W,H=w+2*BZ,h+2*BZ; im=Image.new('RGBA',(W*k,H*k),(0,0,0,0)); d=ImageDraw.Draw(im)
     d.rounded_rectangle((0,0,W*k-1,H*k-1),54*k,fill=(96,88,112,255)); d.rounded_rectangle((3*k,3*k,(W-3)*k-1,(H-3)*k-1),51*k,fill=(10,8,14,255)); m=Image.new('L',(w*k,h*k),0); ImageDraw.Draw(m).rounded_rectangle((0,0,w*k-1,h*k-1),36*k,fill=255)

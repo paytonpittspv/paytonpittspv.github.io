@@ -23,21 +23,21 @@ for x in(140,820): cone(x,420,42)
 bg=bg.filter(ImageFilter.GaussianBlur(.8))
 def limb(d,a,b,w,c): d.line((*a,*b),fill=c,width=int(w)); [d.ellipse((p[0]-w/2,p[1]-w/2,p[0]+w/2,p[1]+w/2),fill=c) for p in(a,b)]
 def runner(im,x,t,top):
-    d=ImageDraw.Draw(im); u=S*1.0; gy=392*S; ph=t*2*math.pi*2.1; bob=abs(math.sin(ph))*6*u
+    d=ImageDraw.Draw(im); u=S*.8; gy=392*S; ph=t*2*math.pi*2.25; bob=abs(math.sin(ph))*6*u
     hip=(x*S,gy-84*u-bob); sh=(x*S+15*u,gy-142*u-bob); skin=(134,86,58); skin2=(112,70,46); short=(30,24,44); shoe=(250,196,54)
     d.ellipse((x*S-30*u,gy-4*u,x*S+34*u,gy+6*u),fill=(140,56,42))
     def leg(k,c,sc):
-        a=math.sin(ph+k)*.95+.18; b=a-(.35+.95*max(0,math.cos(ph+k+2.7))); kn=(hip[0]+math.sin(a)*42*u,hip[1]+math.cos(a)*42*u); an=(kn[0]+math.sin(b)*42*u,min(gy-3*u,kn[1]+math.cos(b)*42*u))
+        a=math.sin(ph+k)*1.05+.2; b=a-(.35+.95*max(0,math.cos(ph+k+2.7))); kn=(hip[0]+math.sin(a)*42*u,hip[1]+math.cos(a)*42*u); an=(kn[0]+math.sin(b)*42*u,min(gy-3*u,kn[1]+math.cos(b)*42*u))
         limb(d,kn,an,10*u,c); limb(d,hip,kn,15*u,c); m=(hip[0]+(kn[0]-hip[0])*.6,hip[1]+(kn[1]-hip[1])*.6); limb(d,hip,m,18*u,sc); limb(d,an,(an[0]+13*u,an[1]+1*u),8*u,shoe)
     def arm(k,c):
         a=math.sin(ph+k)*1.0-.1; el=(sh[0]+math.sin(a)*27*u,sh[1]+6*u+math.cos(a)*27*u); b=a+1.55; limb(d,(sh[0],sh[1]+6*u),el,9*u,c); limb(d,el,(el[0]+math.sin(b)*24*u,el[1]+math.cos(b)*24*u),8*u,c)
     arm(0,skin2); leg(math.pi,skin2,(24,18,36)); limb(d,(hip[0],hip[1]-4*u),(sh[0]-1*u,sh[1]+8*u),25*u,top); leg(0,skin,short); arm(math.pi,skin)
     limb(d,sh,(sh[0]+5*u,sh[1]-10*u),9*u,skin); hx,hy=sh[0]+8*u,sh[1]-22*u; d.ellipse((hx-12*u,hy-14*u,hx+12*u,hy+13*u),fill=skin); d.pieslice((hx-13*u,hy-16*u,hx+12*u,hy+10*u),165,345,fill=(28,20,24))
-f=open(out,'wb'); N=30 if kind=='empty' else 780   # two people, one after the other, 30 m in about 3.9 and 4.1 s, after an empty stretch for typing the names
+f=open(out,'wb'); N=30 if kind=='empty' else 660   # two people, one after the other, a flying 10 m in about 1.1 s, drawn to scale so it looks like real sprinting, after an empty stretch for typing the names
 for i in range(N):
     t=i/30; im=bg
     if kind!='empty':
-        for s0,dur,c in((11,3.94,(124,84,206)),(19.5,4.13,(24,142,196))):
+        for s0,dur,c in((11,1.12,(124,84,206)),(18,1.06,(24,142,196))):
             x=140+680*(t-s0)/dur
             if -80<x<W+80: im=bg.copy(); runner(im,x,t,c)
     o=io.BytesIO(); im.resize((W,H),Image.LANCZOS).save(o,'JPEG',quality=88); f.write(o.getvalue())

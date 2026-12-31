@@ -24,17 +24,18 @@ const [part,web,track,out,port='8391']=process.argv.slice(2), W=667,H=375, PT=[[
   try{
     await p.click('#tabNew'); await wait(500);
     if(part==='setup'){
-      await p.evaluate(()=>document.querySelector('#evTiles [data-ev=fly]').click()); await wait(300); await p.evaluate(()=>document.querySelector('#evTiles [data-ev=sprint]').click()); await wait(200); await p.evaluate(()=>document.querySelector('#evTiles [data-ev=fly]').click()); await wait(700);
-      rec('setup'); await wait(700); await tap('#evTiles [data-ev=sprint]',500); const v=await p.evaluate(()=>+document.querySelector('#dwW .on').dataset.v); const [x,y]=await at('#dwW'); await p.evaluate(([x,y])=>__f(x+26,y+10),[x,y]); await wait(500); await wheel(v,30,1500); await wait(900); { const [x,y]=await at('#btnStart'); await press(x,y,async()=>{ await wait(300); stop(); }); }
+      await p.evaluate(()=>document.querySelector('#evTiles [data-ev=fly]').click()); await wait(300); await p.evaluate(()=>document.querySelector('#evTiles [data-ev=sprint]').click()); await wait(200); await wait(300);
+      rec('setup'); await wait(700); await tap('#evTiles [data-ev=fly]',500); const v=await p.evaluate(()=>+document.querySelector('#dwW .on').dataset.v); const [x,y]=await at('#dwW'); await p.evaluate(([x,y])=>__f(x+26,y+10),[x,y]); await wait(500); await wheel(v,10,1400); await wait(900); { const [x,y]=await at('#btnStart'); await press(x,y,async()=>{ await wait(300); stop(); }); }
     } else {
-      await wheel(20,30,1); await wait(900); await p.click('#btnStart',{force:true}); await wait(1800); const bx=await p.evaluate(()=>{ const r=document.querySelector('#cv').getBoundingClientRect(); return [r.left,r.top,r.width,r.height]; });
+      await p.evaluate(()=>document.querySelector('#evTiles [data-ev=fly]').click()); await wait(500); await wheel(await p.evaluate(()=>+document.querySelector('#dwW .on').dataset.v),10,1); await wait(900); await p.click('#btnStart',{force:true}); await wait(1800); const bx=await p.evaluate(()=>{ const r=document.querySelector('#cv').getBoundingClientRect(); return [r.left,r.top,r.width,r.height]; });
       if(part==='mark'){ rec('mark'); await wait(1100); for(const [i,[x,y]] of PT.entries()){ const X=bx[0]+x*bx[2], Y=bx[1]+y*bx[3]; await press(X,Y,()=>p.mouse.click(X,Y)); await p.evaluate(([x,y])=>__f(x,y),[X+(x<.5?70:-70),Y+60]); await wait(i<3?750:200); } await p.evaluate(()=>__fo()); await wait(2300); stop(); }
       else {
         for(const [x,y] of PT){ await p.mouse.click(bx[0]+x*bx[2],bx[1]+y*bx[3]); await wait(150); }
         await p.evaluate(()=>document.querySelector('#dkBtns .dk-go').click()); await wait(500);
-        rec('time'); await wait(500); const [x,y]=await at('[data-whof] input'); await press(x,y,()=>p.evaluate(()=>document.querySelector('[data-whof] input').focus())); await type('Ava'); await tap('[data-whof] button',250); await type('Ben'); await tap('[data-whof] button',450); await tap('#dkBtns .dk-go',300); await p.evaluate(()=>__fo()); await wait(900); cut();
-        await p.waitForFunction(()=>/0\.00/.test((document.querySelector('.runcard')||{}).innerText||''),null,{timeout:24000,polling:15}); back();
+        rec('time'); await wait(500); const [x,y]=await at('[data-whof] input'); await press(x,y,()=>p.evaluate(()=>document.querySelector('[data-whof] input').focus())); await type('Ava'); await tap('[data-whof] button',250); await type('Ben'); await tap('[data-whof] button',450); await tap('#dkBtns .dk-go',300); await p.evaluate(()=>__fo()); await wait(900); const w0=Date.now()-t0-off;
+        await p.waitForFunction(()=>/0\.00/.test((document.querySelector('.runcard')||{}).innerText||''),null,{timeout:24000,polling:15}); const w1=Date.now()-t0-off-1100, late=[];   // the empty wait comes out afterwards, up to a second before the runner
         await p.waitForSelector('#live.isdone',{timeout:24000}); await wait(1900); await tap('#lvSave',1300); stop();
+        if(w1>w0) for(const f of fs.readdirSync(dir).sort()){ const t=parseInt(f); if(t<=w0) continue; if(t<w1) fs.unlinkSync(dir+'/'+f); else fs.renameSync(dir+'/'+f,dir+'/'+String(t-(w1-w0)).padStart(6,'0')+'.jpg'); }
         await p.waitForSelector('#live.isdone',{timeout:24000}); await wait(200); await p.evaluate(()=>document.querySelector('#lvSave').click()); await wait(1600);
         await p.evaluate(()=>document.querySelector('#lvEnd').click()); await wait(1200);
         await p.evaluate(()=>{ const x=document.querySelector('#v-results [data-srep]'); if(x&&!document.querySelector('.sr.open')) x.click(); }); await wait(300);
