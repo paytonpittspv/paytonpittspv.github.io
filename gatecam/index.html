@@ -819,6 +819,7 @@ body.intro-on{overflow:hidden}
 .in-stage{flex:1 1 auto;min-height:0;overflow:hidden auto;display:flex;flex-direction:column;touch-action:pan-y}
 .in-slides{display:flex;flex:1 0 auto;transition:transform .38s cubic-bezier(.2,.8,.2,1)}
 .in-slide{flex:0 0 100%;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:clamp(14px,2.4vh,22px);padding:8px 2px}
+.in-ol{display:inline-grid;grid-template-columns:auto minmax(0,1fr);gap:7px 10px;text-align:left}.in-ol i{font:800 1em/1.4 var(--f-disp);color:var(--brand-text)}
 .in-b{font:800 .94em/1 var(--f-disp);letter-spacing:.04em;color:var(--ink);white-space:nowrap}
 .in-art{display:grid;place-items:center;min-height:0}
 .in-art>svg{width:100%;height:auto;max-height:min(26vh,220px)}
@@ -6655,7 +6656,7 @@ const IN_SLIDES=[
   {art:`<div class="in-hero">${IN_LOGO}</div>`, h:`<small>Welcome to</small><span class="g">GateCamLive</span>`, p:`Measure your time and speed over any distance up to 100 meters, with just this device.`, next:'Show me how', alt:''},
   {art:IN_TRIPOD, k:'Step 1', h:'Mount your device on a tripod', p:'Center your device to allow the camera to capture the start and finish.', next:'Next', alt:'Back'},
   {art:inFilm('setup',529,'New session: Fly is tapped, the wheel is turned to 10 m, Start session is tapped'), k:'Step 2', h:'Set up the run', p:'Choose sprint, fly or jump. Select the recorded distance, then press <b class="in-b">START SESSION</b>.', next:'Next', alt:'Back'},
-  {art:inFilm('mark',529,'The four markers are tapped in order on the camera picture'), k:'Step 3', h:'Tap the 4 corners', p:'<b class="in-b">START:</b> Markers 1 and&nbsp;2 go 4&nbsp;ft (1.2&nbsp;m)&nbsp;apart.<br><b class="in-b">FINISH:</b> Markers 3 and&nbsp;4 go 4&nbsp;ft (1.2&nbsp;m)&nbsp;apart.', next:'Next', alt:'Back'},
+  {art:inFilm('mark',529,'The four markers are tapped in order on the camera picture'), k:'Step 3', h:'Place 4 markers, then tap them', p:'<span class="in-ol"><i>1</i><span>At your start, put 2 markers on the ground, 4&nbsp;ft (1.2&nbsp;m) apart.</span><i>2</i><span>Do the same at your finish.</span><i>3</i><span>Go back to your device and tap each marker on the screen.</span></span>', next:'Next', alt:'Back'},
   {art:inFilm('time',529,'Two names are added, Start timing is tapped, a runner goes through and the time shows'), k:'Step 4', h:'Add names and start timing', p:'The clock starts and stops by itself as they run through.', next:'Next', alt:'Back'},
   {art:inFilm('review',529,'A run is opened to see its splits and speed, then Watch plays the video'), k:'Step 5', h:'Go over your runs', p:'Tap a run to see its splits and speed. Press Watch to play the video.', next:'Next', alt:'Back'},
   {art:inFilm('share',800,'Share is tapped, the clip is made and plays with the time on it'), k:'Step 6', h:'Share the video', p:'Press Share to save it or post it, with the time on it.', next:'Set up my first session', alt:'Look around first'}];
