@@ -1,5 +1,5 @@
 // GateCamLive offline support: keeps a copy of the app on the device so it opens with no signal.
-const VERSION='gcl-2027-01-01q';
+const VERSION='gcl-2027-01-01r';
 const CORE=['./','./index.html','./privacy.html','./terms.html','./licenses.html','./manifest.webmanifest','./icon.svg','./icon-180.png','./icon-512.png','./fonts/figtree-latin.woff2','./fonts/figtree-ext.woff2',...['setup','mark','time','review','share'].map(n=>'./intro/'+n+'.webp')];
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(VERSION).then(c=>c.addAll(CORE.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting()));
