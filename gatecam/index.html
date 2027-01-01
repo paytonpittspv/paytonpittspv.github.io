@@ -6667,7 +6667,7 @@ function openIntro(replay){
       <div class="in-stage" id="inStage"><div class="in-slides" id="inSlides">${IN_SLIDES.map((s,i)=>`<section class="in-slide" aria-hidden="${i!==0}">
         <div class="in-art">${s.art}</div>
         <div class="in-txt">${s.k?`<div class="in-k">${s.k}</div>`:''}<h2 class="in-h">${s.h}</h2><p class="in-p">${s.p}</p></div></section>`).join('')}</div></div>
-      <div class="in-nav"><button class="btn-grad" id="inNext"></button><button class="btn-link in-alt" id="inAlt"></button><p class="in-ok" id="inOk">Made by DAR Sports Lab. By continuing, you confirm you're 13 or older (under 18 with a parent's OK) and agree to the <button data-doc="terms">Terms</button> and <button data-doc="privacy">Privacy Policy</button>.</p></div></div>`;
+      <div class="in-nav"><button class="btn-grad" id="inNext"></button><button class="btn-link in-alt" id="inAlt"></button><p class="in-ok" id="inOk">By continuing, you confirm you're 13+ and agree to the <button data-doc="terms">Terms</button> and <button data-doc="privacy">Privacy Policy</button>.</p></div></div>`;
     document.body.appendChild(el);
     $('inNext').onclick=()=>{ if(inAt<IN_SLIDES.length-1) introGo(inAt+1); else closeIntro('setup'); };
     $('inAlt').onclick=()=>{ if(inAt===IN_SLIDES.length-1) closeIntro('home'); else introGo(inAt-1); };
