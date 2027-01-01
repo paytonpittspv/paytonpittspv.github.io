@@ -1323,6 +1323,7 @@ body:not(.live-on):has(#v-timer:not([hidden]) .setup > [data-step]:not([hidden])
 .wide #setPane{display:flex;flex-direction:column;grid-area:1/1/4/2;min-width:0;min-height:0;background:var(--surface)}
 .wide #setScene{flex:1;min-height:0;position:relative;overflow:hidden}.wide #setScene svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .wide #setCap:empty{display:none}
+.wide #setPane{position:relative}#setLive{position:absolute;inset:0;display:grid;place-items:center;background:var(--bg)}#setLive[hidden]{display:none}#setLive>*{grid-area:1/1}#setCam{width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .25s}#setLive.on #setCam{opacity:1}#setCamT{margin:0;font-weight:700;color:var(--muted)}#setLive.on #setCamT,#setLive:not(.err) #setCamB,#setLive.err #setCam{display:none}#setLive.err{background:none;align-content:end;padding:0 16px 22px;gap:10px}#setLive.err>*{grid-area:auto}#setLive.err #setCamT{color:#fff;background:rgba(12,8,18,.72);border-radius:12px;padding:8px 14px;text-align:center}
 .wide #v-timer #wizHead{grid-area:1/2;position:static;margin:0;padding:12px 16px 4px;background:none}.wide #v-timer #wizHead .wiz-t,.wide #v-timer:not(.subpage) #wizHead .wiz-t{font-size:clamp(20px,2.4vw,30px);margin:0;line-height:1}
 .wide #v-timer #setupSum{display:none!important}
 .wide #v-timer .setup{grid-area:2/2;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:6px 16px 10px;scrollbar-width:none;display:flex!important;flex-direction:column;gap:12px}.wide #v-timer .setup::-webkit-scrollbar{display:none}
@@ -1494,7 +1495,7 @@ b.addEventListener('click',go);b.addEventListener('keydown',function(e){if(e.key
     <h1 class="h1 wiz-t" id="wizTitle">Choose event</h1></div>
 <script>/* keep the step header pinned right under the app header */
 (function(){function m(){var h=document.querySelector(".app-head");document.documentElement.style.setProperty("--hdh",(h?h.getBoundingClientRect().height:0)+"px")}m();addEventListener("resize",m);addEventListener("load",m)})();</script>
-    <div id="setPane" aria-hidden="false"><div id="setScene"></div><div id="setCap"></div></div>
+    <div id="setPane" aria-hidden="false"><div id="setScene"></div><div id="setLive" hidden><video id="setCam" muted playsinline webkit-playsinline autoplay aria-label="Live camera picture"></video><p id="setCamT"></p><button type="button" class="btn btn-lg" id="setCamB">Turn on camera</button></div><div id="setCap"></div></div>
     <div class="sum wiz-sum" id="setupSum"></div>
     <div class="setup">
       <section class="card" data-step="1">
@@ -3429,12 +3430,46 @@ async function openCamera(){ camBusy++; try{
     }
   }
 }finally{ camBusy--; camT=-1; camAt=camOpenAt=performance.now(); } }
+const camAsk=dev=>({video:{...dev, frameRate:{ideal:240}, width:{ideal:1280}, height:{ideal:720}},audio:false});
+/* New session shows the real camera beside the choices, so the tripod can be aimed while they're made. The same picture is
+   handed to the live session on Start: the camera doesn't blink and the permission isn't asked for twice. */
+let pre=null, preErr='';   // pre: {lens, job, stream, dead}
+const preDrop=q=>{ q.dead=true; if(q.stream){ q.stream.getTracks().forEach(t=>t.stop()); q.stream=null; } };
+function stopPre(){ if(!pre) return; const q=pre; pre=null; $('setCam').srcObject=null; preDrop(q); }
+async function takePre(want){
+  const q=pre; if(!q) return null; pre=null;
+  try{ await q.job; }catch(e){}
+  const st=q.stream, ok=st && q.lens===want && st.getVideoTracks()[0]?.readyState==='live';
+  q.stream=ok?null:q.stream; q.dead=true; $('setCam').srcObject=null; if(!ok) preDrop(q); return ok?st:null;
+}
+function startPre(){
+  const want=S.lens||'1', q=pre={lens:want,stream:null,dead:false}, ask=async dev=>{ const st=await navigator.mediaDevices.getUserMedia(camAsk(dev)); q.stream=st; if(q.dead) preDrop(q); };
+  q.job=(async()=>{
+    await ask(lensIds[want]?{deviceId:{exact:lensIds[want]}}:{facingMode:'environment'}); if(q.dead) return;
+    await findLenses(); if(q.dead) return;
+    const id=lensIds[want]; if(id && q.stream.getVideoTracks()[0]?.getSettings?.().deviceId!==id){ q.stream.getTracks().forEach(t=>t.stop()); q.stream=null; await ask({deviceId:{exact:id}}); if(q.dead) return; }
+    if(pre===q){ const v=$('setCam'); v.srcObject=q.stream; v.play().catch(()=>{}); }
+  })();
+  q.job.catch(e=>{ if(pre===q){ stopPre(); preErr=/NotAllowed|Security/.test(String(e&&e.name))?'Camera access is off. Allow it in your settings.':'The camera didn\'t start.'; syncPre(); } });
+}
+function syncPre(){
+  const box=$('setLive'), on=!liveOpen && S.src==='camera' && isWide() && !$('v-timer').hidden && !document.body.classList.contains('intro-on');
+  if(!on||document.hidden){ if(!liveOpen) stopPre(); if(!on){ preErr=''; box.hidden=true; } else if(!preErr) box.classList.remove('on'); return; }
+  if(!navigator.mediaDevices?.getUserMedia) preErr='The camera didn\'t start.';
+  if(pre && (pre.lens!==(S.lens||'1') || pre.stream && $('setCam').srcObject===pre.stream && pre.stream.getVideoTracks()[0]?.readyState==='ended')) stopPre();
+  if(!pre && !preErr) startPre();
+  const v=$('setCam'), live=!!(pre&&v.srcObject&&v.videoWidth);
+  if(live && v.paused) v.play().catch(()=>{});
+  box.hidden=false; box.classList.toggle('on',live); box.classList.toggle('err',!!preErr); $('setCamT').textContent=preErr||'Starting the camera';
+}
+$('setCamB').onclick=()=>{ preErr=''; syncPre(); };
+setInterval(syncPre,300); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) preErr=''; syncPre(); }); window.addEventListener('pagehide',()=>{ if(!liveOpen) stopPre(); });
 async function openCam(){
   const want=S.lens||'1', dev= lensIds[want] ? {deviceId:{exact:lensIds[want]}} : {facingMode:'environment'};
   if(stream){ stream.getTracks().forEach(t=>t.stop()); stream=null; }
   // Ask for the fastest frame rate the camera will give the browser. High frame rates usually need 720p,
   // which is plenty: detection works on a 320-pixel-wide copy of each frame.
-  stream=await navigator.mediaDevices.getUserMedia({video:{...dev, frameRate:{ideal:240}, width:{ideal:1280}, height:{ideal:720}},audio:false});
+  stream=await takePre(want) || await navigator.mediaDevices.getUserMedia(camAsk(dev));
   const tr=stream.getVideoTracks()[0];
   try{
     const max=tr.getCapabilities?.().frameRate?.max, cur=tr.getSettings?.().frameRate||0;
@@ -6205,7 +6240,7 @@ function showTab(t){
   for(const v of TABS) $('v-'+v).hidden=v!==t;
   document.body.dataset.tab=t;
   if(t==='home') renderHome(); else if(t==='timer'){ renderSetup(); renderWiz(); } else if(t==='results') renderResults(); else if(t==='athletes') renderAthletes(); else renderSettings();
-  renderHdr(); window.scrollTo(0,0);
+  renderHdr(); window.scrollTo(0,0); syncPre();
 }
 qa('.tabbar [data-tab]').forEach(b=>b.onclick=()=>{ if(b.dataset.tab==='results') S.res.open=false; if(b.dataset.tab==='settings') S.setSec=null; showTab(b.dataset.tab); });
 document.addEventListener('click',e=>{ const d=e.target.closest('[data-openday]'); if(d){ S.res.day=d.dataset.openday; S.res.open=true; S.res.ev='all'; S.res.pole='all'; save(); showTab('results'); } });
