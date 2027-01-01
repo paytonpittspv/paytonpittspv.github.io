@@ -6637,7 +6637,7 @@ const IN_TRIPOD=(()=>{
   return `<svg viewBox="0 0 320 200" class="tp" aria-hidden="true"><defs><clipPath id="tpc"><rect width="320" height="200" rx="18"/></clipPath><clipPath id="tps"><rect x="113" y="109" width="94" height="46" rx="5"/></clipPath>
     <linearGradient id="tpv" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#D2B9FF" stop-opacity=".7"/><stop offset="1" stop-color="#D2B9FF" stop-opacity=".12"/></linearGradient></defs>
   <g clip-path="url(#tpc)"><rect width="320" height="200" fill="#33432F"/><rect width="320" height="24" fill="#3A3350"/><rect y="24" width="320" height="50" fill="#A8432E"/>${lanes(0,320,[24,38,54,74],1.8)}
-    <path class="tp-view" d="M126 106L22 24H298L194 106z" fill="url(#tpv)"/>
+    <path class="tp-view" d="M126 106L-109 24H429L194 106z" fill="url(#tpv)"/>
     ${[60,160,260].map((x,i)=>`<g class="tp-cone" style="--i:${i}">${cone(x,76,1.5)}</g>`).join('')}
     <g stroke="#15101C" stroke-width="9" stroke-linecap="round"><path d="M160 178L122 214M160 178L198 214M160 168V214"/></g><g stroke="#C9C1D6" stroke-width="5" stroke-linecap="round"><path d="M160 178L122 214M160 178L198 214M160 166V214"/></g>
     <rect x="146" y="164" width="28" height="9" rx="3" fill="#C9C1D6" stroke="#15101C" stroke-width="1.5"/>
@@ -6652,7 +6652,7 @@ const IN_TRIPOD=(()=>{
 const inFilm=(n,h=529,alt='')=>`<img class="in-film" data-film="${n}" width="914" height="${h}" alt="${alt}">`;
 const IN_SLIDES=[
   {art:`<div class="in-hero">${IN_LOGO}</div>`, h:`<small>Welcome to</small><span class="g">GateCamLive</span>`, p:`Measure your time and speed over any distance up to 100 meters, with just this device.`, next:'Show me how', alt:''},
-  {art:IN_TRIPOD, k:'Step 1', h:'Mount your device on a tripod', p:'Center your device. Your camera should capture the start and finish.', next:'Next', alt:'Back'},
+  {art:IN_TRIPOD, k:'Step 1', h:'Mount your device on a tripod', p:'Center your device to allow the camera to capture the start and finish.', next:'Next', alt:'Back'},
   {art:inFilm('setup',529,'New session: Fly is tapped, the wheel is turned to 10 m, Start session is tapped'), k:'Step 2', h:'Set up the run', p:'Choose sprint, fly or jump. Select the distance, then press Start session.', next:'Next', alt:'Back'},
   {art:inFilm('mark',529,'The four markers are tapped in order on the camera picture'), k:'Step 3', h:'Tap the 4 corners', p:'Place markers 1 and 2 at the start, and 3 and 4 at the finish. Set each pair 1.2&nbsp;meters (4&nbsp;feet) apart.', next:'Next', alt:'Back'},
   {art:inFilm('time',529,'Two names are added, Start timing is tapped, a runner goes through and the time shows'), k:'Step 4', h:'Add names and start timing', p:'The clock starts and stops by itself as they run through.', next:'Next', alt:'Back'},
