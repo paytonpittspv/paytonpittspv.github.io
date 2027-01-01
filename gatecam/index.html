@@ -1407,6 +1407,7 @@ body:has(#v-timer:not([hidden])) #hdrPill{display:none}
 /* marking: the next number flashes at its side of the picture */
 .nxmark{position:absolute;z-index:4;display:flex;align-items:center;gap:7px;color:#FFC933;pointer-events:none;filter:drop-shadow(0 2px 5px rgba(0,0,0,.75));animation:nxFlash 1.05s ease-in-out infinite}.nxmark[hidden]{display:none}
 .nxmark b{display:grid;place-items:center;width:clamp(36px,8vh,54px);aspect-ratio:1;border-radius:50%;background:#FFC933;color:#1B1427;font:800 clamp(20px,4.6vh,30px)/1 var(--f-disp)}.nxmark svg{width:clamp(26px,5.4vh,38px)}
+.nxmark:not([data-end=""])::before{content:attr(data-end);position:absolute;top:calc(100% + 4px);left:0;padding:5px 10px;border-radius:99px;background:rgba(12,8,18,.34);color:#fff;font:800 14px/1 var(--f-disp)}.nxmark.r::before{left:auto!important;right:0}
 .nxmark.l{left:var(--nx,10px)}.nxmark.r{right:var(--nx,10px);flex-direction:row-reverse}.nxmark.r svg{transform:scaleX(-1)}
 @keyframes nxFlash{0%,100%{opacity:1;transform:scale(1.08)}50%{opacity:.28;transform:scale(.94)}}
 .lanepic .nxn{transform-box:fill-box;transform-origin:center;animation:nxFlash 1.05s ease-in-out infinite}
@@ -3005,6 +3006,9 @@ function draw(){
     }
   }
   ctx.font=`700 ${fs}px "Figtree",system-ui,sans-serif`; ctx.textAlign='center';
+  // START and FINISH in words, over their own end of the run
+  const endTag=(t,x,y)=>{ if(calPlace||dragCal>=0) return; ctx.save(); ctx.font=`800 ${fs}px "Figtree",system-ui,sans-serif`; ctx.textAlign='center'; const w=ctx.measureText(t).width+20, X=Math.min(W-w/2-2,Math.max(w/2+2,x)), Y=Math.max(4,y); ctx.fillStyle='rgba(12,8,18,.34)'; roundRect(X-w/2,Y,w,ph,ph/2); ctx.fill(); ctx.fillStyle='rgba(255,255,255,.88)'; ctx.fillText(t,X,Y+ph/2+fs*.36); ctx.restore(); };
+  const dd=S.lines.map(l=>+l.d), endOf=d=> !noLane()||dd.length<2 ? '' : d===Math.min(...dd) ? 'START' : d===Math.max(...dd) ? 'FINISH' : '';
   const g=currentGates(), cum=Object.fromEntries(g.map(x=>[x.d,x.t]));
   if(!calMode) for(const l of S.lines){
     const sg=gateSeg(l), hit=crossings[l.id]!=null, st=det[l.id];
@@ -3025,6 +3029,7 @@ function draw(){
     const px=Math.min(W-tw/2-2,Math.max(tw/2+2,lx));
     ctx.fillStyle= hit ? '#FFC933' : 'rgba(12,8,18,.84)'; roundRect(px-tw/2,ly,tw,ph,ph/2); ctx.fill();
     ctx.fillStyle= hit ? '#1E1600' : '#fff'; ctx.fillText(label,px,ly+ph/2+fs*.36);
+    if(endOf(+l.d)) endTag(endOf(+l.d),px,ly-ph-4*u>=4?ly-ph-4*u:ly+ph+4*u);
     if(!sg.cal && editing){
       ctx.fillStyle=col;
       ctx.beginPath(); ctx.arc(sg.xa*W,sg.ya*H,9,0,Math.PI*2); ctx.fill();
@@ -3045,6 +3050,7 @@ function draw(){
       ctx.beginPath(); ctx.arc(q.x*W,q.y*H,8,0,Math.PI*2); ctx.lineWidth=3; ctx.strokeStyle='#5BE49B'; ctx.stroke(); }
     // a small dot on the exact spot, and its number clear of it, to hold without covering the dot
     calMode.pts.forEach((p,i)=>numDot(p,i,i===calMove));
+    if(noLane()&&!calMode.mid) [0,2].forEach(k=>{ const q=calMode.pts.slice(k,k+2); if(q.length) endTag(k?'FINISH':'START',q.reduce((s,p)=>s+p.x,0)/q.length*W,Math.min(...q.map(p=>p.y))*H-(q.length>1?66:112)*u-ph); });
   }
   if(!editing && !armed) drawSteps(W,H);
   if(loupe) drawLoupe(W,H);
@@ -3754,7 +3760,8 @@ function lanePic(n,mid,gates){
     g=xs.map((x,i)=>{ const X=m(x), Y=m(fx(x)), mx=(X+Y)/2, e=i===0||i===k-1; return `${cone(Y,F,.7)}${cone(X,N,1)}<path d="M${X} ${N}L${Y} ${F}" stroke="#C4A6FF" stroke-width="2.4"/><path d="M${mx} 42V10" stroke="#C4A6FF" stroke-width="3.4" stroke-linecap="round"/>${e?`<text x="${X}" y="79" text-anchor="middle">${esc(gLab(gates[i]))}</text>`:''}`; }).join(''); }
   else g=C.map(([x])=>cone(m(fx(x)),F,1.5)+cone(m(x),N,1.9)).join('')+P.map(([x,y],i)=>i<n?`<circle cx="${x}" cy="${y}" r="8" fill="#FFC933"/><text x="${x}" y="${y+3.8}" text-anchor="middle" style="fill:#1E1600">${i+1}</text>`:i===n?`<circle class="nx" cx="${x}" cy="${y}" r="10"/><g class="nxn"><circle cx="${x}" cy="${y}" r="10" fill="#fff"/><text x="${x}" y="${y+4.6}" text-anchor="middle" style="fill:#1B1427;font-size:13px">${i+1}</text></g>`:`<circle cx="${x}" cy="${y}" r="4.5" fill="var(--bg)" stroke="var(--muted)" stroke-width="1.8"/>`).join('');
   const ground= `<path d="M22 ${F}H138L156 ${N}H4z" fill="#A8432E"/><path d="M22 ${F}H138M4 ${N}H156" stroke="#fff" stroke-width="2.4"/>`;
-  return `<svg class="lanepic" viewBox="0 ${gates?4:2} 160 ${gates?80:72}" aria-hidden="true">${ground}${g}</svg>`;
+  const se=!gates&&!mid&&noLane(); if(se) g+=`<text x="${m(20)}" y="81" text-anchor="middle">Start</text><text x="${m(140)}" y="81" text-anchor="middle">Finish</text>`;
+  return `<svg class="lanepic" viewBox="0 ${gates?4:2} 160 ${gates?80:se?83:72}" aria-hidden="true">${ground}${g}</svg>`;
 }
 let dkLast='';
 function renderDock(){
@@ -3786,7 +3793,7 @@ function renderDock(){
   if($('dkBtns').innerHTML!==b||!b) $('dkBtns').innerHTML=b; return '';
 }
 // the number to tap next flashes at the side of the picture where that marker is, pointing in
-function nextMark(){ const m=$('nxMark'), n=calMode&&!calMode.mid&&!isPv()&&source!=='none'?calMode.pts.length:9; m.hidden=n>3; if(n>3) return; const rt=sideOf(n<2)==='right'; m.className=`nxmark ${rt?'r':'l'}`; m.firstChild.textContent=n+1; placeNext(); }
+function nextMark(){ const m=$('nxMark'), n=calMode&&!calMode.mid&&!isPv()&&source!=='none'?calMode.pts.length:9; m.hidden=n>3; if(n>3) return; const rt=sideOf(n<2)==='right'; m.className=`nxmark ${rt?'r':'l'}`; m.firstChild.textContent=n+1; m.dataset.end=noLane()&&n%2===0?(n?'FINISH':'START'):''; placeNext(); }
 // level with the dot already placed, or where a marker usually is
 function placeNext(){ const m=$('nxMark'); if(m.hidden||!calMode) return; const P=calMode.pts, n=P.length, y= n===0?.78 : n===1?Math.max(.12,P[0].y-.13) : P[n-2].y; m.style.top=`${cv.offsetTop+cv.offsetHeight*y-m.offsetHeight/2}px`; m.style.setProperty('--nx',(m.classList.contains('r')?m.offsetParent.clientWidth-cv.offsetLeft-cv.offsetWidth:cv.offsetLeft)+10+'px'); }
 setInterval(()=>{ if(liveOpen&&calMode) placeNext(); },400);
