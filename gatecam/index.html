@@ -822,7 +822,7 @@ body.intro-on{overflow:hidden}
 .in-art{display:grid;place-items:center;min-height:0}
 .in-art>svg{width:100%;height:auto;max-height:min(26vh,220px)}
 .in-film{display:block;width:100%;height:auto;max-height:46vh;object-fit:contain}
-@media (min-width:700px) and (min-height:600px){.in-card{max-width:680px}.in-slide:nth-child(n+3) .in-txt{text-align:center}}
+@media (min-width:700px) and (min-height:600px){.in-card{max-width:680px}.in-slide:nth-child(n+2) .in-txt{text-align:center}}
 .in-hero{display:grid;place-items:center;padding:clamp(4px,2vh,18px) 0}
 .in-logo{width:clamp(72px,12vh,104px);height:auto;border-radius:26px;box-shadow:0 18px 50px rgba(180,139,242,.35)}
 .in-k{font:700 14px/1.2 var(--f-body);color:var(--brand-text);margin-bottom:8px}
@@ -6652,7 +6652,7 @@ const IN_TRIPOD=(()=>{
 const inFilm=(n,h=529,alt='')=>`<img class="in-film" data-film="${n}" width="914" height="${h}" alt="${alt}">`;
 const IN_SLIDES=[
   {art:`<div class="in-hero">${IN_LOGO}</div>`, h:`<small>Welcome to</small><span class="g">GateCamLive</span>`, p:`Measure your time and speed over any distance up to 100 meters, with just this device.`, next:'Show me how', alt:''},
-  {art:IN_TRIPOD, k:'Step 1', h:'Set your device down', p:'On a tripod, facing the run from the side, so it sees the start and the finish.', next:'Next', alt:'Back'},
+  {art:IN_TRIPOD, k:'Step 1', h:'Set your device down', p:'On a tripod, facing the run from the side, so it captures the start and finish.', next:'Next', alt:'Back'},
   {art:inFilm('setup',529,'New session: Fly is tapped, the wheel is turned to 10 m, Start session is tapped'), k:'Step 2', h:'Set up the run', p:'Choose sprint, fly or jump. Select the distance, then press Start session.', next:'Next', alt:'Back'},
   {art:inFilm('mark',529,'The four markers are tapped in order on the camera picture'), k:'Step 3', h:'Tap the 4 corners', p:'Place markers 1 and 2 at the start, and 3 and 4 at the finish. Set each pair 1.2&nbsp;meters (4&nbsp;feet) apart.', next:'Next', alt:'Back'},
   {art:inFilm('time',529,'Two names are added, Start timing is tapped, a runner goes through and the time shows'), k:'Step 4', h:'Add names and start timing', p:'The clock starts and stops by itself as they run through.', next:'Next', alt:'Back'},
