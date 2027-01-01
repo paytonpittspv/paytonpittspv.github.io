@@ -1403,7 +1403,7 @@ body:has(#v-timer:not([hidden])) #hdrPill{display:none}
 .dw-w{position:relative;height:100%;overflow-y:scroll;scroll-snap-type:y mandatory;overscroll-behavior:contain;padding:var(--dh) 0;box-sizing:border-box;scrollbar-width:none;outline:none;-webkit-overflow-scrolling:touch;cursor:grab}.dw-w::-webkit-scrollbar{display:none}
 .dw-w>div{height:var(--dh);display:flex;align-items:center;justify-content:center;gap:6px;scroll-snap-align:center;color:var(--muted);font:700 26px/1 var(--f-disp)}.dw-w small{font-size:.6em}
 .dw-w>.on{color:var(--ink);font-size:46px;font-weight:800}.dw-w:focus-visible{box-shadow:inset 0 0 0 2px var(--brand-text)}
-.wide.short .dwheel:not([hidden]){--dh:clamp(36px,13vh,56px)}.wide.short .dw-w>div{font-size:20px}.wide.short .dw-w>.on{font-size:36px}
+.wide.short .dwheel:not([hidden]){--dh:clamp(36px,12vh,54px);gap:6px}.wide.short #quickCard .dwheel .field-h{display:block}.wide.short .dw-w>div{font-size:20px}.wide.short .dw-w>.on{font-size:36px}
 /* marking: the next number flashes at its side of the picture */
 .nxmark{position:absolute;z-index:4;display:flex;align-items:center;gap:7px;color:#FFC933;pointer-events:none;filter:drop-shadow(0 2px 5px rgba(0,0,0,.75));animation:nxFlash 1.05s ease-in-out infinite}.nxmark[hidden]{display:none}
 .nxmark b{display:grid;place-items:center;width:clamp(36px,8vh,54px);aspect-ratio:1;border-radius:50%;background:#FFC933;color:#1B1427;font:800 clamp(20px,4.6vh,30px)/1 var(--f-disp)}.nxmark svg{width:clamp(26px,5.4vh,38px)}
@@ -1526,7 +1526,7 @@ b.addEventListener('click',go);b.addEventListener('keydown',function(e){if(e.key
       <section class="card" id="quickCard">
         <div class="field-h" id="qDistH">Distance</div>
         <div class="chips" id="qPresets"></div>
-        <div class="dwheel" id="dWheel"><div class="field-h">Distance</div><div class="dw-box"><div class="dw-w" id="dwW" tabindex="0" role="spinbutton" aria-label="Distance"></div></div></div>
+        <div class="dwheel" id="dWheel"><div class="field-h">Recorded distance</div><div class="dw-box"><div class="dw-w" id="dwW" tabindex="0" role="spinbutton" aria-label="Recorded distance"></div></div></div>
         <div class="seg fill" id="qSrc" hidden><button data-qsrc="camera">Live camera</button><button data-qsrc="file">Video file</button></div>
       </section>
       <section class="card optcard" data-step="5" hidden>
